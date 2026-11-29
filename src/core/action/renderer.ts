@@ -8,6 +8,7 @@ import {
   ACTION_BASIC,
   ACTION_COLOR_HEX,
   ACTION_FRAME_ASSET,
+  ACTION_PANEL_MASK,
   ACTION_POWER,
   ACTION_SAFE,
   ACTION_SIZE,
@@ -38,8 +39,8 @@ export interface ActionRenderResult {
 }
 
 /**
- * 行动卡大图：覆盖整张卡的上半部分（不再裁在出血内），
- * 从标题牌顶部开始向下羽化到透明，参考敌人的边缘淡出。
+ * 行动卡大图：覆盖整张卡，以标题牌中心为中线向下羽化到透明，
+ * 并按「下半部 UI 面板」的 alpha 挖洞 —— 大图位于面板下层，只从面板镂空处透出。
  */
 function drawFadedActionArt(
   ctx: CanvasRenderingContext2D,
@@ -47,6 +48,7 @@ function drawFadedActionArt(
   assets: ActionAssetStore,
   createCanvas: (w: number, h: number) => any,
   warnings: string[],
+  options: { behindPanel?: boolean } = {},
 ): boolean {
   const art = assets.get(record.art?.assetId ?? '') as { width: number; height: number } | undefined;
   if (!art || !art.width || !art.height) {
@@ -78,6 +80,19 @@ function drawFadedActionArt(
   gradient.addColorStop(1, 'rgba(0,0,0,0)');
   mctx.fillStyle = gradient;
   mctx.fillRect(0, start, ACTION_SIZE.width, end - start);
+
+  // 面板下层：把下半部 UI 面板（含标题牌）不透明的地方从大图里挖掉，
+  // 大图只从面板镂空处透出，不会盖住标题牌/正文。
+  if (options.behindPanel) {
+    const panelMask = assets.get(ACTION_PANEL_MASK) as { width: number; height: number } | undefined;
+    if (panelMask) {
+      mctx.globalCompositeOperation = 'destination-out';
+      mctx.drawImage(panelMask as never, 0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+      mctx.globalCompositeOperation = 'source-over';
+    } else {
+      warnings.push(`缺少 UI 面板遮罩：${ACTION_PANEL_MASK}`);
+    }
+  }
 
   lctx.globalCompositeOperation = 'destination-in';
   lctx.drawImage(mask as never, 0, 0);
@@ -320,11 +335,12 @@ function renderBasicActionCard(
     ctx.fillRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
   }
 
-  // 插画：全卡上半部覆盖，标题文本框顶部开始短距离羽化
+  // 插画：全卡覆盖，以标题牌中心为中线向下羽化，压在「下半部 UI 面板」下层。
   if (record.art?.assetId) {
-    drawFadedActionArt(ctx, record, assets, createCanvas, warnings);
-    // 大图在文字框背后：把下半部 UI 框/文本框重新盖回大图上方。
-    if (frame) {
+    const panelMask = assets.get(ACTION_PANEL_MASK);
+    const artDrawn = drawFadedActionArt(ctx, record, assets, createCanvas, warnings, { behindPanel: true });
+    // 兜底：没有面板遮罩时，退回「下半部牌框整块重新盖回」，保证文字框不被大图盖住。
+    if (artDrawn && !panelMask && frame) {
       ctx.drawImage(
         frame as never,
         0,

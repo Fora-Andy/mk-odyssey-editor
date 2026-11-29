@@ -29,12 +29,22 @@ export const ACTION_TRIM = { x: 36, y: 36, width: 750, height: 1050 };
 /** 安全线（红色虚线） */
 export const ACTION_SAFE = { x: 72, y: 68, width: 680, height: 985 };
 
-/** 大图完全覆盖上半部（含上半部 UI 框，按作者参考卡）；下半部文字框在其上方重新盖回。 */
+/** 大图完整覆盖上半部（含上半部 UI 框，按作者参考卡）；下半部 UI 面板压在它上面。 */
 export const ACTION_ART = { x: 0, y: 0, width: 822, height: 1122, radius: 0 };
-/** 渐隐距离=标题文本框高度（84px）；从“行进”文本框顶边开始，在文本框背后淡出。 */
-export const ACTION_ART_FADE = { start: 546, end: 630 };
-/** 文本框中段起点；下半部 UI 框从这里重新盖到大图上。 */
+/**
+ * 大图渐隐：以标题牌中心为中线（作者红线基准），对称淡出到面板下沿。
+ * 起点 546 = 下半部 UI 面板上沿，中线 604 = 标题牌中心，终点 662 = 对称位。
+ */
+export const ACTION_ART_FADE_CENTER = 604;
+export const ACTION_ART_FADE = { start: 546, end: 662 };
+/** 文本框中段起点；也是渐隐起点，下半部 UI 面板从这里压住大图。 */
 export const ACTION_TEXT_BOX_TOP = 546;
+/**
+ * 下半部 UI 面板的 alpha 遮罩（`scripts/build-action-panel-mask-2026-11-29.ts` 从作者 PSD 导出）。
+ * 渲染时用它把面板不透明的区域从大图里挖掉 —— 等于把大图夹在「牌框底色」和「面板」之间，
+ * 大图只会从面板镂空处（边缘、雕花缝隙）透出来，标题牌/正文永远压在上面。
+ */
+export const ACTION_PANEL_MASK = 'action/panel-mask.png';
 
 /** 标题牌中心 */
 export const ACTION_TITLE = { x: 411, y: 604 };

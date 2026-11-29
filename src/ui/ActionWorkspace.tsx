@@ -6,6 +6,7 @@ import { ACTION_SAMPLES } from '../data/actions';
 import { renderActionCard, renderActionExport } from '../core/action/renderer';
 import { buildActionBatch } from '../core/action/batch';
 import {
+  ACTION_ART_FADE_CENTER,
   ACTION_BADGE_ASSET,
   ACTION_BADGE_KIND_LABEL,
   ACTION_HEROES,
@@ -15,6 +16,7 @@ import {
   ACTION_ICON_ASSETS,
   ACTION_LEVELS,
   ACTION_LEVEL_LABEL,
+  ACTION_PANEL_MASK,
   ACTION_SIZE,
   ACTION_TIER_LABEL,
   ACTION_TRIM,
@@ -120,7 +122,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       ...Object.values(ACTION_BADGE_ASSET.level),
       ...Object.values(TIMING_ASSET),
     ];
-    store.load([...Object.values(ACTION_FRAME_ASSET), ...ACTION_ICON_ASSETS, ...badgeAssets]).then(() => {
+    store.load([...Object.values(ACTION_FRAME_ASSET), ACTION_PANEL_MASK, ...ACTION_ICON_ASSETS, ...badgeAssets]).then(() => {
       if (alive) setReady(true);
     });
     return () => {
@@ -173,6 +175,13 @@ export default function ActionWorkspace({ lang, t }: Props) {
       // 出血外边界
       ctx.strokeStyle = 'rgba(255, 0, 200, 0.8)';
       ctx.strokeRect(1, 1, ACTION_SIZE.width - 2, ACTION_SIZE.height - 2);
+      // 大图渐隐中线（标题牌中心）
+      ctx.setLineDash([4, 8]);
+      ctx.strokeStyle = 'rgba(255, 214, 64, 0.95)';
+      ctx.beginPath();
+      ctx.moveTo(0, ACTION_ART_FADE_CENTER + 0.5);
+      ctx.lineTo(ACTION_SIZE.width, ACTION_ART_FADE_CENTER + 0.5);
+      ctx.stroke();
       ctx.restore();
     }
   }, [draft, ready, showGuides, store]);
@@ -627,8 +636,8 @@ export default function ActionWorkspace({ lang, t }: Props) {
             </div>
             <p className="hint">
               {lang === 'en'
-                ? 'Drag to move; scroll to zoom. The image covers the whole upper half and sits behind the text box; the 84px fade starts exactly at the title-box top (y=546). Guides are preview-only.'
-                : '拖动移动、滚轮缩放；大图完整覆盖上半部并放在文字框背后；84px 渐隐从“行进”文本框顶边 y=546 开始。参考线仅预览显示，不会导出。'}
+                ? 'Drag to move; scroll to zoom. The image covers the whole card and sits under the lower UI panel, so it never covers the text boxes; it fades out symmetrically around the title-bar centre (y=604, the yellow guide). Guides are preview-only.'
+                : '拖动移动、滚轮缩放；大图铺满整卡、放在下半部 UI 面板下层，不会盖住标题牌和正文；渐隐以标题牌中线 y=604（黄线）为基准上下对称淡出。参考线仅预览显示，不会导出。'}
             </p>
             <label className="field">
               <span>{t('form.notes')}</span>
