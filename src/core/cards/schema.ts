@@ -13,6 +13,8 @@ const spellColorSchema = z.enum([
   'blue-green',
 ]);
 
+export const timingIconSchema = z.enum(['action', 'combat', 'influence', 'movement', 'special']);
+
 export function isSpellColorValid(category: SpellCategory, color: SpellColorChoice | undefined): boolean {
   if (category === 'holy') return color == null;
   if (!color) return false;
@@ -25,10 +27,15 @@ export const spellRecordSchema = z
     id: z.string().min(1),
     number: z.string().min(1),
     title: z.string().min(1),
+    powerTitle: z.string().optional(),
     category: z.enum(['night', 'dual', 'holy']),
     color: spellColorSchema.optional(),
-    timing: z.enum(['action', 'combat', 'influence', 'movement', 'special']),
-    bodyText: z.string(),
+    timing: timingIconSchema,
+    powerTiming: timingIconSchema.optional(),
+    basicText: z.string().default(''),
+    powerText: z.string().default(''),
+    /** @deprecated 旧版单段正文；只为兼容旧项目。 */
+    bodyText: z.string().optional(),
     notes: z.string().optional(),
   })
   .superRefine((value, ctx) => {

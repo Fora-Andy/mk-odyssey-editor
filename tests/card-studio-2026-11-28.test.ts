@@ -16,7 +16,9 @@ import {
   CARD_LEVELS,
   LEVEL_BADGE_ASSET,
   PORTRAIT_SIZE,
+  SPELL_BACKGROUND_ASSET,
   SPELL_COLORS,
+  SPELL_LAYOUT,
   SPELL_SIZE,
   spellColorParts,
 } from '../src/core/cards/template';
@@ -52,6 +54,14 @@ async function levelAssets() {
   return { get: (p: string) => map.get(p) };
 }
 
+async function spellAssets() {
+  const map = new Map<string, unknown>();
+  for (const asset of Object.values(SPELL_BACKGROUND_ASSET)) {
+    map.set(asset, await loadImage(path.join('public/assets', asset)));
+  }
+  return { get: (p: string) => map.get(p) };
+}
+
 describe('卡牌工作室：四类卡牌', () => {
   it('法术示例覆盖三类颜色规则', () => {
     expect(SPELL_SAMPLES).toHaveLength(9);
@@ -61,6 +71,8 @@ describe('卡牌工作室：四类卡牌', () => {
     expect(SPELL_SAMPLES.filter((s) => s.category === 'holy').every((s) => s.color == null)).toBe(true);
     for (const sample of SPELL_SAMPLES) {
       expect(validateSpellRecord(sample).ok, `${sample.number} ${sample.title}`).toBe(true);
+      expect(sample.basicText.length).toBeGreaterThan(0);
+      expect(sample.powerText.length).toBeGreaterThan(0);
       for (const part of spellColorParts(sample.color)) expect(['red', 'green', 'blue', 'white']).toContain(part);
     }
   });
@@ -92,13 +104,15 @@ describe('卡牌工作室：四类卡牌', () => {
     expect(validateUnitRecord({ ...UNIT_SAMPLES[0], level: 6 }).ok).toBe(false);
   });
 
-  it('法术渲染 1050×750，神器/部队渲染 822×1122', async () => {
+  it('法术渲染 822×1122（双色/神圣背景板），神器/部队渲染 822×1122', async () => {
     const unitAssets = await levelAssets();
+    const spellBackgrounds = await spellAssets();
     for (const sample of SPELL_SAMPLES) {
-      const result = renderSpellCard(sample, create);
+      const result = renderSpellCard(sample, create, spellBackgrounds);
       expect(result.canvas.width).toBe(SPELL_SIZE.width);
       expect(result.canvas.height).toBe(SPELL_SIZE.height);
       expect(result.warnings).toEqual([]);
+      expect(result.canvas.width).toBe(PORTRAIT_SIZE.width);
       expect(opaquePixels(result.canvas)).toBeGreaterThan(SPELL_SIZE.width * SPELL_SIZE.height * 0.8);
     }
     for (const sample of ARTIFACT_SAMPLES) {
@@ -120,13 +134,34 @@ describe('卡牌工作室：四类卡牌', () => {
     }
   });
 
-  it('成品裁切：法术 978×678，神器/部队 750×1050', async () => {
+  it('双色/神圣背景板齐全，下方效果框比上方小且不超出成品', async () => {
+    expect(Object.keys(SPELL_BACKGROUND_ASSET)).toEqual([
+      'red-white', 'red-green', 'blue-white', 'blue-green', 'holy',
+    ]);
+    for (const asset of Object.values(SPELL_BACKGROUND_ASSET)) {
+      const img = await loadImage(path.join('public/assets', asset));
+      expect(img.width).toBe(822);
+      expect(img.height).toBe(1122);
+    }
+    expect(SPELL_LAYOUT.text2.height).toBeLessThan(SPELL_LAYOUT.text1.height);
+    for (const box of [SPELL_LAYOUT.text1, SPELL_LAYOUT.text2]) {
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(SPELL_SIZE.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(SPELL_SIZE.height);
+    }
+  });
+
+  it('成品裁切：法术/神器/部队均 750×1050、300 DPI', async () => {
     const unitAssets = await levelAssets();
-    const spell = renderCardTrim('spell', SPELL_SAMPLES[0], create);
-    expect(spell.canvas.width).toBe(978);
-    expect(spell.canvas.height).toBe(678);
-    expect(spell.dataUrl.startsWith('data:image/png')).toBe(true);
-    expect(readPngDpiDataUrl(spell.dataUrl)).toBe(300);
+    const spellBackgrounds = await spellAssets();
+    for (const sample of SPELL_SAMPLES) {
+      const spell = renderCardTrim('spell', sample, create, spellBackgrounds);
+      expect(spell.canvas.width).toBe(750);
+      expect(spell.canvas.height).toBe(1050);
+      expect(spell.dataUrl.startsWith('data:image/png')).toBe(true);
+      expect(readPngDpiDataUrl(spell.dataUrl)).toBe(300);
+    }
     const artifact = renderCardTrim('artifact', ARTIFACT_SAMPLES[0], create);
     expect(artifact.canvas.width).toBe(750);
     expect(artifact.canvas.height).toBe(1050);

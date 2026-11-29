@@ -10,6 +10,7 @@ import {
   PORTRAIT_SIZE,
   PORTRAIT_TRIM,
   SPELL_CATEGORY_LABEL,
+  SPELL_BACKGROUND_ASSET,
   SPELL_COLORS,
   SPELL_SIZE,
   SPELL_TRIM,
@@ -61,6 +62,24 @@ function samplesFor(kind: CardKind): AnyCard[] {
 }
 
 function normalizeRecord(kind: CardKind, record: AnyCard): AnyCard {
+  if (kind === 'spell') {
+    const spell = record as SpellRecord & {
+      bodyText?: string;
+      basicText?: string;
+      powerText?: string;
+      powerTitle?: string;
+      powerTiming?: TimingIcon;
+    };
+    if (spell.basicText == null || spell.powerText == null) {
+      const old = spell.bodyText ?? '';
+      const [first, ...rest] = old.split('\n');
+      spell.basicText = spell.basicText ?? first ?? '';
+      spell.powerText = spell.powerText ?? rest.join('\n');
+      delete spell.bodyText;
+    }
+    spell.powerTiming = spell.powerTiming ?? spell.timing;
+    return spell;
+  }
   if (kind !== 'unit') return record;
   const unit = record as UnitRecord & { rank?: string };
   if (unit.level == null) {
@@ -104,7 +123,9 @@ function newRecord(kind: CardKind, index: number, lang: Lang): AnyCard {
       category: 'night',
       color: 'red',
       timing: 'combat',
-      bodyText: '',
+      powerTiming: 'combat',
+      basicText: '',
+      powerText: '',
     };
   }
   if (kind === 'artifact') {
@@ -157,27 +178,32 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const [draft, setDraft] = useState<AnyCard>(() => clone(preferredRecord(records)));
   const [message, setMessage] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
-  const levelStore = useMemo(() => new ImageAssetStore(), []);
-  const [levelReady, setLevelReady] = useState(kind !== 'unit');
+  const assetStore = useMemo(() => new ImageAssetStore(), []);
+  const [assetsReady, setAssetsReady] = useState(kind === 'artifact');
   const previewRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let alive = true;
-    if (kind !== 'unit') {
-      setLevelReady(true);
+    const assets = kind === 'unit'
+      ? Object.values(LEVEL_BADGE_ASSET)
+      : kind === 'spell'
+        ? Object.values(SPELL_BACKGROUND_ASSET)
+        : [];
+    if (!assets.length) {
+      setAssetsReady(true);
       return () => {
         alive = false;
       };
     }
-    setLevelReady(false);
-    void levelStore.load(Object.values(LEVEL_BADGE_ASSET)).then(() => {
-      if (alive) setLevelReady(true);
+    setAssetsReady(false);
+    void assetStore.load(assets).then(() => {
+      if (alive) setAssetsReady(true);
     });
     return () => {
       alive = false;
     };
-  }, [kind, levelStore]);
+  }, [kind, assetStore]);
 
   const config = useMemo(() => {
     if (kind === 'spell') {
@@ -185,7 +211,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
         label: LABEL.spell,
         size: SPELL_SIZE,
         trim: SPELL_TRIM,
-        render: (r: AnyCard, c: (w: number, h: number) => any) => renderSpellCard(r as SpellRecord, c),
+        render: (r: AnyCard, c: (w: number, h: number) => any) => renderSpellCard(r as SpellRecord, c, assetStore),
       };
     }
     if (kind === 'artifact') {
@@ -200,9 +226,9 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       label: LABEL.unit,
       size: PORTRAIT_SIZE,
       trim: PORTRAIT_TRIM,
-      render: (r: AnyCard, c: (w: number, h: number) => any) => renderUnitCard(r as UnitRecord, c, levelStore),
+      render: (r: AnyCard, c: (w: number, h: number) => any) => renderUnitCard(r as UnitRecord, c, assetStore),
     };
-  }, [kind, levelStore]);
+  }, [kind, assetStore]);
 
   useEffect(() => {
     try {
@@ -214,7 +240,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
 
   useEffect(() => {
     if (!previewRef.current) return;
-    if (kind === 'unit' && !levelReady) return;
+    if ((kind === 'unit' || kind === 'spell') && !assetsReady) return;
     const canvas = previewRef.current;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -222,7 +248,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(rendered.canvas, 0, 0);
     setWarnings(rendered.warnings);
-  }, [config, draft, kind, levelReady]);
+  }, [config, draft, kind, assetsReady]);
 
   const update = (mutate: (record: AnyCard) => void) => {
     setDraft((previous) => {
@@ -256,7 +282,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
 
   const exportCard = (mode: 'trim' | 'bleed') => {
     if (mode === 'trim') {
-      const result = renderCardTrim(kind, draft, createCanvas, levelStore);
+      const result = renderCardTrim(kind, draft, createCanvas, assetStore);
       const link = document.createElement('a');
       link.href = result.dataUrl;
       link.download = `${draft.number}_${draft.title}_${mode}_${result.size}.png`;
@@ -297,8 +323,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const hint = (() => {
     if (kind === 'spell') {
       return lang === 'en'
-        ? 'Landscape 1050×750. Left rail = timing + color medallion(s); title; parchment body; number.'
-        : '横版 1050×750。左栏＝时机图标＋颜色徽章；顶部标题牌；羊皮纸正文；右下编号。';
+        ? 'Portrait 822×1122. Dual-color/holy use the author background plates; basic and powerful effects each have a title, timing icon and text box with outer glow. Night uses the programmatic fallback.'
+        : '竖版 822×1122。双色/神圣使用作者背景板；基本效果和强力效果各有一套标题、时机图标和文字框，文字带外发光；黑夜法术暂时使用程序绘制底。';
     }
     if (kind === 'artifact') {
       return lang === 'en'
@@ -346,8 +372,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
         <p className="hint">{hint}</p>
         <p className="hint">
           {lang === 'en'
-            ? 'Prototype: all frames, art windows and medallions are drawn in code. No real assets are loaded.'
-            : '验收原型：牌框、插画窗口、颜色徽章全部由程序绘制，不加载实际素材。'}
+            ? 'Text boxes are clipped to the effect windows; the lower window is shorter because of the fade. Text uses a white outer glow.'
+            : '正文按效果框裁切，下方效果框因渐隐而更矮；文字已加白色外发光。'}
         </p>
         <input
           ref={fileRef}
@@ -366,7 +392,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
         <div className="stage-head">
           <h2>{t('preview.title')}</h2>
           <span className="muted">
-            {config.size.width} × {config.size.height} · {lang === 'en' ? 'trim' : '成品'} {config.trim.width} × {config.trim.height}
+            {config.size.width} × {config.size.height} · {lang === 'en' ? 'trim' : '成品'} {config.trim.width} × {config.trim.height} · 300 DPI
           </span>
         </div>
         <div className="canvas-wrap">
@@ -374,7 +400,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             ref={previewRef}
             width={config.size.width}
             height={config.size.height}
-            className={`preview ${kind === 'spell' ? 'landscape' : ''}`}
+            className="preview"
           />
         </div>
         <div className="stage-controls">
@@ -414,6 +440,19 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                 <input value={draft.title} onChange={(e) => update((r) => (r.title = e.target.value))} />
               </label>
             </div>
+
+            {kind === 'spell' && (
+              <div className="row">
+                <label className="field grow">
+                  <span>{lang === 'en' ? 'Powerful title' : '强力效果标题'}</span>
+                  <input
+                    value={spellDraft.powerTitle ?? ''}
+                    placeholder={spellDraft.title}
+                    onChange={(e) => update((r) => ((r as SpellRecord).powerTitle = e.target.value || undefined))}
+                  />
+                </label>
+              </div>
+            )}
 
             {kind === 'spell' && (
               <>
@@ -459,10 +498,23 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                     </label>
                   )}
                   <label className="field">
-                    <span>{lang === 'en' ? 'Timing' : '时机'}</span>
+                    <span>{lang === 'en' ? 'Basic timing' : '基本时机'}</span>
                     <select
                       value={spellDraft.timing}
                       onChange={(e) => update((r) => ((r as SpellRecord).timing = e.target.value as TimingIcon))}
+                    >
+                      {(Object.keys(TIMING_LABEL) as TimingIcon[]).map((timing) => (
+                        <option key={timing} value={timing}>
+                          {TIMING_LABEL[timing][lang]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="field">
+                    <span>{lang === 'en' ? 'Powerful timing' : '强力时机'}</span>
+                    <select
+                      value={spellDraft.powerTiming ?? spellDraft.timing}
+                      onChange={(e) => update((r) => ((r as SpellRecord).powerTiming = e.target.value as TimingIcon))}
                     >
                       {(Object.keys(TIMING_LABEL) as TimingIcon[]).map((timing) => (
                         <option key={timing} value={timing}>
@@ -478,8 +530,20 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                     : '黑夜法术只允许红/绿/蓝/白；双色法术只允许红白、红绿、蓝白、蓝绿；神圣法术不允许选择颜色。'}
                 </p>
                 <label className="field">
-                  <span>{lang === 'en' ? 'Spell text' : '法术效果'}</span>
-                  <textarea rows={6} value={spellDraft.bodyText} onChange={(e) => update((r) => ((r as SpellRecord).bodyText = e.target.value))} />
+                  <span>{lang === 'en' ? 'Basic effect' : '基本效果'}</span>
+                  <textarea
+                    rows={4}
+                    value={spellDraft.basicText}
+                    onChange={(e) => update((r) => ((r as SpellRecord).basicText = e.target.value))}
+                  />
+                </label>
+                <label className="field">
+                  <span>{lang === 'en' ? 'Powerful effect' : '强力效果'}</span>
+                  <textarea
+                    rows={4}
+                    value={spellDraft.powerText}
+                    onChange={(e) => update((r) => ((r as SpellRecord).powerText = e.target.value))}
+                  />
                 </label>
               </>
             )}
@@ -582,8 +646,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             <p className="hint">
               {kind === 'spell' && (
                 lang === 'en'
-                  ? 'Zones: timing badge (top-left), title plaque, color medallion(s) on the left rail, body parchment, category pill, number.'
-                  : '分区：左上时机徽章、标题牌、左栏颜色徽章（双色两枚/神圣金色）、羊皮纸正文、类别胶囊、右下编号。'
+                  ? 'Zones: two title plaques, two timing badges, two effect windows (lower is shorter because of the fade), number. Dual-color/holy use the author background plates; night uses the code fallback.'
+                  : '分区：上下两个标题牌、两个时机徽章、两个效果框（下方因渐隐更矮）、编号；双色/神圣使用作者背景板，黑夜为程序占位。'
               )}
               {kind === 'artifact' && (
                 lang === 'en'
@@ -598,8 +662,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             </p>
             <p className="hint">
               {lang === 'en'
-                ? 'Current frames are code-drawn placeholders; no external art is loaded so layout can be reviewed before asset production.'
-                : '当前牌框为程序绘制占位；不加载外部素材，便于在素材制作前先确认排版。'}
+                ? 'Spell cards now use the author 822×1122 background plates (dual-color/holy); text is clipped to the effect windows and uses an outer glow. Night spells still use the code-drawn fallback.'
+                : '法术卡已改用作者 822×1122 背景板（双色/神圣）；正文按效果框裁切并带外发光；黑夜法术暂时使用程序绘制底。'}
             </p>
           </fieldset>
 

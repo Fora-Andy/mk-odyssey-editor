@@ -17,10 +17,10 @@ export const PORTRAIT_SIZE = { width: 822, height: 1122 };
 export const PORTRAIT_TRIM = { x: 36, y: 36, width: 750, height: 1050 };
 export const PORTRAIT_SAFE = { x: 72, y: 68, width: 680, height: 985 };
 
-/** 法术卡参考卡为横版；采用 1050×750，成品 978×678。 */
-export const SPELL_SIZE = { width: 1050, height: 750 };
-export const SPELL_TRIM = { x: 36, y: 36, width: 978, height: 678 };
-export const SPELL_SAFE = { x: 72, y: 60, width: 906, height: 630 };
+/** 法术卡现在使用作者额外法术扩模板：竖版 822×1122，成品 750×1050。 */
+export const SPELL_SIZE = { width: 822, height: 1122 };
+export const SPELL_TRIM = { x: 36, y: 36, width: 750, height: 1050 };
+export const SPELL_SAFE = { x: 72, y: 36, width: 678, height: 1050 };
 
 /* ---------- 颜色 ---------- */
 
@@ -54,6 +54,26 @@ export const SPELL_COLORS: Record<SpellCategory, SpellColorChoice[]> = {
   dual: ['red-white', 'red-green', 'blue-white', 'blue-green'],
   holy: [],
 };
+
+/** 作者额外法术扩的背景板（从 PSD 最下方图层导出，822×1122）。 */
+export const SPELL_BACKGROUND_ASSET = {
+  'red-white': 'cards/spells/red-white.png',
+  'red-green': 'cards/spells/red-green.png',
+  'blue-white': 'cards/spells/blue-white.png',
+  'blue-green': 'cards/spells/blue-green.png',
+  holy: 'cards/spells/holy.png',
+} as const;
+
+export function spellBackgroundAsset(
+  category: SpellCategory,
+  color?: SpellColorChoice,
+): string | undefined {
+  if (category === 'holy') return SPELL_BACKGROUND_ASSET.holy;
+  if (category === 'dual' && color && color in SPELL_BACKGROUND_ASSET) {
+    return SPELL_BACKGROUND_ASSET[color as keyof typeof SPELL_BACKGROUND_ASSET];
+  }
+  return undefined;
+}
 
 export const SPELL_CATEGORY_LABEL: Record<SpellCategory, { zh: string; en: string }> = {
   night: { zh: '黑夜法术', en: 'Night Spell' },
@@ -124,15 +144,19 @@ export function spellColorLabel(color: SpellColorChoice | undefined, lang: 'zh' 
 /* ---------- 法术排版 ---------- */
 
 export const SPELL_LAYOUT = {
-  frame: { x: 10, y: 10, width: 1030, height: 730, radius: 26 },
-  rail: { x: 12, y: 12, width: 146, height: 726 },
-  title: { x: 168, y: 34, width: 832, height: 82 },
-  body: { x: 168, y: 132, width: 832, height: 572, radius: 10 },
-  text: { x: 202, y: 176, width: 764, height: 480 },
-  medallion: { x: 85, y: 360, radius: 58 },
-  timing: { x: 46, y: 48, radius: 26 },
-  badge: { x: 188, y: 662 },
-  number: { x: 946, y: 706 },
+  /** 背景板整张 822×1122；竖版。 */
+  frame: { x: 0, y: 0, width: 822, height: 1122, radius: 0 },
+  title1: { x: 180, y: 40, width: 520, height: 58 },
+  text1: { x: 198, y: 160, width: 524, height: 310 },
+  title2: { x: 180, y: 560, width: 520, height: 58 },
+  /** 下方效果有渐隐，实际书写范围比上方小。 */
+  text2: { x: 198, y: 680, width: 524, height: 235 },
+  timing1: { x: 105, y: 104, radius: 27 },
+  timing2: { x: 105, y: 626, radius: 27 },
+  /** 黑夜法术的程序绘制占位徽章；双色/神圣背景已带两枚徽章。 */
+  medallion1: { x: 105, y: 300, radius: 54 },
+  medallion2: { x: 105, y: 820, radius: 54 },
+  number: { x: 790, y: 1090 },
 };
 
 /* ---------- 神器排版（竖版） ---------- */

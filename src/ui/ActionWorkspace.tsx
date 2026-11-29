@@ -368,7 +368,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       <main className="stage">
         <div className="stage-head">
           <h2>{t('preview.title')}</h2>
-          <span className="muted">822 × 1122 · 成品 750 × 1050</span>
+          <span className="muted">822 × 1122 · 成品 750 × 1050 · 300 DPI</span>
         </div>
         <div className="canvas-wrap">
           <canvas

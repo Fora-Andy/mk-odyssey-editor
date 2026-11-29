@@ -4,7 +4,6 @@ import { withPngDpiDataUrl } from '../png-dpi';
 import {
   ARTIFACT_LAYOUT,
   CARD_COLORS,
-  SPELL_CATEGORY_LABEL,
   SPELL_COLORS,
   SPELL_LAYOUT,
   SPELL_SIZE,
@@ -13,6 +12,7 @@ import {
   UNIT_LAYOUT,
   UNIT_TIER_FRAME,
   levelBadgeAsset,
+  spellBackgroundAsset,
 } from './template';
 import {
   drawCenteredText,
@@ -24,7 +24,6 @@ import {
   drawMedallion,
   drawParchment,
   drawPlaceholderArt,
-  fillRoundRect,
   shieldPath,
   shade,
   readableOn,
@@ -107,19 +106,22 @@ function drawFrame(
   drawCornerFlourish(ctx, width - 28, height - 28, corner, accent, true, true);
 }
 
-function drawTiming(ctx: CanvasRenderingContext2D, record: SpellRecord): void {
-  const label = TIMING_LABEL[record.timing].zh.slice(0, 1);
-  drawIconBadge(
-    ctx,
-    SPELL_LAYOUT.timing.x + SPELL_LAYOUT.timing.radius,
-    SPELL_LAYOUT.timing.y + SPELL_LAYOUT.timing.radius,
-    SPELL_LAYOUT.timing.radius,
-    label,
-  );
+function drawTiming(
+  ctx: CanvasRenderingContext2D,
+  timing: SpellRecord['timing'],
+  center: { x: number; y: number; radius: number },
+): void {
+  const label = TIMING_LABEL[timing].zh.slice(0, 1);
+  drawIconBadge(ctx, center.x, center.y, center.radius, label);
 }
 
-function drawSpellMedallions(ctx: CanvasRenderingContext2D, record: SpellRecord): void {
-  const { x, y, radius } = SPELL_LAYOUT.medallion;
+function drawSpellMedallion(
+  ctx: CanvasRenderingContext2D,
+  record: SpellRecord,
+  x: number,
+  y: number,
+  radius: number,
+): void {
   if (record.category === 'holy') {
     drawHolyMedallion(ctx, x, y, radius);
     return;
@@ -130,98 +132,157 @@ function drawSpellMedallions(ctx: CanvasRenderingContext2D, record: SpellRecord)
     drawMedallion(ctx, x, y, radius, spec.hex, spec.zh);
     return;
   }
-  const gap = 48;
+  // 双色/神圣的背景板已经烘焙了两枚徽章；这里只给黑夜程序底用，双色兜底时上下分开。
+  const gap = 42;
   parts.forEach((part, index) => {
     const spec = CARD_COLORS[part];
-    drawMedallion(ctx, x, y - gap + index * gap * 2, radius - 10, spec.hex, spec.zh);
+    drawMedallion(ctx, x, y - gap + index * gap * 2, radius - 12, spec.hex, spec.zh);
   });
-  ctx.save();
-  ctx.strokeStyle = 'rgba(230, 210, 154, 0.55)';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([5, 5]);
-  ctx.beginPath();
-  ctx.moveTo(x, y - gap + radius - 10);
-  ctx.lineTo(x, y + gap - radius + 10);
-  ctx.stroke();
-  ctx.restore();
 }
 
-/** 法术卡：横版 1050×750。 */
-export function renderSpellCard(record: SpellRecord, createCanvas: CanvasFactory): CardRenderResult {
+/** 黑夜法术的程序绘制底；双色/神圣使用作者背景板。 */
+function drawNightSpellBackground(ctx: CanvasRenderingContext2D, record: SpellRecord): void {
+  const style = frameStyleForSpell(record);
+  drawFrame(ctx, SPELL_SIZE.width, SPELL_SIZE.height, style.base, style.edge, style.accent);
+  drawParchment(ctx, 150, 110, 630, 390, 12, ['#f6ead0', '#ddc9a6'], style.edge);
+  drawParchment(ctx, 150, 630, 630, 435, 12, ['#f6ead0', '#ddc9a6'], style.edge);
+  drawParchment(
+    ctx,
+    SPELL_LAYOUT.title1.x,
+    SPELL_LAYOUT.title1.y,
+    SPELL_LAYOUT.title1.width,
+    SPELL_LAYOUT.title1.height,
+    8,
+  );
+  drawParchment(
+    ctx,
+    SPELL_LAYOUT.title2.x,
+    SPELL_LAYOUT.title2.y,
+    SPELL_LAYOUT.title2.width,
+    SPELL_LAYOUT.title2.height,
+    8,
+  );
+  drawSpellMedallion(
+    ctx,
+    record,
+    SPELL_LAYOUT.medallion1.x,
+    SPELL_LAYOUT.medallion1.y,
+    SPELL_LAYOUT.medallion1.radius,
+  );
+  drawSpellMedallion(
+    ctx,
+    record,
+    SPELL_LAYOUT.medallion2.x,
+    SPELL_LAYOUT.medallion2.y,
+    SPELL_LAYOUT.medallion2.radius,
+  );
+}
+
+/** 法术卡：作者竖版 822×1122 模板；双色/神圣有背景板，黑夜为程序底。 */
+export function renderSpellCard(
+  record: SpellRecord,
+  createCanvas: CanvasFactory,
+  assets?: CardAssetStore,
+): CardRenderResult {
   const warnings: string[] = [];
   const canvas = createCanvas(SPELL_SIZE.width, SPELL_SIZE.height);
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
   ctx.clearRect(0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
-  const style = frameStyleForSpell(record);
-  drawFrame(ctx, SPELL_SIZE.width, SPELL_SIZE.height, style.base, style.edge, style.accent);
 
-  // 左侧装饰栏
-  fillRoundRect(ctx, SPELL_LAYOUT.rail.x, SPELL_LAYOUT.rail.y, SPELL_LAYOUT.rail.width, SPELL_LAYOUT.rail.height, 18, style.inner);
-  strokeRoundRect(ctx, SPELL_LAYOUT.rail.x, SPELL_LAYOUT.rail.y, SPELL_LAYOUT.rail.width, SPELL_LAYOUT.rail.height, 18, style.edge, 2);
-  ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 3; i += 1) {
-    ctx.beginPath();
-    ctx.arc(SPELL_LAYOUT.rail.x + SPELL_LAYOUT.rail.width / 2, 160 + i * 220, 34 + i * 6, 0, Math.PI * 1.3);
-    ctx.stroke();
+  const backgroundAsset = spellBackgroundAsset(record.category, record.color);
+  const background = backgroundAsset ? assets?.get(backgroundAsset) : undefined;
+  if (background) {
+    ctx.drawImage(background as never, 0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
+  } else {
+    if (backgroundAsset) warnings.push(`法术背景板未加载：${backgroundAsset}`);
+    drawNightSpellBackground(ctx, record);
   }
-  ctx.restore();
 
-  drawTiming(ctx, record);
+  drawTiming(ctx, record.timing, SPELL_LAYOUT.timing1);
+  drawTiming(ctx, record.powerTiming ?? record.timing, SPELL_LAYOUT.timing2);
 
-  // 标题
-  drawParchment(ctx, SPELL_LAYOUT.title.x, SPELL_LAYOUT.title.y, SPELL_LAYOUT.title.width, SPELL_LAYOUT.title.height, 8);
+  const glow = { color: 'rgba(255, 250, 235, 0.92)', blur: 4 };
+  const titleFont = "'STSong', 'SimSun', serif";
+  const bodyFont = "'STSong', 'SimSun', serif";
+  const basicText = record.basicText ?? record.bodyText ?? '';
+  const powerText = record.powerText ?? '';
+  const basicTitle = record.title.trim() || '法术';
+  const powerTitle = (record.powerTitle ?? '').trim() || basicTitle;
+
+  const isHoly = record.category === 'holy';
+  const lightText = '#f1e8d4';
+  const darkGlow = { color: 'rgba(22, 18, 14, 0.88)', blur: 5 };
+  const basicTitleColor = '#211910';
+  const powerTitleColor = isHoly ? lightText : '#211910';
+  const powerTitleGlow = isHoly ? darkGlow : glow;
+  const basicTextColor = basicText.trim() ? '#1f1710' : 'rgba(57, 43, 27, 0.5)';
+  const powerTextColor = isHoly
+    ? (powerText.trim() ? lightText : 'rgba(235, 225, 205, 0.45)')
+    : (powerText.trim() ? '#1f1710' : 'rgba(57, 43, 27, 0.5)');
+
   drawCenteredText(
     ctx,
-    record.title,
-    SPELL_LAYOUT.title.x + SPELL_LAYOUT.title.width / 2,
-    SPELL_LAYOUT.title.y + 8,
-    SPELL_LAYOUT.title.width - 60,
-    SPELL_LAYOUT.title.height - 12,
-    "'STSong', 'SimSun', serif",
-    '#2b2118',
-    46,
-    26,
+    basicTitle,
+    SPELL_LAYOUT.title1.x + SPELL_LAYOUT.title1.width / 2,
+    SPELL_LAYOUT.title1.y,
+    SPELL_LAYOUT.title1.width - 18,
+    SPELL_LAYOUT.title1.height,
+    titleFont,
+    basicTitleColor,
+    40,
+    22,
     '700',
+    { glow, clip: true },
   );
-
-  // 正文
-  drawParchment(ctx, SPELL_LAYOUT.body.x, SPELL_LAYOUT.body.y, SPELL_LAYOUT.body.width, SPELL_LAYOUT.body.height, 10);
-  const body = record.bodyText.trim() || '法术效果文字（占位）';
   drawCenteredText(
     ctx,
-    body,
-    SPELL_LAYOUT.text.x + SPELL_LAYOUT.text.width / 2,
-    SPELL_LAYOUT.text.y,
-    SPELL_LAYOUT.text.width,
-    SPELL_LAYOUT.text.height,
-    "'Microsoft YaHei', 'SimHei', sans-serif",
-    record.bodyText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
-    32,
-    20,
+    basicText.trim() || '基本效果（占位）',
+    SPELL_LAYOUT.text1.x + SPELL_LAYOUT.text1.width / 2,
+    SPELL_LAYOUT.text1.y,
+    SPELL_LAYOUT.text1.width,
+    SPELL_LAYOUT.text1.height,
+    bodyFont,
+    basicTextColor,
+    28,
+    16,
+    '600',
+    { glow, clip: true },
+  );
+  drawCenteredText(
+    ctx,
+    powerTitle,
+    SPELL_LAYOUT.title2.x + SPELL_LAYOUT.title2.width / 2,
+    SPELL_LAYOUT.title2.y,
+    SPELL_LAYOUT.title2.width - 18,
+    SPELL_LAYOUT.title2.height,
+    titleFont,
+    powerTitleColor,
+    40,
+    22,
+    '700',
+    { glow: powerTitleGlow, clip: true },
+  );
+  drawCenteredText(
+    ctx,
+    powerText.trim() || '强力效果（占位）',
+    SPELL_LAYOUT.text2.x + SPELL_LAYOUT.text2.width / 2,
+    SPELL_LAYOUT.text2.y,
+    SPELL_LAYOUT.text2.width,
+    SPELL_LAYOUT.text2.height,
+    bodyFont,
+    powerTextColor,
+    28,
+    16,
+    '600',
+    { glow: isHoly ? darkGlow : glow, clip: true },
   );
 
-  // 颜色徽章（黑夜 1 枚 / 双色 2 枚 / 神圣金色）
-  drawSpellMedallions(ctx, record);
-
-  // 类别标签
-  const label = SPELL_CATEGORY_LABEL[record.category].zh;
-  const labelWidth = ctx.measureText(label).width + 30;
-  fillRoundRect(ctx, SPELL_LAYOUT.badge.x, SPELL_LAYOUT.badge.y, Math.max(112, labelWidth), 30, 15, 'rgba(26,19,35,0.72)');
-  strokeRoundRect(ctx, SPELL_LAYOUT.badge.x, SPELL_LAYOUT.badge.y, Math.max(112, labelWidth), 30, 15, style.accent, 1);
+  // 右下编号
   ctx.save();
-  ctx.fillStyle = style.accent;
-  ctx.font = '600 15px "Microsoft YaHei", "SimHei", sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(label, SPELL_LAYOUT.badge.x + 14, SPELL_LAYOUT.badge.y + 16);
-  ctx.restore();
-
-  // 编号
-  ctx.save();
-  ctx.fillStyle = 'rgba(240, 226, 190, 0.75)';
-  ctx.font = '600 16px "Segoe UI", "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = 'rgba(248, 238, 212, 0.78)';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  ctx.shadowBlur = 3;
+  ctx.font = '600 15px "Segoe UI", "Microsoft YaHei", sans-serif';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.fillText(record.number, SPELL_LAYOUT.number.x, SPELL_LAYOUT.number.y);
@@ -547,7 +608,7 @@ export function renderCardTrim(
   let rendered: CardRenderResult;
   let trim: { x: number; y: number; width: number; height: number };
   if (kind === 'spell') {
-    rendered = renderSpellCard(record as SpellRecord, createCanvas);
+    rendered = renderSpellCard(record as SpellRecord, createCanvas, assets);
     trim = SPELL_TRIM;
   } else if (kind === 'artifact') {
     rendered = renderArtifactCard(record as ArtifactRecord, createCanvas);

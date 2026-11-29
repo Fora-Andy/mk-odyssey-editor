@@ -164,6 +164,13 @@ export function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth:
 }
 
 /** 居中多行文本；返回使用的字号。 */
+export interface CenteredTextOptions {
+  /** 白色外发光：先画一层浅色发光，再压深色字。 */
+  glow?: { color: string; blur: number };
+  /** 限制在文字框内，避免溢出。 */
+  clip?: boolean;
+}
+
 export function drawCenteredText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -176,6 +183,7 @@ export function drawCenteredText(
   startSize = 32,
   minSize = 20,
   weight = '400',
+  options: CenteredTextOptions = {},
 ): number {
   let size = startSize;
   let lines: string[] = [];
@@ -187,12 +195,31 @@ export function drawCenteredText(
     if (lines.length * lineHeight <= maxHeight) break;
   }
   ctx.save();
+  if (options.clip) {
+    ctx.beginPath();
+    ctx.rect(cx - maxWidth / 2, top, maxWidth, maxHeight);
+    ctx.clip();
+  }
   ctx.font = `${weight} ${size}px ${fontFamily}`;
-  ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const total = lines.length * lineHeight;
   let y = top + Math.max(0, (maxHeight - total) / 2) + lineHeight / 2;
+
+  if (options.glow) {
+    ctx.save();
+    ctx.fillStyle = options.glow.color;
+    ctx.shadowColor = options.glow.color;
+    ctx.shadowBlur = options.glow.blur;
+    for (const line of lines) {
+      ctx.fillText(line, cx, y);
+      y += lineHeight;
+    }
+    ctx.restore();
+    y = top + Math.max(0, (maxHeight - total) / 2) + lineHeight / 2;
+  }
+
+  ctx.fillStyle = color;
   for (const line of lines) {
     ctx.fillText(line, cx, y);
     y += lineHeight;

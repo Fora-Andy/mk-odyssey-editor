@@ -10,7 +10,8 @@ export const SPELL_SAMPLES: SpellRecord[] = [
     category: 'night',
     color: 'red',
     timing: 'combat',
-    bodyText: '火焰箭攻击4。\n若目标部队有护甲，改为攻击6。',
+    basicText: '火焰箭攻击4。',
+    powerText: '若目标部队有护甲，改为攻击6。',
     notes: '黑夜·红 示例（文字为占位）',
   },
   {
@@ -21,7 +22,8 @@ export const SPELL_SAMPLES: SpellRecord[] = [
     category: 'night',
     color: 'green',
     timing: 'action',
-    bodyText: '治疗4。如果你处于森林中，改为治疗6。\n本回合你可以治疗你弃牌堆中的创伤卡牌。',
+    basicText: '治疗4。如果你处于森林中，改为治疗6。',
+    powerText: '本回合你可以治疗你弃牌堆中的创伤卡牌。',
     notes: '黑夜·绿 示例（文字为占位）',
   },
   {
@@ -32,7 +34,8 @@ export const SPELL_SAMPLES: SpellRecord[] = [
     category: 'night',
     color: 'blue',
     timing: 'special',
-    bodyText: '获得两个任意基础颜色的魔力标记。\n回合结束之前，你打出的每张非攻击卡牌获得+1补偿。',
+    basicText: '获得两个任意基础颜色的魔力标记。',
+    powerText: '回合结束之前，你打出的每张非攻击卡牌获得+1补偿。',
     notes: '黑夜·蓝 示例（文字为占位）',
   },
   {
@@ -43,7 +46,8 @@ export const SPELL_SAMPLES: SpellRecord[] = [
     category: 'night',
     color: 'white',
     timing: 'combat',
-    bodyText: '使一个敌人的所有攻击降低4。\n对另一个敌人刺杀攻击4。',
+    basicText: '使一个敌人的所有攻击降低4。',
+    powerText: '对另一个敌人刺杀攻击4。',
     notes: '黑夜·白 示例（文字为占位）',
   },
   {
@@ -54,7 +58,8 @@ export const SPELL_SAMPLES: SpellRecord[] = [
     category: 'dual',
     color: 'red-white',
     timing: 'combat',
-    bodyText: '寒冰刺杀攻击7。\n若你控制至少一个白色魔力标记，改为攻击9。',
+    basicText: '寒冰刺杀攻击7。',
+    powerText: '若你控制至少一个白色魔力标记，改为攻击9。',
     notes: '双色·红白 示例（文字为占位）',
   },
   {
@@ -65,7 +70,8 @@ export const SPELL_SAMPLES: SpellRecord[] = [
     category: 'dual',
     color: 'red-green',
     timing: 'action',
-    bodyText: '治疗一支部队的所有创伤。\n如果一支部队在你上个回合开始之后被消灭，你可以将其召回至原本所在的部队区域。',
+    basicText: '治疗一支部队的所有创伤。',
+    powerText: '如果一支部队在你上个回合开始之后被消灭，你可以将其召回至原本所在的部队区域。',
     notes: '双色·红绿 示例（文字为占位）',
   },
   {
@@ -76,7 +82,8 @@ export const SPELL_SAMPLES: SpellRecord[] = [
     category: 'dual',
     color: 'blue-white',
     timing: 'movement',
-    bodyText: '你只能在移动阶段打出本卡牌。\n本回合交锋时，无视声誉奖励或惩罚。',
+    basicText: '你只能在移动阶段打出本卡牌。',
+    powerText: '本回合交锋时，无视声誉奖励或惩罚。',
     notes: '双色·蓝白 示例（文字为占位）',
   },
   {
@@ -87,7 +94,8 @@ export const SPELL_SAMPLES: SpellRecord[] = [
     category: 'dual',
     color: 'blue-green',
     timing: 'special',
-    bodyText: '选择绿色或白色，随后选择红色或蓝色。\n你物品栏中每一对（所选颜色各一）获得攻城攻击4或远程攻击6。',
+    basicText: '选择绿色或白色，随后选择红色或蓝色。',
+    powerText: '你物品栏中每一对（所选颜色各一）获得攻城攻击4或远程攻击6。',
     notes: '双色·蓝绿 示例（文字为占位）',
   },
   {
@@ -97,7 +105,8 @@ export const SPELL_SAMPLES: SpellRecord[] = [
     title: '神圣审判',
     category: 'holy',
     timing: 'special',
-    bodyText: '对所有敌人造成2点神圣伤害。\n若你本回合没有打出其他卡牌，改为4点。',
+    basicText: '对所有敌人造成2点神圣伤害。',
+    powerText: '若你本回合没有打出其他卡牌，改为4点。',
     notes: '神圣·无色 示例（文字为占位）',
   },
 ];

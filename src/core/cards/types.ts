@@ -18,12 +18,22 @@ export interface SpellRecord {
   schemaVersion: 1;
   id: string;
   number: string;
+  /** 基本效果标题。 */
   title: string;
+  /** 强力效果标题；空则沿用基本标题。 */
+  powerTitle?: string;
   category: SpellCategory;
   /** 黑夜=单色；双色=两色组合；神圣=无。 */
   color?: SpellColorChoice;
   timing: TimingIcon;
-  bodyText: string;
+  /** 强力效果时机；空则沿用基本时机。 */
+  powerTiming?: TimingIcon;
+  /** 基本效果文字。 */
+  basicText: string;
+  /** 强力效果文字。 */
+  powerText: string;
+  /** @deprecated 旧版单段正文；载入时拆分为 basicText/powerText。 */
+  bodyText?: string;
   notes?: string;
 }
 
