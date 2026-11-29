@@ -55,7 +55,7 @@ describe('行动卡大图羽化', () => {
     expect(difference(pixel(withArt, 200, 800), pixel(noArt, 200, 800))).toBeLessThan(8);
     // 羽化结束点之后应回到牌框/成品
     expect(difference(pixel(withArt, 200, ACTION_ART_FADE.end + 20), pixel(noArt, 200, ACTION_ART_FADE.end + 20))).toBeLessThan(8);
-    expect(ACTION_ART_FADE.start).toBe(462);
+    expect(ACTION_ART_FADE.start).toBe(546);
     expect(ACTION_ART_FADE.end - ACTION_ART_FADE.start).toBe(84);
   });
 });

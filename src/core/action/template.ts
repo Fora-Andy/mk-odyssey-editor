@@ -31,8 +31,8 @@ export const ACTION_SAFE = { x: 72, y: 68, width: 680, height: 985 };
 
 /** 大图完全覆盖上半部（含上半部 UI 框，按作者参考卡）；下半部文字框在其上方重新盖回。 */
 export const ACTION_ART = { x: 0, y: 0, width: 822, height: 1122, radius: 0 };
-/** 渐隐距离 = 标题文本框高度（84px）；渐变要在文本框上沿外露出，不能藏到文本框背后。 */
-export const ACTION_ART_FADE = { start: 462, end: 546 };
+/** 渐隐距离=标题文本框高度（84px）；从“行进”文本框顶边开始，在文本框背后淡出。 */
+export const ACTION_ART_FADE = { start: 546, end: 630 };
 /** 文本框中段起点；下半部 UI 框从这里重新盖到大图上。 */
 export const ACTION_TEXT_BOX_TOP = 546;
 
