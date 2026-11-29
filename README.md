@@ -6,6 +6,8 @@
 
 仓库：<https://gitee.com/fora/mk-odyssey-editor>
 
+📖 **[奥德赛规则书 1.1](public/docs/odyssey-rulebook-1.1.pdf)**（仓库内 PDF；编辑器主页也可直接打开） · [raw PDF](https://gitee.com/fora/mk-odyssey-editor/raw/main/public/docs/odyssey-rulebook-1.1.pdf)
+
 按《施工单_卡牌图片生成工具_第一阶段_2026-11-25.md》实现，**当前只做敌人**，行动卡延后。
 
 ## 当前基线（2026-11-28 二期）

@@ -20,7 +20,11 @@ import { buildEnemyViewModel } from './types/enemy/adapter';
 import EnemyForm from './ui/EnemyForm';
 import ActionWorkspace from './ui/ActionWorkspace';
 import CardWorkspace from './ui/CardWorkspace';
+import HomePage from './ui/HomePage';
 import { makeT, COLOR_LABEL as COLOR_LABEL_I18N, type Lang } from './ui/i18n';
+
+type Tab = 'home' | 'enemy' | 'action' | 'spell' | 'artifact' | 'unit' | 'settings';
+const TABS: Tab[] = ['home', 'enemy', 'action', 'spell', 'artifact', 'unit', 'settings'];
 
 const ALL_ASSETS = [
   ...Object.values(ICONS).map((icon) => icon.asset),
@@ -78,17 +82,16 @@ export default function App() {
     return saved === 'en' ? 'en' : 'zh';
   });
   const t = useMemo(() => makeT(lang), [lang]);
-  const [tab, setTab] = useState<'enemy' | 'action' | 'spell' | 'artifact' | 'unit' | 'settings'>(() => {
-    const tabs = ['enemy', 'action', 'spell', 'artifact', 'unit', 'settings'] as const;
+  const [tab, setTab] = useState<Tab>(() => {
     if (typeof window !== 'undefined') {
       const fromQuery = new URLSearchParams(window.location.search).get('tab');
-      if (fromQuery && (tabs as readonly string[]).includes(fromQuery)) {
-        return fromQuery as (typeof tabs)[number];
+      if (fromQuery && (TABS as readonly string[]).includes(fromQuery)) {
+        return fromQuery as Tab;
       }
       const fromHash = window.location.hash.replace('#', '');
-      if ((tabs as readonly string[]).includes(fromHash)) return fromHash as (typeof tabs)[number];
+      if ((TABS as readonly string[]).includes(fromHash)) return fromHash as Tab;
     }
-    return 'enemy';
+    return 'home';
   });
   const [records, setRecords] = useState<EnemyRecord[]>(loadInitialRecords);
   const [selectedId, setSelectedId] = useState(() => records[0]?.id ?? '');
@@ -454,6 +457,9 @@ export default function App() {
           <span className="muted">{t('app.subtitle')}</span>
         </div>
         <nav className="tabs">
+          <button className={tab === 'home' ? 'on' : ''} onClick={() => setTab('home')}>
+            {t('tab.home')}
+          </button>
           <button className={tab === 'enemy' ? 'on' : ''} onClick={() => setTab('enemy')}>
             {t('tab.enemy')}
           </button>
@@ -483,6 +489,8 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {tab === 'home' && <HomePage lang={lang} onStart={() => setTab('enemy')} />}
 
       {tab === 'enemy' && (
         <div className="workspace">
