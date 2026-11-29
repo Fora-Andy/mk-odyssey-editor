@@ -169,6 +169,8 @@ export interface CenteredTextOptions {
   glow?: { color: string; blur: number };
   /** 限制在文字框内，避免溢出。 */
   clip?: boolean;
+  /** 行高倍数；默认 1.38。法术正文作者模板为 41.67/29.17≈1.43。 */
+  lineHeight?: number;
 }
 
 export function drawCenteredText(
@@ -191,7 +193,7 @@ export function drawCenteredText(
   for (; size >= minSize; size -= 1) {
     ctx.font = `${weight} ${size}px ${fontFamily}`;
     lines = wrapLines(ctx, text, maxWidth);
-    lineHeight = Math.round(size * 1.38);
+    lineHeight = Math.round(size * (options.lineHeight ?? 1.38));
     if (lines.length * lineHeight <= maxHeight) break;
   }
   ctx.save();

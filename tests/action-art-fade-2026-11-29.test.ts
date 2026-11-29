@@ -42,13 +42,15 @@ function difference(a: [number, number, number, number], b: [number, number, num
 }
 
 describe('行动卡大图羽化', () => {
-  it('覆盖全卡上半部，标题顶部开始羽化，成品底部完全透明', async () => {
+  it('大图只覆盖 UI 边框内部，标题顶部开始羽化，成品底部完全透明', async () => {
     const base = { ...ACTION_SAMPLES[0], art: { assetId: 'test-art', scale: 1 } };
     const withArt = renderActionCard(base, await assets(true), create).canvas;
     const noArt = renderActionCard({ ...base, art: undefined }, await assets(false), create).canvas;
 
-    // 旧插画窗口从 x=30 开始；x=10 仍应有大图，证明不再裁在旧窗口/出血内。
-    expect(difference(pixel(withArt, 10, 120), pixel(noArt, 10, 120))).toBeGreaterThan(20);
+    // UI 边框必须保留：x=10 不再被大图覆盖。
+    expect(difference(pixel(withArt, 10, 120), pixel(noArt, 10, 120))).toBeLessThan(8);
+    // 边框内部 x=50 仍应有大图。
+    expect(difference(pixel(withArt, 50, 120), pixel(noArt, 50, 120))).toBeGreaterThan(20);
     // 标题牌顶部之前保持强覆盖
     expect(difference(pixel(withArt, 200, 200), pixel(noArt, 200, 200))).toBeGreaterThan(20);
     // 羽化结束点之后应回到牌框/成品，不再有大图

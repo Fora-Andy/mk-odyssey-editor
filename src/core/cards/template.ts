@@ -157,11 +157,11 @@ export function spellColorLabel(color: SpellColorChoice | undefined, lang: 'zh' 
 export const SPELL_LAYOUT = {
   /** 背景板整张 822×1122；竖版。 */
   frame: { x: 0, y: 0, width: 822, height: 1122, radius: 0 },
-  title1: { x: 180, y: 40, width: 520, height: 58 },
-  text1: { x: 198, y: 160, width: 524, height: 310 },
-  title2: { x: 180, y: 560, width: 520, height: 58 },
-  /** 下方效果有渐隐，实际书写范围比上方小。 */
-  text2: { x: 198, y: 680, width: 524, height: 235 },
+  title1: { x: 186, y: 62, width: 520, height: 58 },
+  text1: { x: 180, y: 164, width: 540, height: 310 },
+  title2: { x: 186, y: 586, width: 520, height: 58 },
+  /** 作者卡牌下段文字可写到约 y=1006；不能再用之前过短的框。 */
+  text2: { x: 180, y: 680, width: 540, height: 326 },
   timing1: { x: 105, y: 104, radius: 27 },
   timing2: { x: 105, y: 626, radius: 27 },
   /** 黑夜法术的程序绘制占位徽章；双色/神圣背景已带两枚徽章。 */

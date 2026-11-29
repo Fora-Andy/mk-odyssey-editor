@@ -627,8 +627,8 @@ export default function ActionWorkspace({ lang, t }: Props) {
             </div>
             <p className="hint">
               {lang === 'en'
-                ? 'Drag the preview to move the art; scroll to zoom. The image covers the upper half of the card and feathers from the title down; guides are preview-only.'
-                : '在预览上拖动可移动插画，滚轮缩放；大图覆盖整张卡上半部，从标题牌顶部开始向下羽化；参考线仅在预览中出现，不会导出。'}
+                ? 'Drag to move; scroll to zoom. The image only covers the inside of the fixed UI frame (the frame and its bleed stay untouched) and feathers from the title down. Guides are preview-only.'
+                : '拖动移动、滚轮缩放；大图只覆盖固定 UI 边框的内部（卡框和出血位置保持原样，不被盖住），从标题牌顶部开始向下羽化；参考线仅预览显示，不会导出。'}
             </p>
             <label className="field">
               <span>{t('form.notes')}</span>

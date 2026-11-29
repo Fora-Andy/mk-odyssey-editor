@@ -148,7 +148,7 @@ describe('卡牌工作室：四类卡牌', () => {
     }
   });
 
-  it('双色/神圣背景板齐全，下方效果框比上方小且不超出成品', async () => {
+  it('双色/神圣背景板齐全，作者模板文字框不超出成品', async () => {
     expect(Object.keys(SPELL_BACKGROUND_ASSET)).toEqual([
       'red-white', 'red-green', 'blue-white', 'blue-green', 'holy',
     ]);
@@ -157,7 +157,9 @@ describe('卡牌工作室：四类卡牌', () => {
       expect(img.width).toBe(822);
       expect(img.height).toBe(1122);
     }
-    expect(SPELL_LAYOUT.text2.height).toBeLessThan(SPELL_LAYOUT.text1.height);
+    expect(SPELL_LAYOUT.title1.y).toBe(62);
+    expect(SPELL_LAYOUT.title2.y).toBe(586);
+    expect(SPELL_LAYOUT.text2.y + SPELL_LAYOUT.text2.height).toBeLessThanOrEqual(1010);
     for (const box of [SPELL_LAYOUT.text1, SPELL_LAYOUT.text2]) {
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.y).toBeGreaterThanOrEqual(0);

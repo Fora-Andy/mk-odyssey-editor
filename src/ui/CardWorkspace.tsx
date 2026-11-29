@@ -393,8 +393,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
         <p className="hint">{hint}</p>
         <p className="hint">
           {lang === 'en'
-            ? 'Text boxes are clipped to the effect windows; the lower window is shorter because of the fade. Text uses a white outer glow.'
-            : '正文按效果框裁切，下方效果框因渐隐而更矮；文字已加白色外发光。'}
+            ? 'Text boxes follow the author card: title at y=62 / y=586; body at y=164 / y=680; body uses SimHei 29 with 41.67 leading (1.43).'
+            : '正文按作者卡牌排版：标题中心 y≈91 / 615，正文中心 y≈319 / 843；正文使用 SimHei 29、行高 41.67（1.43）。'}
         </p>
         <input
           ref={fileRef}
@@ -651,8 +651,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             <p className="hint">
               {kind === 'spell' && (
                 lang === 'en'
-                  ? 'Zones: two title plaques, up to 2 timing icons (left slots), two effect windows (lower is shorter because of the fade), number. Dual-color/holy use the author background plates; night uses the code fallback.'
-                  : '分区：上下两个标题牌、最多 2 个时机图标（左侧时机位）、两个效果框（下方因渐隐更矮）、编号；双色/神圣使用作者背景板，黑夜为程序占位。'
+                  ? 'Zones: two title plaques, up to 2 timing icons (left slots), two effect windows following the author text layers, number. Dual-color/holy use the author background plates; night uses the code fallback.'
+                  : '分区：上下两个标题牌、最多 2 个时机图标（左侧时机位）、按作者文字层摆放的两个效果框、编号；双色/神圣使用作者背景板，黑夜为程序占位。'
               )}
               {kind === 'artifact' && (
                 lang === 'en'

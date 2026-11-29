@@ -3,6 +3,7 @@
 import { withPngDpiDataUrl } from '../png-dpi';
 import type { ActionRecord } from './types';
 import {
+  ACTION_ART,
   ACTION_ART_FADE,
   ACTION_BADGE_BOX,
   ACTION_BASIC,
@@ -81,7 +82,14 @@ function drawFadedActionArt(
   lctx.globalCompositeOperation = 'destination-in';
   lctx.drawImage(mask as never, 0, 0);
   lctx.globalCompositeOperation = 'source-over';
+
+  // 只覆盖 UI 边框内部；外圈牌框/UI 边框（包括出血线外的部分）保持原样。
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ACTION_ART.x, ACTION_ART.y, ACTION_ART.width, ACTION_ART.height);
+  ctx.clip();
   ctx.drawImage(layer, 0, 0);
+  ctx.restore();
   return true;
 }
 

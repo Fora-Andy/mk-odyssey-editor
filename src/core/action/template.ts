@@ -29,8 +29,8 @@ export const ACTION_TRIM = { x: 36, y: 36, width: 750, height: 1050 };
 /** 安全线（红色虚线） */
 export const ACTION_SAFE = { x: 72, y: 68, width: 680, height: 985 };
 
-/** 插画现在覆盖整张卡上半部，不再被限制在出血内；下半部按羽化遮罩渐隐。 */
-export const ACTION_ART = { x: 0, y: 0, width: 822, height: 1122, radius: 0 };
+/** 插画覆盖牌框内部上半部；外圈 UI 边框（含出血外的部分）必须保留，不能被大图盖掉。 */
+export const ACTION_ART = { x: 42, y: 42, width: 738, height: 1000, radius: 0 };
 /** 从标题牌顶部开始羽化，到成品底边附近完全透明。 */
 export const ACTION_ART_FADE = { start: 546, end: 1042 };
 

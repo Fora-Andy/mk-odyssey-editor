@@ -216,7 +216,9 @@ export function renderSpellCard(
 
   const glow = { color: 'rgba(255, 250, 235, 0.92)', blur: 4 };
   const titleFont = "'STSong', 'SimSun', serif";
-  const bodyFont = "'STSong', 'SimSun', serif";
+  // 作者卡牌正文是 SimHei faux bold 29.17，行高 41.67；不是宋体。
+  const bodyFont = "'SimHei', 'Microsoft YaHei', sans-serif";
+  const bodyTextOptions = { glow, clip: true, lineHeight: 1.43 };
   const basicText = record.basicText ?? record.bodyText ?? '';
   const powerText = record.powerText ?? '';
   const basicTitle = record.title.trim() || '法术';
@@ -242,7 +244,7 @@ export function renderSpellCard(
     SPELL_LAYOUT.title1.height,
     titleFont,
     basicTitleColor,
-    40,
+    42,
     22,
     '700',
     { glow, clip: true },
@@ -256,10 +258,10 @@ export function renderSpellCard(
     SPELL_LAYOUT.text1.height,
     bodyFont,
     basicTextColor,
-    28,
+    29,
     16,
-    '600',
-    { glow, clip: true },
+    '700',
+    bodyTextOptions,
   );
   drawCenteredText(
     ctx,
@@ -270,7 +272,7 @@ export function renderSpellCard(
     SPELL_LAYOUT.title2.height,
     titleFont,
     powerTitleColor,
-    40,
+    42,
     22,
     '700',
     { glow: powerTitleGlow, clip: true },
@@ -284,10 +286,10 @@ export function renderSpellCard(
     SPELL_LAYOUT.text2.height,
     bodyFont,
     powerTextColor,
-    28,
+    29,
     16,
-    '600',
-    { glow: isHoly ? darkGlow : glow, clip: true },
+    '700',
+    { ...bodyTextOptions, glow: isHoly ? darkGlow : glow },
   );
 
   // 右下编号
