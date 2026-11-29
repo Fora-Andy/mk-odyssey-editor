@@ -1,10 +1,12 @@
 /**
- * 基础行动右上角标（2026-11-28）。
+ * 基础行动右上角标（2026-11-28；2026-11-29 增加英雄盾徽与“无”）。
  *
- * 角标分两大类、互斥：
+ * 角标分四类、互斥：
+ *   - 无：默认，不绘制；
+ *   - 英雄：官方 8 个英雄盾徽；
  *   - 角色：AAA / BBB / CCC / DDD（角色卡默认 1 级）；
  *   - 等级：2 / 3 / 4 / 5（2 级起共用卡）。
- * 两类都使用 PNG 素材，渲染器不画字符；官方 PNG 到位后按同名替换。
+ * 所有角标都使用 PNG 素材，渲染器不画字符。
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -18,6 +20,8 @@ import {
   ACTION_BADGE_KIND_LABEL,
   ACTION_CHARACTERS,
   ACTION_CHARACTER_LABEL,
+  ACTION_HEROES,
+  ACTION_HERO_LABEL,
   ACTION_LEVELS,
   ACTION_LEVEL_LABEL,
   DEFAULT_ACTION_BADGE,
@@ -38,7 +42,11 @@ const base = ACTION_SAMPLES[0];
 
 async function store() {
   const map = new Map<string, unknown>();
-  for (const asset of [...Object.values(ACTION_BADGE_ASSET.character), ...Object.values(ACTION_BADGE_ASSET.level)]) {
+  for (const asset of [
+    ...Object.values(ACTION_BADGE_ASSET.hero),
+    ...Object.values(ACTION_BADGE_ASSET.character),
+    ...Object.values(ACTION_BADGE_ASSET.level),
+  ]) {
     map.set(asset, await loadImage(path.join(root, asset)));
   }
   for (const asset of [
@@ -81,8 +89,15 @@ function hashAll(canvas: ReturnType<typeof createCanvas>): string {
   return (hash >>> 0).toString(16);
 }
 
-describe('基础行动右上角标：角色 / 等级', () => {
-  it('角色 96×96；官方等级 I–V 为 93 高、宽 48–124', async () => {
+describe('基础行动右上角标：无 / 英雄 / 角色 / 等级', () => {
+  it('英雄盾徽 512×512；角色 96×96；官方等级 I–V 为 93 高、宽 48–124', async () => {
+    for (const hero of ACTION_HEROES) {
+      const file = path.join(root, ACTION_BADGE_ASSET.hero[hero]);
+      expect(fs.existsSync(file), file).toBe(true);
+      const image = await loadImage(file);
+      expect(image.width, hero).toBe(512);
+      expect(image.height, hero).toBe(512);
+    }
     for (const key of ACTION_CHARACTERS) {
       const file = path.join(root, ACTION_BADGE_ASSET.character[key]);
       expect(fs.existsSync(file), file).toBe(true);
@@ -98,39 +113,57 @@ describe('基础行动右上角标：角色 / 等级', () => {
       expect(image.width, String(level)).toBe(expectedWidths[level]);
       expect(image.height, String(level)).toBe(93);
     }
+    expect(ACTION_BADGE_KIND_LABEL.none.zh).toBe('无');
+    expect(ACTION_BADGE_KIND_LABEL.hero.zh).toBe('英雄');
     expect(ACTION_BADGE_KIND_LABEL.character.zh).toBe('角色');
     expect(ACTION_BADGE_KIND_LABEL.level.zh).toBe('等级');
     for (const key of ACTION_CHARACTERS) expect(ACTION_CHARACTER_LABEL[key].hint.length).toBeGreaterThan(0);
+    for (const hero of ACTION_HEROES) expect(ACTION_HERO_LABEL[hero].zh.length).toBeGreaterThan(0);
     for (const level of ACTION_LEVELS) expect(ACTION_LEVEL_LABEL[level].zh).toContain(String(level));
   });
 
   it('角标资源路径和默认值映射正确', () => {
+    expect(actionBadgeAsset({ kind: 'none' })).toBeUndefined();
+    expect(actionBadgeAsset({ kind: 'hero', hero: 'arythea' })).toBe('action/badges/hero/arythea.png');
     expect(actionBadgeAsset({ kind: 'character', character: 'AAA' })).toBe('action/badges/character/AAA.png');
     expect(actionBadgeAsset({ kind: 'level', level: 5 })).toBe('action/badges/level/5.png');
     expect(actionBadgeAsset({ kind: 'level', level: 1 as never })).toBe('action/badges/level/1.png');
-    expect(actionBadgeAsset()).toBe('action/badges/character/AAA.png');
+    expect(actionBadgeAsset()).toBeUndefined();
+    expect(actionBadgeLabel({ kind: 'none' }, 'zh')).toBe('无');
+    expect(actionBadgeLabel({ kind: 'hero', hero: 'coral' }, 'zh')).toContain('珊瑚');
     expect(actionBadgeLabel({ kind: 'character', character: 'BBB' }, 'zh')).toContain('1 级');
     expect(actionBadgeLabel({ kind: 'level', level: 3 }, 'zh')).toBe('3 级');
-    expect(DEFAULT_ACTION_BADGE).toEqual({ kind: 'character', character: 'AAA' });
+    expect(DEFAULT_ACTION_BADGE).toEqual({ kind: 'none' });
   });
 
-  it('schema 只接受角色 AAA–DDD 与等级 2–5', () => {
+  it('schema 接受无/英雄/角色/等级，并拒绝越界', () => {
     const record = (badge: ActionBadge): ActionRecord => ({ ...base, badge });
+    expect(validateActionRecord(record({ kind: 'none' })).ok).toBe(true);
+    for (const hero of ACTION_HEROES) {
+      expect(validateActionRecord(record({ kind: 'hero', hero })).ok, hero).toBe(true);
+    }
     for (const character of ACTION_CHARACTERS) {
       expect(validateActionRecord(record({ kind: 'character', character })).ok, character).toBe(true);
     }
     for (const level of ACTION_LEVELS) {
       expect(validateActionRecord(record({ kind: 'level', level })).ok, String(level)).toBe(true);
     }
+    expect(validateActionRecord(record({ kind: 'hero', hero: 'bad' as never })).ok).toBe(false);
     expect(validateActionRecord(record({ kind: 'level', level: 1 as never })).ok).toBe(false);
     expect(validateActionRecord(record({ kind: 'level', level: 6 as never })).ok).toBe(false);
     expect(validateActionRecord(record({ kind: 'character', character: 'EEE' as never })).ok).toBe(false);
     expect(validateActionRecord(record({ kind: 'other' } as never)).ok).toBe(false);
   });
 
-  it('渲染器对每个角标都加载 PNG，且 8 个角标像素不同', async () => {
+  it('渲染器对每个角标都加载 PNG，且 16 个角标像素不同', async () => {
     const assets = await store();
     const hashes = new Map<string, string>();
+    for (const hero of ACTION_HEROES) {
+      const record: ActionRecord = { ...base, badge: { kind: 'hero', hero } };
+      const result = renderActionCard(record, assets, create);
+      expect(result.warnings, hero).toEqual([]);
+      hashes.set(`hero-${hero}`, hashBadge(result.canvas));
+    }
     for (const character of ACTION_CHARACTERS) {
       const record: ActionRecord = { ...base, badge: { kind: 'character', character } };
       const result = renderActionCard(record, assets, create);
@@ -143,13 +176,13 @@ describe('基础行动右上角标：角色 / 等级', () => {
       expect(result.warnings, String(level)).toEqual([]);
       hashes.set(`level-${level}`, hashBadge(result.canvas));
     }
-    expect(new Set(hashes.values()).size).toBe(8);
+    expect(new Set(hashes.values()).size).toBe(16);
   });
 
-  it('基础行动不再绘制旧 rank 字符；默认角标为 AAA', async () => {
+  it('基础行动不再绘制旧 rank 字符；默认角标为无', async () => {
     const assets = await store();
-    const rankI = renderActionCard({ ...base, rank: 'I', badge: { kind: 'character', character: 'AAA' } }, assets, create);
-    const rankII = renderActionCard({ ...base, rank: 'II', badge: { kind: 'character', character: 'AAA' } }, assets, create);
+    const rankI = renderActionCard({ ...base, rank: 'I', badge: { kind: 'none' } }, assets, create);
+    const rankII = renderActionCard({ ...base, rank: 'II', badge: { kind: 'none' } }, assets, create);
     expect(hashAll(rankI.canvas)).toBe(hashAll(rankII.canvas));
 
     const withoutBadge = renderActionCard({ ...base, badge: undefined }, assets, create);

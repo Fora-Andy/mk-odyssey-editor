@@ -9,7 +9,7 @@ export const ACTION_SAMPLES: ActionRecord[] = [
     colorSet: 'green',
     rank: 'I',
     tier: 'basic',
-    badge: { kind: 'character', character: 'AAA' },
+    badge: { kind: 'none' },
     basicText: '移动力2',
     powerText: '移动力4',
     notes: '示例：绿 I 行进',

@@ -14,16 +14,38 @@ export type ActionColorSet =
 
 export type ActionRank = 'I' | 'II';
 
-/** 基础行动右上角角标：角色（默认 1 级）或等级（2–5 级共用卡），二者互斥。 */
+/** 基础行动右上角角标：无 / 角色（1级） / 等级（2–5级共用卡） / 英雄盾徽，四者互斥。 */
 export type ActionCharacter = 'AAA' | 'BBB' | 'CCC' | 'DDD';
 export type ActionLevel = 2 | 3 | 4 | 5;
+export type ActionHero =
+  | 'arythea'
+  | 'goldyx'
+  | 'norowas'
+  | 'tovak'
+  | 'wolfhawk'
+  | 'krang'
+  | 'braevalar'
+  | 'coral';
 export type ActionBadge =
+  | { kind: 'none' }
+  | { kind: 'hero'; hero: ActionHero }
   | { kind: 'character'; character: ActionCharacter }
   | { kind: 'level'; level: ActionLevel };
 
 export const ACTION_CHARACTERS: ActionCharacter[] = ['AAA', 'BBB', 'CCC', 'DDD'];
 export const ACTION_LEVELS: ActionLevel[] = [2, 3, 4, 5];
-export const DEFAULT_ACTION_BADGE: ActionBadge = { kind: 'character', character: 'AAA' };
+export const ACTION_HEROES: ActionHero[] = [
+  'arythea',
+  'goldyx',
+  'norowas',
+  'tovak',
+  'wolfhawk',
+  'krang',
+  'braevalar',
+  'coral',
+];
+/** 无角标是默认项，放在第一位。 */
+export const DEFAULT_ACTION_BADGE: ActionBadge = { kind: 'none' };
 
 export interface ActionArt {
   assetId: string;

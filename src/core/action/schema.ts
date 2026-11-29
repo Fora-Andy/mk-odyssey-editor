@@ -21,6 +21,13 @@ const artSchema = z.object({
 
 const badgeSchema = z.discriminatedUnion('kind', [
   z.object({
+    kind: z.literal('none'),
+  }),
+  z.object({
+    kind: z.literal('hero'),
+    hero: z.enum(['arythea', 'goldyx', 'norowas', 'tovak', 'wolfhawk', 'krang', 'braevalar', 'coral']),
+  }),
+  z.object({
     kind: z.literal('character'),
     character: z.enum(['AAA', 'BBB', 'CCC', 'DDD']),
   }),

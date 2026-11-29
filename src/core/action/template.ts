@@ -1,7 +1,7 @@
 /** 基础行动卡模板：几何按 `白I.psd` 的 Layer 1 实测。 */
 
-import type { ActionBadge, ActionCharacter, ActionColorSet, ActionLevel } from './types';
-import { ACTION_CHARACTERS, ACTION_LEVELS, DEFAULT_ACTION_BADGE } from './types';
+import type { ActionBadge, ActionCharacter, ActionColorSet, ActionHero, ActionLevel } from './types';
+import { ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE } from './types';
 import { CARD_COLORS, LEVEL_BADGE_ASSET } from '../cards/template';
 
 export const ACTION_TIER_LABEL = {
@@ -51,7 +51,17 @@ export const ACTION_RANK = {
 /** 白I.psd 中 4 个纹章层的设计坐标。 */
 export const ACTION_BADGE_BOX = { x: 674, y: 58, width: 96, height: 96 };
 
-export const ACTION_BADGE_ASSET: Record<'character' | 'level', Record<string, string>> = {
+export const ACTION_BADGE_ASSET: Record<'hero' | 'character' | 'level', Record<string, string>> = {
+  hero: {
+    arythea: 'action/badges/hero/arythea.png',
+    goldyx: 'action/badges/hero/goldyx.png',
+    norowas: 'action/badges/hero/norowas.png',
+    tovak: 'action/badges/hero/tovak.png',
+    wolfhawk: 'action/badges/hero/wolfhawk.png',
+    krang: 'action/badges/hero/krang.png',
+    braevalar: 'action/badges/hero/braevalar.png',
+    coral: 'action/badges/hero/coral.png',
+  },
   character: {
     AAA: 'action/badges/character/AAA.png',
     BBB: 'action/badges/character/BBB.png',
@@ -62,9 +72,22 @@ export const ACTION_BADGE_ASSET: Record<'character' | 'level', Record<string, st
 };
 
 export const ACTION_BADGE_KIND_LABEL = {
+  none: { zh: '无', en: 'None' },
+  hero: { zh: '英雄', en: 'Hero' },
   character: { zh: '角色', en: 'Character' },
   level: { zh: '等级', en: 'Level' },
 } as const;
+
+export const ACTION_HERO_LABEL: Record<ActionHero, { zh: string; en: string }> = {
+  arythea: { zh: '爱莉希雅', en: 'Arythea' },
+  goldyx: { zh: '歌迪克斯', en: 'Goldyx' },
+  norowas: { zh: '诺罗瓦斯', en: 'Norowas' },
+  tovak: { zh: '托维克', en: 'Tovak' },
+  wolfhawk: { zh: '狼鹰', en: 'Wolfhawk' },
+  krang: { zh: '朗格', en: 'Krang' },
+  braevalar: { zh: '布雷维勒', en: 'Braevalar' },
+  coral: { zh: '珊瑚', en: 'Coral' },
+};
 
 export const ACTION_CHARACTER_LABEL: Record<ActionCharacter, { zh: string; en: string; hint: string }> = {
   AAA: { zh: 'AAA', en: 'AAA', hint: '红／巨斧' },
@@ -80,19 +103,25 @@ export const ACTION_LEVEL_LABEL: Record<ActionLevel, { zh: string; en: string }>
   5: { zh: '5 级', en: 'Level 5' },
 };
 
-export function actionBadgeAsset(badge: ActionBadge = DEFAULT_ACTION_BADGE): string {
+export function actionBadgeAsset(badge: ActionBadge = DEFAULT_ACTION_BADGE): string | undefined {
+  if (badge.kind === 'none') return undefined;
+  if (badge.kind === 'hero') return ACTION_BADGE_ASSET.hero[badge.hero];
   return badge.kind === 'character'
     ? ACTION_BADGE_ASSET.character[badge.character]
     : ACTION_BADGE_ASSET.level[badge.level];
 }
 
 export function actionBadgeLabel(badge: ActionBadge = DEFAULT_ACTION_BADGE, lang: 'zh' | 'en' = 'zh'): string {
+  if (badge.kind === 'none') return ACTION_BADGE_KIND_LABEL.none[lang];
+  if (badge.kind === 'hero') {
+    return `${ACTION_BADGE_KIND_LABEL.hero[lang]} · ${ACTION_HERO_LABEL[badge.hero][lang]}`;
+  }
   return badge.kind === 'character'
     ? `${lang === 'en' ? 'Lv.1' : '1 级'} · ${ACTION_CHARACTER_LABEL[badge.character][lang]}`
     : ACTION_LEVEL_LABEL[badge.level][lang];
 }
 
-export { ACTION_CHARACTERS, ACTION_LEVELS, DEFAULT_ACTION_BADGE };
+export { ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE };
 
 export const ACTION_TEXT = {
   title: { size: 42, family: "'STSong', 'SimSun', serif", color: '#241a10' },

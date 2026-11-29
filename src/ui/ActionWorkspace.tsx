@@ -12,6 +12,8 @@ import {
   ACTION_CHARACTER_LABEL,
   ACTION_COLOR_LABEL,
   ACTION_FRAME_ASSET,
+  ACTION_HEROES,
+  ACTION_HERO_LABEL,
   ACTION_ICON_ASSETS,
   ACTION_LEVELS,
   ACTION_LEVEL_LABEL,
@@ -20,7 +22,7 @@ import {
   DEFAULT_ACTION_BADGE,
   actionBadgeLabel,
 } from '../core/action/template';
-import type { ActionColorSet, ActionRecord } from '../core/action/types';
+import type { ActionBadge, ActionColorSet, ActionRecord } from '../core/action/types';
 import { downloadBlob, downloadText } from '../core/batch';
 import type { Lang } from './i18n';
 
@@ -54,11 +56,18 @@ function preferredRecord(records: ActionRecord[]): ActionRecord {
   return records[0];
 }
 
-/** 验收深链：?badge=level-3 或 ?badge=AAA；只影响初始草稿。 */
+/** 验收深链：?badge=none / hero-arythea / level-3 / AAA；只影响初始草稿。 */
 function badgeFromQuery(): ActionRecord['badge'] | undefined {
   if (typeof window === 'undefined') return undefined;
   const raw = new URLSearchParams(window.location.search).get('badge');
   if (!raw) return undefined;
+  if (raw === 'none') return { kind: 'none' };
+  if (raw.startsWith('hero-')) {
+    const hero = raw.slice('hero-'.length);
+    if ((ACTION_HEROES as readonly string[]).includes(hero)) {
+      return { kind: 'hero', hero: hero as (typeof ACTION_HEROES)[number] };
+    }
+  }
   if (raw === 'AAA' || raw === 'BBB' || raw === 'CCC' || raw === 'DDD') {
     return { kind: 'character', character: raw };
   }
@@ -96,6 +105,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
   useEffect(() => {
     let alive = true;
     const badgeAssets = [
+      ...Object.values(ACTION_BADGE_ASSET.hero),
       ...Object.values(ACTION_BADGE_ASSET.character),
       ...Object.values(ACTION_BADGE_ASSET.level),
     ];
@@ -174,7 +184,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       colorSet: 'green',
       rank: 'I',
       tier: 'basic',
-      badge: { kind: 'character', character: 'AAA' },
+      badge: { kind: 'none' },
       basicText: '',
       powerText: '',
     };
@@ -464,25 +474,54 @@ export default function ActionWorkspace({ lang, t }: Props) {
                   <span>{lang === 'en' ? 'Major class' : '大类'}</span>
                   <select
                     value={badge.kind}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const kind = e.target.value as ActionBadge['kind'];
                       update((r) => {
-                        r.badge = e.target.value === 'character'
-                          ? { kind: 'character', character: 'AAA' }
-                          : { kind: 'level', level: 2 };
-                      })
-                    }
+                        r.badge = kind === 'none'
+                          ? { kind: 'none' }
+                          : kind === 'hero'
+                            ? { kind: 'hero', hero: 'arythea' }
+                            : kind === 'character'
+                              ? { kind: 'character', character: 'AAA' }
+                              : { kind: 'level', level: 2 };
+                      });
+                    }}
                   >
+                    <option value="none">{ACTION_BADGE_KIND_LABEL.none[lang]}</option>
                     <option value="character">{ACTION_BADGE_KIND_LABEL.character[lang]}</option>
                     <option value="level">{ACTION_BADGE_KIND_LABEL.level[lang]}</option>
+                    <option value="hero">{ACTION_BADGE_KIND_LABEL.hero[lang]}</option>
                   </select>
                 </label>
                 <span className="hint" style={{ alignSelf: 'center' }}>
                   {lang === 'en'
-                    ? 'Character = level 1; Level = shared card, 2–5.'
-                    : '角色＝1级；等级＝2–5级共用卡。'}
+                    ? 'None = no badge; Character = level 1; Level = shared 2–5; Hero = official shield.'
+                    : '无＝不显示角标；角色＝1级；等级＝2–5级共用卡；英雄＝官方盾徽。'}
                 </span>
               </div>
-              {badge.kind === 'character' ? (
+              {badge.kind === 'none' && (
+                <p className="hint">
+                  {lang === 'en'
+                    ? 'No badge will be drawn in the top-right corner.'
+                    : '右上角不绘制任何角标。'}
+                </p>
+              )}
+              {badge.kind === 'hero' && (
+                <div className="badge-choices hero-badge-choices">
+                  {ACTION_HEROES.map((hero) => (
+                    <button
+                      type="button"
+                      key={hero}
+                      className={`badge-choice ${badge.hero === hero ? 'on' : ''}`}
+                      onClick={() => update((r) => { r.badge = { kind: 'hero', hero }; })}
+                    >
+                      <img src={assetUrl(ACTION_BADGE_ASSET.hero[hero])} alt={ACTION_HERO_LABEL[hero][lang]} />
+                      <span>{ACTION_HERO_LABEL[hero][lang]}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {badge.kind === 'character' && (
                 <div className="badge-choices">
                   {ACTION_CHARACTERS.map((character) => (
                     <button
@@ -497,7 +536,8 @@ export default function ActionWorkspace({ lang, t }: Props) {
                     </button>
                   ))}
                 </div>
-              ) : (
+              )}
+              {badge.kind === 'level' && (
                 <div className="badge-choices">
                   {ACTION_LEVELS.map((level) => (
                     <button
@@ -514,8 +554,8 @@ export default function ActionWorkspace({ lang, t }: Props) {
               )}
               <p className="hint">
                 {lang === 'en'
-                  ? 'Character cards are level 1; from level 2 the cards are shared. Character and level are mutually exclusive; the badge is a PNG asset, not drawn text.'
-                  : '角色卡默认 1 级；从 2 级开始为共用卡。角色与等级互斥；角标使用 PNG 素材，不在渲染器里画字符。'}
+                  ? 'None, hero, character and level are mutually exclusive; badges are PNG assets, not drawn text.'
+                  : '无、英雄、角色、等级四者互斥；角标使用 PNG 素材，不在渲染器里画字符。'}
               </p>
             </fieldset>
           )}

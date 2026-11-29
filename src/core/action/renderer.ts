@@ -321,35 +321,38 @@ function renderBasicActionCard(
     }
   }
 
-  // 右上角标：角色（1 级）或等级（2–5 级），使用 PNG 资产而不是文字。
+  // 右上角标：无 / 英雄 / 角色 / 等级；只有角色/英雄/等级才绘制 PNG。
   const badge = record.badge ?? DEFAULT_ACTION_BADGE;
-  const badgeAsset = actionBadgeAsset(badge);
-  const badgeImage = assets.get(badgeAsset);
-  if (badgeImage) {
-    if (badge.kind === 'character') {
-      ctx.drawImage(
-        badgeImage as never,
-        ACTION_BADGE_BOX.x,
-        ACTION_BADGE_BOX.y,
-        ACTION_BADGE_BOX.width,
-        ACTION_BADGE_BOX.height,
-      );
-    } else {
-      // 官方等级图标是 I–V 宽高不一的罗马数字，按原生比例绘制，不能拉成 96×96。
-      const image = badgeImage as { width: number; height: number };
-      const height = Math.min(ACTION_BADGE_BOX.height, image.height);
-      const scale = height / image.height;
-      const width = image.width * scale;
-      ctx.drawImage(
-        badgeImage as never,
-        ACTION_BADGE_BOX.x + (ACTION_BADGE_BOX.width - width) / 2,
-        ACTION_BADGE_BOX.y + (ACTION_BADGE_BOX.height - height) / 2,
-        width,
-        height,
-      );
+  if (badge.kind !== 'none') {
+    const badgeAsset = actionBadgeAsset(badge);
+    const badgeImage = badgeAsset ? assets.get(badgeAsset) : undefined;
+    if (badgeImage) {
+      if (badge.kind === 'character' || badge.kind === 'hero') {
+        // 角色徽章与英雄盾徽都是正方形；英雄盾徽源 512，统一落到 96×96 槽位。
+        ctx.drawImage(
+          badgeImage as never,
+          ACTION_BADGE_BOX.x,
+          ACTION_BADGE_BOX.y,
+          ACTION_BADGE_BOX.width,
+          ACTION_BADGE_BOX.height,
+        );
+      } else {
+        // 官方等级图标是 I–V 宽高不一的罗马数字，按原生比例绘制，不能拉成 96×96。
+        const image = badgeImage as { width: number; height: number };
+        const height = Math.min(ACTION_BADGE_BOX.height, image.height);
+        const scale = height / image.height;
+        const width = image.width * scale;
+        ctx.drawImage(
+          badgeImage as never,
+          ACTION_BADGE_BOX.x + (ACTION_BADGE_BOX.width - width) / 2,
+          ACTION_BADGE_BOX.y + (ACTION_BADGE_BOX.height - height) / 2,
+          width,
+          height,
+        );
+      }
+    } else if (badgeAsset) {
+      warnings.push(`缺少行动角标：${badgeAsset}`);
     }
-  } else {
-    warnings.push(`缺少行动角标：${badgeAsset}`);
   }
 
   // 标题
