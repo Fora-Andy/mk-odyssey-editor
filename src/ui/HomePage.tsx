@@ -11,12 +11,23 @@ export default function HomePage({ lang, onStart }: { lang: Lang; onStart: () =>
         <div className="home-kicker">
           {zh ? 'MK · ODYSSEY · FAN TOOLKIT' : 'MK · ODYSSEY · FAN TOOLKIT'}
         </div>
-        <h2>{zh ? '把《奥德赛》的卡牌，做成你想要的版本。' : 'Make the Odyssey cards your own.'}</h2>
+        <h2>{zh ? '自己做《魔法骑士》的敌人与卡牌' : 'Make your own Mage Knight enemies and cards'}</h2>
         <p className="home-lead">
-          {zh
-            ? '这是一个本地运行的奥德赛同人卡牌编辑器：为敌人 token 排版，也能制作行动、法术、神器与部队卡。所有渲染都在浏览器里完成，适合个人同人制作与学习。'
-            : 'A local-first Odyssey fan card editor. Lay out enemy tokens, and build action, spell, artifact and unit cards. Everything renders in your browser — made for personal fan projects and learning.'}
+          {zh ? (
+            <>
+              这是一个基于《魔法骑士》个人DIY扩展“奥德赛”的编辑器，允许你自己制作敌人token与卡牌，同理兼容原版游戏的制作。导出规范基于某宝“正印坊”的模板，你可以自己设计、导出并在该店制作实体版本token。
+              <br />
+              记得分享你的设计~
+            </>
+          ) : (
+            <>
+              An editor for “Odyssey,” a personal DIY expansion for Mage Knight. Create your own enemy tokens and cards — the same workflow also works for the original game. Export specs follow the template from the Taobao print shop “Zhengyinfang,” so you can design, export, and order physical tokens there.
+              <br />
+              Share your designs!
+            </>
+          )}
         </p>
+        <p className="home-qq">{zh ? 'QQ群：727107682' : 'QQ group: 727107682'}</p>
         <div className="home-actions">
           <button type="button" className="home-primary" onClick={onStart}>
             {zh ? '进入编辑器' : 'Open editor'}

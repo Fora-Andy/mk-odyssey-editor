@@ -5,7 +5,7 @@ export type Lang = 'zh' | 'en';
 type Dict = Record<string, string>;
 
 const ZH: Dict = {
-  'app.title': '奥德赛卡牌生成器',
+  'app.title': '《魔法骑士》生成器',
   'app.subtitle': '敌人 · 行动 · 法术 · 神器 · 部队',
   'tab.home': '主页',
   'tab.enemy': '敌人',
@@ -116,7 +116,7 @@ const ZH: Dict = {
 };
 
 const EN: Dict = {
-  'app.title': 'Odyssey Card Generator',
+  'app.title': 'Mage Knight Generator',
   'app.subtitle': 'Enemies · Actions · Spells · Artifacts · Units',
   'tab.home': 'Home',
   'tab.enemy': 'Enemies',
