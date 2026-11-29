@@ -29,10 +29,12 @@ export const ACTION_TRIM = { x: 36, y: 36, width: 750, height: 1050 };
 /** 安全线（红色虚线） */
 export const ACTION_SAFE = { x: 72, y: 68, width: 680, height: 985 };
 
-/** 插画覆盖牌框内部上半部；外圈 UI 边框（含出血外的部分）必须保留，不能被大图盖掉。 */
-export const ACTION_ART = { x: 42, y: 42, width: 738, height: 1000, radius: 0 };
-/** 从标题牌顶部开始羽化，到成品底边附近完全透明。 */
-export const ACTION_ART_FADE = { start: 546, end: 1042 };
+/** 大图完全覆盖上半部（含上半部 UI 框，按作者参考卡）；下半部文字框在其上方重新盖回。 */
+export const ACTION_ART = { x: 0, y: 0, width: 822, height: 1122, radius: 0 };
+/** 渐隐距离 = 标题文本框高度（84px）；从文本框顶部到文本框底部，在文本框背后淡出。 */
+export const ACTION_ART_FADE = { start: 546, end: 630 };
+/** 文本框中段起点；下半部 UI 框从这里重新盖到大图上。 */
+export const ACTION_TEXT_BOX_TOP = 546;
 
 /** 标题牌中心 */
 export const ACTION_TITLE = { x: 411, y: 604 };

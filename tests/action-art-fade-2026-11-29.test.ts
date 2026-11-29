@@ -42,19 +42,20 @@ function difference(a: [number, number, number, number], b: [number, number, num
 }
 
 describe('行动卡大图羽化', () => {
-  it('大图只覆盖 UI 边框内部，标题顶部开始羽化，成品底部完全透明', async () => {
+  it('大图完整覆盖上半部、位于文字框背后，渐隐仅文本框高度', async () => {
     const base = { ...ACTION_SAMPLES[0], art: { assetId: 'test-art', scale: 1 } };
     const withArt = renderActionCard(base, await assets(true), create).canvas;
     const noArt = renderActionCard({ ...base, art: undefined }, await assets(false), create).canvas;
 
-    // UI 边框必须保留：x=10 不再被大图覆盖。
-    expect(difference(pixel(withArt, 10, 120), pixel(noArt, 10, 120))).toBeLessThan(8);
-    // 边框内部 x=50 仍应有大图。
-    expect(difference(pixel(withArt, 50, 120), pixel(noArt, 50, 120))).toBeGreaterThan(20);
-    // 标题牌顶部之前保持强覆盖
+    // 上半部整张覆盖：x=10 也应有大图。
+    expect(difference(pixel(withArt, 10, 120), pixel(noArt, 10, 120))).toBeGreaterThan(20);
+    // 标题文本框顶部之前保持强覆盖
     expect(difference(pixel(withArt, 200, 200), pixel(noArt, 200, 200))).toBeGreaterThan(20);
-    // 羽化结束点之后应回到牌框/成品，不再有大图
+    // 图片在文本框背后：文本框内部不再显示大图。
+    expect(difference(pixel(withArt, 200, 800), pixel(noArt, 200, 800))).toBeLessThan(8);
+    // 羽化结束点之后应回到牌框/成品
     expect(difference(pixel(withArt, 200, ACTION_ART_FADE.end + 20), pixel(noArt, 200, ACTION_ART_FADE.end + 20))).toBeLessThan(8);
     expect(ACTION_ART_FADE.start).toBe(546);
+    expect(ACTION_ART_FADE.end - ACTION_ART_FADE.start).toBe(84);
   });
 });

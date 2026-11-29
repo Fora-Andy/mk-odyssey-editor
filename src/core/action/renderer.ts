@@ -3,7 +3,6 @@
 import { withPngDpiDataUrl } from '../png-dpi';
 import type { ActionRecord } from './types';
 import {
-  ACTION_ART,
   ACTION_ART_FADE,
   ACTION_BADGE_BOX,
   ACTION_BASIC,
@@ -13,6 +12,7 @@ import {
   ACTION_SAFE,
   ACTION_SIZE,
   ACTION_TEXT,
+  ACTION_TEXT_BOX_TOP,
   ACTION_TIMING,
   ACTION_TITLE,
   DEFAULT_ACTION_BADGE,
@@ -82,14 +82,7 @@ function drawFadedActionArt(
   lctx.globalCompositeOperation = 'destination-in';
   lctx.drawImage(mask as never, 0, 0);
   lctx.globalCompositeOperation = 'source-over';
-
-  // 只覆盖 UI 边框内部；外圈牌框/UI 边框（包括出血线外的部分）保持原样。
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(ACTION_ART.x, ACTION_ART.y, ACTION_ART.width, ACTION_ART.height);
-  ctx.clip();
   ctx.drawImage(layer, 0, 0);
-  ctx.restore();
   return true;
 }
 
@@ -327,9 +320,23 @@ function renderBasicActionCard(
     ctx.fillRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
   }
 
-  // 插画：全卡上半部覆盖，标题牌顶部开始向下羽化
+  // 插画：全卡上半部覆盖，标题文本框顶部开始短距离羽化
   if (record.art?.assetId) {
     drawFadedActionArt(ctx, record, assets, createCanvas, warnings);
+    // 大图在文字框背后：把下半部 UI 框/文本框重新盖回大图上方。
+    if (frame) {
+      ctx.drawImage(
+        frame as never,
+        0,
+        ACTION_TEXT_BOX_TOP,
+        ACTION_SIZE.width,
+        ACTION_SIZE.height - ACTION_TEXT_BOX_TOP,
+        0,
+        ACTION_TEXT_BOX_TOP,
+        ACTION_SIZE.width,
+        ACTION_SIZE.height - ACTION_TEXT_BOX_TOP,
+      );
+    }
   }
 
   // 左上角时机
