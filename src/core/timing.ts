@@ -1,4 +1,4 @@
-/** 共享时机图标绘制：战斗 / 治疗 / 影响力 / 移动力 / 特殊。 */
+/** 共享时机图标绘制：回合行动 / 战斗 / 治疗 / 影响力 / 移动力 / 特殊。 */
 import type { TimingIcon } from './cards/types';
 import { TIMING_ASSET } from './cards/template';
 
@@ -9,21 +9,18 @@ export interface TimingAssetStore {
 export interface TimingStackLayout {
   x: number;
   y: number;
-  box: number;
+  /** 纵向列宽；图标按原始尺寸居中，不做缩放。 */
+  width: number;
   gap: number;
 }
 
-function drawContained(
+function drawNative(
   ctx: CanvasRenderingContext2D,
   image: { width: number; height: number },
   cx: number,
   cy: number,
-  box: number,
 ): void {
-  const scale = box / Math.max(image.width, image.height);
-  const width = image.width * scale;
-  const height = image.height * scale;
-  ctx.drawImage(image as never, cx - width / 2, cy - height / 2, width, height);
+  ctx.drawImage(image as never, cx - image.width / 2, cy - image.height / 2, image.width, image.height);
 }
 
 export function drawTimingAt(
@@ -31,7 +28,6 @@ export function drawTimingAt(
   timing: TimingIcon,
   cx: number,
   cy: number,
-  box: number,
   assets: TimingAssetStore,
   warnings?: string[],
 ): void {
@@ -41,10 +37,11 @@ export function drawTimingAt(
     warnings?.push(`缺少时机素材：${asset}`);
     return;
   }
-  drawContained(ctx, image, cx, cy, box);
+  // 作者卡牌上的时机图标就是素材原始像素尺寸（80×78 等），不能再缩成 54。
+  drawNative(ctx, image, cx, cy);
 }
 
-/** 左上角纵向时机列；按数组顺序从上到下。 */
+/** 左上角纵向时机列；按数组顺序从上到下，每个图标保持素材原始尺寸。 */
 export function drawTimingStack(
   ctx: CanvasRenderingContext2D,
   timings: readonly TimingIcon[] | undefined,
@@ -52,16 +49,22 @@ export function drawTimingStack(
   assets: TimingAssetStore,
   warnings?: string[],
 ): void {
-  for (let index = 0; index < (timings?.length ?? 0); index += 1) {
-    const timing = timings![index];
+  let top = layout.y;
+  for (const timing of timings ?? []) {
+    const asset = TIMING_ASSET[timing];
+    const image = assets.get(asset) as { width: number; height: number } | undefined;
+    if (!image || !image.width || !image.height) {
+      warnings?.push(`缺少时机素材：${asset}`);
+      continue;
+    }
     drawTimingAt(
       ctx,
       timing,
-      layout.x + layout.box / 2,
-      layout.y + layout.box / 2 + index * (layout.box + layout.gap),
-      layout.box,
+      layout.x + layout.width / 2,
+      top + image.height / 2,
       assets,
       warnings,
     );
+    top += image.height + layout.gap;
   }
 }

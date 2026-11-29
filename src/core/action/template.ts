@@ -121,7 +121,7 @@ export function isActionHero(character: ActionCharacterId): character is ActionH
   return (ACTION_HEROES as readonly string[]).includes(character);
 }
 
-export const ACTION_TIMING = { x: 50, y: 46, box: 54, gap: 62 };
+export const ACTION_TIMING = { x: 50, y: 46, width: 90, gap: 8 };
 
 export { ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE };
 

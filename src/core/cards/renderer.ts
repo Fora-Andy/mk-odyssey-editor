@@ -199,7 +199,6 @@ export function renderSpellCard(
       timings[0],
       SPELL_LAYOUT.timing1.x,
       SPELL_LAYOUT.timing1.y,
-      54,
       assets ?? { get: () => undefined },
       warnings,
     );
@@ -210,7 +209,6 @@ export function renderSpellCard(
       timings[1],
       SPELL_LAYOUT.timing2.x,
       SPELL_LAYOUT.timing2.y,
-      54,
       assets ?? { get: () => undefined },
       warnings,
     );

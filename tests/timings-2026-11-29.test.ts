@@ -94,8 +94,8 @@ describe('卡牌时机：行动 / 法术 / 神器', () => {
     const actionBase = ACTION_SAMPLES[0];
     const actionNone = renderActionCard({ ...actionBase, timings: [] }, assets, create).canvas;
     const actionAll = renderActionCard({ ...actionBase, timings: TIMING_ICONS.slice(0, 5) }, assets, create).canvas;
-    expect(areaHash(actionAll, ACTION_TIMING.x, ACTION_TIMING.y, ACTION_TIMING.box, ACTION_TIMING.box * 5 + ACTION_TIMING.gap * 4))
-      .not.toBe(areaHash(actionNone, ACTION_TIMING.x, ACTION_TIMING.y, ACTION_TIMING.box, ACTION_TIMING.box * 5 + ACTION_TIMING.gap * 4));
+    expect(areaHash(actionAll, ACTION_TIMING.x, ACTION_TIMING.y, ACTION_TIMING.width, 500))
+      .not.toBe(areaHash(actionNone, ACTION_TIMING.x, ACTION_TIMING.y, ACTION_TIMING.width, 500));
 
     const artifactBase = ARTIFACT_SAMPLES[0];
     const artifactNone = renderArtifactCard({ ...artifactBase, timings: [] }, create, assets).canvas;
@@ -105,16 +105,16 @@ describe('卡牌时机：行动 / 法术 / 神器', () => {
         artifactAll,
         ARTIFACT_LAYOUT.icons.x,
         ARTIFACT_LAYOUT.icons.y,
-        ARTIFACT_LAYOUT.icons.box,
-        ARTIFACT_LAYOUT.icons.box * 5 + ARTIFACT_LAYOUT.icons.gap * 4,
+        ARTIFACT_LAYOUT.icons.width,
+        500,
       ),
     ).not.toBe(
       areaHash(
         artifactNone,
         ARTIFACT_LAYOUT.icons.x,
         ARTIFACT_LAYOUT.icons.y,
-        ARTIFACT_LAYOUT.icons.box,
-        ARTIFACT_LAYOUT.icons.box * 5 + ARTIFACT_LAYOUT.icons.gap * 4,
+        ARTIFACT_LAYOUT.icons.width,
+        500,
       ),
     );
 

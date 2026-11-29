@@ -180,7 +180,7 @@ export const ARTIFACT_LAYOUT = {
   text1: { x: 104, y: 662, width: 614, height: 128 },
   divider: { x: 128, y: 818, width: 566 },
   text2: { x: 104, y: 852, width: 614, height: 150 },
-  icons: { x: 50, y: 46, box: 54, gap: 62 },
+  icons: { x: 50, y: 46, width: 90, gap: 8 },
   number: { x: 742, y: 1068 },
 };
 
@@ -210,7 +210,7 @@ export const ADVANCED_ACTION_LAYOUT = {
   text1: { x: 106, y: 662, width: 610, height: 128 },
   medallion: { x: 411, y: 822, radius: 40 },
   text2: { x: 106, y: 862, width: 610, height: 140 },
-  icons: { x: 50, y: 46, box: 54, gap: 62 },
+  icons: { x: 50, y: 46, width: 90, gap: 8 },
   rank: { x: 738, y: 88, size: 70 },
   number: { x: 742, y: 1068 },
 };
