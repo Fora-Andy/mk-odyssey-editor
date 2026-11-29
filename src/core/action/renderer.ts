@@ -3,7 +3,7 @@
 import { withPngDpiDataUrl } from '../png-dpi';
 import type { ActionRecord } from './types';
 import {
-  ACTION_ART,
+  ACTION_ART_FADE,
   ACTION_BADGE_BOX,
   ACTION_BASIC,
   ACTION_COLOR_HEX,
@@ -36,21 +36,53 @@ export interface ActionRenderResult {
   warnings: string[];
 }
 
-function roundRectPath(
+/**
+ * 行动卡大图：覆盖整张卡的上半部分（不再裁在出血内），
+ * 从标题牌顶部开始向下羽化到透明，参考敌人的边缘淡出。
+ */
+function drawFadedActionArt(
   ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-): void {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+  record: ActionRecord,
+  assets: ActionAssetStore,
+  createCanvas: (w: number, h: number) => any,
+  warnings: string[],
+): boolean {
+  const art = assets.get(record.art?.assetId ?? '') as { width: number; height: number } | undefined;
+  if (!art || !art.width || !art.height) {
+    if (record.art?.assetId) warnings.push(`缺少插画资产：${record.art.assetId}`);
+    return false;
+  }
+
+  const layer = createCanvas(ACTION_SIZE.width, ACTION_SIZE.height);
+  const lctx = layer.getContext('2d') as CanvasRenderingContext2D;
+  const scale = record.art?.scale ?? 1;
+  const cover = Math.max(ACTION_SIZE.width / art.width, ACTION_SIZE.height / art.height) * scale;
+  const width = art.width * cover;
+  const height = art.height * cover;
+  lctx.drawImage(
+    art as never,
+    (ACTION_SIZE.width - width) / 2 + (record.art?.offsetX ?? 0),
+    (ACTION_SIZE.height - height) / 2 + (record.art?.offsetY ?? 0),
+    width,
+    height,
+  );
+
+  const mask = createCanvas(ACTION_SIZE.width, ACTION_SIZE.height);
+  const mctx = mask.getContext('2d') as CanvasRenderingContext2D;
+  const { start, end } = ACTION_ART_FADE;
+  mctx.fillStyle = '#000';
+  mctx.fillRect(0, 0, ACTION_SIZE.width, start);
+  const gradient = mctx.createLinearGradient(0, start, 0, end);
+  gradient.addColorStop(0, 'rgba(0,0,0,1)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  mctx.fillStyle = gradient;
+  mctx.fillRect(0, start, ACTION_SIZE.width, end - start);
+
+  lctx.globalCompositeOperation = 'destination-in';
+  lctx.drawImage(mask as never, 0, 0);
+  lctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(layer, 0, 0);
+  return true;
 }
 
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
@@ -175,26 +207,9 @@ function renderAdvancedActionCard(
   drawCornerFlourish(ctx, 28, ACTION_SIZE.height - 28, 62, '#e2c983', false, true);
   drawCornerFlourish(ctx, ACTION_SIZE.width - 28, ACTION_SIZE.height - 28, 62, '#e2c983', true, true);
 
-  const art = assets.get(record.art?.assetId ?? '') as { width: number; height: number } | undefined;
-  const { x, y, width, height, radius } = L.art;
-  if (art && art.width > 0 && art.height > 0) {
-    ctx.save();
-    roundRectPath(ctx, x, y, width, height, radius);
-    ctx.clip();
-    const scale = record.art?.scale ?? 1;
-    const cover = Math.max(width / art.width, height / art.height) * scale;
-    const w = art.width * cover;
-    const h = art.height * cover;
-    ctx.drawImage(
-      art as never,
-      x + (width - w) / 2 + (record.art?.offsetX ?? 0),
-      y + (height - h) / 2 + (record.art?.offsetY ?? 0),
-      w,
-      h,
-    );
-    ctx.restore();
-  } else {
-    if (record.art?.assetId) warnings.push(`缺少插画资产：${record.art.assetId}`);
+  const artDrawn = drawFadedActionArt(ctx, record, assets, createCanvas, warnings);
+  if (!artDrawn) {
+    const { x, y, width, height, radius } = L.art;
     drawPlaceholderArt(ctx, x, y, width, height, radius, ACTION_COLOR_HEX[record.colorSet].primary, '插画占位');
   }
 
@@ -304,26 +319,9 @@ function renderBasicActionCard(
     ctx.fillRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
   }
 
-  // 插画（裁剪到插画窗口）
+  // 插画：全卡上半部覆盖，标题牌顶部开始向下羽化
   if (record.art?.assetId) {
-    const img = assets.get(record.art.assetId) as
-      | { width: number; height: number }
-      | undefined;
-    if (img && img.width > 0 && img.height > 0) {
-      ctx.save();
-      roundRectPath(ctx, ACTION_ART.x, ACTION_ART.y, ACTION_ART.width, ACTION_ART.height, ACTION_ART.radius);
-      ctx.clip();
-      const scale = record.art.scale ?? 1;
-      const cover = Math.max(ACTION_ART.width / img.width, ACTION_ART.height / img.height) * scale;
-      const w = img.width * cover;
-      const h = img.height * cover;
-      const x = ACTION_ART.x + (ACTION_ART.width - w) / 2 + (record.art.offsetX ?? 0);
-      const y = ACTION_ART.y + (ACTION_ART.height - h) / 2 + (record.art.offsetY ?? 0);
-      ctx.drawImage(img as never, x, y, w, h);
-      ctx.restore();
-    } else {
-      warnings.push(`缺少插画资产：${record.art.assetId}`);
-    }
+    drawFadedActionArt(ctx, record, assets, createCanvas, warnings);
   }
 
   // 左上角时机

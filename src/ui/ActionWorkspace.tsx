@@ -17,6 +17,7 @@ import {
   ACTION_LEVEL_LABEL,
   ACTION_SIZE,
   ACTION_TIER_LABEL,
+  ACTION_TRIM,
   DEFAULT_ACTION_BADGE,
   actionBadgeLabel,
 } from '../core/action/template';
@@ -103,6 +104,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
   const [selectedId, setSelectedId] = useState(() => preferredRecord(records).id);
   const [draft, setDraft] = useState<ActionRecord>(() => initialDraft(records));
   const [ready, setReady] = useState(false);
+  const [showGuides, setShowGuides] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const store = useMemo(() => new ImageAssetStore(), []);
@@ -161,7 +163,19 @@ export default function ActionWorkspace({ lang, t }: Props) {
     });
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(design, 0, 0);
-  }, [draft, ready, store]);
+    if (showGuides) {
+      ctx.save();
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 6]);
+      // 成品裁切线
+      ctx.strokeStyle = 'rgba(255, 0, 0, 0.9)';
+      ctx.strokeRect(ACTION_TRIM.x, ACTION_TRIM.y, ACTION_TRIM.width, ACTION_TRIM.height);
+      // 出血外边界
+      ctx.strokeStyle = 'rgba(255, 0, 200, 0.8)';
+      ctx.strokeRect(1, 1, ACTION_SIZE.width - 2, ACTION_SIZE.height - 2);
+      ctx.restore();
+    }
+  }, [draft, ready, showGuides, store]);
 
   const update = (mutate: (r: ActionRecord) => void) => {
     setDraft((prev) => {
@@ -411,6 +425,10 @@ export default function ActionWorkspace({ lang, t }: Props) {
           <button disabled={!ready} onClick={() => exportCard('bleed')}>
             {lang === 'en' ? 'Export bleed 822×1122' : '导出出血 822×1122'}
           </button>
+          <label className="check">
+            <input type="checkbox" checked={showGuides} onChange={(e) => setShowGuides(e.target.checked)} />
+            {lang === 'en' ? 'Guides' : '参考线'}
+          </label>
           <span className="spacer" />
           <span className="muted">{message}</span>
         </div>
@@ -609,8 +627,8 @@ export default function ActionWorkspace({ lang, t }: Props) {
             </div>
             <p className="hint">
               {lang === 'en'
-                ? 'Drag the preview to move the art; scroll to zoom. It is clipped to the art window.'
-                : '在预览上拖动可移动插画，滚轮缩放；插画会裁剪到卡面插画窗口。'}
+                ? 'Drag the preview to move the art; scroll to zoom. The image covers the upper half of the card and feathers from the title down; guides are preview-only.'
+                : '在预览上拖动可移动插画，滚轮缩放；大图覆盖整张卡上半部，从标题牌顶部开始向下羽化；参考线仅在预览中出现，不会导出。'}
             </p>
             <label className="field">
               <span>{t('form.notes')}</span>
