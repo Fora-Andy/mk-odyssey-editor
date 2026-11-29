@@ -81,8 +81,9 @@ export const SPELL_CATEGORY_LABEL: Record<SpellCategory, { zh: string; en: strin
   holy: { zh: '神圣法术', en: 'Holy Spell' },
 };
 
-export const TIMING_ICONS: TimingIcon[] = ['combat', 'heal', 'influence', 'movement', 'special'];
+export const TIMING_ICONS: TimingIcon[] = ['round', 'combat', 'heal', 'influence', 'movement', 'special'];
 export const TIMING_LABEL: Record<TimingIcon, { zh: string; en: string }> = {
+  round: { zh: '回合行动', en: 'Round Action' },
   combat: { zh: '战斗', en: 'Combat' },
   heal: { zh: '治疗', en: 'Heal' },
   influence: { zh: '影响力', en: 'Influence' },
@@ -90,6 +91,7 @@ export const TIMING_LABEL: Record<TimingIcon, { zh: string; en: string }> = {
   special: { zh: '特殊', en: 'Special' },
 };
 export const TIMING_ASSET: Record<TimingIcon, string> = {
+  round: 'timings/round.png',
   combat: 'timings/combat.png',
   heal: 'timings/heal.png',
   influence: 'timings/influence.png',

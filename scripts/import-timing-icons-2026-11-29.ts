@@ -12,6 +12,7 @@ const SRC = 'F:/dsh/MK/mk民间扩展/奥德赛/物料/时机';
 fs.mkdirSync(OUT, { recursive: true });
 
 const MAP: Record<string, string> = {
+  round: '回合行动.png',
   combat: '战斗.png',
   heal: '治疗.png',
   influence: '影响力.png',

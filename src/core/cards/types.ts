@@ -11,8 +11,8 @@ export type SpellColor = 'red' | 'green' | 'blue' | 'white';
 export type DualColor = 'red-white' | 'red-green' | 'blue-white' | 'blue-green';
 export type SpellColorChoice = SpellColor | DualColor;
 
-/** 左上角时机图标（作者素材：战斗/治疗/影响力/移动力/特殊）。 */
-export type TimingIcon = 'combat' | 'heal' | 'influence' | 'movement' | 'special';
+/** 左上角时机图标（作者素材：回合行动/战斗/治疗/影响力/移动力/特殊）。 */
+export type TimingIcon = 'round' | 'combat' | 'heal' | 'influence' | 'movement' | 'special';
 
 export interface SpellRecord {
   schemaVersion: 1;

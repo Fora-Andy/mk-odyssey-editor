@@ -13,7 +13,7 @@ const spellColorSchema = z.enum([
   'blue-green',
 ]);
 
-export const timingIconSchema = z.enum(['combat', 'heal', 'influence', 'movement', 'special']);
+export const timingIconSchema = z.enum(['round', 'combat', 'heal', 'influence', 'movement', 'special']);
 
 export function hasUniqueTimings(timings: readonly string[]): boolean {
   return new Set(timings).size === timings.length;

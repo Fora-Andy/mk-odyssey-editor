@@ -57,8 +57,8 @@ function areaHash(
 }
 
 describe('卡牌时机：行动 / 法术 / 神器', () => {
-  it('五个时机素材齐全，标签与素材一一对应', async () => {
-    expect(TIMING_ICONS).toEqual(['combat', 'heal', 'influence', 'movement', 'special']);
+  it('六个时机素材齐全，标签与素材一一对应', async () => {
+    expect(TIMING_ICONS).toEqual(['round', 'combat', 'heal', 'influence', 'movement', 'special']);
     for (const timing of TIMING_ICONS) {
       expect(TIMING_LABEL[timing].zh.length).toBeGreaterThan(0);
       const file = path.join(root, TIMING_ASSET[timing]);
@@ -71,9 +71,10 @@ describe('卡牌时机：行动 / 法术 / 神器', () => {
 
   it('上限：行动 5 / 法术 2 / 神器 5，且不能重复', () => {
     const all = [...TIMING_ICONS];
+    const five = all.slice(0, 5);
     const actionBase = ACTION_SAMPLES[0];
-    expect(validateActionRecord({ ...actionBase, timings: all }).ok).toBe(true);
-    expect(validateActionRecord({ ...actionBase, timings: [...all, 'combat' as never] }).ok).toBe(false);
+    expect(validateActionRecord({ ...actionBase, timings: five }).ok).toBe(true);
+    expect(validateActionRecord({ ...actionBase, timings: [...all] }).ok).toBe(false);
     expect(validateActionRecord({ ...actionBase, timings: ['combat', 'combat'] }).ok).toBe(false);
 
     const spellBase = SPELL_SAMPLES[0];
@@ -82,8 +83,8 @@ describe('卡牌时机：行动 / 法术 / 神器', () => {
     expect(validateSpellRecord({ ...spellBase, timings: ['combat', 'combat'] }).ok).toBe(false);
 
     const artifactBase = ARTIFACT_SAMPLES[0];
-    expect(validateArtifactRecord({ ...artifactBase, timings: all }).ok).toBe(true);
-    expect(validateArtifactRecord({ ...artifactBase, timings: [...all, 'combat' as never] }).ok).toBe(false);
+    expect(validateArtifactRecord({ ...artifactBase, timings: five }).ok).toBe(true);
+    expect(validateArtifactRecord({ ...artifactBase, timings: [...all] }).ok).toBe(false);
     expect(validateArtifactRecord({ ...artifactBase, timings: ['heal', 'heal'] }).ok).toBe(false);
   });
 
@@ -92,13 +93,13 @@ describe('卡牌时机：行动 / 法术 / 神器', () => {
 
     const actionBase = ACTION_SAMPLES[0];
     const actionNone = renderActionCard({ ...actionBase, timings: [] }, assets, create).canvas;
-    const actionAll = renderActionCard({ ...actionBase, timings: [...TIMING_ICONS] }, assets, create).canvas;
+    const actionAll = renderActionCard({ ...actionBase, timings: TIMING_ICONS.slice(0, 5) }, assets, create).canvas;
     expect(areaHash(actionAll, ACTION_TIMING.x, ACTION_TIMING.y, ACTION_TIMING.box, ACTION_TIMING.box * 5 + ACTION_TIMING.gap * 4))
       .not.toBe(areaHash(actionNone, ACTION_TIMING.x, ACTION_TIMING.y, ACTION_TIMING.box, ACTION_TIMING.box * 5 + ACTION_TIMING.gap * 4));
 
     const artifactBase = ARTIFACT_SAMPLES[0];
     const artifactNone = renderArtifactCard({ ...artifactBase, timings: [] }, create, assets).canvas;
-    const artifactAll = renderArtifactCard({ ...artifactBase, timings: [...TIMING_ICONS] }, create, assets).canvas;
+    const artifactAll = renderArtifactCard({ ...artifactBase, timings: TIMING_ICONS.slice(0, 5) }, create, assets).canvas;
     expect(
       areaHash(
         artifactAll,
