@@ -32,12 +32,13 @@ export const ACTION_SAFE = { x: 72, y: 68, width: 680, height: 985 };
 /** 大图完整覆盖上半部（含上半部 UI 框，按作者参考卡）；下半部 UI 面板压在它上面。 */
 export const ACTION_ART = { x: 0, y: 0, width: 822, height: 1122, radius: 0 };
 /**
- * 大图渐隐：以标题牌中心为中线（作者红线基准），对称淡出到面板下沿。
- * 起点 546 = 下半部 UI 面板上沿，中线 604 = 标题牌中心，终点 662 = 对称位。
+ * 大图渐隐：中线固定=标题牌中心（作者红线 604），对称上下各 26px。
+ * 起点 578 = 标题牌雕花边框上沿（大图在这里还是 100%，主图区域不出现半透明），
+ * 终点 630 = 对称位；整条渐隐基本落在标题牌背后，只在两侧雕花缝隙里看得见。
  */
 export const ACTION_ART_FADE_CENTER = 604;
-export const ACTION_ART_FADE = { start: 546, end: 662 };
-/** 文本框中段起点；也是渐隐起点，下半部 UI 面板从这里压住大图。 */
+export const ACTION_ART_FADE = { start: 578, end: 630 };
+/** 文本框中段起点；下半部 UI 面板从这里压住大图（渐隐已下移到标题牌上沿 578）。 */
 export const ACTION_TEXT_BOX_TOP = 546;
 /**
  * 下半部 UI 面板的 alpha 遮罩（`scripts/build-action-panel-mask-2026-11-29.ts` 从作者 PSD 导出）。

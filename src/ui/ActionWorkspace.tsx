@@ -6,6 +6,7 @@ import { ACTION_SAMPLES } from '../data/actions';
 import { renderActionCard, renderActionExport } from '../core/action/renderer';
 import { buildActionBatch } from '../core/action/batch';
 import {
+  ACTION_ART_FADE,
   ACTION_ART_FADE_CENTER,
   ACTION_BADGE_ASSET,
   ACTION_BADGE_KIND_LABEL,
@@ -175,7 +176,15 @@ export default function ActionWorkspace({ lang, t }: Props) {
       // 出血外边界
       ctx.strokeStyle = 'rgba(255, 0, 200, 0.8)';
       ctx.strokeRect(1, 1, ACTION_SIZE.width - 2, ACTION_SIZE.height - 2);
-      // 大图渐隐中线（标题牌中心）
+      // 大图渐隐带：中线=标题牌中心，两侧为渐隐起止
+      ctx.setLineDash([2, 8]);
+      ctx.strokeStyle = 'rgba(255, 214, 64, 0.55)';
+      for (const y of [ACTION_ART_FADE.start, ACTION_ART_FADE.end]) {
+        ctx.beginPath();
+        ctx.moveTo(0, y + 0.5);
+        ctx.lineTo(ACTION_SIZE.width, y + 0.5);
+        ctx.stroke();
+      }
       ctx.setLineDash([4, 8]);
       ctx.strokeStyle = 'rgba(255, 214, 64, 0.95)';
       ctx.beginPath();
@@ -636,8 +645,8 @@ export default function ActionWorkspace({ lang, t }: Props) {
             </div>
             <p className="hint">
               {lang === 'en'
-                ? 'Drag to move; scroll to zoom. The image covers the whole card and sits under the lower UI panel, so it never covers the text boxes; it fades out symmetrically around the title-bar centre (y=604, the yellow guide). Guides are preview-only.'
-                : '拖动移动、滚轮缩放；大图铺满整卡、放在下半部 UI 面板下层，不会盖住标题牌和正文；渐隐以标题牌中线 y=604（黄线）为基准上下对称淡出。参考线仅预览显示，不会导出。'}
+                ? 'Drag to move; scroll to zoom. The image covers the whole card and sits under the lower UI panel, so it never covers the text boxes. It stays fully opaque down to the title-bar edge and only fades 578->630 around the title-bar centre (y=604, the yellow guide). Guides are preview-only.'
+                : '拖动移动、滚轮缩放；大图铺满整卡、放在下半部 UI 面板下层，不会盖住标题牌和正文。主图一直接到标题牌上沿（578）都是 100% 不透明，只在 578→630 之间、以标题牌中线 y=604（黄线）为基准对称淡出。参考线仅预览显示，不会导出。'}
             </p>
             <label className="field">
               <span>{t('form.notes')}</span>

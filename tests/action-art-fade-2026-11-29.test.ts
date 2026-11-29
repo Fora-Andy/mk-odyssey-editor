@@ -14,7 +14,6 @@ import {
   ACTION_BADGE_ASSET,
   ACTION_PANEL_MASK,
   ACTION_TITLE,
-  ACTION_TEXT_BOX_TOP,
 } from '../src/core/action/template';
 import { TIMING_ASSET } from '../src/core/cards/template';
 
@@ -49,6 +48,25 @@ function difference(a: [number, number, number, number], b: [number, number, num
   return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) + Math.abs(a[3] - b[3]);
 }
 
+/** 测试大图在 x<411 一侧是纯色 #2040d0；用它反推该像素上的大图不透明度。 */
+function artAlpha(
+  withArt: ReturnType<typeof createCanvas>,
+  noArt: ReturnType<typeof createCanvas>,
+  x: number,
+  y: number,
+): number {
+  const a = pixel(withArt, x, y);
+  const b = pixel(noArt, x, y);
+  const art = [0x20, 0x40, 0xd0];
+  const ratios: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    const denom = art[i] - b[i];
+    if (Math.abs(denom) > 24) ratios.push((a[i] - b[i]) / denom);
+  }
+  if (!ratios.length) return Number.NaN;
+  return ratios.reduce((sum, r) => sum + r, 0) / ratios.length;
+}
+
 describe('行动卡大图羽化', () => {
   it('大图铺满全卡、位于 UI 面板下层，渐隐以标题牌中线对称', async () => {
     const base = { ...ACTION_SAMPLES[0], art: { assetId: 'test-art', scale: 1 } };
@@ -67,16 +85,18 @@ describe('行动卡大图羽化', () => {
     expect(difference(pixel(withArt, ACTION_TITLE.x, ACTION_TITLE.y), pixel(noArt, ACTION_TITLE.x, ACTION_TITLE.y))).toBeLessThan(8);
     expect(difference(pixel(withArt, 200, 800), pixel(noArt, 200, 800))).toBeLessThan(8);
 
-    // 渐隐：中线落在标题牌中心（作者红线），上下对称；越往下越淡，终点之后完全消失。
+    // 渐隐：中线=标题牌中心（作者红线），上下对称。
     expect(ACTION_ART_FADE_CENTER).toBe(ACTION_TITLE.y);
-    expect(ACTION_ART_FADE.start).toBe(ACTION_TEXT_BOX_TOP);
     expect((ACTION_ART_FADE.start + ACTION_ART_FADE.end) / 2).toBe(ACTION_ART_FADE_CENTER);
-    const atTop = difference(pixel(withArt, 6, 560), pixel(noArt, 6, 560));
-    const atCenter = difference(pixel(withArt, 6, ACTION_ART_FADE_CENTER), pixel(noArt, 6, ACTION_ART_FADE_CENTER));
-    const atEnd = difference(pixel(withArt, 6, ACTION_ART_FADE.end + 20), pixel(noArt, 6, ACTION_ART_FADE.end + 20));
-    expect(atTop).toBeGreaterThan(atCenter);
-    expect(atCenter).toBeGreaterThan(atEnd);
-    expect(atEnd).toBeLessThan(8);
+
+    // 主图区域（渐隐起点以上）必须是 100% 不透明，不能再出现半透明。
+    expect(artAlpha(withArt, noArt, 6, 300)).toBeGreaterThan(0.97);
+    expect(artAlpha(withArt, noArt, 6, 520)).toBeGreaterThan(0.97);
+    expect(artAlpha(withArt, noArt, 6, ACTION_ART_FADE.start - 8)).toBeGreaterThan(0.97);
+    // 中线处约一半，终点之后彻底透明。
+    expect(artAlpha(withArt, noArt, 6, ACTION_ART_FADE_CENTER)).toBeGreaterThan(0.35);
+    expect(artAlpha(withArt, noArt, 6, ACTION_ART_FADE_CENTER)).toBeLessThan(0.65);
+    expect(artAlpha(withArt, noArt, 6, ACTION_ART_FADE.end + 20)).toBeLessThan(0.05);
   });
 
   it('缺面板遮罩时退回整块盖回，文字框仍不被大图遮挡', async () => {
