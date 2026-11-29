@@ -1,0 +1,511 @@
+{
+  "authorStateRead": {
+    "armour": 1,
+    "resistances": [
+      "ice",
+      "fire",
+      "physical"
+    ],
+    "guard": "无（作者截图第三枚是物理抗性六边形拳头，不是守卫盾）",
+    "attackAbilities": [
+      "ability.fast",
+      "ability.assassinate",
+      "ability.brutal"
+    ],
+    "bottom": "作者截图裁切内无名望／声誉／派系／召唤，记录按空处理",
+    "art": "作者截图内没有底图插画，记录按无 art 处理",
+    "source": "作者截图（docs/00_冲压预览/2026-11-28_右侧能力续修施工/作者反馈_残暴仍压迅捷.png）"
+  },
+  "noOverride": {
+    "metrics": {
+      "axis": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.fast",
+          "visibleCenter": {
+            "x": 377.918,
+            "y": 261.835
+          },
+          "circleGap": 3
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.assassinate",
+          "visibleCenter": {
+            "x": 359.506,
+            "y": 338.749
+          },
+          "circleGap": 3
+        },
+        {
+          "key": "attackAbility.2",
+          "iconId": "ability.brutal",
+          "visibleCenter": {
+            "x": 380.574,
+            "y": 187.467
+          },
+          "circleGap": 3
+        }
+      ],
+      "order": [
+        261.835,
+        338.749,
+        187.467
+      ],
+      "middleOnAxis": false,
+      "pairs": {
+        "attackAbility.0+attackAbility.1": 0,
+        "attackAbility.0+attackAbility.2": 0.03,
+        "attackAbility.1+attackAbility.2": 0
+      },
+      "cross": {},
+      "split": [
+        {
+          "index": 0,
+          "iconId": "ability.fast",
+          "solver": {
+            "x": 337.849,
+            "y": 219.402,
+            "width": 81,
+            "height": 83.43
+          },
+          "final": {
+            "x": 337.849,
+            "y": 219.402,
+            "width": 81,
+            "height": 83.43
+          },
+          "same": true
+        },
+        {
+          "index": 1,
+          "iconId": "ability.assassinate",
+          "solver": {
+            "x": 322.503,
+            "y": 299.434,
+            "width": 70.47,
+            "height": 75.33
+          },
+          "final": {
+            "x": 322.503,
+            "y": 299.434,
+            "width": 70.47,
+            "height": 75.33
+          },
+          "same": true
+        },
+        {
+          "index": 2,
+          "iconId": "ability.brutal",
+          "solver": {
+            "x": 330.599,
+            "y": 139.677,
+            "width": 95.58,
+            "height": 95.58
+          },
+          "final": {
+            "x": 330.599,
+            "y": 139.677,
+            "width": 95.58,
+            "height": 95.58
+          },
+          "same": true
+        }
+      ],
+      "solverEqualsFinal": true,
+      "finalAuditIssues": [],
+      "opaqueBrutalFast": {
+        "shapeOverlap": 0.03,
+        "overlapPixels": 176,
+        "softUnder64": 172,
+        "minAlphaGE96": 2,
+        "minAlphaGE160": 1,
+        "maxMinAlpha": 208,
+        "bbox": {
+          "x0": 364,
+          "y0": 219,
+          "x1": 388,
+          "y1": 235
+        }
+      }
+    },
+    "solverIssues": [],
+    "vmIssues": [],
+    "warnings": [],
+    "finalPlacements": [
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.fast",
+        "x": 337.849,
+        "y": 219.402,
+        "width": 81,
+        "height": 83.43
+      },
+      {
+        "key": "attackAbility.1",
+        "iconId": "ability.assassinate",
+        "x": 322.503,
+        "y": 299.434,
+        "width": 70.47,
+        "height": 75.33
+      },
+      {
+        "key": "attackAbility.2",
+        "iconId": "ability.brutal",
+        "x": 330.599,
+        "y": 139.677,
+        "width": 95.58,
+        "height": 95.58
+      }
+    ],
+    "solverPlacements": [
+      {
+        "iconId": "ability.fast",
+        "x": 337.849,
+        "y": 219.402,
+        "width": 81,
+        "height": 83.43
+      },
+      {
+        "iconId": "ability.assassinate",
+        "x": 322.503,
+        "y": 299.434,
+        "width": 70.47,
+        "height": 75.33
+      },
+      {
+        "iconId": "ability.brutal",
+        "x": 330.599,
+        "y": 139.677,
+        "width": 95.58,
+        "height": 95.58
+      }
+    ]
+  },
+  "legacyOverrideAuto": {
+    "metrics": {
+      "axis": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.fast",
+          "visibleCenter": {
+            "x": 377.918,
+            "y": 261.835
+          },
+          "circleGap": 3
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.assassinate",
+          "visibleCenter": {
+            "x": 359.506,
+            "y": 338.749
+          },
+          "circleGap": 3
+        },
+        {
+          "key": "attackAbility.2",
+          "iconId": "ability.brutal",
+          "visibleCenter": {
+            "x": 380.574,
+            "y": 187.467
+          },
+          "circleGap": 3
+        }
+      ],
+      "order": [
+        261.835,
+        338.749,
+        187.467
+      ],
+      "middleOnAxis": false,
+      "pairs": {
+        "attackAbility.0+attackAbility.1": 0,
+        "attackAbility.0+attackAbility.2": 0.03,
+        "attackAbility.1+attackAbility.2": 0
+      },
+      "cross": {},
+      "split": [
+        {
+          "index": 0,
+          "iconId": "ability.fast",
+          "solver": {
+            "x": 337.849,
+            "y": 219.402,
+            "width": 81,
+            "height": 83.43
+          },
+          "final": {
+            "x": 337.849,
+            "y": 219.402,
+            "width": 81,
+            "height": 83.43
+          },
+          "same": true
+        },
+        {
+          "index": 1,
+          "iconId": "ability.assassinate",
+          "solver": {
+            "x": 322.503,
+            "y": 299.434,
+            "width": 70.47,
+            "height": 75.33
+          },
+          "final": {
+            "x": 322.503,
+            "y": 299.434,
+            "width": 70.47,
+            "height": 75.33
+          },
+          "same": true
+        },
+        {
+          "index": 2,
+          "iconId": "ability.brutal",
+          "solver": {
+            "x": 330.599,
+            "y": 139.677,
+            "width": 95.58,
+            "height": 95.58
+          },
+          "final": {
+            "x": 330.599,
+            "y": 139.677,
+            "width": 95.58,
+            "height": 95.58
+          },
+          "same": true
+        }
+      ],
+      "solverEqualsFinal": true,
+      "finalAuditIssues": [],
+      "opaqueBrutalFast": {
+        "shapeOverlap": 0.03,
+        "overlapPixels": 176,
+        "softUnder64": 172,
+        "minAlphaGE96": 2,
+        "minAlphaGE160": 1,
+        "maxMinAlpha": 208,
+        "bbox": {
+          "x0": 364,
+          "y0": 219,
+          "x1": 388,
+          "y1": 235
+        }
+      }
+    },
+    "solverIssues": [],
+    "vmIssues": [],
+    "warnings": [
+      "自动布局忽略 attackAbility.* 的显式坐标（需要旧卡坐标请在表单勾选手工布局）"
+    ]
+  },
+  "legacyOverrideManual": {
+    "metrics": {
+      "axis": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.fast",
+          "visibleCenter": {
+            "x": 360.468,
+            "y": 289.387
+          },
+          "circleGap": 3.722
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.assassinate",
+          "visibleCenter": {
+            "x": 359.506,
+            "y": 338.749
+          },
+          "circleGap": 3
+        },
+        {
+          "key": "attackAbility.2",
+          "iconId": "ability.brutal",
+          "visibleCenter": {
+            "x": 380.574,
+            "y": 187.467
+          },
+          "circleGap": 3
+        }
+      ],
+      "order": [
+        289.387,
+        338.749,
+        187.467
+      ],
+      "middleOnAxis": false,
+      "pairs": {
+        "attackAbility.0+attackAbility.1": 0.389,
+        "attackAbility.0+attackAbility.2": 0,
+        "attackAbility.1+attackAbility.2": 0
+      },
+      "cross": {},
+      "split": [
+        {
+          "index": 0,
+          "iconId": "ability.fast",
+          "solver": {
+            "x": 337.849,
+            "y": 219.402,
+            "width": 81,
+            "height": 83.43
+          },
+          "final": {
+            "x": 311,
+            "y": 237,
+            "width": 100,
+            "height": 103
+          },
+          "same": false
+        },
+        {
+          "index": 1,
+          "iconId": "ability.assassinate",
+          "solver": {
+            "x": 322.503,
+            "y": 299.434,
+            "width": 70.47,
+            "height": 75.33
+          },
+          "final": {
+            "x": 322.503,
+            "y": 299.434,
+            "width": 70.47,
+            "height": 75.33
+          },
+          "same": true
+        },
+        {
+          "index": 2,
+          "iconId": "ability.brutal",
+          "solver": {
+            "x": 330.599,
+            "y": 139.677,
+            "width": 95.58,
+            "height": 95.58
+          },
+          "final": {
+            "x": 330.599,
+            "y": 139.677,
+            "width": 95.58,
+            "height": 95.58
+          },
+          "same": true
+        }
+      ],
+      "solverEqualsFinal": false,
+      "finalAuditIssues": [
+        {
+          "key": "attackAbility",
+          "reason": "第一项偏离水平中线（可见中心 y=289.39，期望 230.5…270）",
+          "combination": "ability.fast+ability.assassinate+ability.brutal"
+        },
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.fast",
+          "reason": "右侧能力 ability.fast 与 ability.assassinate 可见形状重叠过多（38.90% > 3%）",
+          "combination": "ability.fast+ability.assassinate+ability.brutal"
+        }
+      ],
+      "opaqueBrutalFast": {
+        "shapeOverlap": 0,
+        "overlapPixels": 0,
+        "softUnder64": 0,
+        "minAlphaGE96": 0,
+        "minAlphaGE160": 0,
+        "maxMinAlpha": 0,
+        "bbox": null
+      }
+    },
+    "solverIssues": [],
+    "vmIssues": [
+      {
+        "key": "attackAbility",
+        "reason": "第一项偏离水平中线（可见中心 y=289.39，期望 230.5…270）",
+        "combination": "ability.fast+ability.assassinate+ability.brutal"
+      },
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.fast",
+        "reason": "右侧能力 ability.fast 与 ability.assassinate 可见形状重叠过多（38.90% > 3%）",
+        "combination": "ability.fast+ability.assassinate+ability.brutal"
+      }
+    ],
+    "warnings": [
+      "手工布局：右侧能力使用 attackAbility.* 显式坐标，未经过自动避障求解",
+      "第一项偏离水平中线（可见中心 y=289.39，期望 230.5…270）",
+      "右侧能力 ability.fast 与 ability.assassinate 可见形状重叠过多（38.90% > 3%）"
+    ]
+  },
+  "progressive": {
+    "1": [
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.fast",
+        "x": 323.387,
+        "y": 178.113,
+        "width": 100,
+        "height": 103
+      }
+    ],
+    "2": [
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.fast",
+        "x": 326.578,
+        "y": 190.248,
+        "width": 96,
+        "height": 98.88
+      },
+      {
+        "key": "attackAbility.1",
+        "iconId": "ability.assassinate",
+        "x": 325.353,
+        "y": 270.579,
+        "width": 83.52,
+        "height": 89.28
+      }
+    ],
+    "3": [
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.fast",
+        "x": 337.849,
+        "y": 219.402,
+        "width": 81,
+        "height": 83.43
+      },
+      {
+        "key": "attackAbility.1",
+        "iconId": "ability.assassinate",
+        "x": 322.503,
+        "y": 299.434,
+        "width": 70.47,
+        "height": 75.33
+      },
+      {
+        "key": "attackAbility.2",
+        "iconId": "ability.brutal",
+        "x": 330.599,
+        "y": 139.677,
+        "width": 95.58,
+        "height": 95.58
+      }
+    ]
+  },
+  "prefixStable": false,
+  "limits": {
+    "ABILITY_PAIR_OVERLAP": 0.03,
+    "ABILITY_CROSS_REGION_OVERLAP": 0.03,
+    "BLEED_DIAMETER_PX": 452
+  },
+  "punch": {
+    "size": 378,
+    "scale": 0.993,
+    "warnings": []
+  }
+}

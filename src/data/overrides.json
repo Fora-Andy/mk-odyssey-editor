@@ -1,0 +1,3120 @@
+{
+ "enemy-01": {
+  "number": "01",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 145,
+    "y": 36,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 45,
+    "y": 173,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "resist.0",
+    "x": 247.99999999999997,
+    "y": 64,
+    "width": 82.00000000000003,
+    "height": 75
+   },
+   {
+    "key": "resist.1",
+    "x": 277,
+    "y": 79,
+    "width": 91.00000000000006,
+    "height": 87
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 330,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 311,
+    "y": 237,
+    "width": 100,
+    "height": 103
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-02": {
+  "number": "02",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 167,
+    "y": 36,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 45,
+    "y": 173,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 330,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 296,
+    "y": 171,
+    "width": 128,
+    "height": 128
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-04": {
+  "number": "04",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 45,
+    "y": 173,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 308,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "summon.1",
+    "x": 133,
+    "y": 354,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 340,
+    "y": 171,
+    "width": 79,
+    "height": 118
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 315,
+    "y": 250,
+    "width": 74,
+    "height": 116
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-05": {
+  "number": "05",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 175,
+    "y": 35,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 45,
+    "y": 173,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 330,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 351,
+    "y": 174,
+    "width": 69,
+    "height": 113
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 108,
+    "y": 74,
+    "width": 59,
+    "height": 59
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-06": {
+  "number": "06",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 247,
+    "y": 61,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 45,
+    "y": 173,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 330,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 324,
+    "y": 245,
+    "width": 63,
+    "height": 99
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-07": {
+  "number": "07",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 247,
+    "y": 61,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 45,
+    "y": 173,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 308,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "summon.1",
+    "x": 133,
+    "y": 354,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 318,
+    "y": 248,
+    "width": 93,
+    "height": 96
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-08": {
+  "number": "08",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 13,
+    "y": 164,
+    "width": 149,
+    "height": 154
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 330,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "sect",
+    "x": 236,
+    "y": 288,
+    "width": 112,
+    "height": 112
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 334,
+    "y": 174,
+    "width": 69,
+    "height": 113
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-09": {
+  "number": "09",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 165,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 17,
+    "y": 171,
+    "width": 148,
+    "height": 153
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 307,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "summon.1",
+    "x": 133,
+    "y": 354,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "fakeCity.noCity",
+    "x": 142,
+    "y": 71,
+    "width": 74,
+    "height": 74
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-10": {
+  "number": "10",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 247,
+    "y": 61,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 45,
+    "y": 173,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 321,
+    "y": 145,
+    "width": 84,
+    "height": 86
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 339,
+    "y": 211,
+    "width": 81,
+    "height": 86
+   }
+  ],
+  "unresolved": [
+   "攻击能力 ability.heavy"
+  ]
+ },
+ "enemy-11": {
+  "number": "11",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 27,
+    "y": 166,
+    "width": 136,
+    "height": 135
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 130,
+    "y": 330,
+    "width": 57,
+    "height": 49
+   }
+  ],
+  "unresolved": [
+   "攻击能力 ability.paralyse"
+  ]
+ },
+ "enemy-13": {
+  "number": "13",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 33,
+    "y": 131,
+    "width": 127,
+    "height": 131
+   },
+   {
+    "key": "attack.1",
+    "x": 34,
+    "y": 212,
+    "width": 127,
+    "height": 131
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 134,
+    "y": 330,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "fakeCity.noCity",
+    "x": 142,
+    "y": 71,
+    "width": 74,
+    "height": 74
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-16": {
+  "number": "16",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 46,
+    "y": 168,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "resist.0",
+    "x": 261,
+    "y": 73,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 131,
+    "y": 330,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 327,
+    "y": 254,
+    "width": 64,
+    "height": 100
+   }
+  ],
+  "unresolved": [
+   "声誉"
+  ]
+ },
+ "enemy-17": {
+  "number": "17",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 13,
+    "y": 151,
+    "width": 153,
+    "height": 158
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 330,
+    "width": 57,
+    "height": 49
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-18": {
+  "number": "18",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 63,
+    "y": 113,
+    "width": 80,
+    "height": 98
+   },
+   {
+    "key": "attack.1",
+    "x": 40,
+    "y": 189,
+    "width": 80,
+    "height": 98
+   },
+   {
+    "key": "attack.2",
+    "x": 66,
+    "y": 265,
+    "width": 80,
+    "height": 98
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "reputation",
+    "x": 257,
+    "y": 310,
+    "width": 94,
+    "height": 96
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 309,
+    "y": 228,
+    "width": 117,
+    "height": 117
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 325,
+    "y": 145,
+    "width": 87,
+    "height": 93
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-19": {
+  "number": "19",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 41,
+    "y": 174,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "resist.0",
+    "x": 256.99999999999994,
+    "y": 81,
+    "width": 72.00000000000006,
+    "height": 69
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 308,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "summon.1",
+    "x": 133,
+    "y": 354,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "sect",
+    "x": 236,
+    "y": 304,
+    "width": 112,
+    "height": 112
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 95,
+    "y": 81,
+    "width": 59,
+    "height": 59
+   },
+   {
+    "key": "fakeCity.noCity",
+    "x": 139,
+    "y": 68,
+    "width": 74,
+    "height": 74
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-20": {
+  "number": "20",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 41,
+    "y": 174,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "resist.0",
+    "x": 252,
+    "y": 86,
+    "width": 63,
+    "height": 58
+   },
+   {
+    "key": "resist.1",
+    "x": 297,
+    "y": 85,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 353,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "summon.1",
+    "x": 134,
+    "y": 307,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "sect",
+    "x": 236,
+    "y": 304,
+    "width": 112,
+    "height": 112
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-21": {
+  "number": "21",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 145,
+    "y": 36,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 41,
+    "y": 174,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "resist.0",
+    "x": 258,
+    "y": 87,
+    "width": 63,
+    "height": 58
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 308,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "summon.1",
+    "x": 133,
+    "y": 354,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "sect",
+    "x": 236,
+    "y": 304,
+    "width": 112,
+    "height": 112
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 308,
+    "y": 226,
+    "width": 117,
+    "height": 117
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-22": {
+  "number": "22",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 9,
+    "y": 150,
+    "width": 172.00000000000006,
+    "height": 177
+   },
+   {
+    "key": "resist.0",
+    "x": 257,
+    "y": 81,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 135,
+    "y": 309,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "sect",
+    "x": 239,
+    "y": 309,
+    "width": 112,
+    "height": 112
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 133,
+    "y": 75,
+    "width": 59,
+    "height": 59
+   }
+  ],
+  "unresolved": [
+   "召唤 2"
+  ]
+ },
+ "enemy-23": {
+  "number": "23",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 55,
+    "y": 120,
+    "width": 85,
+    "height": 105
+   },
+   {
+    "key": "attack.1",
+    "x": 25,
+    "y": 190,
+    "width": 147,
+    "height": 151
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 135,
+    "y": 309,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "sect",
+    "x": 239,
+    "y": 309,
+    "width": 112,
+    "height": 112
+   }
+  ],
+  "unresolved": [
+   "召唤 2"
+  ]
+ },
+ "enemy-24": {
+  "number": "24",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 247,
+    "y": 69,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 9,
+    "y": 150,
+    "width": 172.00000000000006,
+    "height": 177
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 135,
+    "y": 309,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "sect",
+    "x": 239,
+    "y": 309,
+    "width": 112,
+    "height": 112
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 312,
+    "y": 240,
+    "width": 100,
+    "height": 103
+   }
+  ],
+  "unresolved": [
+   "召唤 2"
+  ]
+ },
+ "enemy-25": {
+  "number": "25",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 44,
+    "y": 174.66494760123194,
+    "width": 91.69659011830203,
+    "height": 111.67010479753614
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 313,
+    "y": 182,
+    "width": 102,
+    "height": 98
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-26": {
+  "number": "26",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 23,
+    "y": 98,
+    "width": 160,
+    "height": 165
+   },
+   {
+    "key": "attack.1",
+    "x": 60,
+    "y": 249,
+    "width": 91,
+    "height": 111
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 292,
+    "y": 203,
+    "width": 120,
+    "height": 120
+   }
+  ],
+  "unresolved": [
+   "声誉"
+  ]
+ },
+ "enemy-27": {
+  "number": "27",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 26,
+    "y": 120,
+    "width": 160,
+    "height": 165
+   },
+   {
+    "key": "attack.1",
+    "x": 60,
+    "y": 249,
+    "width": 91,
+    "height": 111
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 294,
+    "y": 230,
+    "width": 116,
+    "height": 101
+   }
+  ],
+  "unresolved": [
+   "声誉"
+  ]
+ },
+ "enemy-31": {
+  "number": "31",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 165,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 14,
+    "y": 157,
+    "width": 160,
+    "height": 165
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-32": {
+  "number": "32",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 194,
+    "y": 36,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 42,
+    "y": 173,
+    "width": 105,
+    "height": 151
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   }
+  ],
+  "unresolved": [
+   "召唤 1",
+   "攻击能力 ability.timid"
+  ]
+ },
+ "enemy-34": {
+  "number": "34",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 54,
+    "y": 140,
+    "width": 82,
+    "height": 100
+   },
+   {
+    "key": "attack.1",
+    "x": 54,
+    "y": 236,
+    "width": 82,
+    "height": 100
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 135,
+    "y": 335,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 316,
+    "y": 232,
+    "width": 100,
+    "height": 100
+   }
+  ],
+  "unresolved": [
+   "声誉"
+  ]
+ },
+ "enemy-36": {
+  "number": "36",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 165,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 40,
+    "y": 110,
+    "width": 145,
+    "height": 155
+   },
+   {
+    "key": "attack.1",
+    "x": 41,
+    "y": 233,
+    "width": 136,
+    "height": 135
+   },
+   {
+    "key": "resist.0",
+    "x": 250,
+    "y": 77,
+    "width": 75,
+    "height": 72
+   },
+   {
+    "key": "resist.1",
+    "x": 46,
+    "y": 187,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 334,
+    "y": 247,
+    "width": 63,
+    "height": 99
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-38": {
+  "number": "38",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 31,
+    "y": 179,
+    "width": 78,
+    "height": 75
+   },
+   {
+    "key": "attack.0",
+    "x": 40,
+    "y": 102,
+    "width": 144,
+    "height": 156
+   },
+   {
+    "key": "attack.1",
+    "x": 64,
+    "y": 253,
+    "width": 91,
+    "height": 111
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 297,
+    "y": 270,
+    "width": 100,
+    "height": 103
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 324,
+    "y": 188,
+    "width": 92,
+    "height": 92
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-39": {
+  "number": "39",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 36,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 40,
+    "y": 102,
+    "width": 144,
+    "height": 156
+   },
+   {
+    "key": "attack.1",
+    "x": 46,
+    "y": 245,
+    "width": 129,
+    "height": 133
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 325,
+    "y": 202,
+    "width": 100,
+    "height": 103
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-42": {
+  "number": "42",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 169,
+    "y": 34,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 35,
+    "y": 112,
+    "width": 144,
+    "height": 156
+   },
+   {
+    "key": "attack.1",
+    "x": 64,
+    "y": 251,
+    "width": 91,
+    "height": 111
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 325,
+    "y": 253,
+    "width": 87,
+    "height": 93
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-43": {
+  "number": "43",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 40,
+    "y": 110,
+    "width": 145,
+    "height": 155
+   },
+   {
+    "key": "attack.1",
+    "x": 56,
+    "y": 238,
+    "width": 129,
+    "height": 133
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "sect",
+    "x": 233,
+    "y": 305,
+    "width": 112,
+    "height": 112
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 296,
+    "y": 238,
+    "width": 118,
+    "height": 118
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-44": {
+  "number": "44",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 40,
+    "y": 182,
+    "width": 65,
+    "height": 62
+   },
+   {
+    "key": "armour.second",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 40,
+    "y": 110,
+    "width": 145,
+    "height": 155
+   },
+   {
+    "key": "attack.1",
+    "x": 45,
+    "y": 173,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "sect",
+    "x": 227,
+    "y": 306,
+    "width": 112,
+    "height": 112
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 326,
+    "y": 244,
+    "width": 69,
+    "height": 113
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-45": {
+  "number": "45",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 169,
+    "y": 34,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 49,
+    "y": 86,
+    "width": 144,
+    "height": 156
+   },
+   {
+    "key": "attack.1",
+    "x": 43,
+    "y": 211,
+    "width": 68,
+    "height": 84
+   },
+   {
+    "key": "attack.2",
+    "x": 66,
+    "y": 265,
+    "width": 68,
+    "height": 84
+   },
+   {
+    "key": "attack.3",
+    "x": 107,
+    "y": 307,
+    "width": 68,
+    "height": 84
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-46": {
+  "number": "46",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 50,
+    "y": 97,
+    "width": 145,
+    "height": 155
+   },
+   {
+    "key": "attack.1",
+    "x": 50,
+    "y": 211,
+    "width": 145,
+    "height": 155
+   },
+   {
+    "key": "resist.0",
+    "x": 258,
+    "y": 77,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 293,
+    "y": 253,
+    "width": 118,
+    "height": 118
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 358,
+    "y": 174,
+    "width": 63,
+    "height": 99
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-49": {
+  "number": "49",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 158,
+    "y": 34,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 235,
+    "y": 61,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 39,
+    "y": 112,
+    "width": 144,
+    "height": 156
+   },
+   {
+    "key": "attack.1",
+    "x": 48,
+    "y": 255,
+    "width": 129,
+    "height": 133
+   },
+   {
+    "key": "resist.0",
+    "x": 297.99999999999994,
+    "y": 81,
+    "width": 61.00000000000006,
+    "height": 55
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "sect",
+    "x": 249,
+    "y": 324,
+    "width": 84,
+    "height": 56
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 307,
+    "y": 254,
+    "width": 95.00000000000017,
+    "height": 96
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-35": {
+  "number": "35",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 31,
+    "y": 119,
+    "width": 136,
+    "height": 135
+   },
+   {
+    "key": "attack.1",
+    "x": 37,
+    "y": 216,
+    "width": 129,
+    "height": 133
+   },
+   {
+    "key": "resist.0",
+    "x": 250,
+    "y": 70,
+    "width": 91.00000000000011,
+    "height": 87
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 318,
+    "y": 183,
+    "width": 118,
+    "height": 118
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 286,
+    "y": 264,
+    "width": 95,
+    "height": 115
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-58": {
+  "number": "58",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 8,
+    "y": 157,
+    "width": 172.00000000000003,
+    "height": 178
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 133,
+    "y": 330,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 325,
+    "y": 174,
+    "width": 100,
+    "height": 103
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 276,
+    "y": 260,
+    "width": 105,
+    "height": 105
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-59": {
+  "number": "59",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 167,
+    "y": 33,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 35,
+    "y": 143,
+    "width": 127,
+    "height": 131
+   },
+   {
+    "key": "attack.1",
+    "x": 36,
+    "y": 217,
+    "width": 127,
+    "height": 131
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 328,
+    "y": 143,
+    "width": 87,
+    "height": 93
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 313,
+    "y": 226,
+    "width": 96,
+    "height": 96
+   },
+   {
+    "key": "attackAbility.2",
+    "x": 313,
+    "y": 292,
+    "width": 86,
+    "height": 86
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-60": {
+  "number": "60",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 251,
+    "y": 69,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 39,
+    "y": 111,
+    "width": 127,
+    "height": 131
+   },
+   {
+    "key": "attack.1",
+    "x": 29,
+    "y": 212,
+    "width": 136,
+    "height": 135
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 343,
+    "y": 245,
+    "width": 69,
+    "height": 113
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 325,
+    "y": 151,
+    "width": 96,
+    "height": 96
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-61": {
+  "number": "61",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 43,
+    "y": 184,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 298,
+    "y": 268,
+    "width": 74,
+    "height": 116
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 317,
+    "y": 197,
+    "width": 96,
+    "height": 96
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-62": {
+  "number": "62",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 27,
+    "y": 180,
+    "width": 129,
+    "height": 133
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 308,
+    "y": 216,
+    "width": 118,
+    "height": 118
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 316,
+    "y": 144.99999999999994,
+    "width": 92,
+    "height": 80.00000000000006
+   },
+   {
+    "key": "attackAbility.2",
+    "x": 277,
+    "y": 299,
+    "width": 95.00000000000017,
+    "height": 96
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-63": {
+  "number": "63",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 132,
+    "y": 35,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 213,
+    "y": 55,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 27,
+    "y": 180,
+    "width": 129,
+    "height": 133
+   },
+   {
+    "key": "resist.0",
+    "x": 310,
+    "y": 80,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 284,
+    "y": 282,
+    "width": 100,
+    "height": 103
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 316,
+    "y": 213.99999999999994,
+    "width": 92,
+    "height": 80.00000000000006
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-64": {
+  "number": "64",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 169,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 54.10663729542323,
+    "y": 138.74487895716945,
+    "width": 84.78672540915352,
+    "height": 103.25512104283055
+   },
+   {
+    "key": "attack.1",
+    "x": 54,
+    "y": 242,
+    "width": 85,
+    "height": 103
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 270,
+    "y": 277,
+    "width": 96,
+    "height": 96
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 317,
+    "y": 205.99999999999994,
+    "width": 92,
+    "height": 80.00000000000006
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-65": {
+  "number": "65",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 145,
+    "y": 36,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 54.10663729542323,
+    "y": 138.74487895716945,
+    "width": 84.78672540915352,
+    "height": 103.25512104283055
+   },
+   {
+    "key": "attack.1",
+    "x": 54,
+    "y": 242,
+    "width": 85,
+    "height": 103
+   },
+   {
+    "key": "resist.0",
+    "x": 268,
+    "y": 54,
+    "width": 77.00000000000011,
+    "height": 73
+   },
+   {
+    "key": "resist.1",
+    "x": 250.99999999999994,
+    "y": 84,
+    "width": 69.00000000000006,
+    "height": 63
+   },
+   {
+    "key": "resist.2",
+    "x": 291,
+    "y": 87,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 270,
+    "y": 277,
+    "width": 96,
+    "height": 96
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-66": {
+  "number": "66",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 166,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 54.10663729542323,
+    "y": 138.74487895716945,
+    "width": 84.78672540915352,
+    "height": 103.25512104283055
+   },
+   {
+    "key": "attack.1",
+    "x": 54,
+    "y": 242,
+    "width": 85,
+    "height": 103
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 271,
+    "y": 295.99999999999994,
+    "width": 92,
+    "height": 80.00000000000006
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-67": {
+  "number": "67",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 167,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 12,
+    "y": 157,
+    "width": 172,
+    "height": 178
+   },
+   {
+    "key": "resist.0",
+    "x": 258,
+    "y": 74,
+    "width": 77.00000000000011,
+    "height": 73
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 284,
+    "y": 288,
+    "width": 100,
+    "height": 103
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-68": {
+  "number": "68",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 167,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 37,
+    "y": 122,
+    "width": 129,
+    "height": 133
+   },
+   {
+    "key": "attack.1",
+    "x": 20,
+    "y": 181,
+    "width": 129,
+    "height": 133
+   },
+   {
+    "key": "attack.2",
+    "x": 75,
+    "y": 268,
+    "width": 85,
+    "height": 103
+   },
+   {
+    "key": "resist.0",
+    "x": 268,
+    "y": 82,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 290,
+    "y": 284,
+    "width": 69,
+    "height": 113
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-69": {
+  "number": "69",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 145,
+    "y": 36,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 12,
+    "y": 157,
+    "width": 172,
+    "height": 178
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 319,
+    "y": 188,
+    "width": 95,
+    "height": 115
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 318,
+    "y": 119,
+    "width": 87,
+    "height": 93
+   },
+   {
+    "key": "attackAbility.2",
+    "x": 274,
+    "y": 295.99999999999994,
+    "width": 92,
+    "height": 80.00000000000006
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-70": {
+  "number": "70",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 167,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 18.866981132075473,
+    "y": 163.13685461459704,
+    "width": 148.13301886792453,
+    "height": 152.72629077080586
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 283,
+    "y": 265,
+    "width": 95,
+    "height": 115
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-75": {
+  "number": "75",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 134,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 215,
+    "y": 61,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 38,
+    "y": 101,
+    "width": 132,
+    "height": 137.00000000000006
+   },
+   {
+    "key": "attack.1",
+    "x": 18,
+    "y": 187,
+    "width": 132,
+    "height": 137.00000000000006
+   },
+   {
+    "key": "attack.2",
+    "x": 63,
+    "y": 256,
+    "width": 132,
+    "height": 137.00000000000006
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-76": {
+  "number": "76",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 165,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 12,
+    "y": 163,
+    "width": 172,
+    "height": 178
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 313,
+    "y": 269,
+    "width": 63,
+    "height": 99
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 329.5615972754131,
+    "y": 196,
+    "width": 85.87680544917384,
+    "height": 87.02182952182955
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-77": {
+  "number": "77",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 169,
+    "y": 30,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 242,
+    "y": 56,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 42,
+    "y": 180,
+    "width": 84,
+    "height": 102
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 328,
+    "y": 180,
+    "width": 100,
+    "height": 103
+   }
+  ],
+  "unresolved": [
+   "城防墙"
+  ]
+ },
+ "enemy-78": {
+  "number": "78",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 165,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-79": {
+  "number": "79",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 152,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 41,
+    "y": 170.7300513354309,
+    "width": 97.2027158098933,
+    "height": 118.5398973291382
+   },
+   {
+    "key": "resist.0",
+    "x": 275,
+    "y": 44,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "resist.1",
+    "x": 293,
+    "y": 79,
+    "width": 76.00000000000006,
+    "height": 73
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-81": {
+  "number": "81",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 169,
+    "y": 35,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 40,
+    "y": 181,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 292,
+    "y": 256,
+    "width": 95,
+    "height": 115
+   },
+   {
+    "key": "fakeCity.noCity",
+    "x": 142,
+    "y": 67,
+    "width": 74,
+    "height": 74
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-82": {
+  "number": "82",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 140,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 35,
+    "y": 123,
+    "width": 144,
+    "height": 156
+   },
+   {
+    "key": "attack.1",
+    "x": 64,
+    "y": 264,
+    "width": 80,
+    "height": 97
+   },
+   {
+    "key": "resist.0",
+    "x": 40,
+    "y": 191,
+    "width": 64,
+    "height": 59
+   },
+   {
+    "key": "resist.1",
+    "x": 296,
+    "y": 71.99999999999999,
+    "width": 71,
+    "height": 68.00000000000001
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 319,
+    "y": 269,
+    "width": 86,
+    "height": 86
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-83": {
+  "number": "83",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 165,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 246,
+    "y": 69,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 34.999999999999986,
+    "y": 175.51446917808218,
+    "width": 98.94520547945207,
+    "height": 119.97106164383561
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 309,
+    "y": 138,
+    "width": 87,
+    "height": 93
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 307,
+    "y": 233,
+    "width": 86,
+    "height": 86
+   }
+  ],
+  "unresolved": [
+   "声誉"
+  ]
+ },
+ "enemy-84": {
+  "number": "84",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 158,
+    "y": 40,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 239,
+    "y": 59,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 51,
+    "y": 134,
+    "width": 83,
+    "height": 101
+   },
+   {
+    "key": "attack.1",
+    "x": 29,
+    "y": 216,
+    "width": 136,
+    "height": 135
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 328,
+    "y": 113,
+    "width": 79,
+    "height": 118
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 333,
+    "y": 201,
+    "width": 87,
+    "height": 93
+   },
+   {
+    "key": "attackAbility.2",
+    "x": 283.39914739214265,
+    "y": 286.5916187345933,
+    "width": 91.2017052157147,
+    "height": 79.40838126540672
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-85": {
+  "number": "85",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 151,
+    "y": 35,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 232,
+    "y": 52,
+    "width": 84,
+    "height": 81,
+    "opacity": 0.6
+   },
+   {
+    "key": "attack.0",
+    "x": 28,
+    "y": 153,
+    "width": 144,
+    "height": 156
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 325,
+    "y": 179,
+    "width": 100,
+    "height": 103
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-87": {
+  "number": "87",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 169,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 30,
+    "y": 117,
+    "width": 132,
+    "height": 137.00000000000006
+   },
+   {
+    "key": "attack.1",
+    "x": 52,
+    "y": 244.30653242123515,
+    "width": 85.08851017042335,
+    "height": 104.3869351575297
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   }
+  ],
+  "unresolved": [
+   "攻击能力 ability.timid"
+  ]
+ },
+ "enemy-88": {
+  "number": "88",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 161,
+    "y": 30,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "armour.second",
+    "x": 248.22185009762433,
+    "y": 49,
+    "width": 86.5562998047514,
+    "height": 82.98696785403996,
+    "opacity": 0.6
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 346,
+    "y": 179,
+    "width": 79,
+    "height": 118
+   }
+  ],
+  "unresolved": [
+   "攻击段 1"
+  ]
+ },
+ "enemy-89": {
+  "number": "89",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 145,
+    "y": 36,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 40,
+    "y": 181,
+    "width": 101,
+    "height": 123
+   },
+   {
+    "key": "resist.0",
+    "x": 268,
+    "y": 71,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   }
+  ],
+  "unresolved": [
+   "攻击能力 ability.timid"
+  ]
+ },
+ "enemy-90": {
+  "number": "90",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 161,
+    "y": 30,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 41.999999999999986,
+    "y": 178.49082744405183,
+    "width": 100.6336866902238,
+    "height": 122.01834511189628
+   },
+   {
+    "key": "resist.0",
+    "x": 261,
+    "y": 62,
+    "width": 64,
+    "height": 59
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 324,
+    "y": 111,
+    "width": 93,
+    "height": 96
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 325,
+    "y": 268,
+    "width": 69,
+    "height": 113
+   }
+  ],
+  "unresolved": [
+   "攻击能力 ability.timid"
+  ]
+ },
+ "enemy-86": {
+  "number": "86",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 150,
+    "y": 39,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 63,
+    "y": 108,
+    "width": 83,
+    "height": 101
+   },
+   {
+    "key": "attack.1",
+    "x": 40,
+    "y": 180,
+    "width": 83,
+    "height": 101
+   },
+   {
+    "key": "attack.2",
+    "x": 63,
+    "y": 256,
+    "width": 83,
+    "height": 101
+   },
+   {
+    "key": "resist.0",
+    "x": 298,
+    "y": 76,
+    "width": 63,
+    "height": 62
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 307,
+    "y": 264,
+    "width": 100,
+    "height": 100
+   },
+   {
+    "key": "attackAbility.1",
+    "x": 123,
+    "y": 76,
+    "width": 59,
+    "height": 59
+   }
+  ],
+  "unresolved": []
+ },
+ "enemy-96": {
+  "number": "96",
+  "overrides": [
+   {
+    "key": "armour",
+    "x": 165,
+    "y": 40,
+    "width": 123,
+    "height": 118
+   },
+   {
+    "key": "attack.0",
+    "x": 50,
+    "y": 137,
+    "width": 91,
+    "height": 111
+   },
+   {
+    "key": "renown",
+    "x": 169,
+    "y": 310,
+    "width": 119,
+    "height": 122
+   },
+   {
+    "key": "summon.0",
+    "x": 138,
+    "y": 343,
+    "width": 57,
+    "height": 49
+   },
+   {
+    "key": "attackAbility.0",
+    "x": 303,
+    "y": 245,
+    "width": 95,
+    "height": 115
+   }
+  ],
+  "unresolved": []
+ }
+}

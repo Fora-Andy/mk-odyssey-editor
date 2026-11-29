@@ -1,0 +1,578 @@
+/** 敌人记录 → 渲染视图模型（图标放置与数值）。 */
+
+import { COLOR_HEX, DESIGN_SIZE } from '../../core/design';
+import { getIcon } from '../../core/icons';
+import {
+  numberBoundsOf,
+  rectCoveredRatio,
+  visibleBoundsOf,
+  type Box,
+} from '../../core/geometry';
+import { renownDigitRect } from '../../core/renown';
+import type { Placement, EnemyRecord, EnemyViewModel } from '../../core/types';
+import { ENEMY_TEMPLATE, columnLayout, type SlotBox } from './template';
+import {
+  ESCAPE_MAIN_ANCHOR,
+  ESCAPE_SECOND_ANCHOR,
+  type LayoutIssue,
+} from './layout';
+import { buildDefenceLayout, visibleTargetBox } from './defence-layout';
+import {
+  ATTACK_ICON,
+  fitAttackLayoutToCircle,
+  genericAttackLayout,
+  type AttackLayoutInput,
+} from './attack-geometry';
+import {
+  auditRightAbilityFrames,
+  solveRightAbilityLayout,
+} from './ability-geometry';
+import { findAttackSignature } from './signature-profiles';
+import {
+  resolveBottomProfile,
+  SINGLE_SUMMON_BOX,
+  SUMMON_PAIR_BOXES,
+  type BottomProfile,
+} from './bottom-profiles';
+
+const SUMMON_COLORS = ['green', 'brown', 'blue'];
+
+/** 名望数字被遮挡的判定：可见形状与数字区的交集占形状面积的比例。 */
+const RENOWN_DIGIT_OVERLAP = 0.01;
+/** 右侧能力最终终审的跨区对象；求解器障碍与最终终审必须使用同一集合。 */
+const CROSS_REGION_KEY = /^(?:armour(?:\.second)?|def\.\d+|fakeCity\..+|resist\.\d+|renown|infamy|reputation|sect|web)$/;
+const RIGHT_ABILITY_KEY = /^attackAbility\.\d+$/;
+
+function slot(key: string): SlotBox {
+  const found = ENEMY_TEMPLATE.slots[key];
+  if (found) return found;
+  // 未知槽位给一个居中兜底，渲染时会报 warning
+  return { x: 180, y: 180, width: 100, height: 100 };
+}
+
+export interface AdapterResult {
+  vm: EnemyViewModel;
+  warnings: string[];
+}
+
+/** 1／2 枚召唤的纵向组合；3 枚以上返回 undefined（未标定，显式报告）。 */
+export function summonBoxes(count: number): Box[] | undefined {
+  if (count === 0) return [];
+  if (count === 1) return [{ ...SINGLE_SUMMON_BOX }];
+  if (count === 2) return SUMMON_PAIR_BOXES.map((box) => ({ ...box }));
+  return undefined;
+}
+
+/** 3 枚以上召唤的手工兜底：同 x 向下续排。 */
+function summonFallbackBoxes(count: number): Box[] {
+  const base = SUMMON_PAIR_BOXES[0];
+  return Array.from({ length: count }, (_, i) => ({
+    x: base.x,
+    y: base.y + i * 45,
+    width: base.width,
+    height: i === 0 ? base.height : SUMMON_PAIR_BOXES[1].height,
+  }));
+}
+
+export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
+  const warnings: string[] = [];
+  const layoutIssues: LayoutIssue[] = [];
+  const issueKeys = new Set<string>();
+  const pushIssue = (issue: LayoutIssue) => {
+    const key = `${issue.key}|${issue.combination}|${issue.reason}`;
+    if (issueKeys.has(key)) return;
+    issueKeys.add(key);
+    layoutIssues.push(issue);
+  };
+  const placements: Placement[] = [];
+
+  const add = (
+    key: string,
+    defaultIconId: string,
+    box: Box,
+    value?: string,
+    z?: number,
+    opacity?: number,
+  ) => {
+    const iconId = record.slotIcons?.[key] ?? defaultIconId;
+    const icon = getIcon(iconId);
+    if (!icon) {
+      warnings.push(`缺少图标定义：${iconId}（槽位 ${key}）`);
+      return;
+    }
+    if (icon.bakedValue != null && value != null && value !== icon.bakedValue) {
+      warnings.push(
+        `图标 ${iconId} 的数值已烘焙为 ${icon.bakedValue}，但记录为 ${value}（槽位 ${key}）`,
+      );
+    }
+    // 布局只输出参考框；最终保比例尺寸统一由渲染器按素材实际宽高计算
+    placements.push({
+      key,
+      iconId,
+      x: box.x,
+      y: box.y,
+      width: box.width,
+      height: box.height,
+      value,
+      opacity,
+      z: z ?? 0,
+    });
+  };
+
+  // 护甲（单甲 / 遁逸 / 弱点）
+  const isEscape = record.armour.variant === 'escape';
+  add(
+    'armour',
+    'armour',
+    isEscape ? ESCAPE_MAIN_ANCHOR : slot('armour'),
+    String(record.armour.value),
+    10,
+  );
+  if (record.armour.variant !== 'none') {
+    if (record.armour.second == null) {
+      warnings.push('遁逸/弱点缺少第二个护甲值');
+    } else if (isEscape) {
+      add(
+        'armour.second',
+        'armour',
+        ESCAPE_SECOND_ANCHOR,
+        String(record.armour.second),
+        10,
+        0.6,
+      );
+    } else {
+      const hasOverride = record.overrides?.some((o) => o.key === 'armour.second');
+      if (hasOverride) {
+        add('armour.second', 'armour', slot('armour.second'), String(record.armour.second), 10);
+      } else {
+        pushIssue({
+          key: 'armour.second',
+          reason: '弱点双甲未标定（作者草稿不作为基准）',
+          combination: 'weakness',
+        });
+        warnings.push('弱点双甲未标定，进入显式手工模式');
+      }
+    }
+  }
+
+  // 护甲两侧统一使用三角防御簇。右侧抗性、守卫、其它右防御共享队列，
+  // 遁逸使用独立双槽和容量；黑夜之子与屏障继续按新归类迁移。
+  const normalizedDefence: EnemyRecord['defence'] = {
+    ...record.defence,
+    abilities: [...new Set([
+      ...record.defence.abilities.filter((id) => id !== 'def.barrier'),
+      ...record.attackAbilities.filter((id) => id === 'def.nightChild'),
+    ])],
+  };
+  const effectiveBox = (key: string, base: Box): Box => {
+    const override = record.overrides?.find((item) => item.key === key);
+    return {
+      x: override?.x ?? base.x,
+      y: override?.y ?? base.y,
+      width: override?.width ?? base.width,
+      height: override?.height ?? base.height,
+    };
+  };
+  const mainArmourBox = effectiveBox(
+    'armour',
+    isEscape ? ESCAPE_MAIN_ANCHOR : slot('armour'),
+  );
+  const secondArmourBox = effectiveBox('armour.second', ESCAPE_SECOND_ANCHOR);
+  const mainArmourNumber = numberBoundsOf(
+    'armour',
+    mainArmourBox,
+    String(record.armour.value),
+  );
+  const secondArmourNumber = isEscape && record.armour.second != null
+    ? numberBoundsOf('armour', secondArmourBox, String(record.armour.second))
+    : undefined;
+  const defenceLayout = buildDefenceLayout(normalizedDefence, {
+    armourVariant: record.armour.variant,
+    protectedNumbers: {
+      left: mainArmourNumber ? [mainArmourNumber] : [],
+      right: [
+        ...(isEscape && mainArmourNumber ? [mainArmourNumber] : []),
+        ...(secondArmourNumber ? [secondArmourNumber] : []),
+      ],
+    },
+  });
+  defenceLayout.issues.forEach((issue) => {
+    pushIssue(issue);
+    warnings.push(issue.reason);
+  });
+  defenceLayout.placements.forEach((placement) => {
+    add(
+      placement.key,
+      placement.iconId,
+      placement.box,
+      placement.value,
+      placement.z,
+    );
+  });
+
+  // 屏障始终归入右侧全局攻击能力；待奖励框确定后再连同真实障碍一起求解。
+  const attackAbilityIds = [...new Set([
+    ...record.attackAbilities.filter((id) => id !== 'def.nightChild'),
+    ...(record.defence.abilities.includes('def.barrier') ? ['def.barrier'] : []),
+  ])];
+
+  // 奖励
+  if (record.rewards.renown != null) {
+    add('renown', 'reward.renown', slot('renown'), String(record.rewards.renown), 60);
+  }
+  if (record.rewards.infamy != null) {
+    add('infamy', 'reward.renown', slot('infamy'), String(record.rewards.infamy), 60);
+  }
+  const reputation = record.rewards.reputation;
+  if (reputation != null && reputation !== 0) {
+    const value = String(reputation);
+    const variant = `reward.reputation.${value}`;
+    if (getIcon(variant)) {
+      // 声誉在派系／蛛网上层，伴生图标只能借夹角，不能覆盖手部主体。
+      add('reputation', variant, slot('reputation'), value, 80);
+    } else if (reputation > 0) {
+      add('reputation', 'reward.reputation', slot('reputation'), value, 80);
+    } else {
+      warnings.push(`声誉 ${value} 缺少图片素材，已跳过`);
+    }
+  }
+  if (record.rewards.sect) {
+    // 派系高于蛛网、低于声誉。
+    add('sect', record.rewards.sect, slot('sect'), undefined, 75);
+  }
+  if (record.rewards.spiderWebs != null) {
+    add('web', 'web', slot('web'), undefined, 65);
+  }
+
+  // 卡片专属装饰/复合图标
+  record.decorations?.forEach((d, i) => {
+    const icon = getIcon(d.iconId);
+    if (!icon) {
+      warnings.push(`缺少装饰图标定义：${d.iconId}`);
+      return;
+    }
+    placements.push({
+      key: `decor.${i}`,
+      iconId: d.iconId,
+      x: d.x,
+      y: d.y,
+      width: d.width,
+      height: d.height,
+      value: d.value,
+      opacity: d.opacity,
+      z: 45,
+    });
+  });
+
+  // 召唤：双召唤按 03 式纵向组合整体求解，不再读旧 summon.1 横向槽
+  const summonCount = record.summons.length;
+  const pairBoxes = summonBoxes(summonCount);
+  if (summonCount > 2) {
+    pushIssue({
+      key: 'summon',
+      reason: `召唤 ${summonCount} 枚：超出已标定的 1／2 枚组合`,
+      combination: record.summons.map((s) => `${s.color}:${s.count}`).join('+'),
+    });
+    warnings.push(`召唤 ${summonCount} 枚：该组合未标定，按竖向续排兜底`);
+  }
+  const fallbackSummons = summonCount > 2 ? summonFallbackBoxes(summonCount) : undefined;
+  record.summons.forEach((summon, i) => {
+    const colorOk = SUMMON_COLORS.includes(summon.color);
+    const countOk = summon.count === 0 || summon.count === 1;
+    if (!colorOk || !countOk) {
+      pushIssue({
+        key: `summon.${i}`,
+        reason: `召唤标记 ${summon.color}${summon.count} 不在 6 种白名单`,
+        combination: `${summon.color}:${summon.count}`,
+      });
+      warnings.push(`召唤标记 ${summon.color}${summon.count} 不在 6 种白名单，已跳过`);
+      return;
+    }
+    const box = pairBoxes?.[i] ?? fallbackSummons?.[i] ?? SINGLE_SUMMON_BOX;
+    add(`summon.${i}`, `summon.token.${summon.color}.${summon.count}`, box, undefined, 70);
+  });
+
+  // 底部组合登记表：已登记组合提供实际框；未登记的集合显式报告
+  const bottomTypes = [
+    record.rewards.renown != null ? 'renown' : null,
+    record.rewards.infamy != null ? 'infamy' : null,
+    record.rewards.reputation ? 'reputation' : null,
+    record.rewards.sect ? 'sect' : null,
+    record.rewards.spiderWebs ? 'web' : null,
+    ...record.summons.map(() => 'summon'),
+  ].filter((x): x is string => !!x);
+  const nonSummonBottom = bottomTypes.filter((t) => t !== 'summon');
+  const needsBottomProfile = nonSummonBottom.length > 0 && bottomTypes.length > 1;
+  const rightRewardCount = ['reputation', 'sect', 'web']
+    .filter((type) => bottomTypes.includes(type)).length;
+  const bottomProfile: BottomProfile | undefined = needsBottomProfile
+    ? resolveBottomProfile(bottomTypes, summonCount, reputation, record.rewards.sect)
+    : undefined;
+  const combo = `${bottomTypes.join('+')}${summonCount ? `(summon×${summonCount})` : ''}`;
+  if (rightRewardCount > 2) {
+    const reason = `名望右侧 ${rightRewardCount} 项：声誉／派系／蛛网最多两项，禁止三项同时存在`;
+    pushIssue({ key: 'bottom', reason, combination: combo });
+    warnings.push(reason);
+  } else if (needsBottomProfile && !bottomProfile) {
+    pushIssue({ key: 'bottom', reason: `底部组合 ${combo} 未登记`, combination: combo });
+    warnings.push(`底部组合 ${combo} 未登记`);
+  }
+
+  // 只有底部组件的数字区会约束攻击列；护甲、左右防御和右侧能力不属攻击障碍。
+  // 这样左上 0／1／2／3 枚防御不会推动攻击，召唤等真实底部冲突仍可整组避让。
+  const ignite = record.defence.abilities.includes('def.ignite');
+  const byKey = new Map(record.overrides?.map((o) => [o.key, o]) ?? []);
+  const resolvedBox = (p: Placement): Box => {
+    const override = byKey.get(p.key);
+    const base = bottomProfile?.placements?.[p.key] ?? p;
+    return {
+      x: override?.x ?? base.x,
+      y: override?.y ?? base.y,
+      width: override?.width ?? base.width,
+      height: override?.height ?? base.height,
+    };
+  };
+
+  // 右侧能力使用作者固定对称模板（倾斜第一项 + ±28°、全组同尺度、固定安全区）。
+  const rightLayout = solveRightAbilityLayout(attackAbilityIds);
+  rightLayout.issues.forEach(pushIssue);
+  rightLayout.placements.forEach((placement) => {
+    // 2026-11-28 作者新规则：安全区边缘允许被防御／奖励遮住一点点，能力图层放在防御之下。
+    add(`attackAbility.${placement.index}`, placement.iconId, placement.box, undefined, 35);
+  });
+
+  const attackObstacles = placements.flatMap((p) => {
+    if (!/^(summon\.\d+|renown|infamy|reputation|sect|web)$/.test(p.key)) return [];
+    const override = byKey.get(p.key);
+    if (override?.hidden) return [];
+    const box = resolvedBox(p);
+    const bounds = visibleBoundsOf(p.iconId, box);
+    if (!bounds) return [];
+    const digit = p.key === 'renown' || p.key === 'infamy'
+      ? renownDigitRect(p.value, box)
+      : numberBoundsOf(p.iconId, box, p.value ?? getIcon(p.iconId)?.bakedValue);
+    return [{
+      key: p.key,
+      iconId: p.iconId,
+      box,
+      bounds,
+      value: /^summon\.\d+$/.test(p.key) ? getIcon(p.iconId)?.bakedValue : undefined,
+      numbers: digit ? [digit] : [],
+    }];
+  });
+
+  // 攻击段：签名提供尺寸和起始位置；所有无覆盖 1／2／3 段仍须通过
+  // 双段可见中心共线、真实凸包安全圆、重叠、数字保护及跨组件避障检查。
+  const count = record.attacks.length;
+  const attackSignature = findAttackSignature(record);
+  const combination = record.attacks.map((a) => a.element).join('+');
+  const attackInputs: AttackLayoutInput[] = record.attacks.map((a) => ({
+    element: a.element,
+    value: a.value,
+  }));
+  let attackBoxes: (Box | undefined)[] = [];
+  const hasFullAttackOverride = count >= 1 && count <= 3 && record.attacks.every((_, i) => {
+    const override = byKey.get(`attack.${i}`);
+    return override && [override.x, override.y, override.width, override.height]
+      .every((value) => typeof value === 'number');
+  });
+
+  if (hasFullAttackOverride) {
+    // 完整的作者旧卡坐标是显式手工通道，不能因自动避障不适用而阻止旧卡导出。
+    attackBoxes = record.attacks.map((_, i) => {
+      const override = byKey.get(`attack.${i}`)!;
+      return { x: override.x!, y: override.y!, width: override.width!, height: override.height! };
+    });
+  } else if (attackSignature) {
+    const signatureBoxes = record.attacks.map((_, i) => attackSignature.boxes[i]);
+    if (attackSignature.boxes.length < count) {
+      pushIssue({
+        key: 'attack',
+        reason: `攻击签名 ${attackSignature.id} 的框数少于攻击段数`,
+        combination,
+      });
+    }
+    if (count >= 1 && count <= 3) {
+      const fitted = fitAttackLayoutToCircle(attackInputs, signatureBoxes, { obstacles: attackObstacles });
+      attackBoxes = fitted.boxes;
+      fitted.issues.forEach(pushIssue);
+    } else {
+      attackBoxes = signatureBoxes;
+    }
+  } else if (count >= 1 && count <= 3) {
+    const generic = genericAttackLayout(attackInputs, { obstacles: attackObstacles });
+    attackBoxes = generic.boxes;
+    generic.issues.forEach(pushIssue);
+  } else if (count >= 4) {
+    pushIssue({
+      key: 'attack',
+      reason: `攻击 ${count} 段组合未标定`,
+      combination,
+    });
+    warnings.push(`攻击 ${count} 段：该组合未标定，全部保留，需手工布局`);
+    const fallback = columnLayout(
+      count,
+      { x: 40, y: 130, width: 140, height: 240 },
+      { width: 101, height: 123 },
+    );
+    attackBoxes = fallback;
+  }
+
+  record.attacks.forEach((atk, i) => {
+    const iconId = ATTACK_ICON[atk.element];
+    if (!iconId) {
+      warnings.push(`未知攻击元素：${atk.element}（未标定该元素的单段锚点）`);
+      return;
+    }
+    const box = attackBoxes[i];
+    if (!box) return;
+    add(`attack.${i}`, iconId, box, String(atk.value), 20);
+    atk.abilities.forEach((ability, j) => {
+      add(`attack.${i}.ability.${j}`, ability, slot(`attackAbility.${j}`), undefined, 50);
+    });
+  });
+
+  // 显式覆盖（最后应用；旧卡兼容只能走这里）
+  //
+  // 2026-11-28 WP1：自动模式下 attackAbility.* 的显式坐标一律不参与最终画面。
+  // 求解器按自动框避障、override 又按另一套框渲染，会造成静默分裂；旧坐标保留在
+  // 记录里不删除，切换 layoutMode='manual' 后才会生效并接受最终终审。
+  const manualLayout = record.layoutMode === 'manual';
+  const abilityOverrides = record.overrides?.filter((o) => RIGHT_ABILITY_KEY.test(o.key)) ?? [];
+  if (abilityOverrides.some((o) => !o.hidden)) {
+    if (manualLayout) {
+      warnings.push('手工布局：右侧能力使用 attackAbility.* 显式坐标，未经过自动避障求解');
+    } else {
+      warnings.push('自动布局忽略 attackAbility.* 的显式坐标（需要旧卡坐标请在表单勾选手工布局）');
+    }
+  }
+  const filtered = placements
+    .filter((p) => !byKey.get(p.key)?.hidden)
+    .map((p) => {
+      const isAbility = RIGHT_ABILITY_KEY.test(p.key);
+      const o = isAbility && !manualLayout ? undefined : byKey.get(p.key);
+      const profileBox = bottomProfile?.placements?.[p.key];
+      const base = profileBox ?? p;
+      const igniteArmour = ignite && p.key === 'armour';
+      const styleOverride = record.numberStyleOverrides?.[p.key];
+      const icon = getIcon(p.iconId);
+      const numberStyle =
+        styleOverride && icon?.number ? { ...icon.number, ...styleOverride } : undefined;
+      const width = o?.width ?? base.width;
+      const height = o?.height ?? base.height;
+      const x = o?.x ?? base.x;
+      const y = o?.y ?? base.y;
+      // 城防/无城防的旧卡 override 可能沿用城墙 99×99；统一按可见大小 70 归一，保留中心。
+      const cityBox = p.iconId === 'def.city' || p.iconId === 'def.noCity'
+        ? visibleTargetBox(p.iconId, { x: x + width / 2, y: y + height / 2 })
+        : undefined;
+      return {
+        ...p,
+        iconId: igniteArmour ? 'armour.ignite' : p.iconId,
+        x: cityBox?.x ?? x,
+        y: cityBox?.y ?? y,
+        width: cityBox?.width ?? width,
+        height: cityBox?.height ?? height,
+        opacity: o?.opacity ?? p.opacity,
+        numberStyle,
+      };
+    });
+
+  // ---- 底部：名望数字保护 + 组合重叠 ----
+  const renown = filtered.find((p) => p.key === 'renown');
+  const digitRect = renown ? renownDigitRect(renown.value, renown) : undefined;
+  if (renown && digitRect) {
+    for (const p of filtered) {
+      const isSummon = /^summon\.\d+$/.test(p.key);
+      const isAbility = /^attackAbility\.\d+$/.test(p.key);
+      const isRightReward = p.key === 'reputation' || p.key === 'sect' || p.key === 'web';
+      if (!isSummon && !isAbility && !isRightReward) continue;
+      const bounds = visibleBoundsOf(p.iconId, p);
+      if (!bounds) continue;
+      if (rectCoveredRatio(bounds, digitRect) > RENOWN_DIGIT_OVERLAP) {
+        pushIssue({
+          key: 'bottom',
+          reason: `${p.key} 遮挡名望数字 ${renown.value}`,
+          combination: `${renown.value}|${p.key}`,
+        });
+        warnings.push(`${p.key} 遮挡名望数字 ${renown.value}`);
+      }
+    }
+  }
+
+  // 底部组合：已知层叠保留；名望与召唤交给数字区判定，其余未登记重叠明确报告
+  const BOTTOM_KEY = /^(renown|infamy|reputation|sect|web|summon\.\d+)$/;
+  const BOTTOM_OVERLAP_WHITELIST = new Set([
+    'renown|reputation',
+    'renown|sect',
+    'sect|web',
+    'renown|web',
+    'reputation|sect',
+    'reputation|web',
+  ]);
+  const bottom = filtered.filter((p) => BOTTOM_KEY.test(p.key));
+  for (let i = 0; i < bottom.length; i += 1) {
+    for (let j = i + 1; j < bottom.length; j += 1) {
+      const a = bottom[i];
+      const b = bottom[j];
+      const pair = [a.key, b.key].sort().join('|');
+      if (BOTTOM_OVERLAP_WHITELIST.has(pair)) continue;
+      // 名望 + 召唤：只按数字区判定（横幅边缘的合理遮挡允许保留）
+      if (a.key === 'renown' && b.key.startsWith('summon.')) continue;
+      if (b.key === 'renown' && a.key.startsWith('summon.')) continue;
+      const ix = Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x));
+      const iy = Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+      const inter = ix * iy;
+      if (inter <= 0) continue;
+      if (inter <= Math.min(a.width * a.height, b.width * b.height) * 0.25) continue;
+      const combo = `${a.key}+${b.key}`;
+      pushIssue({ key: 'bottom', reason: `底部组合 ${combo} 未标定`, combination: combo });
+      warnings.push(`底部组合 ${combo} 未标定，存在重叠`);
+    }
+  }
+
+  // ---- 右侧能力：对**最终生效框**做统一终审（中轴、顺序、红圈、相互、跨区）----
+  // 自动模式下最终框由求解器产生；手工模式下可能来自 overrides。两者都必须在这里复检，
+  // 不得只检查求解器输出而渲染另一套坐标。
+  const rightAbilities = filtered.filter((p) => RIGHT_ABILITY_KEY.test(p.key));
+  const crossTargets = filtered.filter((p) => CROSS_REGION_KEY.test(p.key));
+  const finalAbilityIssues = auditRightAbilityFrames(
+    rightAbilities.map((p) => ({
+      key: p.key,
+      iconId: p.iconId,
+      index: Number(p.key.slice('attackAbility.'.length)),
+      box: { x: p.x, y: p.y, width: p.width, height: p.height },
+    })),
+    {
+      obstacles: crossTargets.flatMap((target) => {
+        const bounds = visibleBoundsOf(target.iconId, target);
+        return bounds ? [{ key: target.key, bounds }] : [];
+      }),
+      combination: rightAbilities.map((p) => p.iconId).join('+'),
+    },
+  );
+  for (const issue of finalAbilityIssues) {
+    pushIssue(issue);
+    if (!warnings.includes(issue.reason)) warnings.push(issue.reason);
+  }
+
+  return {
+    vm: {
+      size: DESIGN_SIZE,
+      backgroundColor: COLOR_HEX[record.color],
+      baseAssetId: record.art?.assetId,
+      baseRect: { x: 0, y: 0, width: DESIGN_SIZE, height: DESIGN_SIZE },
+      baseTransform: record.art
+        ? {
+            offsetX: record.art.offsetX ?? 0,
+            offsetY: record.art.offsetY ?? 0,
+            scale: record.art.scale ?? 1,
+            feather: record.art.feather ?? 0,
+          }
+        : undefined,
+      placements: filtered.sort((a, b) => a.z - b.z),
+      layoutIssues,
+    },
+    warnings,
+  };
+}

@@ -1,0 +1,583 @@
+{
+  "failures": 0,
+  "cases": {
+    "L1": {
+      "label": "左侧 1：贪婪",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 115.125,
+          "y": 75.55555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        }
+      ]
+    },
+    "L2": {
+      "label": "左侧 2：贪婪＋自爆",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 115.125,
+          "y": 75.55555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.selfDestruct",
+          "x": 63.665094339622634,
+          "y": 114.15094339622641,
+          "width": 74.8679245283019,
+          "height": 74.8679245283019,
+          "z": 40
+        }
+      ]
+    },
+    "L3": {
+      "label": "左侧 3：贪婪＋自爆＋黑夜",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 115.125,
+          "y": 75.55555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.selfDestruct",
+          "x": 63.665094339622634,
+          "y": 114.15094339622641,
+          "width": 74.8679245283019,
+          "height": 74.8679245283019,
+          "z": 40
+        },
+        {
+          "key": "def.2",
+          "iconId": "def.nightChild",
+          "x": 67,
+          "y": 184,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        }
+      ]
+    },
+    "R1": {
+      "label": "右侧 1：毅力",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.perseverance",
+          "x": 280,
+          "y": 79,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        }
+      ]
+    },
+    "R2": {
+      "label": "右侧 2：毅力＋感知",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.perseverance",
+          "x": 280,
+          "y": 79,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.sense",
+          "x": 326.29545454545456,
+          "y": 119.29545454545455,
+          "width": 64.11363636363636,
+          "height": 64.11363636363636,
+          "z": 40
+        }
+      ]
+    },
+    "R3": {
+      "label": "右侧 3：毅力＋感知＋稀缺",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.perseverance",
+          "x": 280,
+          "y": 79,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.sense",
+          "x": 326.29545454545456,
+          "y": 119.29545454545455,
+          "width": 64.11363636363636,
+          "height": 64.11363636363636,
+          "z": 40
+        },
+        {
+          "key": "def.2",
+          "iconId": "def.scarcity",
+          "x": 316.5903614457831,
+          "y": 167.72289156626505,
+          "width": 92.81927710843374,
+          "height": 92.81927710843374,
+          "z": 40
+        }
+      ]
+    },
+    "LR3": {
+      "label": "左右各 3：固定槽兼容",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 115.125,
+          "y": 75.55555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.selfDestruct",
+          "x": 63.665094339622634,
+          "y": 114.15094339622641,
+          "width": 74.8679245283019,
+          "height": 74.8679245283019,
+          "z": 40
+        },
+        {
+          "key": "def.2",
+          "iconId": "def.nightChild",
+          "x": 67,
+          "y": 184,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        },
+        {
+          "key": "def.3",
+          "iconId": "def.perseverance",
+          "x": 280,
+          "y": 79,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        },
+        {
+          "key": "def.4",
+          "iconId": "def.sense",
+          "x": 326.29545454545456,
+          "y": 119.29545454545455,
+          "width": 64.11363636363636,
+          "height": 64.11363636363636,
+          "z": 40
+        },
+        {
+          "key": "def.5",
+          "iconId": "def.scarcity",
+          "x": 316.5903614457831,
+          "y": 167.72289156626505,
+          "width": 92.81927710843374,
+          "height": 92.81927710843374,
+          "z": 40
+        }
+      ]
+    },
+    "CITY_GUARD": {
+      "label": "无城防＋左 2／守卫＋右 2",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "fakeCity.wall",
+          "iconId": "def.city",
+          "x": 108,
+          "y": 68,
+          "width": 84,
+          "height": 84,
+          "z": 40
+        },
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 68.125,
+          "y": 116.55555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.selfDestruct",
+          "x": 58.665094339622634,
+          "y": 178.1509433962264,
+          "width": 74.8679245283019,
+          "height": 74.8679245283019,
+          "z": 40
+        },
+        {
+          "key": "def.2",
+          "iconId": "def.guard",
+          "x": 287,
+          "y": 79,
+          "width": 48,
+          "height": 62,
+          "z": 40
+        },
+        {
+          "key": "def.3",
+          "iconId": "def.sense",
+          "x": 326.29545454545456,
+          "y": 119.29545454545455,
+          "width": 64.11363636363636,
+          "height": 64.11363636363636,
+          "z": 40
+        },
+        {
+          "key": "def.4",
+          "iconId": "def.resistant",
+          "x": 310.7894736842105,
+          "y": 162.48355263157893,
+          "width": 104.42105263157895,
+          "height": 104.42105263157895,
+          "z": 40
+        },
+        {
+          "key": "fakeCity.cross",
+          "iconId": "def.cross",
+          "x": 134,
+          "y": 93.5,
+          "width": 32,
+          "height": 33,
+          "z": 41
+        }
+      ]
+    },
+    "BARRIER": {
+      "label": "屏障＝攻击能力：中／下／上",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.steal",
+          "x": 328.2883344431656,
+          "y": 181.5625,
+          "width": 96,
+          "height": 96,
+          "z": 50
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "def.barrier",
+          "x": 271.4825374612228,
+          "y": 291.4619769653567,
+          "width": 102,
+          "height": 98,
+          "z": 50
+        },
+        {
+          "key": "attackAbility.2",
+          "iconId": "ability.fast",
+          "x": 306.9908170562045,
+          "y": 99.0996048035479,
+          "width": 100,
+          "height": 103,
+          "z": 50
+        }
+      ]
+    },
+    "SECT_WEB": {
+      "label": "派系＋蛛网＋双召唤：派系在上",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "web",
+          "iconId": "web",
+          "x": 256,
+          "y": 345,
+          "width": 70,
+          "height": 69,
+          "z": 65
+        },
+        {
+          "key": "sect",
+          "iconId": "sect.element",
+          "x": 234,
+          "y": 285,
+          "width": 112,
+          "height": 112,
+          "z": 75
+        }
+      ]
+    },
+    "REP_POS_SECT": {
+      "label": "正声誉＋派系：拇指上左侧",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [
+        {
+          "pair": "reputation+sect",
+          "ratio": 0
+        }
+      ],
+      "placements": [
+        {
+          "key": "reputation",
+          "iconId": "reward.reputation.1",
+          "x": 249,
+          "y": 305,
+          "width": 94,
+          "height": 96,
+          "z": 60
+        },
+        {
+          "key": "sect",
+          "iconId": "sect.element",
+          "x": 217.8125,
+          "y": 259.875,
+          "width": 96,
+          "height": 96,
+          "z": 75
+        }
+      ]
+    },
+    "REP_NEG_SECT": {
+      "label": "负声誉＋派系：手腕下左侧",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [
+        {
+          "pair": "reputation+sect",
+          "ratio": 0.000153772532517668
+        }
+      ],
+      "placements": [
+        {
+          "key": "reputation",
+          "iconId": "reward.reputation.-1",
+          "x": 249,
+          "y": 305,
+          "width": 94,
+          "height": 96,
+          "z": 60
+        },
+        {
+          "key": "sect",
+          "iconId": "sect.element",
+          "x": 231.8359375,
+          "y": 348.640625,
+          "width": 84,
+          "height": 84,
+          "z": 75
+        }
+      ]
+    },
+    "REP_POS_DARK": {
+      "label": "正声誉＋黑暗派系",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [
+        {
+          "pair": "reputation+sect",
+          "ratio": 0
+        }
+      ],
+      "placements": [
+        {
+          "key": "reputation",
+          "iconId": "reward.reputation.1",
+          "x": 249,
+          "y": 305,
+          "width": 94,
+          "height": 96,
+          "z": 60
+        },
+        {
+          "key": "sect",
+          "iconId": "sect.dark",
+          "x": 216.875,
+          "y": 255.5625,
+          "width": 96,
+          "height": 96,
+          "z": 75
+        }
+      ]
+    },
+    "REP_NEG_COUNCIL": {
+      "label": "负声誉＋议会派系",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [
+        {
+          "pair": "reputation+sect",
+          "ratio": 0
+        }
+      ],
+      "placements": [
+        {
+          "key": "reputation",
+          "iconId": "reward.reputation.-1",
+          "x": 249,
+          "y": 305,
+          "width": 94,
+          "height": 96,
+          "z": 60
+        },
+        {
+          "key": "sect",
+          "iconId": "sect.council",
+          "x": 238.1796875,
+          "y": 353.7265625,
+          "width": 70,
+          "height": 70,
+          "z": 75
+        }
+      ]
+    },
+    "REP_POS_WEB": {
+      "label": "正声誉＋蛛网：拇指上左侧",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [
+        {
+          "pair": "reputation+web",
+          "ratio": 0
+        }
+      ],
+      "placements": [
+        {
+          "key": "reputation",
+          "iconId": "reward.reputation.1",
+          "x": 249,
+          "y": 305,
+          "width": 94,
+          "height": 96,
+          "z": 60
+        },
+        {
+          "key": "web",
+          "iconId": "web",
+          "x": 237,
+          "y": 274.5,
+          "width": 70,
+          "height": 69,
+          "z": 65
+        }
+      ]
+    },
+    "REP_NEG_WEB": {
+      "label": "负声誉＋蛛网：手腕下左侧",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [
+        {
+          "pair": "reputation+web",
+          "ratio": 0.04330471376964328
+        }
+      ],
+      "placements": [
+        {
+          "key": "reputation",
+          "iconId": "reward.reputation.-1",
+          "x": 249,
+          "y": 305,
+          "width": 94,
+          "height": 96,
+          "z": 60
+        },
+        {
+          "key": "web",
+          "iconId": "web",
+          "x": 245,
+          "y": 359.4,
+          "width": 56,
+          "height": 55.2,
+          "z": 65
+        }
+      ]
+    },
+    "GUARD_SET": {
+      "label": "守卫填写 2",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.guard",
+          "x": 287,
+          "y": 79,
+          "width": 48,
+          "height": 62,
+          "z": 40
+        }
+      ]
+    },
+    "GUARD_CLEARED": {
+      "label": "守卫清空：旧 def.0 不复活",
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "overlaps": [],
+      "placements": []
+    }
+  }
+}

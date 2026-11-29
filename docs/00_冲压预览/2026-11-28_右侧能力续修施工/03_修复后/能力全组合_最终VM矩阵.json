@@ -1,0 +1,39 @@
+{
+  "icons": [
+    "ability.fast",
+    "ability.brutal",
+    "ability.assassinate",
+    "ability.timid",
+    "ability.poison",
+    "ability.paralyse",
+    "ability.evolve",
+    "ability.vampire",
+    "ability.steal",
+    "ability.incite",
+    "ability.heavy",
+    "def.barrier"
+  ],
+  "scenarios": [
+    "顶防0｜无底部",
+    "顶防1｜无底部",
+    "顶防2｜无底部",
+    "顶防3｜无底部",
+    "顶防0｜负声誉",
+    "顶防1｜负声誉",
+    "顶防2｜负声誉",
+    "顶防3｜负声誉",
+    "顶防0｜名望2＋双召唤",
+    "顶防1｜名望2＋双召唤",
+    "顶防2｜名望2＋双召唤",
+    "顶防3｜名望2＋双召唤"
+  ],
+  "checked": 17568,
+  "failures": [],
+  "minScale": 0.6899999999999997,
+  "maxScale": 1,
+  "layoutIssueRecords": 0,
+  "limits": {
+    "pair": 0.03,
+    "contentOcclusion": 0.1
+  }
+}

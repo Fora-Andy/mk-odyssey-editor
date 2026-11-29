@@ -1,0 +1,131 @@
+/** 基础行动卡模板：几何按 `白I.psd` 的 Layer 1 实测。 */
+
+import type { ActionBadge, ActionCharacter, ActionColorSet, ActionLevel } from './types';
+import { ACTION_CHARACTERS, ACTION_LEVELS, DEFAULT_ACTION_BADGE } from './types';
+import { CARD_COLORS, LEVEL_BADGE_ASSET } from '../cards/template';
+
+export const ACTION_TIER_LABEL = {
+  basic: { zh: '基础行动', en: 'Basic Action' },
+  advanced: { zh: '高级行动', en: 'Advanced Action' },
+} as const;
+
+/** 高级行动占位版的颜色徽章；基础行动仍使用 8 套牌框。 */
+export const ACTION_COLOR_HEX: Record<ActionColorSet, { primary: string; secondary?: string }> = {
+  green: { primary: CARD_COLORS.green.hex },
+  blue: { primary: CARD_COLORS.blue.hex },
+  white: { primary: CARD_COLORS.white.hex },
+  red: { primary: CARD_COLORS.red.hex },
+  'blue-green': { primary: CARD_COLORS.blue.hex, secondary: CARD_COLORS.green.hex },
+  'blue-white': { primary: CARD_COLORS.blue.hex, secondary: CARD_COLORS.white.hex },
+  'red-white': { primary: CARD_COLORS.red.hex, secondary: CARD_COLORS.white.hex },
+  'red-green': { primary: CARD_COLORS.red.hex, secondary: CARD_COLORS.green.hex },
+};
+
+export const ACTION_SIZE = { width: 822, height: 1122 };
+
+/** 成品裁切线（深色圆角框外沿中心） */
+export const ACTION_TRIM = { x: 36, y: 36, width: 750, height: 1050 };
+
+/** 安全线（红色虚线） */
+export const ACTION_SAFE = { x: 72, y: 68, width: 680, height: 985 };
+
+/** 插画窗口：取 图层 6 的位置，底边到标题牌上方 */
+export const ACTION_ART = { x: 30, y: 33, width: 761, height: 511, radius: 10 };
+
+/** 标题牌中心 */
+export const ACTION_TITLE = { x: 411, y: 604 };
+
+/** 基础效果 / 强力效果 文本中心 */
+export const ACTION_BASIC = { x: 411, y: 719 };
+export const ACTION_POWER = { x: 411, y: 956 };
+
+/** 等级 I/II 的位置与字号（高级行动旧版使用；基础行动已改为右上角标图片）。 */
+export const ACTION_RANK = {
+  I: { x: 78, y: 118, size: 96 },
+  II: { x: 740, y: 122, size: 96 },
+  font: 'Bangle Normal',
+};
+
+/* ---------- 基础行动右上角标 ---------- */
+
+/** 白I.psd 中 4 个纹章层的设计坐标。 */
+export const ACTION_BADGE_BOX = { x: 674, y: 58, width: 96, height: 96 };
+
+export const ACTION_BADGE_ASSET: Record<'character' | 'level', Record<string, string>> = {
+  character: {
+    AAA: 'action/badges/character/AAA.png',
+    BBB: 'action/badges/character/BBB.png',
+    CCC: 'action/badges/character/CCC.png',
+    DDD: 'action/badges/character/DDD.png',
+  },
+  level: LEVEL_BADGE_ASSET,
+};
+
+export const ACTION_BADGE_KIND_LABEL = {
+  character: { zh: '角色', en: 'Character' },
+  level: { zh: '等级', en: 'Level' },
+} as const;
+
+export const ACTION_CHARACTER_LABEL: Record<ActionCharacter, { zh: string; en: string; hint: string }> = {
+  AAA: { zh: 'AAA', en: 'AAA', hint: '红／巨斧' },
+  BBB: { zh: 'BBB', en: 'BBB', hint: '白鹰／弓箭' },
+  CCC: { zh: 'CCC', en: 'CCC', hint: '蓝蛇／水波' },
+  DDD: { zh: 'DDD', en: 'DDD', hint: '绿树' },
+};
+
+export const ACTION_LEVEL_LABEL: Record<ActionLevel, { zh: string; en: string }> = {
+  2: { zh: '2 级', en: 'Level 2' },
+  3: { zh: '3 级', en: 'Level 3' },
+  4: { zh: '4 级', en: 'Level 4' },
+  5: { zh: '5 级', en: 'Level 5' },
+};
+
+export function actionBadgeAsset(badge: ActionBadge = DEFAULT_ACTION_BADGE): string {
+  return badge.kind === 'character'
+    ? ACTION_BADGE_ASSET.character[badge.character]
+    : ACTION_BADGE_ASSET.level[badge.level];
+}
+
+export function actionBadgeLabel(badge: ActionBadge = DEFAULT_ACTION_BADGE, lang: 'zh' | 'en' = 'zh'): string {
+  return badge.kind === 'character'
+    ? `${lang === 'en' ? 'Lv.1' : '1 级'} · ${ACTION_CHARACTER_LABEL[badge.character][lang]}`
+    : ACTION_LEVEL_LABEL[badge.level][lang];
+}
+
+export { ACTION_CHARACTERS, ACTION_LEVELS, DEFAULT_ACTION_BADGE };
+
+export const ACTION_TEXT = {
+  title: { size: 42, family: "'STSong', 'SimSun', serif", color: '#241a10' },
+  body: { size: 29, family: "'SimHei', 'Microsoft YaHei', sans-serif", color: '#1c1c1c', lineHeight: 38 },
+  maxWidth: 540,
+};
+
+export const ACTION_FRAME_ASSET: Record<ActionColorSet, string> = {
+  green: 'action/frames/green.png',
+  blue: 'action/frames/blue.png',
+  white: 'action/frames/white.png',
+  red: 'action/frames/red.png',
+  'blue-green': 'action/frames/blue-green.png',
+  'blue-white': 'action/frames/blue-white.png',
+  'red-white': 'action/frames/red-white.png',
+  'red-green': 'action/frames/red-green.png',
+};
+
+/** 行动卡小图标（来自物料） */
+export const ACTION_ICON_ASSETS = [
+  'action/icons/combat.png',
+  'action/icons/heal.png',
+  'action/icons/heavy.png',
+  'action/icons/barrier.png',
+];
+
+export const ACTION_COLOR_LABEL: Record<ActionColorSet, { zh: string; en: string }> = {
+  green: { zh: '绿', en: 'Green' },
+  blue: { zh: '蓝', en: 'Blue' },
+  white: { zh: '白', en: 'White' },
+  red: { zh: '红', en: 'Red' },
+  'blue-green': { zh: '蓝绿', en: 'Blue-Green' },
+  'blue-white': { zh: '蓝白', en: 'Blue-White' },
+  'red-white': { zh: '红白', en: 'Red-White' },
+  'red-green': { zh: '红绿', en: 'Red-Green' },
+};

@@ -1,0 +1,16 @@
+{
+  "noOverride": {
+    "shapeOverlap": 0.03,
+    "overlapPixels": 176,
+    "softUnder64": 172,
+    "minAlphaGE96": 2,
+    "minAlphaGE160": 1,
+    "maxMinAlpha": 208,
+    "bbox": {
+      "x0": 364,
+      "y0": 219,
+      "x1": 388,
+      "y1": 235
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "clean": true,
+  "runtimeStopped": true,
+  "checks": 28,
+  "exports378": [
+    {
+      "label": "声誉1/sect",
+      "file": "REWARD_声誉1_派系_实际导出378.png",
+      "download": "UI3_三区域真实界面验收_cut_378.png",
+      "bytes": 248784
+    },
+    {
+      "label": "声誉-1/web",
+      "file": "REWARD_声誉-1_蛛网_实际导出378.png",
+      "download": "UI3_三区域真实界面验收_cut_378.png",
+      "bytes": 248423
+    },
+    {
+      "label": "声誉无｜三项攻击能力",
+      "file": "ABILITY_无声誉_3项_实际导出378.png",
+      "download": "UI3_三区域真实界面验收_cut_378.png",
+      "bytes": 263321
+    },
+    {
+      "label": "声誉-1｜三项攻击能力",
+      "file": "ABILITY_负声誉_迅捷刺杀残暴_3项_实际导出378.png",
+      "download": "UI3_三区域真实界面验收_cut_378.png",
+      "bytes": 266001
+    },
+    {
+      "label": "作者59同类",
+      "file": "AUTHOR59_偷窃进化刺杀_实际导出378.png",
+      "download": "UI3_三区域真实界面验收_cut_378.png",
+      "bytes": 256763
+    },
+    {
+      "label": "跨区组合",
+      "file": "CROSS_三能力三右防正声誉派系_实际导出378.png",
+      "download": "UI3_三区域真实界面验收_cut_378.png",
+      "bytes": 270876
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "scope": "真实控件操作；左防/召唤组合、声誉夹角、能力尺寸与中轴、跨区组合、实际378导出"
+}

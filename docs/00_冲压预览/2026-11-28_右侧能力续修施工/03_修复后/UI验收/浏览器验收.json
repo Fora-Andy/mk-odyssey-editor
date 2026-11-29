@@ -1,0 +1,431 @@
+{
+  "clean": true,
+  "runtimeStopped": true,
+  "checks": 5,
+  "exports378": [
+    {
+      "label": "作者同状态三项能力",
+      "file": "二期_作者同状态_3项_实际导出378.png",
+      "download": "901__cut_378.png",
+      "bytes": 104360
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "scope": "真实控件恢复作者同状态、逐步 461 画布、实际导出 378、自动/手工 overrides 边界",
+  "cases": [
+    {
+      "label": "作者同状态｜ability.assassinate（第1项）",
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.assassinate",
+          "box": {
+            "x": 331.6643260720544,
+            "y": 181.96321070234114,
+            "width": 87,
+            "height": 93
+          },
+          "center": {
+            "x": 377.34660031954604,
+            "y": 230.5
+          },
+          "gap": 3,
+          "reference": {
+            "width": 87,
+            "height": 93
+          }
+        }
+      ],
+      "warnings": [],
+      "issues": [],
+      "solver": [
+        {
+          "iconId": "ability.assassinate",
+          "mode": "standard",
+          "box": {
+            "x": 331.6643260720544,
+            "y": 181.96321070234114,
+            "width": 87,
+            "height": 93
+          }
+        }
+      ]
+    },
+    {
+      "label": "作者同状态｜ability.fast（第2项）",
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.assassinate",
+          "box": {
+            "x": 340.54713481961744,
+            "y": 186.81688963210703,
+            "width": 78.3,
+            "height": 83.69999999999999
+          },
+          "center": {
+            "x": 381.6611816423599,
+            "y": 230.5
+          },
+          "gap": 3.0000000000000284,
+          "reference": {
+            "width": 87,
+            "height": 93
+          }
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.fast",
+          "box": {
+            "x": 317.03070108914153,
+            "y": 253.03370023251813,
+            "width": 89.99999999999999,
+            "height": 92.69999999999999
+          },
+          "center": {
+            "x": 361.5519776848862,
+            "y": 300.18157257294365
+          },
+          "gap": 2.9999999999999716,
+          "reference": {
+            "width": 100,
+            "height": 103
+          }
+        }
+      ],
+      "warnings": [],
+      "issues": [],
+      "solver": [
+        {
+          "iconId": "ability.assassinate",
+          "mode": "standard",
+          "box": {
+            "x": 340.54713481961744,
+            "y": 186.81688963210703,
+            "width": 78.3,
+            "height": 83.69999999999999
+          }
+        },
+        {
+          "iconId": "ability.fast",
+          "mode": "standard",
+          "box": {
+            "x": 317.03070108914153,
+            "y": 253.03370023251813,
+            "width": 89.99999999999999,
+            "height": 92.69999999999999
+          }
+        }
+      ]
+    },
+    {
+      "label": "作者同状态｜ability.brutal（第3项）",
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.assassinate",
+          "box": {
+            "x": 346.9770314569384,
+            "y": 211.07069953237394,
+            "width": 73.94999999999999,
+            "height": 79.04999999999998
+          },
+          "center": {
+            "x": 385.8069645673063,
+            "y": 252.32697043538394
+          },
+          "gap": 3.000000000000057,
+          "reference": {
+            "width": 87,
+            "height": 93
+          }
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.fast",
+          "box": {
+            "x": 311.57095594335334,
+            "y": 275.4225186470638,
+            "width": 84.99999999999999,
+            "height": 87.54999999999998
+          },
+          "center": {
+            "x": 353.61882828377884,
+            "y": 319.9510647463546
+          },
+          "gap": 2.9999999999999716,
+          "reference": {
+            "width": 100,
+            "height": 103
+          }
+        },
+        {
+          "key": "attackAbility.2",
+          "iconId": "ability.brutal",
+          "box": {
+            "x": 323.04278343395094,
+            "y": 127.57964642551927,
+            "width": 100.29999999999998,
+            "height": 100.29999999999998
+          },
+          "center": {
+            "x": 375.4853548625224,
+            "y": 177.72964642551926
+          },
+          "gap": 3.0000000000000284,
+          "reference": {
+            "width": 118,
+            "height": 118
+          }
+        }
+      ],
+      "warnings": [],
+      "issues": [],
+      "solver": [
+        {
+          "iconId": "ability.assassinate",
+          "mode": "standard",
+          "box": {
+            "x": 346.9770314569384,
+            "y": 211.07069953237394,
+            "width": 73.94999999999999,
+            "height": 79.04999999999998
+          }
+        },
+        {
+          "iconId": "ability.fast",
+          "mode": "standard",
+          "box": {
+            "x": 311.57095594335334,
+            "y": 275.4225186470638,
+            "width": 84.99999999999999,
+            "height": 87.54999999999998
+          }
+        },
+        {
+          "iconId": "ability.brutal",
+          "mode": "standard",
+          "box": {
+            "x": 323.04278343395094,
+            "y": 127.57964642551927,
+            "width": 100.29999999999998,
+            "height": 100.29999999999998
+          }
+        }
+      ]
+    },
+    {
+      "label": "旧覆盖｜自动模式",
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.assassinate",
+          "box": {
+            "x": 346.9770314569384,
+            "y": 211.07069953237394,
+            "width": 73.94999999999999,
+            "height": 79.04999999999998
+          },
+          "center": {
+            "x": 385.8069645673063,
+            "y": 252.32697043538394
+          },
+          "gap": 3.000000000000057,
+          "reference": {
+            "width": 87,
+            "height": 93
+          }
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.fast",
+          "box": {
+            "x": 311.57095594335334,
+            "y": 275.4225186470638,
+            "width": 84.99999999999999,
+            "height": 87.54999999999998
+          },
+          "center": {
+            "x": 353.61882828377884,
+            "y": 319.9510647463546
+          },
+          "gap": 2.9999999999999716,
+          "reference": {
+            "width": 100,
+            "height": 103
+          }
+        },
+        {
+          "key": "attackAbility.2",
+          "iconId": "ability.brutal",
+          "box": {
+            "x": 323.04278343395094,
+            "y": 127.57964642551927,
+            "width": 100.29999999999998,
+            "height": 100.29999999999998
+          },
+          "center": {
+            "x": 375.4853548625224,
+            "y": 177.72964642551926
+          },
+          "gap": 3.0000000000000284,
+          "reference": {
+            "width": 118,
+            "height": 118
+          }
+        }
+      ],
+      "warnings": [
+        "自动布局忽略 attackAbility.* 的显式坐标（需要旧卡坐标请在表单勾选手工布局）"
+      ],
+      "issues": [],
+      "solver": [
+        {
+          "iconId": "ability.assassinate",
+          "mode": "standard",
+          "box": {
+            "x": 346.9770314569384,
+            "y": 211.07069953237394,
+            "width": 73.94999999999999,
+            "height": 79.04999999999998
+          }
+        },
+        {
+          "iconId": "ability.fast",
+          "mode": "standard",
+          "box": {
+            "x": 311.57095594335334,
+            "y": 275.4225186470638,
+            "width": 84.99999999999999,
+            "height": 87.54999999999998
+          }
+        },
+        {
+          "iconId": "ability.brutal",
+          "mode": "standard",
+          "box": {
+            "x": 323.04278343395094,
+            "y": 127.57964642551927,
+            "width": 100.29999999999998,
+            "height": 100.29999999999998
+          }
+        }
+      ]
+    },
+    {
+      "label": "旧覆盖｜手工模式",
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.assassinate",
+          "box": {
+            "x": 311,
+            "y": 237,
+            "width": 100,
+            "height": 103
+          },
+          "center": {
+            "x": 363.43690851735016,
+            "y": 290.7744479495268
+          },
+          "gap": 13.245264479631913,
+          "reference": {
+            "width": 87,
+            "height": 93
+          }
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.fast",
+          "box": {
+            "x": 311.57095594335334,
+            "y": 275.4225186470638,
+            "width": 84.99999999999999,
+            "height": 87.54999999999998
+          },
+          "center": {
+            "x": 353.61882828377884,
+            "y": 319.9510647463546
+          },
+          "gap": 2.9999999999999716,
+          "reference": {
+            "width": 100,
+            "height": 103
+          }
+        },
+        {
+          "key": "attackAbility.2",
+          "iconId": "ability.brutal",
+          "box": {
+            "x": 323.04278343395094,
+            "y": 127.57964642551927,
+            "width": 100.29999999999998,
+            "height": 100.29999999999998
+          },
+          "center": {
+            "x": 375.4853548625224,
+            "y": 177.72964642551926
+          },
+          "gap": 3.0000000000000284,
+          "reference": {
+            "width": 118,
+            "height": 118
+          }
+        }
+      ],
+      "warnings": [
+        "手工布局：右侧能力使用 attackAbility.* 显式坐标，未经过自动避障求解",
+        "第一项偏离水平中线（可见中心 y=290.77，期望 230.5…280）",
+        "右侧能力 ability.assassinate 与 ability.fast 可见形状重叠过多（51.76% > 3%）"
+      ],
+      "issues": [
+        {
+          "key": "attackAbility",
+          "reason": "第一项偏离水平中线（可见中心 y=290.77，期望 230.5…280）",
+          "combination": "ability.assassinate+ability.fast+ability.brutal"
+        },
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.assassinate",
+          "reason": "右侧能力 ability.assassinate 与 ability.fast 可见形状重叠过多（51.76% > 3%）",
+          "combination": "ability.assassinate+ability.fast+ability.brutal"
+        }
+      ],
+      "solver": [
+        {
+          "iconId": "ability.assassinate",
+          "mode": "standard",
+          "box": {
+            "x": 346.9770314569384,
+            "y": 211.07069953237394,
+            "width": 73.94999999999999,
+            "height": 79.04999999999998
+          }
+        },
+        {
+          "iconId": "ability.fast",
+          "mode": "standard",
+          "box": {
+            "x": 311.57095594335334,
+            "y": 275.4225186470638,
+            "width": 84.99999999999999,
+            "height": 87.54999999999998
+          }
+        },
+        {
+          "iconId": "ability.brutal",
+          "mode": "standard",
+          "box": {
+            "x": 323.04278343395094,
+            "y": 127.57964642551927,
+            "width": 100.29999999999998,
+            "height": 100.29999999999998
+          }
+        }
+      ],
+      "layoutMode": "manual"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "checks": [
+    {
+      "label": "三段_physical+fire+ice",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "三段_fire+coldfire+ice",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "三段_fire+ice+physical",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "三段_physical+physical+physical",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "双段_fire+ice",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "双段_ice+fire",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "双段_physical+fire",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "双段_fire+physical",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "双段_physical+ice",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "双段_ice+physical",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "双段_coldfire+ice",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "双段_ice+ice",
+      "warnings": [],
+      "message": ""
+    },
+    {
+      "label": "实际导出双冰378",
+      "file": "UXA_UI验收-双段共线圆界_cut_378.png",
+      "message": "已导出 (cut, 378px)"
+    },
+    {
+      "label": "清理临时记录",
+      "finalCount": 5
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "clean": true
+}

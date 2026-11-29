@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-27",
+  "url": "http://localhost:7100/",
+  "method": "真实页面 DOM 操作、localStorage 回读、461×461 浏览器画布像素哈希；视觉另以同渲染管线输出的 461／378 PNG 人工查看",
+  "initialRecordIds": ["01", "13", "18", "50", "89"],
+  "temporaryRecord": "901",
+  "normalSharedCapacity": {
+    "selection": ["resist.fire", "def.guard=2", "def.sense"],
+    "counter": "3/3",
+    "newlyDisabled": [
+      "resist.ice",
+      "resist.physical",
+      "def.perseverance",
+      "def.scarcity",
+      "def.arcaneImmunity",
+      "def.resistant"
+    ],
+    "guardRemainedEditable": true
+  },
+  "escapeCapacity": {
+    "afterSwitchWithThree": {
+      "counter": "3/2",
+      "warning": "护甲右侧共有 3 项（含抗性、守卫、其它防御），遁逸时最多 2 项"
+    },
+    "afterRemovingSenseAndSettingSecond Armour12": {
+      "counter": "2/2",
+      "selection": ["resist.fire", "def.guard=2"],
+      "armour": { "value": 1, "variant": "escape", "second": 12 },
+      "warnings": []
+    }
+  },
+  "guardAutomaticReflow": {
+    "region": { "x": 275, "y": 45, "width": 100, "height": 115 },
+    "fireAndGuardHash": "eb5889d9f00feed421d5d74b77ff365d33a5aa32de1474cab2d93bd3e6bbbacb",
+    "guardOnlyHash": "1926966bfd3c341de71a4644f8c5ed8c5282064863b69df6709b87f6c42035dc",
+    "restoredFireAndGuardHash": "eb5889d9f00feed421d5d74b77ff365d33a5aa32de1474cab2d93bd3e6bbbacb",
+    "changedWhenGuardMoved": true,
+    "identicalAfterRestoration": true
+  },
+  "variantSwitchClearsOldOverrides": {
+    "injectedKeys": ["resist.0", "def.0", "armour"],
+    "switch": "escape → none",
+    "savedOverrides": [],
+    "secondRemoved": true
+  },
+  "cleanup": {
+    "temporary901Exists": false,
+    "finalRecordCount": 5,
+    "finalRecordIds": ["01", "13", "18", "50", "89"]
+  }
+}

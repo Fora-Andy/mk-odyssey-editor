@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import path from 'node:path';
+import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
+import {
+  ARTIFACT_SAMPLES,
+  SPELL_SAMPLES,
+  UNIT_SAMPLES,
+} from '../src/core/cards/samples';
+import {
+  renderArtifactCard,
+  renderCardTrim,
+  renderSpellCard,
+  renderUnitCard,
+} from '../src/core/cards/renderer';
+import {
+  CARD_LEVELS,
+  LEVEL_BADGE_ASSET,
+  PORTRAIT_SIZE,
+  SPELL_COLORS,
+  SPELL_SIZE,
+  spellColorParts,
+} from '../src/core/cards/template';
+import {
+  validateArtifactRecord,
+  validateSpellRecord,
+  validateUnitRecord,
+} from '../src/core/cards/schema';
+import { ACTION_SAMPLES } from '../src/data/actions';
+import { renderActionCard } from '../src/core/action/renderer';
+import { ACTION_SIZE } from '../src/core/action/template';
+import { readPngDpiDataUrl } from '../src/core/png-dpi';
+
+GlobalFonts.registerFromPath('C:/Windows/Fonts/msyh.ttc', 'Microsoft YaHei');
+try { GlobalFonts.registerFromPath('C:/Windows/Fonts/simhei.ttf', 'SimHei'); } catch { /* 可选 */ }
+try { GlobalFonts.registerFromPath('C:/Windows/Fonts/simsun.ttc', 'SimSun'); } catch { /* 可选 */ }
+
+const create = (w: number, h: number) => createCanvas(w, h);
+
+function opaquePixels(canvas: ReturnType<typeof createCanvas>): number {
+  const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+  let count = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i] > 0) count += 1;
+  return count;
+}
+
+async function levelAssets() {
+  const map = new Map<string, unknown>();
+  for (const level of CARD_LEVELS) {
+    const asset = LEVEL_BADGE_ASSET[level];
+    map.set(asset, await loadImage(path.join('public/assets', asset)));
+  }
+  return { get: (p: string) => map.get(p) };
+}
+
+describe('卡牌工作室：四类卡牌', () => {
+  it('法术示例覆盖三类颜色规则', () => {
+    expect(SPELL_SAMPLES).toHaveLength(9);
+    expect(SPELL_SAMPLES.filter((s) => s.category === 'night')).toHaveLength(4);
+    expect(SPELL_SAMPLES.filter((s) => s.category === 'dual')).toHaveLength(4);
+    expect(SPELL_SAMPLES.filter((s) => s.category === 'holy')).toHaveLength(1);
+    expect(SPELL_SAMPLES.filter((s) => s.category === 'holy').every((s) => s.color == null)).toBe(true);
+    for (const sample of SPELL_SAMPLES) {
+      expect(validateSpellRecord(sample).ok, `${sample.number} ${sample.title}`).toBe(true);
+      for (const part of spellColorParts(sample.color)) expect(['red', 'green', 'blue', 'white']).toContain(part);
+    }
+  });
+
+  it('法术颜色选项严格按作者规则，不接受越界组合', () => {
+    expect(SPELL_COLORS.night).toEqual(['red', 'green', 'blue', 'white']);
+    expect(SPELL_COLORS.dual).toEqual(['red-white', 'red-green', 'blue-white', 'blue-green']);
+    expect(SPELL_COLORS.holy).toEqual([]);
+    const base = SPELL_SAMPLES[0];
+    expect(validateSpellRecord({ ...base, category: 'holy', color: 'red' }).ok).toBe(false);
+    expect(validateSpellRecord({ ...base, category: 'holy', color: undefined }).ok).toBe(true);
+    expect(validateSpellRecord({ ...base, category: 'night', color: 'red-white' }).ok).toBe(false);
+    expect(validateSpellRecord({ ...base, category: 'night', color: undefined }).ok).toBe(false);
+    expect(validateSpellRecord({ ...base, category: 'dual', color: 'blue-green' }).ok).toBe(true);
+    expect(validateSpellRecord({ ...base, category: 'dual', color: 'red-white' }).ok).toBe(true);
+  });
+
+  it('神器/部队示例通过 schema，并且部队分基本/高级、等级 1–5', () => {
+    expect(ARTIFACT_SAMPLES).toHaveLength(2);
+    for (const sample of ARTIFACT_SAMPLES) expect(validateArtifactRecord(sample).ok).toBe(true);
+    expect(UNIT_SAMPLES.map((u) => u.tier)).toEqual(['basic', 'advanced']);
+    expect(UNIT_SAMPLES.map((u) => u.level)).toEqual([1, 2]);
+    for (const sample of UNIT_SAMPLES) expect(validateUnitRecord(sample).ok).toBe(true);
+    expect(validateUnitRecord({ ...UNIT_SAMPLES[0], tier: 'legendary' }).ok).toBe(false);
+    for (const level of CARD_LEVELS) {
+      expect(validateUnitRecord({ ...UNIT_SAMPLES[0], level }).ok, String(level)).toBe(true);
+    }
+    expect(validateUnitRecord({ ...UNIT_SAMPLES[0], level: 0 }).ok).toBe(false);
+    expect(validateUnitRecord({ ...UNIT_SAMPLES[0], level: 6 }).ok).toBe(false);
+  });
+
+  it('法术渲染 1050×750，神器/部队渲染 822×1122', async () => {
+    const unitAssets = await levelAssets();
+    for (const sample of SPELL_SAMPLES) {
+      const result = renderSpellCard(sample, create);
+      expect(result.canvas.width).toBe(SPELL_SIZE.width);
+      expect(result.canvas.height).toBe(SPELL_SIZE.height);
+      expect(result.warnings).toEqual([]);
+      expect(opaquePixels(result.canvas)).toBeGreaterThan(SPELL_SIZE.width * SPELL_SIZE.height * 0.8);
+    }
+    for (const sample of ARTIFACT_SAMPLES) {
+      const result = renderArtifactCard(sample, create);
+      expect(result.canvas.width).toBe(PORTRAIT_SIZE.width);
+      expect(result.canvas.height).toBe(PORTRAIT_SIZE.height);
+      expect(opaquePixels(result.canvas)).toBeGreaterThan(PORTRAIT_SIZE.width * PORTRAIT_SIZE.height * 0.8);
+    }
+    for (const sample of UNIT_SAMPLES) {
+      const result = renderUnitCard(sample, create, unitAssets);
+      expect(result.canvas.width).toBe(PORTRAIT_SIZE.width);
+      expect(result.canvas.height).toBe(PORTRAIT_SIZE.height);
+      expect(result.warnings).toEqual([]);
+      expect(opaquePixels(result.canvas)).toBeGreaterThan(PORTRAIT_SIZE.width * PORTRAIT_SIZE.height * 0.8);
+    }
+    for (const level of CARD_LEVELS) {
+      const result = renderUnitCard({ ...UNIT_SAMPLES[0], level }, create, unitAssets);
+      expect(result.warnings, String(level)).toEqual([]);
+    }
+  });
+
+  it('成品裁切：法术 978×678，神器/部队 750×1050', async () => {
+    const unitAssets = await levelAssets();
+    const spell = renderCardTrim('spell', SPELL_SAMPLES[0], create);
+    expect(spell.canvas.width).toBe(978);
+    expect(spell.canvas.height).toBe(678);
+    expect(spell.dataUrl.startsWith('data:image/png')).toBe(true);
+    expect(readPngDpiDataUrl(spell.dataUrl)).toBe(300);
+    const artifact = renderCardTrim('artifact', ARTIFACT_SAMPLES[0], create);
+    expect(artifact.canvas.width).toBe(750);
+    expect(artifact.canvas.height).toBe(1050);
+    expect(readPngDpiDataUrl(artifact.dataUrl)).toBe(300);
+    const unit = renderCardTrim('unit', UNIT_SAMPLES[0], create, unitAssets);
+    expect(unit.canvas.width).toBe(750);
+    expect(unit.canvas.height).toBe(1050);
+    expect(readPngDpiDataUrl(unit.dataUrl)).toBe(300);
+  });
+
+  it('行动卡高级占位版：822×1122，不依赖牌框素材', () => {
+    const advanced = ACTION_SAMPLES.find((sample) => sample.tier === 'advanced');
+    expect(advanced).toBeDefined();
+    const result = renderActionCard(advanced!, { get: () => undefined }, create);
+    expect(result.canvas.width).toBe(ACTION_SIZE.width);
+    expect(result.canvas.height).toBe(ACTION_SIZE.height);
+    expect(opaquePixels(result.canvas)).toBeGreaterThan(ACTION_SIZE.width * ACTION_SIZE.height * 0.8);
+    const basic = ACTION_SAMPLES.find((sample) => (sample.tier ?? 'basic') === 'basic');
+    expect(basic).toBeDefined();
+    expect((basic!.tier ?? 'basic')).toBe('basic');
+  });
+});

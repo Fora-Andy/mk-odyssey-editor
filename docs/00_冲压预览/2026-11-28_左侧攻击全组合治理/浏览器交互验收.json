@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-28",
+  "url": "http://localhost:7100/",
+  "method": "真实编辑器控件交互；直接读取 461×461 预览画布 PNG 并逐张人工视觉检查。内置整页截图超时，未将其计为通过证据。",
+  "temporaryRecord": {
+    "id": "901",
+    "name": "左侧验收临时",
+    "armor": 4,
+    "renown": 2,
+    "initialAttacks": ["fire/2", "ice/1", "ice/1"],
+    "changedAttacks": ["fire/0", "ice/9", "ice/9"],
+    "initialSummons": ["green/0", "green/0"],
+    "deletedAfterAcceptance": true
+  },
+  "states": [
+    { "file": "浏览器_三段双召唤_211.png", "bytes": 139318, "result": "三段级联规整；2/1/1 与召唤数字清晰；完整图标在红圈内。" },
+    { "file": "浏览器_三段双召唤_099.png", "bytes": 139610, "result": "0/9/9 变化后排版稳定；数字可读；图标主体交叠未遮数字。" },
+    { "file": "浏览器_三段单召唤.png", "bytes": 135046, "result": "减少一个召唤后仍保持统一级联；未出现无意义漂移。" },
+    { "file": "浏览器_三段无召唤.png", "bytes": 129708, "result": "该合法组合复用相同槽位；所有数字保持可读。" },
+    { "file": "浏览器_双段.png", "bytes": 116216, "result": "双段可见中心同轴；整组尺寸大于三段档位；完整图标在红圈内。" },
+    { "file": "浏览器_单段.png", "bytes": 97423, "result": "单段位置稳定，数字及完整外轮廓正常。" }
+  ],
+  "runtimeErrors": [],
+  "coldStart": {
+    "canvasCount": 1,
+    "canvasWidth": 461,
+    "canvasHeight": 461,
+    "observedNetworkRequests": 100,
+    "observedStatuses": { "304": 100 },
+    "observed404": 0
+  },
+  "recordsAfterCleanup": ["01鬼魂", "13双头骷髅兵", "18恶饿鹅", "50圣水蜘蛛", "89菜鸟"],
+  "recordCountAfterCleanup": 5
+}

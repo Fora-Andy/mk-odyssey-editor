@@ -1,0 +1,680 @@
+import { ICONS, SECT_IDS } from '../core/icons';
+import type { EnemyRecord, AttackElement, SummonAttackType, SummonColor } from '../core/types';
+import { COLOR_LABEL, ELEMENT_LABEL, ICON_LABEL_EN, SUMMON_ATTACK_TYPE_LABEL, iconLabel, type Lang } from './i18n';
+import {
+  defenceRightLimit,
+  defenceSelectionCounts,
+  LEFT_DEFENCE_ABILITIES,
+  RIGHT_DEFENCE_ABILITIES,
+} from '../types/enemy/defence-layout';
+
+const ATTACK_ABILITIES = [
+  'ability.fast',
+  'ability.assassinate',
+  'ability.brutal',
+  'ability.timid',
+  'ability.steal',
+  'ability.evolve',
+  'ability.heavy',
+  'ability.vampire',
+  'ability.paralyse',
+  'ability.incite',
+  'ability.poison',
+  'def.barrier',
+];
+
+const RESISTANCES = ['resist.ice', 'resist.fire', 'resist.physical'];
+const ELEMENTS: AttackElement[] = ['physical', 'ice', 'fire', 'poison', 'mental', 'coldfire', 'summon'];
+const SUMMON_ATTACK_TYPES: SummonAttackType[] = ['contraption', 'green', 'brown', 'purple', 'gray', 'red', 'white'];
+const COLORS = ['green', 'brown', 'purple', 'gray', 'red'] as const;
+const SECTS = SECT_IDS;
+/** 召唤板块只有 6 种固定标记，不允许自由填数字 */
+const SUMMON_TOKENS = [
+  { value: 'green:0', label: '绿 0' },
+  { value: 'green:1', label: '绿 1' },
+  { value: 'brown:0', label: '棕 0' },
+  { value: 'brown:1', label: '棕 1' },
+  { value: 'blue:0', label: '蓝 0' },
+  { value: 'blue:1', label: '蓝 1' },
+];
+
+interface Props {
+  record: EnemyRecord;
+  lang: Lang;
+  t: (key: string) => string;
+  update: (mutate: (r: EnemyRecord) => void) => void;
+  onArtFile: (file: File) => void;
+}
+
+function Num({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  disabled,
+  title,
+}: {
+  label: string;
+  value: number | undefined;
+  onChange: (v: number | undefined) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
+  title?: string;
+}) {
+  return (
+    <label className="field" title={title}>
+      <span>{label}</span>
+      <input
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        value={value ?? ''}
+        disabled={disabled}
+        onChange={(e) => {
+          const raw = e.target.value;
+          if (raw === '') return onChange(undefined);
+          const n = Number(raw);
+          onChange(Number.isFinite(n) ? n : undefined);
+        }}
+      />
+    </label>
+  );
+}
+
+function Chips({
+  ids,
+  selected,
+  lang,
+  onToggle,
+  limitReached = false,
+}: {
+  ids: readonly string[];
+  selected: string[];
+  lang: Lang;
+  onToggle: (id: string) => void;
+  limitReached?: boolean;
+}) {
+  return (
+    <div className="chips">
+      {ids.map((id) => {
+        const icon = ICONS[id];
+        if (!icon) return null;
+        const active = selected.includes(id);
+        const disabled = !active && limitReached;
+        return (
+          <button
+            key={id}
+            type="button"
+            className={`chip ${active ? 'on' : ''}`}
+            disabled={disabled}
+            onClick={() => onToggle(id)}
+            title={disabled ? `${id}（本侧三角槽位已满）` : id}
+          >
+            {lang === 'en' ? ICON_LABEL_EN[id] ?? icon.label : icon.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function toggle(list: string[], id: string): string[] {
+  return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+}
+
+export default function EnemyForm({ record, lang, t, update, onArtFile }: Props) {
+  // 结构变化时丢弃对应位置覆盖，否则旧卡覆盖会掩盖自适应布局
+  const dropOverrides = (r: EnemyRecord, pattern: RegExp) => {
+    if (r.overrides) r.overrides = r.overrides.filter((o) => !pattern.test(o.key));
+  };
+  const defenceCounts = defenceSelectionCounts(record.defence);
+  const rightDefenceLimit = defenceRightLimit(record.armour.variant);
+  const rightRewardCount = [
+    record.rewards.reputation != null && record.rewards.reputation !== 0,
+    !!record.rewards.sect,
+    !!record.rewards.spiderWebs,
+  ].filter(Boolean).length;
+  return (
+    <div className="form">
+      <fieldset>
+        <legend>{t('form.identity')}</legend>
+        <div className="row">
+          <label className="field">
+            <span>{t('form.number')}</span>
+            <input
+              value={record.number}
+              onChange={(e) => update((r) => (r.number = e.target.value))}
+            />
+          </label>
+          <label className="field grow">
+            <span>{t('form.name')}</span>
+            <input value={record.name} onChange={(e) => update((r) => (r.name = e.target.value))} />
+          </label>
+        </div>
+        <div className="row">
+          <label className="field">
+            <span>{t('form.color')}</span>
+            <select
+              value={record.color}
+              onChange={(e) => update((r) => (r.color = e.target.value as EnemyRecord['color']))}
+            >
+              {COLORS.map((c) => (
+                <option key={c} value={c}>
+                  {COLOR_LABEL[c][lang]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Num
+            label={t('form.quantity')}
+            value={record.quantity}
+            min={0}
+            onChange={(v) => update((r) => (r.quantity = v))}
+          />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{t('form.combat')}</legend>
+        <div className="row">
+          <Num
+            label={t('form.armour')}
+            value={record.armour.value}
+            min={0}
+            onChange={(v) => update((r) => (r.armour.value = v ?? 0))}
+          />
+          <label className="field">
+            <span>{t('form.armourVariant')}</span>
+            <select
+              value={record.armour.variant}
+              onChange={(e) => {
+                const variant = e.target.value as EnemyRecord['armour']['variant'];
+                update((r) => {
+                  r.armour.variant = variant;
+                  if (variant === 'none') r.armour.second = undefined;
+                  // 遁逸会同时改变主／副护甲和左右防御簇，旧坐标不能继续压住自动布局。
+                  dropOverrides(r, /^(armour|def\.|fakeCity\.|resist\.)/);
+                });
+              }}
+            >
+              <option value="none">{lang === 'en' ? 'Single' : '单甲'}</option>
+              <option value="escape">{lang === 'en' ? 'Escape' : '遁逸'}</option>
+              <option value="weakness">{lang === 'en' ? 'Weakness' : '弱点'}</option>
+            </select>
+          </label>
+          {record.armour.variant !== 'none' && (
+            <Num
+              label={t('form.armourSecond')}
+              value={record.armour.second}
+              min={0}
+              onChange={(v) => update((r) => (r.armour.second = v))}
+            />
+          )}
+        </div>
+
+        <div className="subhead">{t('form.attacks')}</div>
+        {record.attacks.map((attack, i) => (
+          <div className="row" key={i}>
+            <label className="field">
+              <span>{t('form.element')}</span>
+              <select
+                value={attack.element}
+                onChange={(e) =>
+                  update((r) => {
+                    const next = e.target.value as AttackElement;
+                    const current = r.attacks[i];
+                    current.element = next;
+                    if (next === 'summon') {
+                      current.value = 0;
+                      current.summonType = current.summonType ?? 'contraption';
+                    } else {
+                      delete current.summonType;
+                      if (current.value === 0) current.value = 1;
+                    }
+                    delete current.summonColor;
+                    delete current.summonKind;
+                    dropOverrides(r, /^attack\./);
+                  })
+                }
+              >
+                {ELEMENTS.map((el) => (
+                  <option key={el} value={el}>
+                    {ELEMENT_LABEL[el][lang]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {attack.element === 'summon' ? (
+              <label className="field">
+                <span>{lang === 'en' ? 'Type' : '类型'}</span>
+                <select
+                  value={attack.summonType ?? 'contraption'}
+                  onChange={(e) =>
+                    update((r) => {
+                      r.attacks[i].summonType = e.target.value as SummonAttackType;
+                      dropOverrides(r, /^attack\./);
+                    })
+                  }
+                >
+                  {SUMMON_ATTACK_TYPES.map((type) => (
+                    <option key={type} value={type}>{SUMMON_ATTACK_TYPE_LABEL[type][lang]}</option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <Num
+                label={t('form.value')}
+                value={attack.value}
+                min={0}
+                onChange={(v) => update((r) => (r.attacks[i].value = v ?? 0))}
+              />
+            )}
+            <button
+              type="button"
+              className="mini danger"
+              onClick={() =>
+                update((r) => {
+                  r.attacks.splice(i, 1);
+                  dropOverrides(r, /^attack\./);
+                  dropOverrides(r, /^attackAbility\./);
+                })
+              }
+            >
+              {t('form.remove')}
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="mini"
+          disabled={record.attacks.length >= 3}
+          onClick={() =>
+            update((r) => {
+              if (r.attacks.length >= 3) return;
+              r.attacks.push({ element: 'physical', value: 1, abilities: [] });
+              dropOverrides(r, /^attack\./);
+              dropOverrides(r, /^attackAbility\./);
+            })
+          }
+        >
+          + {t('form.addAttack')}
+        </button>
+        {record.attacks.length >= 3 && <div className="hint">攻击最多 3 段</div>}
+
+        <div className="subhead">{t('form.abilities')}</div>
+        <Chips
+          ids={ATTACK_ABILITIES}
+          selected={[
+            ...record.attackAbilities,
+            ...record.defence.abilities.filter((id) => id === 'def.barrier'),
+          ]}
+          lang={lang}
+          onToggle={(id) =>
+            update((r) => {
+              if (id === 'def.barrier') {
+                const active = r.attackAbilities.includes(id) || r.defence.abilities.includes(id);
+                r.attackAbilities = r.attackAbilities.filter((x) => x !== id);
+                r.defence.abilities = r.defence.abilities.filter((x) => x !== id);
+                if (!active) r.attackAbilities.push(id);
+                dropOverrides(r, /^def\./);
+              } else r.attackAbilities = toggle(r.attackAbilities, id);
+              dropOverrides(r, /^attackAbility\./);
+            })
+          }
+        />
+      </fieldset>
+
+      <fieldset>
+        <legend>{t('form.defence')}</legend>
+        <div className="row">
+          <Num
+            label={t('form.guard')}
+            value={record.defence.guard}
+            min={-9}
+            max={9}
+            disabled={(record.defence.guard == null || record.defence.guard === 0) && defenceCounts.right >= rightDefenceLimit}
+            title={t('form.defenceLimit')}
+            onChange={(v) => update((r) => {
+              const next = v === 0 ? undefined : v;
+              const hasGuard = r.defence.guard != null && r.defence.guard !== 0;
+              if (next != null && !hasGuard && defenceSelectionCounts(r.defence).right >= rightDefenceLimit) return;
+              if (next == null) delete r.defence.guard;
+              else r.defence.guard = next;
+              // 守卫与抗性共享右簇，增删都要重排；清空也不得留下幽灵图标。
+              dropOverrides(r, /^(def\.|resist\.)/);
+            })}
+          />
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={record.defence.cityDefence != null}
+              disabled={
+                !!record.defence.fakeCityDefence ||
+                (record.defence.cityDefence == null && defenceCounts.left >= 3)
+              }
+              onChange={(e) => update((r) => {
+                if (e.target.checked) {
+                  r.defence.cityDefence = 1;
+                  delete r.defence.fakeCityDefence;
+                } else delete r.defence.cityDefence;
+                dropOverrides(r, /^(def\.|fakeCity\.)/);
+              })}
+            />
+            {t('form.city')}
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={!!record.defence.fakeCityDefence}
+              disabled={
+                record.defence.cityDefence != null ||
+                (!record.defence.fakeCityDefence && defenceCounts.left >= 3)
+              }
+              onChange={(e) => update((r) => {
+                if (e.target.checked) {
+                  r.defence.fakeCityDefence = true;
+                  delete r.defence.cityDefence;
+                } else delete r.defence.fakeCityDefence;
+                dropOverrides(r, /^(def\.|fakeCity\.)/);
+              })}
+            />
+            {t('form.fakeCity')}
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={record.defence.abilities.includes('def.ignite')}
+              onChange={(e) =>
+                update((r) => {
+                  const set = new Set(r.defence.abilities);
+                  if (e.target.checked) set.add('def.ignite');
+                  else set.delete('def.ignite');
+                  r.defence.abilities = [...set];
+                })
+              }
+            />
+            {t('form.ignite')}
+          </label>
+        </div>
+        <div className="subhead">{t('form.resistances')}（右侧 {defenceCounts.right}/{rightDefenceLimit}）</div>
+        <Chips
+          ids={RESISTANCES}
+          selected={record.defence.resistances}
+          lang={lang}
+          limitReached={defenceCounts.right >= rightDefenceLimit}
+          onToggle={(id) =>
+            update((r) => {
+              if (!r.defence.resistances.includes(id)
+                && defenceSelectionCounts(r.defence).right >= rightDefenceLimit) return;
+              r.defence.resistances = toggle(r.defence.resistances, id);
+              dropOverrides(r, /^(def\.|resist\.)/);
+            })
+          }
+        />
+        <div className="subhead">{t('form.leftDefence')}（{defenceCounts.left}/3）</div>
+        <Chips
+          ids={LEFT_DEFENCE_ABILITIES}
+          selected={[
+            ...record.defence.abilities,
+            ...record.attackAbilities.filter((id) => id === 'def.nightChild'),
+          ]}
+          lang={lang}
+          limitReached={defenceCounts.left >= 3}
+          onToggle={(id) =>
+            update((r) => {
+              const active = r.defence.abilities.includes(id) || r.attackAbilities.includes(id);
+              if (!active && defenceSelectionCounts(r.defence).left >= 3) return;
+              r.defence.abilities = r.defence.abilities.filter((x) => x !== id);
+              r.attackAbilities = r.attackAbilities.filter((x) => x !== id);
+              if (!active) r.defence.abilities.push(id);
+              dropOverrides(r, /^def\./);
+              dropOverrides(r, /^attackAbility\./);
+            })
+          }
+        />
+        <div className="subhead">{t('form.rightDefence')}（{defenceCounts.right}/{rightDefenceLimit}）</div>
+        <Chips
+          ids={RIGHT_DEFENCE_ABILITIES}
+          selected={record.defence.abilities}
+          lang={lang}
+          limitReached={defenceCounts.right >= rightDefenceLimit}
+          onToggle={(id) =>
+            update((r) => {
+              if (!r.defence.abilities.includes(id) && defenceSelectionCounts(r.defence).right >= rightDefenceLimit) return;
+              r.defence.abilities = toggle(r.defence.abilities, id);
+              dropOverrides(r, /^(def\.|resist\.)/);
+            })
+          }
+        />
+        <div className="hint">{t('form.defenceLimit')}</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{t('form.rewards')}</legend>
+        <div className="row">
+          <Num
+            label={t('form.renown')}
+            value={record.rewards.renown}
+            min={1}
+            onChange={(v) =>
+              update((r) => {
+                r.rewards.renown = v == null || v < 1 ? 1 : v;
+                dropOverrides(r, /^renown$/);
+              })
+            }
+          />
+          <Num
+            label={t('form.reputation')}
+            value={record.rewards.reputation}
+            disabled={!record.rewards.reputation && rightRewardCount >= 2}
+            title={t('form.rewardLimit')}
+            onChange={(v) =>
+              update((r) => {
+                r.rewards.reputation = v;
+                dropOverrides(r, /^(reputation|sect|web)$/);
+              })
+            }
+          />
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={!!record.rewards.spiderWebs}
+              disabled={!record.rewards.spiderWebs && rightRewardCount >= 2}
+              onChange={(e) =>
+                update((r) => {
+                  if (e.target.checked) r.rewards.spiderWebs = 1;
+                  else delete r.rewards.spiderWebs;
+                  dropOverrides(r, /^(reputation|sect|web)$/);
+                })
+              }
+            />
+            {t('form.webs')}
+          </label>
+        </div>
+        <label className="field">
+          <span>{t('form.sect')}</span>
+          <select
+            value={record.rewards.sect ?? ''}
+            disabled={!record.rewards.sect && rightRewardCount >= 2}
+            onChange={(e) =>
+              update((r) => {
+                r.rewards.sect = e.target.value || undefined;
+                dropOverrides(r, /^(reputation|sect|web)$/);
+              })
+            }
+          >
+            <option value="">—</option>
+            {SECTS.map((id) => (
+              <option key={id} value={id}>
+                {iconLabel(ICONS[id], lang)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="hint">{t('form.rewardLimit')}（{rightRewardCount}/2）</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{t('form.summons')}</legend>
+        {record.summons.map((summon, i) => {
+          const current = `${summon.color}:${summon.count}`;
+          const known = SUMMON_TOKENS.some((tok) => tok.value === current);
+          return (
+            <div className="row" key={i}>
+              <label className="field">
+                <span>{t('form.summonColor')}</span>
+                <select
+                  value={current}
+                  onChange={(e) => {
+                    const [color, count] = e.target.value.split(':');
+                    if (!color || count == null) return;
+                    update((r) => {
+                      r.summons[i] = {
+                        ...r.summons[i],
+                        color: color as SummonColor,
+                        count: Number(count),
+                      };
+                      dropOverrides(r, /^summon\./);
+                    });
+                  }}
+                >
+                  {!known && (
+                    <option value={current} disabled>
+                      旧数据 {current}（请重新选择）
+                    </option>
+                  )}
+                  {SUMMON_TOKENS.map((tok) => (
+                    <option key={tok.value} value={tok.value}>
+                      {tok.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="mini danger"
+                onClick={() =>
+                  update((r) => {
+                    r.summons.splice(i, 1);
+                    dropOverrides(r, /^summon\./);
+                  })
+                }
+              >
+                {t('form.remove')}
+              </button>
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          className="mini"
+          disabled={record.summons.length >= 2}
+          onClick={() =>
+            update((r) => {
+              if (r.summons.length >= 2) return;
+              r.summons.push({ color: 'green', count: 0 });
+              dropOverrides(r, /^summon\./);
+            })
+          }
+        >
+          + {t('form.addSummon')}
+        </button>
+        {record.summons.length >= 2 && <div className="hint">{t('form.summonLimit')}</div>}
+      </fieldset>
+
+      <fieldset>
+        <legend>{t('form.notes')}</legend>
+        <div className="row">
+          <label className="field grow">
+            <span>{t('form.art')}</span>
+            <input
+              value={record.art?.assetId ?? ''}
+              placeholder="enemy/base/imported/xx.png"
+              onChange={(e) =>
+                update((r) => {
+                  const v = e.target.value.trim();
+                  if (v) r.art = { ...(r.art ?? {}), assetId: v };
+                  else delete r.art;
+                })
+              }
+            />
+          </label>
+          <label className="mini file-btn">
+            {t('form.uploadArt')}
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) onArtFile(f);
+                e.target.value = '';
+              }}
+            />
+          </label>
+        </div>
+        {record.art && (
+          <>
+            <label className="field">
+              <span>
+                {t('form.feather')}: {record.art.feather ?? 0}px
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={200}
+                value={record.art.feather ?? 0}
+                onChange={(e) =>
+                  update((r) => {
+                    if (r.art) r.art.feather = Number(e.target.value);
+                  })
+                }
+              />
+            </label>
+            <p className="hint">{t('form.dragHint')}</p>
+          </>
+        )}
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={record.layoutMode === 'manual'}
+            onChange={(e) => update((r) => (r.layoutMode = e.target.checked ? 'manual' : undefined))}
+          />
+          允许手工布局导出（未标定组合）
+        </label>
+        <p className="hint">
+          手工布局会保留 attackAbility.* 等显式覆盖坐标；自动布局会忽略右侧能力的旧坐标，并按最终生效框报告布局问题。
+        </p>
+        <button
+          type="button"
+          className="mini"
+          onClick={() =>
+            update((r) => {
+              r.overrides = undefined;
+            })
+          }
+        >
+          清除布局覆盖（重新自适应）
+        </button>
+        <label className="field">
+          <span>{t('form.notes')}</span>
+          <textarea
+            rows={2}
+            value={record.notes ?? ''}
+            onChange={(e) => update((r) => (r.notes = e.target.value || undefined))}
+          />
+        </label>
+      </fieldset>
+    </div>
+  );
+}
+
+
+
+
+

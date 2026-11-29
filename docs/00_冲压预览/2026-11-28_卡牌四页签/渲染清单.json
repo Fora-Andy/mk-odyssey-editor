@@ -1,0 +1,131 @@
+{
+  "warnings": [],
+  "files": [
+    {
+      "file": "行动卡_基础_行进.png",
+      "width": 822,
+      "height": 1122,
+      "note": "行动卡：基础行动（现有 8 色牌框）"
+    },
+    {
+      "file": "行动卡_高级_决心.png",
+      "width": 822,
+      "height": 1122,
+      "note": "行动卡：高级行动（金色占位框 + 全幅插画占位）"
+    },
+    {
+      "file": "法术卡_S01_火焰箭.png",
+      "width": 1050,
+      "height": 750,
+      "note": "法术卡：night S01"
+    },
+    {
+      "file": "法术卡_S02_复原.png",
+      "width": 1050,
+      "height": 750,
+      "note": "法术卡：night S02"
+    },
+    {
+      "file": "法术卡_S03_感官磨炼.png",
+      "width": 1050,
+      "height": 750,
+      "note": "法术卡：night S03"
+    },
+    {
+      "file": "法术卡_S04_盲视闪光.png",
+      "width": 1050,
+      "height": 750,
+      "note": "法术卡：night S04"
+    },
+    {
+      "file": "法术卡_S05_幻象杀手.png",
+      "width": 1050,
+      "height": 750,
+      "note": "法术卡：dual S05"
+    },
+    {
+      "file": "法术卡_S06_生命之息.png",
+      "width": 1050,
+      "height": 750,
+      "note": "法术卡：dual S06"
+    },
+    {
+      "file": "法术卡_S07_幽灵伪装.png",
+      "width": 1050,
+      "height": 750,
+      "note": "法术卡：dual S07"
+    },
+    {
+      "file": "法术卡_S08_牺牲.png",
+      "width": 1050,
+      "height": 750,
+      "note": "法术卡：dual S08"
+    },
+    {
+      "file": "法术卡_S09_神圣审判.png",
+      "width": 1050,
+      "height": 750,
+      "note": "法术卡：holy S09"
+    },
+    {
+      "file": "神器卡_R01_荣誉旌旗.png",
+      "width": 822,
+      "height": 1122,
+      "note": "神器卡：竖版双效果"
+    },
+    {
+      "file": "神器卡_R02_黄金圣杯.png",
+      "width": 822,
+      "height": 1122,
+      "note": "神器卡：竖版双效果"
+    },
+    {
+      "file": "部队卡_U01_护林人.png",
+      "width": 822,
+      "height": 1122,
+      "note": "部队卡：basic"
+    },
+    {
+      "file": "部队卡_U02_黄金守卫.png",
+      "width": 822,
+      "height": 1122,
+      "note": "部队卡：advanced"
+    },
+    {
+      "file": "汇总_行动卡_基础与高级.png",
+      "width": 1500,
+      "height": 720,
+      "note": "行动卡基础/高级对照"
+    },
+    {
+      "file": "汇总_法术卡_九宫格.png",
+      "width": 2180,
+      "height": 1630,
+      "note": "法术卡三类规则总览"
+    },
+    {
+      "file": "汇总_神器卡.png",
+      "width": 1500,
+      "height": 900,
+      "note": "神器卡两款"
+    },
+    {
+      "file": "汇总_部队卡_基本与高级.png",
+      "width": 1500,
+      "height": 900,
+      "note": "部队卡基本/高级对照"
+    },
+    {
+      "file": "汇总_部队卡_等级1-5.png",
+      "width": 1500,
+      "height": 900,
+      "note": "部队卡 1–5 级角标"
+    },
+    {
+      "file": "汇总_四类卡牌.png",
+      "width": 1900,
+      "height": 760,
+      "note": "四页签总览"
+    }
+  ]
+}

@@ -1,0 +1,394 @@
+{
+  "authorStateRead": {
+    "armour": 1,
+    "resistances": [
+      "ice",
+      "fire"
+    ],
+    "guard": 1,
+    "attackAbilities": [
+      "ability.fast",
+      "ability.assassinate",
+      "ability.brutal"
+    ],
+    "bottom": "作者截图裁切内无名望／声誉／派系／召唤，记录按空处理",
+    "source": "截图 + Edge localStorage 项目（草稿未持久化；项目记录见 docs 内 作者实际项目.json）"
+  },
+  "noOverride": {
+    "metrics": {
+      "axis": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.fast",
+          "visibleCenter": {
+            "x": 372.855,
+            "y": 230.5
+          },
+          "circleGap": 3,
+          "insideSafeCircle": true
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.assassinate",
+          "visibleCenter": {
+            "x": 336.8,
+            "y": 357.184
+          },
+          "circleGap": 3,
+          "insideSafeCircle": true
+        },
+        {
+          "key": "attackAbility.2",
+          "iconId": "ability.brutal",
+          "visibleCenter": {
+            "x": 366.497,
+            "y": 151.982
+          },
+          "circleGap": 3,
+          "insideSafeCircle": true
+        }
+      ],
+      "order": [
+        230.5,
+        357.184,
+        151.982
+      ],
+      "middleOnAxis": true,
+      "pairs": {
+        "attackAbility.0+attackAbility.1": 0,
+        "attackAbility.0+attackAbility.2": 0.027,
+        "attackAbility.1+attackAbility.2": 0
+      },
+      "cross": {},
+      "split": [
+        {
+          "index": 0,
+          "iconId": "ability.fast",
+          "solver": {
+            "x": 323.387,
+            "y": 178.113,
+            "width": 100,
+            "height": 103
+          },
+          "final": {
+            "x": 323.387,
+            "y": 178.113,
+            "width": 100,
+            "height": 103
+          },
+          "same": true
+        },
+        {
+          "index": 1,
+          "iconId": "ability.assassinate",
+          "solver": {
+            "x": 291.118,
+            "y": 308.647,
+            "width": 87,
+            "height": 93
+          },
+          "final": {
+            "x": 291.118,
+            "y": 308.647,
+            "width": 87,
+            "height": 93
+          },
+          "same": true
+        },
+        {
+          "index": 2,
+          "iconId": "ability.brutal",
+          "solver": {
+            "x": 322.075,
+            "y": 109.502,
+            "width": 84.96,
+            "height": 84.96
+          },
+          "final": {
+            "x": 322.075,
+            "y": 109.502,
+            "width": 84.96,
+            "height": 84.96
+          },
+          "same": true
+        }
+      ],
+      "solverEqualsFinal": true
+    },
+    "solverIssues": [],
+    "vmIssues": [],
+    "warnings": [],
+    "finalPlacements": [
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.fast",
+        "x": 323.387,
+        "y": 178.113,
+        "width": 100,
+        "height": 103
+      },
+      {
+        "key": "attackAbility.1",
+        "iconId": "ability.assassinate",
+        "x": 291.118,
+        "y": 308.647,
+        "width": 87,
+        "height": 93
+      },
+      {
+        "key": "attackAbility.2",
+        "iconId": "ability.brutal",
+        "x": 322.075,
+        "y": 109.502,
+        "width": 84.96,
+        "height": 84.96
+      }
+    ],
+    "solverPlacements": [
+      {
+        "iconId": "ability.fast",
+        "x": 323.387,
+        "y": 178.113,
+        "width": 100,
+        "height": 103
+      },
+      {
+        "iconId": "ability.assassinate",
+        "x": 291.118,
+        "y": 308.647,
+        "width": 87,
+        "height": 93
+      },
+      {
+        "iconId": "ability.brutal",
+        "x": 322.075,
+        "y": 109.502,
+        "width": 84.96,
+        "height": 84.96
+      }
+    ]
+  },
+  "legacyOverride": {
+    "metrics": {
+      "axis": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.fast",
+          "visibleCenter": {
+            "x": 360.468,
+            "y": 289.387
+          },
+          "circleGap": 3.722,
+          "insideSafeCircle": true
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.assassinate",
+          "visibleCenter": {
+            "x": 336.8,
+            "y": 357.184
+          },
+          "circleGap": 3,
+          "insideSafeCircle": true
+        },
+        {
+          "key": "attackAbility.2",
+          "iconId": "ability.brutal",
+          "visibleCenter": {
+            "x": 366.497,
+            "y": 151.982
+          },
+          "circleGap": 3,
+          "insideSafeCircle": true
+        }
+      ],
+      "order": [
+        289.387,
+        357.184,
+        151.982
+      ],
+      "middleOnAxis": false,
+      "pairs": {
+        "attackAbility.0+attackAbility.1": 0.129,
+        "attackAbility.0+attackAbility.2": 0,
+        "attackAbility.1+attackAbility.2": 0
+      },
+      "cross": {},
+      "split": [
+        {
+          "index": 0,
+          "iconId": "ability.fast",
+          "solver": {
+            "x": 323.387,
+            "y": 178.113,
+            "width": 100,
+            "height": 103
+          },
+          "final": {
+            "x": 311,
+            "y": 237,
+            "width": 100,
+            "height": 103
+          },
+          "same": false
+        },
+        {
+          "index": 1,
+          "iconId": "ability.assassinate",
+          "solver": {
+            "x": 291.118,
+            "y": 308.647,
+            "width": 87,
+            "height": 93
+          },
+          "final": {
+            "x": 291.118,
+            "y": 308.647,
+            "width": 87,
+            "height": 93
+          },
+          "same": true
+        },
+        {
+          "index": 2,
+          "iconId": "ability.brutal",
+          "solver": {
+            "x": 322.075,
+            "y": 109.502,
+            "width": 84.96,
+            "height": 84.96
+          },
+          "final": {
+            "x": 322.075,
+            "y": 109.502,
+            "width": 84.96,
+            "height": 84.96
+          },
+          "same": true
+        }
+      ],
+      "solverEqualsFinal": false
+    },
+    "solverIssues": [],
+    "vmIssues": [],
+    "warnings": [],
+    "finalPlacements": [
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.fast",
+        "x": 311,
+        "y": 237,
+        "width": 100,
+        "height": 103
+      },
+      {
+        "key": "attackAbility.1",
+        "iconId": "ability.assassinate",
+        "x": 291.118,
+        "y": 308.647,
+        "width": 87,
+        "height": 93
+      },
+      {
+        "key": "attackAbility.2",
+        "iconId": "ability.brutal",
+        "x": 322.075,
+        "y": 109.502,
+        "width": 84.96,
+        "height": 84.96
+      }
+    ],
+    "solverPlacements": [
+      {
+        "iconId": "ability.fast",
+        "x": 323.387,
+        "y": 178.113,
+        "width": 100,
+        "height": 103
+      },
+      {
+        "iconId": "ability.assassinate",
+        "x": 291.118,
+        "y": 308.647,
+        "width": 87,
+        "height": 93
+      },
+      {
+        "iconId": "ability.brutal",
+        "x": 322.075,
+        "y": 109.502,
+        "width": 84.96,
+        "height": 84.96
+      }
+    ]
+  },
+  "progressive": {
+    "1": [
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.fast",
+        "x": 323.387,
+        "y": 178.113,
+        "width": 100,
+        "height": 103
+      }
+    ],
+    "2": [
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.fast",
+        "x": 323.387,
+        "y": 178.113,
+        "width": 100,
+        "height": 103
+      },
+      {
+        "key": "attackAbility.1",
+        "iconId": "ability.assassinate",
+        "x": 291.118,
+        "y": 308.647,
+        "width": 87,
+        "height": 93
+      }
+    ],
+    "3": [
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.fast",
+        "x": 323.387,
+        "y": 178.113,
+        "width": 100,
+        "height": 103
+      },
+      {
+        "key": "attackAbility.1",
+        "iconId": "ability.assassinate",
+        "x": 291.118,
+        "y": 308.647,
+        "width": 87,
+        "height": 93
+      },
+      {
+        "key": "attackAbility.2",
+        "iconId": "ability.brutal",
+        "x": 322.075,
+        "y": 109.502,
+        "width": 84.96,
+        "height": 84.96
+      }
+    ]
+  },
+  "prefixStable": true,
+  "limits": {
+    "ABILITY_PAIR_OVERLAP": 0.03,
+    "ABILITY_CROSS_REGION_OVERLAP": 0.03,
+    "SAFE_RADIUS": 187.31578947368422,
+    "CUT_RADIUS": 190.31578947368422,
+    "BLEED_DIAMETER_PX": 452
+  },
+  "punch": {
+    "size": 378,
+    "scale": 0.993,
+    "warnings": []
+  }
+}

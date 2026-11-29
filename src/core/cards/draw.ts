@@ -1,0 +1,410 @@
+/** 卡牌原型共用的 Canvas 绘制工具（无外部素材，全部程序绘制）。 */
+
+export interface RectLike {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+export function fillRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill: string | CanvasGradient,
+): void {
+  roundRectPath(ctx, x, y, w, h, r);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+export function strokeRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  stroke: string,
+  lineWidth = 2,
+): void {
+  roundRectPath(ctx, x, y, w, h, r);
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = lineWidth;
+  ctx.stroke();
+}
+
+/** 羊皮纸面板：暖色渐变 + 细横纹 + 边框。 */
+export function drawParchment(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius = 10,
+  fill: [string, string] = ['#f4e8ca', '#e3d0a8'],
+  border = '#b3925d',
+): void {
+  const gradient = ctx.createLinearGradient(x, y, x, y + h);
+  gradient.addColorStop(0, fill[0]);
+  gradient.addColorStop(1, fill[1]);
+  fillRoundRect(ctx, x, y, w, h, radius, gradient);
+  ctx.save();
+  roundRectPath(ctx, x, y, w, h, radius);
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(120, 92, 48, 0.08)';
+  ctx.lineWidth = 1;
+  for (let ly = y + 14; ly < y + h; ly += 22) {
+    ctx.beginPath();
+    ctx.moveTo(x + 6, ly);
+    ctx.lineTo(x + w - 6, ly);
+    ctx.stroke();
+  }
+  ctx.restore();
+  strokeRoundRect(ctx, x, y, w, h, radius, border, 2);
+}
+
+/** 插画占位：斜纹 + 山形/太阳 + “插画占位”。 */
+export function drawPlaceholderArt(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+  tint = '#5b4b6e',
+  label = '插画占位',
+): void {
+  ctx.save();
+  roundRectPath(ctx, x, y, w, h, radius);
+  ctx.clip();
+  const gradient = ctx.createLinearGradient(x, y, x, y + h);
+  gradient.addColorStop(0, shade(tint, 0.28));
+  gradient.addColorStop(1, shade(tint, -0.35));
+  ctx.fillStyle = gradient;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+  ctx.lineWidth = 2;
+  for (let i = -h; i < w; i += 28) {
+    ctx.beginPath();
+    ctx.moveTo(x + i, y + h);
+    ctx.lineTo(x + i + h, y);
+    ctx.stroke();
+  }
+  // 远山剪影
+  ctx.fillStyle = 'rgba(20, 16, 24, 0.24)';
+  ctx.beginPath();
+  ctx.moveTo(x, y + h * 0.78);
+  ctx.lineTo(x + w * 0.22, y + h * 0.5);
+  ctx.lineTo(x + w * 0.4, y + h * 0.72);
+  ctx.lineTo(x + w * 0.6, y + h * 0.42);
+  ctx.lineTo(x + w * 0.8, y + h * 0.68);
+  ctx.lineTo(x + w, y + h * 0.5);
+  ctx.lineTo(x + w, y + h);
+  ctx.lineTo(x, y + h);
+  ctx.closePath();
+  ctx.fill();
+  // 太阳/月
+  ctx.fillStyle = 'rgba(255, 238, 190, 0.22)';
+  ctx.beginPath();
+  ctx.arc(x + w * 0.76, y + h * 0.24, Math.min(w, h) * 0.09, 0, Math.PI * 2);
+  ctx.fill();
+  // 文案
+  ctx.fillStyle = 'rgba(255,255,255,0.82)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `600 ${Math.round(Math.min(w, h) * 0.085)}px "Microsoft YaHei", "SimHei", sans-serif`;
+  ctx.fillText(label, x + w / 2, y + h / 2);
+  ctx.font = `${Math.round(Math.min(w, h) * 0.038)}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = 'rgba(255,255,255,0.42)';
+  ctx.fillText('ARTWORK PLACEHOLDER', x + w / 2, y + h / 2 + Math.min(w, h) * 0.085);
+  ctx.restore();
+  strokeRoundRect(ctx, x, y, w, h, radius, 'rgba(255,255,255,0.16)', 2);
+}
+
+export function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const lines: string[] = [];
+  /** 中文标点不单独起行；宁可轻微超出也不让“。”独占一行。 */
+  const trailingPunctuation = '。，、；：！？）》】”’…';
+  for (const paragraph of text.split('\n')) {
+    let line = '';
+    for (const ch of paragraph) {
+      const test = line + ch;
+      if (line && ctx.measureText(test).width > maxWidth && !trailingPunctuation.includes(ch)) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** 居中多行文本；返回使用的字号。 */
+export function drawCenteredText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  top: number,
+  maxWidth: number,
+  maxHeight: number,
+  fontFamily: string,
+  color: string,
+  startSize = 32,
+  minSize = 20,
+  weight = '400',
+): number {
+  let size = startSize;
+  let lines: string[] = [];
+  let lineHeight = 0;
+  for (; size >= minSize; size -= 1) {
+    ctx.font = `${weight} ${size}px ${fontFamily}`;
+    lines = wrapLines(ctx, text, maxWidth);
+    lineHeight = Math.round(size * 1.38);
+    if (lines.length * lineHeight <= maxHeight) break;
+  }
+  ctx.save();
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const total = lines.length * lineHeight;
+  let y = top + Math.max(0, (maxHeight - total) / 2) + lineHeight / 2;
+  for (const line of lines) {
+    ctx.fillText(line, cx, y);
+    y += lineHeight;
+  }
+  ctx.restore();
+  return size;
+}
+
+/** 左对齐段落；返回最后一行基线。 */
+export function drawLeftText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  top: number,
+  maxWidth: number,
+  fontFamily: string,
+  color: string,
+  size = 26,
+  lineHeight = 36,
+  weight = '400',
+): number {
+  ctx.save();
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
+  ctx.fillStyle = color;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  let y = top + lineHeight / 2;
+  for (const line of wrapLines(ctx, text, maxWidth)) {
+    ctx.fillText(line, x, y);
+    y += lineHeight;
+  }
+  ctx.restore();
+  return y;
+}
+
+export function drawDivider(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  color = 'rgba(80, 58, 30, 0.55)',
+): void {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + w, y);
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x + w / 2, y - 7);
+  ctx.lineTo(x + w / 2 + 8, y);
+  ctx.lineTo(x + w / 2, y + 7);
+  ctx.lineTo(x + w / 2 - 8, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/** 圆形颜色徽章；dual 时由调用方画两枚。 */
+export function drawMedallion(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  color: string,
+  label: string,
+  ring = '#e6d29a',
+): void {
+  ctx.save();
+  const gradient = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.3, radius * 0.15, cx, cy, radius);
+  gradient.addColorStop(0, shade(color, 0.25));
+  gradient.addColorStop(1, shade(color, -0.2));
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = ring;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(30, 22, 12, 0.65)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - 8, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = readableOn(color);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.round(radius * 0.72)}px "STSong", "SimSun", serif`;
+  ctx.fillText(label, cx, cy + 2);
+  ctx.restore();
+}
+
+/** 神圣/无色徽章：金色圆 + 光芒。 */
+export function drawHolyMedallion(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number): void {
+  ctx.save();
+  const gradient = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius);
+  gradient.addColorStop(0, '#fff7d6');
+  gradient.addColorStop(1, '#c79f45');
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#f0d98f';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 250, 220, 0.9)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 12; i += 1) {
+    const angle = (Math.PI * 2 * i) / 12;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(angle) * (radius - 4), cy + Math.sin(angle) * (radius - 4));
+    ctx.lineTo(cx + Math.cos(angle) * (radius + 12), cy + Math.sin(angle) * (radius + 12));
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#5a4119';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.round(radius * 0.7)}px "STSong", "SimSun", serif`;
+  ctx.fillText('圣', cx, cy + 2);
+  ctx.restore();
+}
+
+/** 左上角时机/使用小圆图标。 */
+export function drawIconBadge(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  label: string,
+  color = '#e0c983',
+): void {
+  ctx.save();
+  ctx.fillStyle = 'rgba(18, 14, 10, 0.72)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.round(radius * 0.95)}px "STSong", "SimSun", serif`;
+  ctx.fillText(label, cx, cy + 1);
+  ctx.restore();
+}
+
+/** 角花：简化版金色卷草。 */
+export function drawCornerFlourish(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+  flipX = false,
+  flipY = false,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(2, size * 0.045);
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.7);
+  ctx.bezierCurveTo(0, size * 0.18, size * 0.18, 0, size * 0.7, 0);
+  ctx.bezierCurveTo(size * 0.42, size * 0.16, size * 0.44, size * 0.42, size * 0.24, size * 0.5);
+  ctx.bezierCurveTo(size * 0.42, size * 0.52, size * 0.5, size * 0.7, size * 0.44, size * 0.88);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(size * 0.68, size * 0.32, size * 0.07, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+/** 盾牌形（部队右下防御）。 */
+export function shieldPath(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  w: number,
+  h: number,
+): void {
+  ctx.beginPath();
+  ctx.moveTo(cx - w / 2, cy - h * 0.42);
+  ctx.quadraticCurveTo(cx, cy - h * 0.54, cx + w / 2, cy - h * 0.42);
+  ctx.lineTo(cx + w / 2, cy + h * 0.08);
+  ctx.quadraticCurveTo(cx + w * 0.36, cy + h * 0.38, cx, cy + h / 2);
+  ctx.quadraticCurveTo(cx - w * 0.36, cy + h * 0.38, cx - w / 2, cy + h * 0.08);
+  ctx.closePath();
+}
+
+export function shade(hex: string, amount: number): string {
+  const value = hex.replace('#', '');
+  const num = parseInt(value.length === 3 ? value.split('').map((c) => c + c).join('') : value, 16);
+  const r = Math.max(0, Math.min(255, ((num >> 16) & 0xff) + Math.round(255 * amount)));
+  const g = Math.max(0, Math.min(255, ((num >> 8) & 0xff) + Math.round(255 * amount)));
+  const b = Math.max(0, Math.min(255, (num & 0xff) + Math.round(255 * amount)));
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+}
+
+export function readableOn(hex: string): string {
+  const value = hex.replace('#', '');
+  const num = parseInt(value.length === 3 ? value.split('').map((c) => c + c).join('') : value, 16);
+  const lum = 0.299 * ((num >> 16) & 0xff) + 0.587 * ((num >> 8) & 0xff) + 0.114 * (num & 0xff);
+  return lum > 150 ? '#2a2118' : '#fff7e8';
+}

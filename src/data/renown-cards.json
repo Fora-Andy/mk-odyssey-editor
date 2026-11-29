@@ -1,0 +1,658 @@
+{
+ "01": {
+  "value": "3",
+  "asset": "enemy/renown/cards/01.png",
+  "x": 209,
+  "y": 339,
+  "width": 41,
+  "height": 60
+ },
+ "02": {
+  "value": "3",
+  "asset": "enemy/renown/cards/02.png",
+  "x": 209,
+  "y": 343,
+  "width": 41,
+  "height": 61
+ },
+ "03": {
+  "value": "2",
+  "asset": "enemy/renown/cards/03.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 60
+ },
+ "04": {
+  "value": "3",
+  "asset": "enemy/renown/cards/04.png",
+  "x": 209,
+  "y": 343,
+  "width": 41,
+  "height": 61
+ },
+ "05": {
+  "value": "3",
+  "asset": "enemy/renown/cards/05.png",
+  "x": 209,
+  "y": 343,
+  "width": 41,
+  "height": 61
+ },
+ "06": {
+  "value": "3",
+  "asset": "enemy/renown/cards/06.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 61
+ },
+ "07": {
+  "value": "3",
+  "asset": "enemy/renown/cards/07.png",
+  "x": 205,
+  "y": 339,
+  "width": 44,
+  "height": 65
+ },
+ "08": {
+  "value": "2",
+  "asset": "enemy/renown/cards/08.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 60
+ },
+ "09": {
+  "value": "4",
+  "asset": "enemy/renown/cards/09.png",
+  "x": 206,
+  "y": 340,
+  "width": 44,
+  "height": 65
+ },
+ "10": {
+  "value": "3",
+  "asset": "enemy/renown/cards/10.png",
+  "x": 209,
+  "y": 343,
+  "width": 41,
+  "height": 61
+ },
+ "11": {
+  "value": "4",
+  "asset": "enemy/renown/cards/11.png",
+  "x": 206,
+  "y": 340,
+  "width": 44,
+  "height": 65
+ },
+ "12": {
+  "value": "3",
+  "asset": "enemy/renown/cards/12.png",
+  "x": 206,
+  "y": 340,
+  "width": 43,
+  "height": 65
+ },
+ "13": {
+  "value": "4",
+  "asset": "enemy/renown/cards/13.png",
+  "x": 206,
+  "y": 340,
+  "width": 44,
+  "height": 65
+ },
+ "14": {
+  "value": "4",
+  "asset": "enemy/renown/cards/14.png",
+  "x": 207,
+  "y": 340,
+  "width": 43,
+  "height": 65
+ },
+ "15": {
+  "value": "4",
+  "asset": "enemy/renown/cards/15.png",
+  "x": 207,
+  "y": 340,
+  "width": 43,
+  "height": 65
+ },
+ "16": {
+  "value": "2",
+  "asset": "enemy/renown/cards/16.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 60
+ },
+ "17": {
+  "value": "4",
+  "asset": "enemy/renown/cards/17.png",
+  "x": 206,
+  "y": 339,
+  "width": 43,
+  "height": 65
+ },
+ "18": {
+  "value": "2",
+  "asset": "enemy/renown/cards/18.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 60
+ },
+ "19": {
+  "value": "3",
+  "asset": "enemy/renown/cards/19.png",
+  "x": 209,
+  "y": 340,
+  "width": 41,
+  "height": 61
+ },
+ "20": {
+  "value": "3",
+  "asset": "enemy/renown/cards/20.png",
+  "x": 209,
+  "y": 340,
+  "width": 41,
+  "height": 61
+ },
+ "21": {
+  "value": "1",
+  "asset": "enemy/renown/cards/21.png",
+  "x": 216,
+  "y": 340,
+  "width": 27,
+  "height": 60
+ },
+ "22": {
+  "value": "2",
+  "asset": "enemy/renown/cards/22.png",
+  "x": 209,
+  "y": 340,
+  "width": 41,
+  "height": 62
+ },
+ "23": {
+  "value": "3",
+  "asset": "enemy/renown/cards/23.png",
+  "x": 209,
+  "y": 340,
+  "width": 41,
+  "height": 62
+ },
+ "24": {
+  "value": "1",
+  "asset": "enemy/renown/cards/24.png",
+  "x": 215,
+  "y": 340,
+  "width": 28,
+  "height": 61
+ },
+ "25": {
+  "value": "3",
+  "asset": "enemy/renown/cards/25.png",
+  "x": 209,
+  "y": 343,
+  "width": 41,
+  "height": 61
+ },
+ "26": {
+  "value": "3",
+  "asset": "enemy/renown/cards/26.png",
+  "x": 209,
+  "y": 343,
+  "width": 41,
+  "height": 61
+ },
+ "27": {
+  "value": "3",
+  "asset": "enemy/renown/cards/27.png",
+  "x": 209,
+  "y": 343,
+  "width": 41,
+  "height": 61
+ },
+ "28": {
+  "value": "2",
+  "asset": "enemy/renown/cards/28.png",
+  "x": 216,
+  "y": 342,
+  "width": 27,
+  "height": 60
+ },
+ "29": {
+  "value": "2",
+  "asset": "enemy/renown/cards/29.png",
+  "x": 218,
+  "y": 340,
+  "width": 27,
+  "height": 60
+ },
+ "30": {
+  "value": "2",
+  "asset": "enemy/renown/cards/30.png",
+  "x": 218,
+  "y": 342,
+  "width": 27,
+  "height": 60
+ },
+ "31": {
+  "value": "3",
+  "asset": "enemy/renown/cards/31.png",
+  "x": 209,
+  "y": 342,
+  "width": 41,
+  "height": 60
+ },
+ "32": {
+  "value": "3",
+  "asset": "enemy/renown/cards/32.png",
+  "x": 210,
+  "y": 341,
+  "width": 41,
+  "height": 60
+ },
+ "33": {
+  "value": "4",
+  "asset": "enemy/renown/cards/33.png",
+  "x": 208,
+  "y": 340,
+  "width": 43,
+  "height": 65
+ },
+ "34": {
+  "value": "3",
+  "asset": "enemy/renown/cards/34.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 60
+ },
+ "35": {
+  "value": "5",
+  "asset": "enemy/renown/cards/35.png",
+  "x": 208,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "36": {
+  "value": "5",
+  "asset": "enemy/renown/cards/36.png",
+  "x": 208,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "37": {
+  "value": "4",
+  "asset": "enemy/renown/cards/37.png",
+  "x": 205,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "38": {
+  "value": "5",
+  "asset": "enemy/renown/cards/38.png",
+  "x": 208,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "39": {
+  "value": "4",
+  "asset": "enemy/renown/cards/39.png",
+  "x": 207,
+  "y": 341,
+  "width": 42,
+  "height": 62
+ },
+ "40": {
+  "value": "4",
+  "asset": "enemy/renown/cards/40.png",
+  "x": 206,
+  "y": 340,
+  "width": 42,
+  "height": 62
+ },
+ "42": {
+  "value": "5",
+  "asset": "enemy/renown/cards/42.png",
+  "x": 208,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "43": {
+  "value": "4",
+  "asset": "enemy/renown/cards/43.png",
+  "x": 207,
+  "y": 341,
+  "width": 42,
+  "height": 62
+ },
+ "44": {
+  "value": "4",
+  "asset": "enemy/renown/cards/44.png",
+  "x": 206,
+  "y": 341,
+  "width": 42,
+  "height": 62
+ },
+ "45": {
+  "value": "5",
+  "asset": "enemy/renown/cards/45.png",
+  "x": 208,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "46": {
+  "value": "3",
+  "asset": "enemy/renown/cards/46.png",
+  "x": 208,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "47": {
+  "value": "4",
+  "asset": "enemy/renown/cards/47.png",
+  "x": 207,
+  "y": 341,
+  "width": 40,
+  "height": 62
+ },
+ "48": {
+  "value": "3",
+  "asset": "enemy/renown/cards/48.png",
+  "x": 210,
+  "y": 342,
+  "width": 41,
+  "height": 61
+ },
+ "49": {
+  "value": "4",
+  "asset": "enemy/renown/cards/49.png",
+  "x": 207,
+  "y": 341,
+  "width": 40,
+  "height": 62
+ },
+ "50": {
+  "value": "3",
+  "asset": "enemy/renown/cards/50.png",
+  "x": 210,
+  "y": 342,
+  "width": 41,
+  "height": 61
+ },
+ "55": {
+  "value": "5",
+  "asset": "enemy/renown/cards/55.png",
+  "x": 208,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "56": {
+  "value": "3",
+  "asset": "enemy/renown/cards/56.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 61
+ },
+ "57": {
+  "value": "5",
+  "asset": "enemy/renown/cards/57.png",
+  "x": 208,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "58": {
+  "value": "4",
+  "asset": "enemy/renown/cards/58.png",
+  "x": 207,
+  "y": 340,
+  "width": 43,
+  "height": 64
+ },
+ "59": {
+  "value": "4",
+  "asset": "enemy/renown/cards/59.png",
+  "x": 210,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "60": {
+  "value": "4",
+  "asset": "enemy/renown/cards/60.png",
+  "x": 208,
+  "y": 340,
+  "width": 43,
+  "height": 65
+ },
+ "61": {
+  "value": "5",
+  "asset": "enemy/renown/cards/61.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 63
+ },
+ "62": {
+  "value": "4",
+  "asset": "enemy/renown/cards/62.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "63": {
+  "value": "5",
+  "asset": "enemy/renown/cards/63.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "64": {
+  "value": "5",
+  "asset": "enemy/renown/cards/64.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "65": {
+  "value": "5",
+  "asset": "enemy/renown/cards/65.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "66": {
+  "value": "5",
+  "asset": "enemy/renown/cards/66.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "67": {
+  "value": "4",
+  "asset": "enemy/renown/cards/67.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "68": {
+  "value": "4",
+  "asset": "enemy/renown/cards/68.png",
+  "x": 205,
+  "y": 340,
+  "width": 43,
+  "height": 65
+ },
+ "69": {
+  "value": "5",
+  "asset": "enemy/renown/cards/69.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "70": {
+  "value": "4",
+  "asset": "enemy/renown/cards/70.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "75": {
+  "value": "3",
+  "asset": "enemy/renown/cards/75.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 62
+ },
+ "76": {
+  "value": "4",
+  "asset": "enemy/renown/cards/76.png",
+  "x": 207,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "77": {
+  "value": "4",
+  "asset": "enemy/renown/cards/77.png",
+  "x": 209,
+  "y": 340,
+  "width": 41,
+  "height": 62
+ },
+ "78": {
+  "value": "4",
+  "asset": "enemy/renown/cards/78.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 62
+ },
+ "79": {
+  "value": "4",
+  "asset": "enemy/renown/cards/79.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 62
+ },
+ "80": {
+  "value": "5",
+  "asset": "enemy/renown/cards/80.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "81": {
+  "value": "4",
+  "asset": "enemy/renown/cards/81.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 62
+ },
+ "82": {
+  "value": "4",
+  "asset": "enemy/renown/cards/82.png",
+  "x": 207,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "83": {
+  "value": "3",
+  "asset": "enemy/renown/cards/83.png",
+  "x": 209,
+  "y": 342,
+  "width": 41,
+  "height": 61
+ },
+ "84": {
+  "value": "8",
+  "asset": "enemy/renown/cards/84.png",
+  "x": 210,
+  "y": 341,
+  "width": 40,
+  "height": 62
+ },
+ "85": {
+  "value": "3",
+  "asset": "enemy/renown/cards/85.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 61
+ },
+ "86": {
+  "value": "7",
+  "asset": "enemy/renown/cards/86.png",
+  "x": 209,
+  "y": 341,
+  "width": 45,
+  "height": 59
+ },
+ "87": {
+  "value": "4",
+  "asset": "enemy/renown/cards/87.png",
+  "x": 207,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "88": {
+  "value": "3",
+  "asset": "enemy/renown/cards/88.png",
+  "x": 209,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "89": {
+  "value": "4",
+  "asset": "enemy/renown/cards/89.png",
+  "x": 208,
+  "y": 340,
+  "width": 41,
+  "height": 62
+ },
+ "90": {
+  "value": "4",
+  "asset": "enemy/renown/cards/90.png",
+  "x": 208,
+  "y": 341,
+  "width": 41,
+  "height": 62
+ },
+ "96": {
+  "value": "8",
+  "asset": "enemy/renown/cards/96.png",
+  "x": 210,
+  "y": 339,
+  "width": 40,
+  "height": 62
+ }
+}

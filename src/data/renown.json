@@ -1,0 +1,25 @@
+{
+ "values": {
+  "1": "enemy/renown/1.png",
+  "2": "enemy/renown/2.png",
+  "3": "enemy/renown/3.png",
+  "4": "enemy/renown/4.png",
+  "5": "enemy/renown/5.png",
+  "6": "enemy/renown/6.png",
+  "7": "enemy/renown/7.png",
+  "8": "enemy/renown/8.png",
+  "9": "enemy/renown/9.png"
+ },
+ "height": 63,
+ "widths": {
+  "1": 29,
+  "2": 43,
+  "3": 42,
+  "4": 42,
+  "5": 41,
+  "6": 42,
+  "7": 47,
+  "8": 40,
+  "9": 42
+ }
+}

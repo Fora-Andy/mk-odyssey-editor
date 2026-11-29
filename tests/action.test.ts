@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
+import { ACTION_SAMPLES } from '../src/data/actions';
+import { renderActionCard, renderActionExport } from '../src/core/action/renderer';
+import { buildActionBatch } from '../src/core/action/batch';
+import { ACTION_FRAME_ASSET, ACTION_ICON_ASSETS, ACTION_SIZE, ACTION_TRIM, ACTION_BADGE_ASSET } from '../src/core/action/template';
+import { validateActionRecord } from '../src/core/action/schema';
+import { readPngDpiDataUrl } from '../src/core/png-dpi';
+
+const root = path.resolve('public/assets');
+GlobalFonts.registerFromPath(path.join(root, 'fonts/Bangle-Normal.ttf'), 'Bangle Normal');
+GlobalFonts.registerFromPath('C:/Windows/Fonts/simhei.ttf', 'SimHei');
+try {
+  GlobalFonts.registerFromPath('C:/Windows/Fonts/simsun.ttc', 'SimSun');
+} catch {
+  /* 允许缺字体 */
+}
+
+const create = (w: number, h: number) => createCanvas(w, h);
+
+async function store() {
+  const map = new Map<string, unknown>();
+  for (const asset of Object.values(ACTION_FRAME_ASSET)) {
+    map.set(asset, await loadImage(path.join(root, asset)));
+  }
+  for (const asset of ACTION_ICON_ASSETS) {
+    map.set(asset, await loadImage(path.join(root, asset)));
+  }
+  for (const asset of [...Object.values(ACTION_BADGE_ASSET.character), ...Object.values(ACTION_BADGE_ASSET.level)]) {
+    map.set(asset, await loadImage(path.join(root, asset)));
+  }
+  return { get: (p: string) => map.get(p) };
+}
+
+describe('行动卡', () => {
+  it('示例记录通过 schema', () => {
+    for (const record of ACTION_SAMPLES) {
+      expect(validateActionRecord(record).ok, record.title).toBe(true);
+    }
+  });
+
+  it('渲染 822×1122，导出成品 750×1050', async () => {
+    const assets = await store();
+    const { canvas } = renderActionCard(ACTION_SAMPLES[0], assets, create);
+    expect(canvas.width).toBe(ACTION_SIZE.width);
+    expect(canvas.height).toBe(ACTION_SIZE.height);
+    const trim = renderActionExport(ACTION_SAMPLES[0], assets, 'trim', create);
+    expect(trim.canvas.width).toBe(ACTION_TRIM.width);
+    expect(trim.canvas.height).toBe(ACTION_TRIM.height);
+    expect(readPngDpiDataUrl(trim.dataUrl)).toBe(300);
+    const bleed = renderActionExport(ACTION_SAMPLES[0], assets, 'bleed', create);
+    expect(bleed.canvas.width).toBe(ACTION_SIZE.width);
+    expect(readPngDpiDataUrl(bleed.dataUrl)).toBe(300);
+  });
+
+  it('写出样张供人工检查', async () => {
+    const assets = await store();
+    const outDir = path.resolve('tests/output');
+    fs.mkdirSync(outDir, { recursive: true });
+    for (const record of ACTION_SAMPLES) {
+      const { canvas } = renderActionCard(record, assets, create);
+      fs.writeFileSync(path.join(outDir, `action_${record.number}.png`), canvas.toBuffer('image/png'));
+    }
+    expect(fs.existsSync(path.join(outDir, 'action_A01.png'))).toBe(true);
+  });
+
+  it('批量 ZIP 两条记录 + manifest', async () => {
+    const assets = await store();
+    const result = await buildActionBatch(ACTION_SAMPLES, assets, 'trim', create);
+    expect(result.manifest.records).toHaveLength(2);
+    expect(result.manifest.skipped).toEqual([]);
+    const JSZip = (await import('jszip')).default;
+    const zip = await JSZip.loadAsync(result.data);
+    const pngs = Object.keys(zip.files).filter((n) => n.endsWith('.png'));
+    expect(pngs).toHaveLength(2);
+    expect(pngs[0]).toContain('行动卡/');
+    expect(zip.file('manifest.json')).toBeTruthy();
+  });
+});

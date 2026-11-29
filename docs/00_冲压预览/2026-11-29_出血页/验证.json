@@ -1,0 +1,40 @@
+{
+  "page": {
+    "id": "Template-Circle Tiles 1.26",
+    "version": 1.26,
+    "width": 1791,
+    "height": 1199,
+    "dpi": 300,
+    "center": {
+      "x": 895,
+      "y": 551
+    },
+    "innerRadius": 187,
+    "bleedRadius": 226,
+    "designOrigin": {
+      "x": 664.5,
+      "y": 320.5
+    }
+  },
+  "bleed": {
+    "ghost": {
+      "width": 1791,
+      "height": 1199,
+      "dpi": 300,
+      "warnings": []
+    },
+    "newbie": {
+      "width": 1791,
+      "height": 1199,
+      "dpi": 300,
+      "warnings": []
+    }
+  },
+  "cut": {
+    "width": 378,
+    "height": 378,
+    "dpi": 300
+  },
+  "templateLayer": "removed",
+  "sourceLayout": "F:/dsh/MK/mk民间扩展/奥德赛/敌人/Template-Circle Tiles 1.26.psd"
+}

@@ -1,0 +1,577 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ImageAssetStore } from '../core/assets';
+import { assetUrl } from '../core/assets';
+import { getAllArt, putArt } from '../core/art-db';
+import { ACTION_SAMPLES } from '../data/actions';
+import { renderActionCard, renderActionExport } from '../core/action/renderer';
+import { buildActionBatch } from '../core/action/batch';
+import {
+  ACTION_BADGE_ASSET,
+  ACTION_BADGE_KIND_LABEL,
+  ACTION_CHARACTERS,
+  ACTION_CHARACTER_LABEL,
+  ACTION_COLOR_LABEL,
+  ACTION_FRAME_ASSET,
+  ACTION_ICON_ASSETS,
+  ACTION_LEVELS,
+  ACTION_LEVEL_LABEL,
+  ACTION_SIZE,
+  ACTION_TIER_LABEL,
+  DEFAULT_ACTION_BADGE,
+  actionBadgeLabel,
+} from '../core/action/template';
+import type { ActionColorSet, ActionRecord } from '../core/action/types';
+import { downloadBlob, downloadText } from '../core/batch';
+import type { Lang } from './i18n';
+
+const STORAGE_KEY = 'mk-odyssey-card-generator/actions-v1';
+const ART_PREFIX = 'action-art:';
+
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function loadRecords(): ActionRecord[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as ActionRecord[];
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    /* ignore */
+  }
+  return ACTION_SAMPLES.map(clone);
+}
+
+/** 支持 ?record=A02 深链，便于验收截图；缺省选第一条。 */
+function preferredRecord(records: ActionRecord[]): ActionRecord {
+  if (typeof window !== 'undefined') {
+    const wanted = new URLSearchParams(window.location.search).get('record');
+    const found = wanted ? records.find((record) => record.number === wanted) : undefined;
+    if (found) return found;
+  }
+  return records[0];
+}
+
+/** 验收深链：?badge=level-3 或 ?badge=AAA；只影响初始草稿。 */
+function badgeFromQuery(): ActionRecord['badge'] | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const raw = new URLSearchParams(window.location.search).get('badge');
+  if (!raw) return undefined;
+  if (raw === 'AAA' || raw === 'BBB' || raw === 'CCC' || raw === 'DDD') {
+    return { kind: 'character', character: raw };
+  }
+  if (/^level-[2-5]$/.test(raw)) {
+    return { kind: 'level', level: Number(raw.slice('level-'.length)) as 2 | 3 | 4 | 5 };
+  }
+  return undefined;
+}
+
+function initialDraft(records: ActionRecord[]): ActionRecord {
+  const draft = clone(preferredRecord(records));
+  const badge = badgeFromQuery();
+  if (badge) draft.badge = badge;
+  return draft;
+}
+
+interface Props {
+  lang: Lang;
+  t: (key: string) => string;
+}
+
+export default function ActionWorkspace({ lang, t }: Props) {
+  const [records, setRecords] = useState<ActionRecord[]>(loadRecords);
+  const [selectedId, setSelectedId] = useState(() => preferredRecord(records).id);
+  const [draft, setDraft] = useState<ActionRecord>(() => initialDraft(records));
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const store = useMemo(() => new ImageAssetStore(), []);
+  const previewRef = useRef<HTMLCanvasElement>(null);
+  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const artRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let alive = true;
+    const badgeAssets = [
+      ...Object.values(ACTION_BADGE_ASSET.character),
+      ...Object.values(ACTION_BADGE_ASSET.level),
+    ];
+    store.load([...Object.values(ACTION_FRAME_ASSET), ...ACTION_ICON_ASSETS, ...badgeAssets]).then(() => {
+      if (alive) setReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [store]);
+
+  // 上传过的行动卡插画
+  useEffect(() => {
+    let alive = true;
+    void getAllArt().then((entries) => {
+      if (!alive) return;
+      for (const [id, dataUrl] of Object.entries(entries)) {
+        if (id.startsWith(ART_PREFIX)) void store.loadDataUrl(id, dataUrl);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [store]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch {
+      /* ignore quota */
+    }
+  }, [records]);
+
+  useEffect(() => {
+    if (!ready || !previewRef.current) return;
+    const canvas = previewRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const { canvas: design } = renderActionCard(draft, store, (w, h) => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    });
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(design, 0, 0);
+  }, [draft, ready, store]);
+
+  const update = (mutate: (r: ActionRecord) => void) => {
+    setDraft((prev) => {
+      const next = clone(prev);
+      mutate(next);
+      return next;
+    });
+  };
+
+  const select = (id: string) => {
+    const found = records.find((r) => r.id === id);
+    if (!found) return;
+    setSelectedId(id);
+    setDraft(clone(found));
+    setMessage('');
+  };
+
+  const save = () => {
+    setRecords((prev) => prev.map((r) => (r.id === draft.id ? clone(draft) : r)));
+    setMessage(lang === 'en' ? 'Saved' : '已保存到列表');
+  };
+
+  const create = () => {
+    const r: ActionRecord = {
+      schemaVersion: 1,
+      id: `action-${Date.now()}`,
+      number: `A${records.length + 1}`,
+      title: lang === 'en' ? 'New action' : '新行动',
+      colorSet: 'green',
+      rank: 'I',
+      tier: 'basic',
+      badge: { kind: 'character', character: 'AAA' },
+      basicText: '',
+      powerText: '',
+    };
+    setRecords((prev) => [...prev, r]);
+    setSelectedId(r.id);
+    setDraft(clone(r));
+  };
+
+  const toDesign = (clientX: number, clientY: number) => {
+    const canvas = previewRef.current;
+    if (!canvas) return { x: 0, y: 0 };
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * ACTION_SIZE.width,
+      y: ((clientY - rect.top) / rect.height) * ACTION_SIZE.height,
+    };
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!draft.art) return;
+    const p = toDesign(e.clientX, e.clientY);
+    dragRef.current = { sx: p.x, sy: p.y, ox: draft.art.offsetX ?? 0, oy: draft.art.offsetY ?? 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const p = toDesign(e.clientX, e.clientY);
+    update((r) => {
+      if (!r.art) return;
+      r.art.offsetX = Math.round(d.ox + p.x - d.sx);
+      r.art.offsetY = Math.round(d.oy + p.y - d.sy);
+    });
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    dragRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+  };
+
+  const onWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
+    if (!draft.art) return;
+    const factor = e.deltaY > 0 ? 0.94 : 1.06;
+    update((r) => {
+      if (!r.art) return;
+      r.art.scale = Math.min(4, Math.max(0.2, Math.round((r.art.scale ?? 1) * factor * 100) / 100));
+    });
+  };
+
+  const importArt = (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      setMessage(lang === 'en' ? 'Not an image file' : '不是图片文件');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result ?? '');
+      const img = new Image();
+      img.onload = () => {
+        const key = `${ART_PREFIX}${draft.id}:${Date.now()}`;
+        store.put(key, img);
+        void putArt(key, dataUrl);
+        update((r) => {
+          r.art = { assetId: key, offsetX: 0, offsetY: 0, scale: 1 };
+        });
+        setMessage(
+          lang === 'en'
+            ? 'Art imported — drag in the preview to position'
+            : '插画已导入，可在预览里拖动定位',
+        );
+      };
+      img.onerror = () => setMessage(lang === 'en' ? 'Image decode failed' : '图片解码失败');
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const exportCard = (mode: 'trim' | 'bleed') => {
+    const result = renderActionExport(draft, store, mode, (w, h) => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    });
+    const link = document.createElement('a');
+    link.href = result.dataUrl;
+    link.download = `${draft.number}_${draft.title}_${mode}_${result.size}.png`;
+    link.click();
+    setMessage(
+      lang === 'en'
+        ? `Exported ${mode} (${result.size}px)`
+        : `已导出${mode === 'trim' ? '成品' : '出血'}（${result.size}px）`,
+    );
+  };
+
+  const exportBatch = async (mode: 'trim' | 'bleed') => {
+    setBusy(true);
+    setMessage(lang === 'en' ? 'Exporting…' : '批量导出中…');
+    try {
+      const result = await buildActionBatch(records, store, mode, (w, h) => {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        return c;
+      });
+      downloadBlob(result.data, `odyssey-actions_${mode}_${result.manifest.size}px.zip`);
+      setMessage(
+        lang === 'en'
+          ? `Exported ${result.manifest.records.length} cards`
+          : `已导出 ${result.manifest.records.length} 张`,
+      );
+    } catch (e) {
+      setMessage(`Batch export failed: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportProject = () => {
+    downloadText(JSON.stringify(records, null, 2), 'odyssey-actions-project.json', 'application/json');
+  };
+
+  const loadProject = async (file: File) => {
+    try {
+      const parsed = JSON.parse(await file.text()) as ActionRecord[];
+      if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('empty');
+      setRecords(parsed);
+      setSelectedId(parsed[0].id);
+      setDraft(clone(parsed[0]));
+      setMessage(lang === 'en' ? 'Project loaded' : '项目已载入');
+    } catch (e) {
+      setMessage(`${lang === 'en' ? 'Invalid project' : '项目文件无效'}：${(e as Error).message}`);
+    }
+  };
+
+  const badge = draft.badge ?? DEFAULT_ACTION_BADGE;
+
+  return (
+    <div className="workspace">
+      <aside className="sidebar">
+        <div className="sidebar-head">
+          <h2>{lang === 'en' ? 'Action cards' : '行动卡'}</h2>
+          <div className="row">
+            <button className="mini" onClick={create}>
+              + {t('list.new')}
+            </button>
+          </div>
+        </div>
+        <ul className="record-list">
+          {records.map((r) => (
+            <li key={r.id} className={r.id === selectedId ? 'active' : ''} onClick={() => select(r.id)}>
+              <span className="num">{r.number}</span>
+              <span className="name">{r.title}</span>
+              <span className="muted">
+                {(r.tier ?? 'basic') === 'advanced'
+                  ? `高级 · ${r.rank}`
+                  : actionBadgeLabel(r.badge ?? DEFAULT_ACTION_BADGE, lang)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="toolbar">
+          <button onClick={exportProject}>{lang === 'en' ? 'Export project' : '导出项目'}</button>
+          <button onClick={() => fileRef.current?.click()}>{lang === 'en' ? 'Load project' : '载入项目'}</button>
+          <button disabled={busy} onClick={() => void exportBatch('trim')}>
+            {lang === 'en' ? 'Batch trim ZIP' : '批量成品 ZIP'}
+          </button>
+          <button disabled={busy} onClick={() => void exportBatch('bleed')}>
+            {lang === 'en' ? 'Batch bleed ZIP' : '批量出血 ZIP'}
+          </button>
+        </div>
+        <p className="hint">
+          {lang === 'en'
+            ? 'Frames extracted from 基础行动 PSDs; text and art are drawn live.'
+            : '牌框从「基础行动」PSD 导出；文字与插画由渲染器实时排版。'}
+        </p>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void loadProject(f);
+            e.target.value = '';
+          }}
+        />
+      </aside>
+
+      <main className="stage">
+        <div className="stage-head">
+          <h2>{t('preview.title')}</h2>
+          <span className="muted">822 × 1122 · 成品 750 × 1050</span>
+        </div>
+        <div className="canvas-wrap">
+          <canvas
+            ref={previewRef}
+            width={ACTION_SIZE.width}
+            height={ACTION_SIZE.height}
+            className={`preview action-preview ${draft.art ? 'art-drag' : ''}`}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onWheel={onWheel}
+          />
+        </div>
+        <div className="stage-controls">
+          <button disabled={!ready} onClick={() => exportCard('trim')}>
+            {lang === 'en' ? 'Export trim 750×1050' : '导出成品 750×1050'}
+          </button>
+          <button disabled={!ready} onClick={() => exportCard('bleed')}>
+            {lang === 'en' ? 'Export bleed 822×1122' : '导出出血 822×1122'}
+          </button>
+          <span className="spacer" />
+          <span className="muted">{message}</span>
+        </div>
+      </main>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2>{lang === 'en' ? 'Properties' : '属性'}</h2>
+          <button onClick={save}>{lang === 'en' ? 'Save' : '保存到列表'}</button>
+        </div>
+        <div className="form">
+          <fieldset>
+            <legend>{lang === 'en' ? 'Identity' : '身份'}</legend>
+            <div className="row">
+              <label className="field">
+                <span>{t('form.number')}</span>
+                <input value={draft.number} onChange={(e) => update((r) => (r.number = e.target.value))} />
+              </label>
+              <label className="field grow">
+                <span>{lang === 'en' ? 'Title' : '标题'}</span>
+                <input value={draft.title} onChange={(e) => update((r) => (r.title = e.target.value))} />
+              </label>
+            </div>
+            <div className="row">
+              <label className="field">
+                <span>{lang === 'en' ? 'Kind' : '行动类型'}</span>
+                <select
+                  value={draft.tier ?? 'basic'}
+                  onChange={(e) => update((r) => (r.tier = e.target.value as 'basic' | 'advanced'))}
+                >
+                  <option value="basic">{ACTION_TIER_LABEL.basic[lang]}</option>
+                  <option value="advanced">{ACTION_TIER_LABEL.advanced[lang]}</option>
+                </select>
+              </label>
+              <label className="field">
+                <span>{lang === 'en' ? 'Color set' : '颜色套'}</span>
+                <select
+                  value={draft.colorSet}
+                  onChange={(e) => update((r) => (r.colorSet = e.target.value as ActionColorSet))}
+                >
+                  {(Object.keys(ACTION_COLOR_LABEL) as ActionColorSet[]).map((c) => (
+                    <option key={c} value={c}>
+                      {ACTION_COLOR_LABEL[c][lang]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {(draft.tier ?? 'basic') === 'advanced' && (
+                <label className="field">
+                  <span>{lang === 'en' ? 'Rank' : '等级'}</span>
+                  <select value={draft.rank} onChange={(e) => update((r) => (r.rank = e.target.value as 'I' | 'II'))}>
+                    <option value="I">I</option>
+                    <option value="II">II</option>
+                  </select>
+                </label>
+              )}
+            </div>
+            {(draft.tier ?? 'basic') === 'advanced' && (
+              <p className="hint">
+                {lang === 'en'
+                  ? 'Advanced action uses a program-drawn gold placeholder frame; the color set tints the central medallion.'
+                  : '高级行动当前使用程序绘制的金色占位框；颜色套用于中央徽章，待高级行动牌框素材到位后替换。'}
+              </p>
+            )}
+          </fieldset>
+
+          {(draft.tier ?? 'basic') === 'basic' && (
+            <fieldset>
+              <legend>{lang === 'en' ? 'Top-right badge' : '右上角标'}</legend>
+              <div className="row">
+                <label className="field">
+                  <span>{lang === 'en' ? 'Major class' : '大类'}</span>
+                  <select
+                    value={badge.kind}
+                    onChange={(e) =>
+                      update((r) => {
+                        r.badge = e.target.value === 'character'
+                          ? { kind: 'character', character: 'AAA' }
+                          : { kind: 'level', level: 2 };
+                      })
+                    }
+                  >
+                    <option value="character">{ACTION_BADGE_KIND_LABEL.character[lang]}</option>
+                    <option value="level">{ACTION_BADGE_KIND_LABEL.level[lang]}</option>
+                  </select>
+                </label>
+                <span className="hint" style={{ alignSelf: 'center' }}>
+                  {lang === 'en'
+                    ? 'Character = level 1; Level = shared card, 2–5.'
+                    : '角色＝1级；等级＝2–5级共用卡。'}
+                </span>
+              </div>
+              {badge.kind === 'character' ? (
+                <div className="badge-choices">
+                  {ACTION_CHARACTERS.map((character) => (
+                    <button
+                      type="button"
+                      key={character}
+                      className={`badge-choice ${badge.character === character ? 'on' : ''}`}
+                      onClick={() => update((r) => { r.badge = { kind: 'character', character }; })}
+                    >
+                      <img src={assetUrl(ACTION_BADGE_ASSET.character[character])} alt={character} />
+                      <span>{ACTION_CHARACTER_LABEL[character][lang]}</span>
+                      <small>{ACTION_CHARACTER_LABEL[character].hint}</small>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="badge-choices">
+                  {ACTION_LEVELS.map((level) => (
+                    <button
+                      type="button"
+                      key={level}
+                      className={`badge-choice ${badge.level === level ? 'on' : ''}`}
+                      onClick={() => update((r) => { r.badge = { kind: 'level', level }; })}
+                    >
+                      <img src={assetUrl(ACTION_BADGE_ASSET.level[level])} alt={`Lv.${level}`} />
+                      <span>{ACTION_LEVEL_LABEL[level][lang]}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <p className="hint">
+                {lang === 'en'
+                  ? 'Character cards are level 1; from level 2 the cards are shared. Character and level are mutually exclusive; the badge is a PNG asset, not drawn text.'
+                  : '角色卡默认 1 级；从 2 级开始为共用卡。角色与等级互斥；角标使用 PNG 素材，不在渲染器里画字符。'}
+              </p>
+            </fieldset>
+          )}
+
+          <fieldset>
+            <legend>{lang === 'en' ? 'Effects' : '效果'}</legend>
+            <label className="field">
+              <span>{lang === 'en' ? 'Basic effect' : '基础效果'}</span>
+              <textarea rows={3} value={draft.basicText} onChange={(e) => update((r) => (r.basicText = e.target.value))} />
+            </label>
+            <label className="field">
+              <span>{lang === 'en' ? 'Powerful effect' : '强力效果'}</span>
+              <textarea rows={3} value={draft.powerText} onChange={(e) => update((r) => (r.powerText = e.target.value))} />
+            </label>
+            <div className="row">
+              <label className="field grow">
+                <span>{lang === 'en' ? 'Art asset' : '插画资产'}</span>
+                <input
+                  value={draft.art?.assetId ?? ''}
+                  placeholder="action/art/xx.png"
+                  onChange={(e) =>
+                    update((r) => {
+                      const v = e.target.value.trim();
+                      if (v) r.art = { ...(r.art ?? {}), assetId: v };
+                      else delete r.art;
+                    })
+                  }
+                />
+              </label>
+              <label className="file-btn">
+                {lang === 'en' ? 'Import image' : '导入图片'}
+                <input
+                  ref={artRef}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) importArt(f);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+            <p className="hint">
+              {lang === 'en'
+                ? 'Drag the preview to move the art; scroll to zoom. It is clipped to the art window.'
+                : '在预览上拖动可移动插画，滚轮缩放；插画会裁剪到卡面插画窗口。'}
+            </p>
+            <label className="field">
+              <span>{t('form.notes')}</span>
+              <textarea rows={2} value={draft.notes ?? ''} onChange={(e) => update((r) => (r.notes = e.target.value || undefined))} />
+            </label>
+          </fieldset>
+        </div>
+      </section>
+    </div>
+  );
+}

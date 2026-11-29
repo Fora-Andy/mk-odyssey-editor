@@ -1,0 +1,422 @@
+/** 基础行动卡渲染：牌框 + 插画 + 标题/效果文字 + 等级。 */
+
+import { withPngDpiDataUrl } from '../png-dpi';
+import type { ActionRecord } from './types';
+import {
+  ACTION_ART,
+  ACTION_BADGE_BOX,
+  ACTION_BASIC,
+  ACTION_COLOR_HEX,
+  ACTION_FRAME_ASSET,
+  ACTION_POWER,
+  ACTION_SAFE,
+  ACTION_SIZE,
+  ACTION_TEXT,
+  ACTION_TITLE,
+  DEFAULT_ACTION_BADGE,
+  actionBadgeAsset,
+} from './template';
+import { ADVANCED_ACTION_LAYOUT } from '../cards/template';
+import {
+  drawCenteredText,
+  drawCornerFlourish,
+  drawMedallion,
+  drawParchment,
+  drawPlaceholderArt,
+  strokeRoundRect,
+} from '../cards/draw';
+
+export interface ActionAssetStore {
+  get(path: string): unknown;
+}
+
+export interface ActionRenderResult {
+  warnings: string[];
+}
+
+function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const lines: string[] = [];
+  for (const para of text.split('\n')) {
+    let line = '';
+    for (const ch of para) {
+      const test = line + ch;
+      if (line && ctx.measureText(test).width > maxWidth) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+function drawCenteredLines(
+  ctx: CanvasRenderingContext2D,
+  lines: string[],
+  cx: number,
+  cy: number,
+  lineHeight: number,
+): void {
+  const total = lines.length * lineHeight;
+  let y = cy - total / 2 + lineHeight / 2;
+  for (const line of lines) {
+    ctx.fillText(line, cx, y);
+    y += lineHeight;
+  }
+}
+
+/**
+ * 旧行动牌框在 (674,58,96,96) 烘焙了默认白鹰；新的角色/等级角标盖不满时
+ * 会露出白色圆环。除了清理 frame 资产，渲染时再做一次兜底：
+ * 检测到旧白鹰环后，从同一张牌框正下方的干净纹理取 144×144 羽化补丁覆盖。
+ * 这样即使以后从 PSD 重导牌框，卡面也不会再出现白色残留。
+ */
+const LEGACY_BADGE_CLEAR = {
+  dest: { x: 646, y: 40, width: 144, height: 144 },
+  source: { x: 646, y: 208, width: 144, height: 144 },
+};
+
+function hasBakedLegacyBadge(ctx: CanvasRenderingContext2D): boolean {
+  try {
+    const data = ctx.getImageData(
+      ACTION_BADGE_BOX.x,
+      ACTION_BADGE_BOX.y,
+      ACTION_BADGE_BOX.width,
+      ACTION_BADGE_BOX.height,
+    ).data;
+    let white = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] > 200 && data[i] > 185 && data[i + 1] > 165 && data[i + 2] > 135) white += 1;
+    }
+    return white > 80;
+  } catch {
+    return false;
+  }
+}
+
+function clearBakedLegacyBadge(
+  ctx: CanvasRenderingContext2D,
+  frame: unknown,
+  createCanvas: (w: number, h: number) => any,
+): void {
+  const { dest, source } = LEGACY_BADGE_CLEAR;
+  const patch = createCanvas(dest.width, dest.height);
+  const pctx = patch.getContext('2d') as CanvasRenderingContext2D;
+  pctx.drawImage(frame as never, source.x, source.y, source.width, source.height, 0, 0, dest.width, dest.height);
+
+  const mask = createCanvas(dest.width, dest.height);
+  const mctx = mask.getContext('2d') as CanvasRenderingContext2D;
+  const cx = dest.width / 2;
+  const cy = dest.height / 2;
+  const gradient = mctx.createRadialGradient(cx, cy, 58, cx, cy, 72);
+  gradient.addColorStop(0, '#fff');
+  gradient.addColorStop(1, 'rgba(255,255,255,0)');
+  mctx.fillStyle = gradient;
+  mctx.fillRect(0, 0, dest.width, dest.height);
+  pctx.globalCompositeOperation = 'destination-in';
+  pctx.drawImage(mask as never, 0, 0);
+  ctx.drawImage(patch, dest.x, dest.y);
+}
+
+export function renderActionCard(
+  record: ActionRecord,
+  assets: ActionAssetStore,
+  createCanvas: (w: number, h: number) => any,
+  options: { drawGuides?: boolean } = {},
+): { canvas: any; warnings: string[] } {
+  if (record.tier === 'advanced') return renderAdvancedActionCard(record, assets, createCanvas, options);
+  return renderBasicActionCard(record, assets, createCanvas, options);
+}
+
+/** 高级行动占位版：全幅插画 + 标题 + 两段效果 + 中央颜色徽章。 */
+function renderAdvancedActionCard(
+  record: ActionRecord,
+  assets: ActionAssetStore,
+  createCanvas: (w: number, h: number) => any,
+  options: { drawGuides?: boolean } = {},
+): { canvas: any; warnings: string[] } {
+  const warnings: string[] = [];
+  const canvas = createCanvas(ACTION_SIZE.width, ACTION_SIZE.height);
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+  const L = ADVANCED_ACTION_LAYOUT;
+
+  const bg = ctx.createLinearGradient(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+  bg.addColorStop(0, '#2b241b');
+  bg.addColorStop(0.55, '#221d17');
+  bg.addColorStop(1, '#17130f');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+  strokeRoundRect(ctx, 10, 10, ACTION_SIZE.width - 20, ACTION_SIZE.height - 20, 24, '#b08a4e', 3);
+  strokeRoundRect(ctx, 18, 18, ACTION_SIZE.width - 36, ACTION_SIZE.height - 36, 18, 'rgba(255,255,255,0.16)', 1);
+  drawCornerFlourish(ctx, 28, 28, 62, '#e2c983');
+  drawCornerFlourish(ctx, ACTION_SIZE.width - 28, 28, 62, '#e2c983', true, false);
+  drawCornerFlourish(ctx, 28, ACTION_SIZE.height - 28, 62, '#e2c983', false, true);
+  drawCornerFlourish(ctx, ACTION_SIZE.width - 28, ACTION_SIZE.height - 28, 62, '#e2c983', true, true);
+
+  const art = assets.get(record.art?.assetId ?? '') as { width: number; height: number } | undefined;
+  const { x, y, width, height, radius } = L.art;
+  if (art && art.width > 0 && art.height > 0) {
+    ctx.save();
+    roundRectPath(ctx, x, y, width, height, radius);
+    ctx.clip();
+    const scale = record.art?.scale ?? 1;
+    const cover = Math.max(width / art.width, height / art.height) * scale;
+    const w = art.width * cover;
+    const h = art.height * cover;
+    ctx.drawImage(
+      art as never,
+      x + (width - w) / 2 + (record.art?.offsetX ?? 0),
+      y + (height - h) / 2 + (record.art?.offsetY ?? 0),
+      w,
+      h,
+    );
+    ctx.restore();
+  } else {
+    if (record.art?.assetId) warnings.push(`缺少插画资产：${record.art.assetId}`);
+    drawPlaceholderArt(ctx, x, y, width, height, radius, ACTION_COLOR_HEX[record.colorSet].primary, '插画占位');
+  }
+
+  // 标题
+  drawParchment(ctx, L.title.x, L.title.y, L.title.width, L.title.height, 8);
+  drawCenteredText(
+    ctx,
+    record.title,
+    L.title.x + L.title.width / 2,
+    L.title.y + 6,
+    L.title.width - 50,
+    L.title.height - 10,
+    "'STSong', 'SimSun', serif",
+    '#2b2118',
+    40,
+    24,
+    '700',
+  );
+
+  // 效果文字
+  drawParchment(ctx, L.body.x, L.body.y, L.body.width, L.body.height, 10);
+  const bodyFont = "'Microsoft YaHei', 'SimHei', sans-serif";
+  drawCenteredText(
+    ctx,
+    record.basicText.trim() || '基础效果（占位）',
+    L.text1.x + L.text1.width / 2,
+    L.text1.y,
+    L.text1.width,
+    L.text1.height,
+    bodyFont,
+    record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
+    27,
+    18,
+  );
+  const color = ACTION_COLOR_HEX[record.colorSet];
+  if (color.secondary) {
+    drawMedallion(ctx, L.medallion.x - 26, L.medallion.y, 34, color.primary, '•');
+    drawMedallion(ctx, L.medallion.x + 26, L.medallion.y, 34, color.secondary, '•');
+  } else {
+    drawMedallion(ctx, L.medallion.x, L.medallion.y, L.medallion.radius, color.primary, '•');
+  }
+  drawCenteredText(
+    ctx,
+    record.powerText.trim() || '强化效果（占位）',
+    L.text2.x + L.text2.width / 2,
+    L.text2.y,
+    L.text2.width,
+    L.text2.height,
+    bodyFont,
+    record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
+    27,
+    18,
+  );
+
+  // 等级 + 编号
+  ctx.save();
+  ctx.font = `700 ${L.rank.size}px "Bangle Normal", "STSong", "SimSun", serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(40, 28, 10, 0.85)';
+  ctx.strokeText(record.rank, L.rank.x, L.rank.y);
+  ctx.fillStyle = '#f0d691';
+  ctx.fillText(record.rank, L.rank.x, L.rank.y);
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle = 'rgba(240, 226, 190, 0.7)';
+  ctx.font = '600 15px "Segoe UI", "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(record.number, L.number.x, L.number.y);
+  ctx.restore();
+
+  if (options.drawGuides) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(220, 40, 40, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeRect(ACTION_SAFE.x, ACTION_SAFE.y, ACTION_SAFE.width, ACTION_SAFE.height);
+    ctx.restore();
+  }
+
+  return { canvas, warnings };
+}
+
+function renderBasicActionCard(
+  record: ActionRecord,
+  assets: ActionAssetStore,
+  createCanvas: (w: number, h: number) => any,
+  options: { drawGuides?: boolean } = {},
+): { canvas: any; warnings: string[] } {
+  const warnings: string[] = [];
+  const canvas = createCanvas(ACTION_SIZE.width, ACTION_SIZE.height);
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+
+  const frame = assets.get(ACTION_FRAME_ASSET[record.colorSet]);
+  if (frame) {
+    ctx.drawImage(frame as never, 0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+    if (hasBakedLegacyBadge(ctx)) clearBakedLegacyBadge(ctx, frame, createCanvas);
+  } else {
+    warnings.push(`缺少牌框资产：${ACTION_FRAME_ASSET[record.colorSet]}`);
+    ctx.fillStyle = '#3f5d2f';
+    ctx.fillRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+  }
+
+  // 插画（裁剪到插画窗口）
+  if (record.art?.assetId) {
+    const img = assets.get(record.art.assetId) as
+      | { width: number; height: number }
+      | undefined;
+    if (img && img.width > 0 && img.height > 0) {
+      ctx.save();
+      roundRectPath(ctx, ACTION_ART.x, ACTION_ART.y, ACTION_ART.width, ACTION_ART.height, ACTION_ART.radius);
+      ctx.clip();
+      const scale = record.art.scale ?? 1;
+      const cover = Math.max(ACTION_ART.width / img.width, ACTION_ART.height / img.height) * scale;
+      const w = img.width * cover;
+      const h = img.height * cover;
+      const x = ACTION_ART.x + (ACTION_ART.width - w) / 2 + (record.art.offsetX ?? 0);
+      const y = ACTION_ART.y + (ACTION_ART.height - h) / 2 + (record.art.offsetY ?? 0);
+      ctx.drawImage(img as never, x, y, w, h);
+      ctx.restore();
+    } else {
+      warnings.push(`缺少插画资产：${record.art.assetId}`);
+    }
+  }
+
+  // 右上角标：角色（1 级）或等级（2–5 级），使用 PNG 资产而不是文字。
+  const badge = record.badge ?? DEFAULT_ACTION_BADGE;
+  const badgeAsset = actionBadgeAsset(badge);
+  const badgeImage = assets.get(badgeAsset);
+  if (badgeImage) {
+    if (badge.kind === 'character') {
+      ctx.drawImage(
+        badgeImage as never,
+        ACTION_BADGE_BOX.x,
+        ACTION_BADGE_BOX.y,
+        ACTION_BADGE_BOX.width,
+        ACTION_BADGE_BOX.height,
+      );
+    } else {
+      // 官方等级图标是 I–V 宽高不一的罗马数字，按原生比例绘制，不能拉成 96×96。
+      const image = badgeImage as { width: number; height: number };
+      const height = Math.min(ACTION_BADGE_BOX.height, image.height);
+      const scale = height / image.height;
+      const width = image.width * scale;
+      ctx.drawImage(
+        badgeImage as never,
+        ACTION_BADGE_BOX.x + (ACTION_BADGE_BOX.width - width) / 2,
+        ACTION_BADGE_BOX.y + (ACTION_BADGE_BOX.height - height) / 2,
+        width,
+        height,
+      );
+    }
+  } else {
+    warnings.push(`缺少行动角标：${badgeAsset}`);
+  }
+
+  // 标题
+  ctx.save();
+  ctx.font = `${ACTION_TEXT.title.size}px ${ACTION_TEXT.title.family}`;
+  ctx.fillStyle = ACTION_TEXT.title.color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(record.title, ACTION_TITLE.x, ACTION_TITLE.y);
+  ctx.restore();
+
+  // 基础效果 / 强力效果
+  for (const [text, center] of [
+    [record.basicText, ACTION_BASIC],
+    [record.powerText, ACTION_POWER],
+  ] as const) {
+    if (!text.trim()) continue;
+    ctx.save();
+    ctx.font = `${ACTION_TEXT.body.size}px ${ACTION_TEXT.body.family}`;
+    ctx.fillStyle = ACTION_TEXT.body.color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lines = wrapLines(ctx, text, ACTION_TEXT.maxWidth);
+    drawCenteredLines(ctx, lines, center.x, center.y, ACTION_TEXT.body.lineHeight);
+    ctx.restore();
+  }
+
+  // 卡面小图标
+  for (const icon of record.icons ?? []) {
+    const img = assets.get(icon.assetId);
+    if (!img) {
+      warnings.push(`缺少行动图标：${icon.assetId}`);
+      continue;
+    }
+    ctx.drawImage(img as never, icon.x, icon.y, icon.width, icon.height);
+  }
+
+  if (options.drawGuides) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(220, 40, 40, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeRect(ACTION_SAFE.x, ACTION_SAFE.y, ACTION_SAFE.width, ACTION_SAFE.height);
+    ctx.restore();
+  }
+
+  return { canvas, warnings };
+}
+
+/** 导出：trim=成品 750×1050；bleed=整张 822×1122 */
+export function renderActionExport(
+  record: ActionRecord,
+  assets: ActionAssetStore,
+  mode: 'trim' | 'bleed',
+  createCanvas: (w: number, h: number) => any,
+): { canvas: any; dataUrl: string; size: number; warnings: string[] } {
+  const { canvas: design, warnings } = renderActionCard(record, assets, createCanvas);
+  if (mode === 'bleed') {
+    return {
+      canvas: design,
+      dataUrl: withPngDpiDataUrl(design.toDataURL('image/png')),
+      size: ACTION_SIZE.width,
+      warnings,
+    };
+  }
+  const canvas = createCanvas(750, 1050);
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(design, -36, -36);
+  return { canvas, dataUrl: withPngDpiDataUrl(canvas.toDataURL('image/png')), size: 750, warnings };
+}

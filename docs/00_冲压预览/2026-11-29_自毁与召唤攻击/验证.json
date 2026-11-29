@@ -1,0 +1,32 @@
+{
+  "icons": {
+    "selfDestruct": "自毁",
+    "contraption": "控偶",
+    "size": [
+      92,
+      94
+    ],
+    "noSelfBomb": true
+  },
+  "imported03": {
+    "attacks": [
+      {
+        "element": "summon",
+        "value": 0,
+        "abilities": [],
+        "summonType": "contraption"
+      }
+    ],
+    "warnings": [],
+    "issues": []
+  },
+  "types": [
+    "contraption",
+    "green",
+    "brown",
+    "purple",
+    "gray",
+    "red",
+    "white"
+  ]
+}

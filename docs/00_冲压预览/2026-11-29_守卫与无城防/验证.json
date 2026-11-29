@@ -1,0 +1,51 @@
+{
+  "bakedValues": [
+    "-1.png",
+    "-2.png",
+    "-3.png",
+    "-4.png",
+    "-5.png",
+    "-6.png",
+    "-7.png",
+    "-8.png",
+    "-9.png",
+    "1.png",
+    "2.png",
+    "3.png",
+    "4.png",
+    "5.png",
+    "6.png",
+    "7.png",
+    "8.png",
+    "9.png"
+  ],
+  "guard0": {
+    "placements": 0
+  },
+  "guardNeg": {
+    "placements": [
+      {
+        "key": "def.0",
+        "iconId": "def.guard",
+        "value": "-2"
+      }
+    ]
+  },
+  "fakeCity": {
+    "placements": [
+      {
+        "key": "fakeCity.noCity",
+        "iconId": "def.noCity"
+      }
+    ]
+  },
+  "thirteen": [
+    {
+      "key": "fakeCity.noCity",
+      "iconId": "def.noCity"
+    }
+  ],
+  "warnings": {
+    "skeleton": []
+  }
+}

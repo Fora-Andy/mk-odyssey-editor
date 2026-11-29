@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-27",
+  "url": "http://localhost:7100/",
+  "method": "真实内置浏览器操作、DOM 状态、localStorage 项目记录与预览画布像素哈希交叉核验",
+  "temporaryRecord": {
+    "number": "901",
+    "name": "区域规则验收_临时"
+  },
+  "guard": {
+    "set": {
+      "savedGuard": 2
+    },
+    "cleared": {
+      "guardPresent": false,
+      "overrides": [],
+      "inputBlank": true,
+      "canvasHashBefore": 3872060032,
+      "canvasHashAfter": 3055268211,
+      "pixelChanged": true
+    }
+  },
+  "defenceLimits": {
+    "savedAbilities": [
+      "def.greed",
+      "def.selfDestruct",
+      "def.nightChild",
+      "def.perseverance",
+      "def.sense",
+      "def.scarcity"
+    ],
+    "leftSelected": ["贪婪", "自爆", "黑夜之子"],
+    "rightSelected": ["毅力", "感知", "稀缺"],
+    "disabledAtThreePerSide": ["奥术免疫", "耐药性", "守卫", "城防", "无城防"]
+  },
+  "rewardLimits": {
+    "savedSect": "sect.element",
+    "savedSpiderWebs": 1,
+    "reputationDisabled": true,
+    "webChecked": true,
+    "webDisabled": false,
+    "note": "允许任意两类双组件复合排布；第三项禁止添加。"
+  },
+  "summonLimit": {
+    "savedRows": 2,
+    "addButtonDisabled": true,
+    "savedSummons": [
+      { "color": "green", "count": 0 },
+      { "color": "green", "count": 0 }
+    ]
+  },
+  "cleanup": {
+    "temporaryRemaining": 0,
+    "recordCount": 5,
+    "remainingNumbers": ["01", "13", "18", "50", "89"],
+    "selectedAfterCleanup": "01"
+  },
+  "notes": [
+    "最终保存的临时记录中 guard 字段不存在且 overrides 为空。",
+    "验收结束后已删除临时记录，未改写原有五条记录。",
+    "本记录不把内置整页截图或文件下载称为已完成；实际渲染视觉证据见同目录 461、裁切 378 与三页矩阵图片。"
+  ]
+}

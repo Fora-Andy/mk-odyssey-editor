@@ -1,0 +1,43 @@
+{
+  "page": "http://localhost:7100/",
+  "method": "Kimi Work 内置浏览器真实控件操作与截图；截图时仅临时调整画布 CSS 以避免窄面板遮挡，完成后恢复",
+  "temporaryRecord": {
+    "number": "901",
+    "name": "临时验收_三能力与声誉",
+    "removed": true
+  },
+  "states": [
+    {
+      "id": "three-positive-sect",
+      "attackAbilities": ["ability.fast", "ability.assassinate", "ability.brutal"],
+      "defence": { "resistances": ["ice", "fire"], "guard": 2 },
+      "rewards": { "renown": 1, "reputation": 1, "sect": "sect.element" },
+      "screenshot": "浏览器_三能力正声誉_完整预览.png",
+      "visuallyInspected": true
+    },
+    {
+      "id": "three-negative-web-summon2",
+      "attackAbilities": ["ability.fast", "ability.assassinate", "ability.brutal"],
+      "defence": { "resistances": ["ice", "fire"], "guard": 2 },
+      "rewards": { "renown": 1, "reputation": -1, "spiderWebs": 1 },
+      "summons": ["green:0", "blue:1"],
+      "screenshot": "浏览器_负声誉蛛网双召唤.png",
+      "visuallyInspected": true
+    },
+    {
+      "id": "two-abilities",
+      "attackAbilities": ["ability.fast", "ability.assassinate"],
+      "screenshot": "浏览器_两项能力.png",
+      "visuallyInspected": true
+    },
+    {
+      "id": "one-ability",
+      "attackAbilities": ["ability.fast"],
+      "screenshot": "浏览器_单项能力.png",
+      "visuallyInspected": true
+    }
+  ],
+  "canvasStyleRestored": true,
+  "remainingRecords": ["01", "13", "18", "50", "89"],
+  "remainingRecordCount": 5
+}

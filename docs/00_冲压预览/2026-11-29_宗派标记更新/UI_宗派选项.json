@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "options": [
+    {
+      "value": "",
+      "text": "—"
+    },
+    {
+      "value": "sect.element",
+      "text": "元素之力"
+    },
+    {
+      "value": "sect.dark",
+      "text": "黑暗远征军"
+    },
+    {
+      "value": "sect.council",
+      "text": "虚空议会"
+    },
+    {
+      "value": "sect.apocalypse",
+      "text": "天启"
+    },
+    {
+      "value": "sect.unknown",
+      "text": "？"
+    }
+  ],
+  "current": ""
+}

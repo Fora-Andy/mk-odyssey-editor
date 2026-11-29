@@ -1,0 +1,527 @@
+{
+  "failures": 0,
+  "cases": {
+    "L1": {
+      "label": "左 1：贪婪",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 137.125,
+          "y": 67.05555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        }
+      ]
+    },
+    "L2": {
+      "label": "左 2：贪婪＋自爆",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 137.125,
+          "y": 67.05555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.selfDestruct",
+          "x": 99.16509433962264,
+          "y": 85.65094339622641,
+          "width": 74.8679245283019,
+          "height": 74.8679245283019,
+          "z": 40
+        }
+      ]
+    },
+    "L3": {
+      "label": "左 3：贪婪＋自爆＋黑夜",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [
+        {
+          "icon": "def.2",
+          "armour": "armour",
+          "ratio": 0.005046445516059632
+        }
+      ],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 117.625,
+          "y": 60.05555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.selfDestruct",
+          "x": 97.16509433962264,
+          "y": 85.15094339622641,
+          "width": 74.8679245283019,
+          "height": 74.8679245283019,
+          "z": 40
+        },
+        {
+          "key": "def.2",
+          "iconId": "def.nightChild",
+          "x": 142.5,
+          "y": 88.5,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        }
+      ]
+    },
+    "R1": {
+      "label": "右 1：毅力",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.perseverance",
+          "x": 258,
+          "y": 70.5,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        }
+      ]
+    },
+    "R2": {
+      "label": "右 2：毅力＋感知",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.perseverance",
+          "x": 258,
+          "y": 70.5,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.sense",
+          "x": 290.79545454545456,
+          "y": 90.79545454545455,
+          "width": 64.11363636363636,
+          "height": 64.11363636363636,
+          "z": 40
+        }
+      ]
+    },
+    "R3": {
+      "label": "右 3：毅力＋感知＋稀缺",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.perseverance",
+          "x": 275.5,
+          "y": 72.5,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.sense",
+          "x": 253.79545454545453,
+          "y": 96.79545454545455,
+          "width": 64.11363636363636,
+          "height": 64.11363636363636,
+          "z": 40
+        },
+        {
+          "key": "def.2",
+          "iconId": "def.scarcity",
+          "x": 276.0903614457831,
+          "y": 83.72289156626506,
+          "width": 92.81927710843374,
+          "height": 92.81927710843374,
+          "z": 40
+        }
+      ]
+    },
+    "LR3": {
+      "label": "左右各 3 项",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [
+        {
+          "icon": "def.2",
+          "armour": "armour",
+          "ratio": 0.005046445516059632
+        }
+      ],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 117.625,
+          "y": 60.05555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.selfDestruct",
+          "x": 97.16509433962264,
+          "y": 85.15094339622641,
+          "width": 74.8679245283019,
+          "height": 74.8679245283019,
+          "z": 40
+        },
+        {
+          "key": "def.2",
+          "iconId": "def.nightChild",
+          "x": 142.5,
+          "y": 88.5,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        },
+        {
+          "key": "def.3",
+          "iconId": "def.perseverance",
+          "x": 275.5,
+          "y": 72.5,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        },
+        {
+          "key": "def.4",
+          "iconId": "def.sense",
+          "x": 253.79545454545453,
+          "y": 96.79545454545455,
+          "width": 64.11363636363636,
+          "height": 64.11363636363636,
+          "z": 40
+        },
+        {
+          "key": "def.5",
+          "iconId": "def.scarcity",
+          "x": 276.0903614457831,
+          "y": 83.72289156626506,
+          "width": 92.81927710843374,
+          "height": 92.81927710843374,
+          "z": 40
+        }
+      ]
+    },
+    "MIXED": {
+      "label": "火抗＋守卫＋感知",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [],
+      "placements": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.fire",
+          "x": 268,
+          "y": 56,
+          "width": 77,
+          "height": 73,
+          "z": 40
+        },
+        {
+          "key": "def.0",
+          "iconId": "def.guard",
+          "x": 261.5,
+          "y": 86.5,
+          "width": 48,
+          "height": 62,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.sense",
+          "x": 290.79545454545456,
+          "y": 88.29545454545455,
+          "width": 64.11363636363636,
+          "height": 64.11363636363636,
+          "z": 40
+        }
+      ]
+    },
+    "ESC_FIRE_GUARD": {
+      "label": "遁逸＋火抗＋守卫",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [],
+      "placements": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.fire",
+          "x": 290,
+          "y": 96,
+          "width": 66,
+          "height": 64,
+          "z": 40
+        },
+        {
+          "key": "def.0",
+          "iconId": "def.guard",
+          "x": 328.5,
+          "y": 101.5,
+          "width": 48,
+          "height": 62,
+          "z": 40
+        }
+      ]
+    },
+    "ESC_FIRE_RESISTANT": {
+      "label": "遁逸＋火抗＋耐药性",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [
+        {
+          "icon": "resist.0",
+          "armour": "armour.second",
+          "ratio": 0.00046434592533392175
+        }
+      ],
+      "placements": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.fire",
+          "x": 289,
+          "y": 102,
+          "width": 66,
+          "height": 64,
+          "z": 40
+        },
+        {
+          "key": "def.0",
+          "iconId": "def.resistant",
+          "x": 299.2894736842105,
+          "y": 85.98355263157895,
+          "width": 104.42105263157895,
+          "height": 104.42105263157895,
+          "z": 40
+        }
+      ]
+    },
+    "ESC_ICE_SENSE": {
+      "label": "遁逸＋冰抗＋感知",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [],
+      "placements": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "x": 291,
+          "y": 93,
+          "width": 66,
+          "height": 64,
+          "z": 40
+        },
+        {
+          "key": "def.0",
+          "iconId": "def.sense",
+          "x": 321.79545454545456,
+          "y": 97.79545454545455,
+          "width": 64.11363636363636,
+          "height": 64.11363636363636,
+          "z": 40
+        }
+      ]
+    },
+    "ESC_LEFT3": {
+      "label": "遁逸＋左侧 3 项",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [
+        {
+          "icon": "def.2",
+          "armour": "armour",
+          "ratio": 0.008964227560848848
+        }
+      ],
+      "placements": [
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 98.625,
+          "y": 72.05555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.selfDestruct",
+          "x": 78.16509433962264,
+          "y": 97.15094339622641,
+          "width": 74.8679245283019,
+          "height": 74.8679245283019,
+          "z": 40
+        },
+        {
+          "key": "def.2",
+          "iconId": "def.nightChild",
+          "x": 123.5,
+          "y": 100.5,
+          "width": 62,
+          "height": 62,
+          "z": 40
+        }
+      ]
+    },
+    "ESC_CITY_LEFT": {
+      "label": "遁逸＋无城防＋左 2＋右 2",
+      "failures": [],
+      "issues": [],
+      "warnings": [],
+      "outside": [],
+      "numberOverlaps": [
+        {
+          "icon": "def.1",
+          "armour": "armour",
+          "ratio": 0.009860907084844415
+        }
+      ],
+      "placements": [
+        {
+          "key": "fakeCity.wall",
+          "iconId": "def.city",
+          "x": 94.5,
+          "y": 67.5,
+          "width": 84,
+          "height": 84,
+          "z": 40
+        },
+        {
+          "key": "def.0",
+          "iconId": "def.greed",
+          "x": 85.625,
+          "y": 102.55555555555556,
+          "width": 69.75,
+          "height": 69.75,
+          "z": 40
+        },
+        {
+          "key": "def.1",
+          "iconId": "def.selfDestruct",
+          "x": 118.16509433962261,
+          "y": 97.65094339622641,
+          "width": 74.8679245283019,
+          "height": 74.8679245283019,
+          "z": 40
+        },
+        {
+          "key": "resist.0",
+          "iconId": "resist.fire",
+          "x": 291,
+          "y": 93,
+          "width": 66,
+          "height": 64,
+          "z": 40
+        },
+        {
+          "key": "def.2",
+          "iconId": "def.sense",
+          "x": 321.79545454545456,
+          "y": 97.79545454545455,
+          "width": 64.11363636363636,
+          "height": 64.11363636363636,
+          "z": 40
+        },
+        {
+          "key": "fakeCity.cross",
+          "iconId": "def.cross",
+          "x": 120.5,
+          "y": 93,
+          "width": 32,
+          "height": 33,
+          "z": 41
+        }
+      ]
+    },
+    "ESC_OVERFLOW": {
+      "label": "预期阻断：遁逸右侧 3 项",
+      "expectedIssue": "defence.right",
+      "failures": [],
+      "issues": [
+        {
+          "key": "defence.right",
+          "reason": "护甲右侧共有 3 项（含抗性、守卫、其它防御），遁逸时最多 2 项",
+          "combination": "resist.fire+def.guard+def.sense"
+        }
+      ],
+      "warnings": [
+        "护甲右侧共有 3 项（含抗性、守卫、其它防御），遁逸时最多 2 项",
+        "护甲右侧共有 3 项（含抗性、守卫、其它防御），遁逸时最多 2 项"
+      ],
+      "outside": [],
+      "numberOverlaps": [],
+      "placements": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.fire",
+          "x": 290,
+          "y": 96,
+          "width": 66,
+          "height": 64,
+          "z": 40
+        },
+        {
+          "key": "def.0",
+          "iconId": "def.guard",
+          "x": 328.5,
+          "y": 101.5,
+          "width": 48,
+          "height": 62,
+          "z": 40
+        }
+      ]
+    }
+  }
+}

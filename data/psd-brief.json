@@ -1,0 +1,2582 @@
+[
+ {
+  "file": "棕色敌人\\101 腐甲沼蛛.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "5",
+   "atkmark",
+   "atkmark",
+   "Attack - Physical",
+   "defmark",
+   "abilmark",
+   "spider",
+   "armor_custom_10",
+   "armor_custom_101"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "棕色敌人\\102 同命水蛭.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "3",
+   "atkmark",
+   "精神攻击",
+   "defmark",
+   "abilmark"
+  ],
+  "sources": [
+   "Armour.psd",
+   "精神攻击.psd"
+  ]
+ },
+ {
+  "file": "棕色敌人\\103 耐药瘴气兽.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "5",
+   "atkmark",
+   "Attack - Physical",
+   "耐药性"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Attack - Physical.psd",
+   "耐药性.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\104 贪婪沼鬼.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "4",
+   "atkmark",
+   "Attack - Physical",
+   "偷窃"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Attack - Physical.psd",
+   "偷窃.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\105 爆孢菌蛛.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "4",
+   "atkmark",
+   "属性攻击",
+   "defmark",
+   "spider",
+   "armor_custom_105"
+  ],
+  "sources": [
+   "Armour.psd",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "棕色敌人\\106 夜瘴兽.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "5",
+   "atkmark",
+   "Attack - Ice",
+   "Night Rules Apply",
+   "defmark",
+   "Fast",
+   "armor_custom"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Attack - Ice.psd",
+   "Night Rules Apply.png",
+   "Fast.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\36污粪塞壬.psd",
+  "layers": [
+   "图层 8",
+   "塞壬",
+   "污粪塞壬",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Attack - Poison",
+   "图层 2",
+   "5",
+   "Armour",
+   "Resistence - Red",
+   "精神攻击",
+   "序列 01.00_00_00_01.Still001副本",
+   "Resistence - Physical",
+   "Resistence - Physical",
+   "Cross",
+   "Armour",
+   "Armour"
+  ],
+  "sources": [
+   "Attack - Poison.png",
+   "Armour.psd",
+   "Resistence - Red.png",
+   "精神攻击.psd",
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Resistence - Physical.png",
+   "Cross.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\37深沼蜘蛛.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (16)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "进化",
+   "Template-Circle Tiles 1.26",
+   "图层 2",
+   "图层 9",
+   "4",
+   "Armour",
+   "Resistence - Blue",
+   "QQ图片20250211204742",
+   "序列 01.00_00_00_01.Still001副本",
+   "QQ图片20250211204742",
+   "Cross",
+   "Attack - Physical",
+   "Template-Circle Tiles 1.26"
+  ],
+  "sources": [
+   "进化.psd",
+   "Template-Circle Tiles 1.26.psd",
+   "Armour.psd",
+   "Resistence - Blue.png",
+   "QQ图片20250211204742.png",
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Cross.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "棕色敌人\\38瘴气地精.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (13)",
+   "图层 0",
+   "组 1",
+   "序列 01.00_00_00_01.Still001副本",
+   "图层 1",
+   "图层 2",
+   "5",
+   "Armour",
+   "Armour",
+   "Fast",
+   "偷窃",
+   "Attack - Physical"
+  ],
+  "sources": [
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Armour.psd",
+   "Fast.png",
+   "偷窃.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "棕色敌人\\39喷火蜥蜴.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (29)",
+   "图层 0",
+   "组 1",
+   "序列 01.00_00_00_01.Still001副本",
+   "图层 1",
+   "图层 2",
+   "4",
+   "Armour",
+   "Fortified",
+   "Fast",
+   "Fast",
+   "Cross",
+   "属性攻击"
+  ],
+  "sources": [
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Armour.psd",
+   "Fortified.png",
+   "Fast.png",
+   "Cross.png",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "棕色敌人\\40封印蜘蛛.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (24)",
+   "图层 0",
+   "组 1",
+   "序列 01.00_00_00_01.Still001副本",
+   "图层 1",
+   "图层 2",
+   "4",
+   "Attack - Physical",
+   "Armour",
+   "屏障",
+   "屏障",
+   "图层 9",
+   "Armour",
+   "Resistence - Red",
+   "Attack - Physical",
+   "Attack - Physical",
+   "Template-Circle Tiles 1.26",
+   "Defend",
+   "1"
+  ],
+  "sources": [
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Attack - Physical.psd",
+   "Armour.psd",
+   "屏障.psd",
+   "Resistence - Red.png",
+   "Template-Circle Tiles 1.26.psd",
+   "Defend.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\41冰龙尸体.psd",
+  "layers": [
+   "图层 8",
+   "ChatGPT Image 2026年1月30日 23_39_25",
+   "图层 0",
+   "组 1",
+   "序列 01.00_00_00_01.Still001副本",
+   "Paralise",
+   "Paralise",
+   "图层 1",
+   "图层 2",
+   "5",
+   "Armour",
+   "Armour",
+   "Cross",
+   "Attack - Ice",
+   "Resistence - Blue"
+  ],
+  "sources": [
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Paralise.png",
+   "Armour.psd",
+   "Cross.png",
+   "Attack - Ice.psd",
+   "Resistence - Blue.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\42弃婴.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (25)",
+   "图层 0",
+   "组 1",
+   "序列 01.00_00_00_01.Still001副本",
+   "Attack - Physical",
+   "图层 1",
+   "图层 2",
+   "5",
+   "Armour",
+   "Assasination",
+   "图层 9",
+   "+"
+  ],
+  "sources": [
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Attack - Physical.psd",
+   "Armour.psd",
+   "Assasination.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\43转变者.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (28)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Brutal (2)",
+   "图层 2",
+   "4",
+   "Armour",
+   "序列 01.00_00_00_01.Still001副本",
+   "守卫",
+   "属性攻击",
+   "宗派2",
+   "Brutal (2)",
+   "Cross"
+  ],
+  "sources": [
+   "Brutal (2).png",
+   "Armour.psd",
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "1.psb",
+   "属性攻击.psd",
+   "宗派2.png",
+   "Cross.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\44雾中花.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (29)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Vamp",
+   "Attack - Physical",
+   "图层 2",
+   "4",
+   "Armour",
+   "序列 01.00_00_00_01.Still001副本",
+   "Armour",
+   "Armour",
+   "宗派",
+   "Cross",
+   "Attack - Physical"
+  ],
+  "sources": [
+   "Vamp.psd",
+   "Attack - Physical.psd",
+   "Armour.psd",
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "宗派.png",
+   "Cross.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\45圣甲虫群.psd",
+  "layers": [
+   "图层 8",
+   "图层 0",
+   "组 1",
+   "生成奇幻刽子手 (26)",
+   "序列 01.00_00_00_01.Still001副本",
+   "笨重",
+   "+",
+   "Attack - Physical",
+   "Attack - Physical",
+   "Attack - Physical",
+   "图层 1",
+   "图层 2",
+   "5",
+   "Armour"
+  ],
+  "sources": [
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "笨重.png",
+   "Attack - Physical.psd",
+   "Armour.psd"
+  ]
+ },
+ {
+  "file": "棕色敌人\\46尸菇.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (31)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Brutal (2)",
+   "图层 2",
+   "5",
+   "Armour",
+   "序列 01.00_00_00_01.Still001副本",
+   "序列 01.00_00_00_01.Still001副本",
+   "Resistence - Physical",
+   "Brutal (2)",
+   "Cross",
+   "Attack - Poison",
+   "Attack - Poison",
+   "Cross"
+  ],
+  "sources": [
+   "Brutal (2).png",
+   "Armour.psd",
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Resistence - Physical.png",
+   "Cross.png",
+   "Attack - Poison.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\47诅咒人像.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (27)",
+   "图层 0",
+   "图层 11",
+   "组 1",
+   "序列 01.00_00_00_01.Still001副本",
+   "图层 9",
+   "√",
+   "沃卡里攻击",
+   "图层 1",
+   "图层 2",
+   "5",
+   "4",
+   "Armour"
+  ],
+  "sources": [
+   "图层 13.psb",
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "沃卡里攻击.psd",
+   "Armour.psd"
+  ]
+ },
+ {
+  "file": "棕色敌人\\48蜘蛛残骸.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (33)",
+   "图层 0",
+   "Template-Circle Tiles 1.26",
+   "组 1",
+   "图层 1",
+   "图层 9",
+   "图层 2",
+   "Armour",
+   "Resistence - Physical",
+   "图层 10",
+   "序列 01.00_00_00_01.Still001副本",
+   "Template-Circle Tiles 1.26",
+   "Cross",
+   "宗派",
+   "Armour",
+   "Armour"
+  ],
+  "sources": [
+   "Template-Circle Tiles 1.26.psd",
+   "Armour.psd",
+   "Resistence - Physical.png",
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Cross.png",
+   "宗派.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\49地鼠矿工.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (35)",
+   "属性攻击",
+   "笨重",
+   "Resistence - Blue",
+   "图层 0",
+   "组 1",
+   "序列 01.00_00_00_01.Still001副本",
+   "图层 11",
+   "+",
+   "图层 1",
+   "图层 2",
+   "5",
+   "4",
+   "宗派标记",
+   "Armour",
+   "Armour",
+   "Fortified",
+   "Armour",
+   "Armour",
+   "Armour",
+   "armor_high_custom",
+   "armor_high_custom_49",
+   "armor_custom_49"
+  ],
+  "sources": [
+   "属性攻击.psd",
+   "笨重.png",
+   "Resistence - Blue.png",
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "宗派标记.png",
+   "Armour.psd",
+   "Fortified.png"
+  ]
+ },
+ {
+  "file": "棕色敌人\\50圣水蜘蛛.psd",
+  "layers": [
+   "图层 8",
+   "图层 0",
+   "生成奇幻刽子手 (34)",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "Template-Circle Tiles 1.26",
+   "Armour",
+   "Armour",
+   "Resistence - Red",
+   "耐药性",
+   "序列 01.00_00_00_01.Still001副本",
+   "图层 9",
+   "宗派2",
+   "Wound",
+   "→",
+   "图层 10"
+  ],
+  "sources": [
+   "Template-Circle Tiles 1.26.psd",
+   "Armour.psd",
+   "Resistence - Red.png",
+   "耐药性.png",
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "宗派2.png",
+   "Wound.png"
+  ]
+ },
+ {
+  "file": "灰色敌人\\107 锈甲守门人.psd",
+  "layers": [
+   "Armour",
+   "图层 1",
+   "屏障",
+   "图层 2",
+   "图层 3",
+   "4",
+   "Attack - Physical",
+   "Armour",
+   "守卫",
+   "城防",
+   "barrier_mark",
+   "guard2_mark",
+   "barrier_mark",
+   "Resistence - Physical"
+  ],
+  "sources": [
+   "Armour.psd",
+   "屏障.psd",
+   "Attack - Physical.psd",
+   "1.psb",
+   "城防.png",
+   "Resistence - Physical.png"
+  ]
+ },
+ {
+  "file": "灰色敌人\\108 共命石像.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "3",
+   "Attack - Physical",
+   "城防",
+   "defmark",
+   "defmark"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Attack - Physical.psd",
+   "城防.png"
+  ]
+ },
+ {
+  "file": "灰色敌人\\109 耐药秘术师.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "4",
+   "属性攻击",
+   "精神攻击",
+   "defmark",
+   "耐药性",
+   "defmark",
+   "armor_custom"
+  ],
+  "sources": [
+   "Armour.psd",
+   "属性攻击.psd",
+   "精神攻击.psd",
+   "耐药性.png"
+  ]
+ },
+ {
+  "file": "灰色敌人\\110 屏障盾卫.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "3",
+   "Attack - Physical",
+   "城防",
+   "defmark",
+   "屏障",
+   "armor_custom_11"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Attack - Physical.psd",
+   "城防.png",
+   "屏障.psd"
+  ]
+ },
+ {
+  "file": "灰色敌人\\111 弱点守夜人.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "4",
+   "Attack - Physical",
+   "defmark",
+   "Night Rules Apply",
+   "defmark"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Attack - Physical.psd",
+   "Night Rules Apply.png"
+  ]
+ },
+ {
+  "file": "灰色敌人\\112 胆小守财奴.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "3",
+   "Attack - Physical",
+   "城防",
+   "贪婪",
+   "屏障",
+   "defmark"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Attack - Physical.psd",
+   "城防.png",
+   "贪婪.psb",
+   "屏障.psd"
+  ]
+ },
+ {
+  "file": "灰色敌人\\56失落新兵.psd",
+  "layers": [
+   "图层 13",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "生成奇幻刽子手 (10)",
+   "图层 11",
+   "1",
+   "图层 1",
+   "图层 2",
+   "图层 16",
+   "Night Rules Apply",
+   "Armour",
+   "城防",
+   "Cross",
+   "图层 14",
+   "图层 15",
+   "沃卡里攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Night Rules Apply.png",
+   "Armour.psd",
+   "城防.png",
+   "Cross.png",
+   "图层 13.psb",
+   "沃卡里攻击.psd"
+  ]
+ },
+ {
+  "file": "灰色敌人\\75龙骑兵.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (56)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "4",
+   "图层 2",
+   "Armour",
+   "Armour",
+   "耐药性",
+   "属性攻击",
+   "属性攻击",
+   "属性攻击"
+  ],
+  "sources": [
+   "Armour.psd",
+   "耐药性.png",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "灰色敌人\\76生化怪人.psd",
+  "layers": [
+   "图层 8",
+   "生化怪人",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Attack - Poison",
+   "笨重",
+   "图层 2",
+   "4",
+   "Armour",
+   "Fortified",
+   "图层 9",
+   "耐药性",
+   "属性攻击",
+   "Armour"
+  ],
+  "sources": [
+   "Attack - Poison.png",
+   "笨重.png",
+   "Armour.psd",
+   "Fortified.png",
+   "耐药性.png",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "灰色敌人\\77伪善家.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (58)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Fast",
+   "图层 2",
+   "4",
+   "Thumbs - down",
+   "Armour",
+   "Armour",
+   "贪婪",
+   "Cross",
+   "Attack - Physical",
+   "Armour",
+   "Armour",
+   "Armour"
+  ],
+  "sources": [
+   "Fast.png",
+   "Thumbs - down.psd",
+   "Armour.psd",
+   "贪婪.psb",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "灰色敌人\\78狱警.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (57)",
+   "图层 9",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "Armour",
+   "贪婪",
+   "4"
+  ],
+  "sources": [
+   "Armour.psd",
+   "贪婪.psb"
+  ]
+ },
+ {
+  "file": "灰色敌人\\79苦行僧.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (59)",
+   "Thumbs - down",
+   "Resistence - Physical",
+   "Attack - Physical",
+   "Resistence - Red",
+   "图层 0",
+   "图层 10",
+   "组 1",
+   "图层 1",
+   "Armour",
+   "4"
+  ],
+  "sources": [
+   "Thumbs - down.psd",
+   "Resistence - Physical.png",
+   "Attack - Physical.psd",
+   "Resistence - Red.png",
+   "图层 13.psb",
+   "Armour.psd"
+  ]
+ },
+ {
+  "file": "灰色敌人\\80驯兽师.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (65)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Defend",
+   "1",
+   "图层 2",
+   "4",
+   "Armour",
+   "城防",
+   "Cross",
+   "httpcloud3steamusercontentcomugc9383418119003642294C301F4089BC49FA3787D7247DEDAED76AF78AEC",
+   "httpcloud3steamusercontentcomugc9383418119003642294C301F4089BC49FA3787D7247DEDAED76AF78AEC",
+   "图层 10",
+   "5"
+  ],
+  "sources": [
+   "Defend.png",
+   "Armour.psd",
+   "城防.png",
+   "Cross.png",
+   "图层 13.psb"
+  ]
+ },
+ {
+  "file": "灰色敌人\\81刽子手.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (40)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Paralise",
+   "图层 2",
+   "4",
+   "Armour",
+   "城防",
+   "Cross",
+   "Attack - Physical",
+   "图层 10",
+   "QQ图片20250211204742"
+  ],
+  "sources": [
+   "Paralise.png",
+   "Armour.psd",
+   "城防.png",
+   "Cross.png",
+   "Attack - Physical.psd",
+   "图层 13.psb",
+   "QQ图片20250211204742.png"
+  ]
+ },
+ {
+  "file": "灰色敌人\\82蟑螂侠.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (66)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "进化",
+   "Attack - Physical",
+   "图层 2",
+   "4",
+   "Armour",
+   "耐药性",
+   "Resistence - Blue",
+   "Resistence - Red",
+   "序列 01.00_00_00_01.Still001副本",
+   "Resistence - Blue",
+   "Cross"
+  ],
+  "sources": [
+   "进化.psd",
+   "Attack - Physical.psd",
+   "Armour.psd",
+   "耐药性.png",
+   "Resistence - Blue.png",
+   "Resistence - Red.png",
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Cross.png"
+  ]
+ },
+ {
+  "file": "灰色敌人\\83固蛇.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (67)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Attack - Physical",
+   "偷窃",
+   "Assasination",
+   "声誉+1",
+   "Fortified",
+   "图层 2",
+   "图层 9",
+   "Armour",
+   "Armour",
+   "Armour",
+   "Armour"
+  ],
+  "sources": [
+   "Attack - Physical.psd",
+   "偷窃.png",
+   "Assasination.png",
+   "声誉+1.png",
+   "Fortified.png",
+   "Armour.psd"
+  ]
+ },
+ {
+  "file": "灰色敌人\\85战斗女仆.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (60)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "序列 01.00_00_00_01.Still001副本",
+   "图层 2",
+   "图层 11",
+   "Armour",
+   "Armour",
+   "Defend",
+   "1",
+   "Armour",
+   "Fast"
+  ],
+  "sources": [
+   "序列 01.00_00_00_01.Still001副本.psd",
+   "Armour.psd",
+   "Defend.png",
+   "Fast.png"
+  ]
+ },
+ {
+  "file": "灰色敌人\\87落魄贵族.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (61)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Attack - Physical",
+   "属性攻击",
+   "图层 2",
+   "4",
+   "Armour",
+   "图层 9",
+   "图层 10"
+  ],
+  "sources": [
+   "Attack - Physical.psd",
+   "属性攻击.psd",
+   "Armour.psd"
+  ]
+ },
+ {
+  "file": "灰色敌人\\88金骑士.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (62)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "4",
+   "Armour",
+   "Armour",
+   "贪婪",
+   "Attack - Physical",
+   "Attack - Physical",
+   "Brutal"
+  ],
+  "sources": [
+   "Armour.psd",
+   "贪婪.psb",
+   "Attack - Physical.psd",
+   "Brutal.png"
+  ]
+ },
+ {
+  "file": "灰色敌人\\89菜鸟.psd",
+  "layers": [
+   "图层 8",
+   "菜鸟",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "图层 9",
+   "图层 2",
+   "4",
+   "Armour",
+   "Resistence - Physical",
+   "Attack - Physical",
+   "Armour"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Resistence - Physical.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "灰色敌人\\90少女？.psd",
+  "layers": [
+   "图层 8",
+   "生成奇幻刽子手 (64)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "4",
+   "Armour",
+   "Resistence - Blue",
+   "Attack - Physical",
+   "Fast",
+   "Vamp",
+   "图层 9"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Resistence - Blue.png",
+   "Attack - Physical.psd",
+   "Fast.png",
+   "Vamp.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\113 裂甲咒师.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "4",
+   "属性攻击",
+   "atkmark",
+   "defmark",
+   "屏障"
+  ],
+  "sources": [
+   "Armour.psd",
+   "属性攻击.psd",
+   "屏障.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\114 同命血法师.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "5",
+   "精神攻击",
+   "属性攻击",
+   "defmark",
+   "Vamp",
+   "poison_mark"
+  ],
+  "sources": [
+   "Armour.psd",
+   "精神攻击.psd",
+   "属性攻击.psd",
+   "Vamp.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\115 进化刺客.psd",
+  "layers": [
+   "name",
+   "Armour",
+   "5",
+   "Attack - Physical",
+   "Attack - Physical",
+   "进化",
+   "abilmark",
+   "abilmark",
+   "armor_custom"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Attack - Physical.psd",
+   "进化.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\35塞壬.psd",
+  "layers": [
+   "图层 3",
+   "塞壬",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Brutal (2)",
+   "Paralise",
+   "图层 2",
+   "5",
+   "Armour",
+   "Resistence - Red",
+   "精神攻击",
+   "属性攻击"
+  ],
+  "sources": [
+   "Brutal (2).png",
+   "Paralise.png",
+   "Armour.psd",
+   "Resistence - Red.png",
+   "精神攻击.psd",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\55武术学徒.psd",
+  "layers": [
+   "图层 10",
+   "图层 0",
+   "生成奇幻刽子手 (11)",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "5",
+   "Armour",
+   "Resistence - Blue",
+   "Resistence - Red",
+   "QQ图片20250211204742",
+   "沃卡里攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "Resistence - Blue.png",
+   "Resistence - Red.png",
+   "QQ图片20250211204742.png",
+   "沃卡里攻击.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\57流放法师.psd",
+  "layers": [
+   "图层 10",
+   "图层 0",
+   "生成奇幻刽子手 (12)",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "5",
+   "Armour",
+   "Armour",
+   "沃卡里攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "沃卡里攻击.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\58窃书人.psd",
+  "layers": [
+   "图层 9",
+   "生成奇幻刽子手 (38)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "4",
+   "Armour",
+   "Fast",
+   "偷窃",
+   "图层 8",
+   "1",
+   "属性攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "Fast.png",
+   "偷窃.png",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\59护法.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (40)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "Assasination",
+   "图层 2",
+   "Armour",
+   "偷窃",
+   "进化",
+   "5",
+   "属性攻击",
+   "属性攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Assasination.png",
+   "Armour.psd",
+   "偷窃.png",
+   "进化.psd",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\60寄生学士.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (48)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "Vamp",
+   "图层 2",
+   "Armour",
+   "Armour",
+   "偷窃",
+   "图层 13",
+   "属性攻击",
+   "精神攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Vamp.psd",
+   "Armour.psd",
+   "偷窃.png",
+   "属性攻击.psd",
+   "精神攻击.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\61鸡蛇兽.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (41)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "Attack - Poison",
+   "图层 2",
+   "Armour",
+   "偷窃",
+   "5",
+   "Attack - Physical"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Attack - Poison.png",
+   "Armour.psd",
+   "偷窃.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\62诵经团.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (42)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "Brutal (2)",
+   "笨重",
+   "煽动",
+   "图层 2",
+   "Armour",
+   "5",
+   "属性攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Brutal (2).png",
+   "笨重.png",
+   "煽动.psd",
+   "Armour.psd",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\63奈落解放者.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (49)",
+   "守卫",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "煽动",
+   "Fast",
+   "图层 2",
+   "Armour",
+   "Armour",
+   "Resistence - Physical",
+   "5",
+   "属性攻击"
+  ],
+  "sources": [
+   "1.psb",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "煽动.psd",
+   "Fast.png",
+   "Armour.psd",
+   "Resistence - Physical.png",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\64女盗贼.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (50)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "煽动",
+   "偷窃",
+   "图层 2",
+   "Armour",
+   "Fortified",
+   "5",
+   "Attack - Physical",
+   "Attack - Physical"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "煽动.psd",
+   "偷窃.png",
+   "Armour.psd",
+   "Fortified.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\65异魔方.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (46)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "屏障",
+   "偷窃",
+   "图层 2",
+   "Armour",
+   "Resistence - Blue",
+   "Resistence - Red",
+   "Resistence - Physical",
+   "5",
+   "Attack - Physical",
+   "Attack - Physical",
+   "Armour",
+   "Armour"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "屏障.psd",
+   "偷窃.png",
+   "Armour.psd",
+   "Resistence - Blue.png",
+   "Resistence - Red.png",
+   "Resistence - Physical.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\66风舞者.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (51)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "煽动",
+   "图层 2",
+   "Armour",
+   "屏障",
+   "5",
+   "Attack - Physical",
+   "Attack - Physical",
+   "Armour",
+   "Armour"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "煽动.psd",
+   "Armour.psd",
+   "屏障.psd",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\67火舞者.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (52)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "Fast",
+   "图层 2",
+   "Armour",
+   "Resistence - Red",
+   "屏障",
+   "5",
+   "属性攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Fast.png",
+   "Armour.psd",
+   "Resistence - Red.png",
+   "屏障.psd",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\68诡异人偶.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (54)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "Vamp",
+   "图层 2",
+   "Armour",
+   "Fortified",
+   "Resistence - Physical",
+   "屏障",
+   "图层 13",
+   "属性攻击",
+   "属性攻击",
+   "Attack - Physical"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Vamp.psd",
+   "Armour.psd",
+   "Fortified.png",
+   "Resistence - Physical.png",
+   "屏障.psd",
+   "属性攻击.psd",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\69天空梭.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (44)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "煽动",
+   "Paralise",
+   "Assasination",
+   "图层 2",
+   "Armour",
+   "5",
+   "属性攻击",
+   "Armour",
+   "Armour"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "煽动.psd",
+   "Paralise.png",
+   "Assasination.png",
+   "Armour.psd",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "紫色敌人\\70冰之心.psd",
+  "layers": [
+   "图层 12",
+   "生成奇幻刽子手 (36)",
+   "图层 0",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "Armour",
+   "Paralise",
+   "屏障",
+   "5",
+   "属性攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "Paralise.png",
+   "屏障.psd",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "红色敌人\\84血星.psd",
+  "layers": [
+   "图层 9",
+   "生成奇幻刽子手 (68)",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "Brutal",
+   "8",
+   "图层 2",
+   "Armour",
+   "Armour",
+   "Assasination",
+   "煽动",
+   "Attack - Physical",
+   "精神攻击"
+  ],
+  "sources": [
+   "Brutal.png",
+   "Armour.psd",
+   "Assasination.png",
+   "煽动.psd",
+   "Attack - Physical.psd",
+   "精神攻击.psd"
+  ]
+ },
+ {
+  "file": "红色敌人\\86赛博人.psd",
+  "layers": [
+   "图层 10",
+   "生成奇幻刽子手 (55)",
+   "进化",
+   "组 1",
+   "图层 0",
+   "图层 1",
+   "Resistence - Physical",
+   "Night Rules Apply",
+   "图层 2",
+   "6",
+   "7",
+   "Armour",
+   "图层 9",
+   "Attack - Physical",
+   "Attack - Physical",
+   "Attack - Physical"
+  ],
+  "sources": [
+   "进化.psd",
+   "Resistence - Physical.png",
+   "Night Rules Apply.png",
+   "Armour.psd",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "红色敌人\\96伽刚特尔.psd",
+  "layers": [
+   "图层 8",
+   "7akfax4i18vtlbbdqg0vcj8todhhdlr",
+   "Attack - Physical",
+   "图层 0",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 10",
+   "Armour",
+   "8",
+   "0",
+   "Paralise",
+   "httpcloud3steamusercontentcomugc9383418119003642294C301F4089BC49FA3787D7247DEDAED76AF78AEC"
+  ],
+  "sources": [
+   "7akfax4i18vtlbbdqg0vcj8todhhdlr.png",
+   "Attack - Physical.psd",
+   "Armour.psd",
+   "Paralise.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\01鬼魂.psd",
+  "layers": [
+   "图层 0",
+   "图层 11",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "图层 9",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "2",
+   "Armour",
+   "Fast",
+   "0",
+   "Attack - Physical",
+   "Resistence - Blue",
+   "Resistence - Red",
+   "Armour"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "Fast.png",
+   "0.psb",
+   "Attack - Physical.psd",
+   "Resistence - Blue.png",
+   "Resistence - Red.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\02巨鼠.psd",
+  "layers": [
+   "图层 0",
+   "图层 9",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "新对话",
+   "图层 1",
+   "图层 2",
+   "图层 7",
+   "Armour",
+   "Brutal (2)",
+   "图层 8",
+   "1",
+   "Attack - Physical",
+   "Fortified",
+   "Armour"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "Brutal (2).png",
+   "Attack - Physical.psd",
+   "Fortified.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\03寒冰蜘蛛.psd",
+  "layers": [
+   "图层 0",
+   "图层 12",
+   "图层 8",
+   "Template-Circle Tiles 1.26",
+   "Resistence - Blue",
+   "守卫",
+   "图层 6",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "2",
+   "宗派2",
+   "Armour",
+   "图层 10",
+   "0",
+   "图层 11",
+   "1",
+   "Armour"
+  ],
+  "sources": [
+   "Template-Circle Tiles 1.26.psd",
+   "Resistence - Blue.png",
+   "1.psb",
+   "宗派2.png",
+   "Armour.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\04马蜂.psd",
+  "layers": [
+   "图层 0",
+   "图层 11",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "图层 10",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 7",
+   "Armour",
+   "图层 8",
+   "0",
+   "图层 9",
+   "1",
+   "Attack - Physical",
+   "Brutal",
+   "Attack - Poison"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "Attack - Physical.psd",
+   "Brutal.png",
+   "Attack - Poison.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\05血手.psd",
+  "layers": [
+   "图层 0",
+   "图层 11",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 10",
+   "Mana Tokens - Black",
+   "图层 1",
+   "图层 2",
+   "图层 7",
+   "Night Rules Apply",
+   "Armour",
+   "Fortified",
+   "图层 9",
+   "1",
+   "Attack - Physical",
+   "Vamp"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Mana Tokens - Black.png",
+   "Night Rules Apply.png",
+   "Armour.psd",
+   "Fortified.png",
+   "Attack - Physical.psd",
+   "Vamp.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\06蝇群.psd",
+  "layers": [
+   "图层 0",
+   "图层 11",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "图层 10",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 9",
+   "Armour",
+   "图层 8",
+   "1",
+   "Armour",
+   "Attack - Poison",
+   "Attack - Physical"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "Attack - Poison.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\07尸狼.psd",
+  "layers": [
+   "图层 0",
+   "图层 13",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "图层 12",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 14",
+   "Armour",
+   "图层 10",
+   "0",
+   "图层 11",
+   "1",
+   "Armour",
+   "Fast",
+   "Attack - Physical"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "Fast.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\08火焰蜘蛛.psd",
+  "layers": [
+   "图层 0",
+   "图层 11",
+   "生成奇幻刽子手 (7)",
+   "Vamp",
+   "图层 6",
+   "组 1",
+   "宗派",
+   "图层 1",
+   "图层 2",
+   "2",
+   "图层 12",
+   "Template-Circle Tiles 1.26",
+   "Armour",
+   "守卫",
+   "属性攻击",
+   "图层 10",
+   "0"
+  ],
+  "sources": [
+   "Vamp.psd",
+   "宗派.png",
+   "图层 0.psb",
+   "Template-Circle Tiles 1.26.psd",
+   "Armour.psd",
+   "1.psb",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\09哈尼.psd",
+  "layers": [
+   "图层 0",
+   "图层 14",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "a21fedec74f356b4e1ee851b3f6481a5_r",
+   "图层 1",
+   "图层 2",
+   "图层 13",
+   "Armour",
+   "图层 15",
+   "0",
+   "图层 11",
+   "1",
+   "QQ图片20250211204742",
+   "城防",
+   "Cross",
+   "属性攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "QQ图片20250211204742.png",
+   "城防.png",
+   "Cross.png",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\10雾隐蜘蛛.psd",
+  "layers": [
+   "图层 0",
+   "图层 8",
+   "图层 5",
+   "图层 6",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 7",
+   "Template-Circle Tiles 1.26",
+   "Armour",
+   "Armour",
+   "Assasination",
+   "Fast",
+   "图层 3",
+   "Attack - Physical",
+   "Armour",
+   "Armour",
+   "armor_custom_10"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Template-Circle Tiles 1.26.psd",
+   "Armour.psd",
+   "Assasination.png",
+   "Fast.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\11袭击蜘蛛.psd",
+  "layers": [
+   "图层 0",
+   "图层 10",
+   "生成奇幻刽子手 (1)",
+   "精神攻击",
+   "图层 6",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 9",
+   "Template-Circle Tiles 1.26",
+   "Armour",
+   "城防",
+   "图层 12",
+   "0"
+  ],
+  "sources": [
+   "精神攻击.psd",
+   "Template-Circle Tiles 1.26.psd",
+   "Armour.psd",
+   "城防.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\12协调蜘蛛.psd",
+  "layers": [
+   "图层 0",
+   "图层 10",
+   "图层 7",
+   "Defend",
+   "图层 6",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 9",
+   "Template-Circle Tiles 1.26",
+   "Armour",
+   "1",
+   "图层 8",
+   "1",
+   "Armour",
+   "Fast"
+  ],
+  "sources": [
+   "Defend.png",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Template-Circle Tiles 1.26.psd",
+   "Armour.psd",
+   "Fast.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\13双头骷髅兵.psd",
+  "layers": [
+   "图层 0",
+   "图层 15",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "图层 14",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 13",
+   "图层 16",
+   "Armour",
+   "0",
+   "城防",
+   "Cross",
+   "属性攻击",
+   "属性攻击"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "城防.png",
+   "Cross.png",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\14地穴入口.psd",
+  "layers": [
+   "图层 0",
+   "图层 13",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "图层 12",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 11",
+   "Armour",
+   "Fortified",
+   "图层 9",
+   "1",
+   "图层 10",
+   "1",
+   "Summon"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "Fortified.png",
+   "Summon.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\15兽人瞭望塔.psd",
+  "layers": [
+   "图层 0",
+   "图层 14",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "图层 13",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 11",
+   "Armour",
+   "守卫",
+   "图层 12",
+   "0",
+   "httpcloud3steamusercontentcomugc9383418119003642294C301F4089BC49FA3787D7247DEDAED76AF78AEC"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "1.psb"
+  ]
+ },
+ {
+  "file": "绿色敌人\\16魔沼蛙.psd",
+  "layers": [
+   "图层 0",
+   "图层 8",
+   "组 1",
+   "生成奇幻刽子手",
+   "图层 1",
+   "2",
+   "图层 9",
+   "声誉+1",
+   "Armour",
+   "Resistence - Physical",
+   "城防",
+   "Attack - Physical",
+   "1",
+   "Attack - Poison"
+  ],
+  "sources": [
+   "声誉+1.png",
+   "Armour.psd",
+   "Resistence - Physical.png",
+   "城防.png",
+   "Attack - Physical.psd",
+   "Attack - Poison.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\17机芯战士.psd",
+  "layers": [
+   "图层 0",
+   "图层 10",
+   "生成奇幻刽子手 (4)",
+   "Defend",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 11",
+   "Thumbs - down",
+   "Armour",
+   "3",
+   "图层 8",
+   "0",
+   "属性攻击"
+  ],
+  "sources": [
+   "Defend.png",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Thumbs - down.psd",
+   "Armour.psd",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\18恶饿鹅.psd",
+  "layers": [
+   "图层 0",
+   "图层 3",
+   "生成奇幻刽子手 (3)",
+   "Defend",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "2",
+   "Thumbs - up",
+   "Assasination",
+   "Brutal (2)",
+   "Armour",
+   "2",
+   "Attack - Physical",
+   "Attack - Physical",
+   "Attack - Physical"
+  ],
+  "sources": [
+   "Defend.png",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Thumbs - up.psd",
+   "Assasination.png",
+   "Brutal (2).png",
+   "Armour.psd",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\19眼魔.psd",
+  "layers": [
+   "图层 0",
+   "图层 8",
+   "组 1",
+   "眼魔",
+   "Mana Tokens - Black",
+   "宗派",
+   "图层 1",
+   "图层 2",
+   "图层 5",
+   "Night Rules Apply",
+   "Armour",
+   "Resistence - Red",
+   "城防",
+   "Cross",
+   "Attack - Physical",
+   "图层 6",
+   "1",
+   "图层 7",
+   "1"
+  ],
+  "sources": [
+   "Mana Tokens - Black.png",
+   "宗派.png",
+   "Night Rules Apply.png",
+   "Armour.psd",
+   "Resistence - Red.png",
+   "城防.png",
+   "Cross.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\20高庭骑士.psd",
+  "layers": [
+   "图层 0",
+   "图层 6",
+   "高庭骑士",
+   "组 1",
+   "宗派",
+   "图层 1",
+   "图层 2",
+   "图层 5",
+   "图层 7",
+   "Armour",
+   "Resistence - Blue",
+   "Resistence - Physical",
+   "Fortified",
+   "Attack - Physical",
+   "0",
+   "图层 4",
+   "1"
+  ],
+  "sources": [
+   "宗派.png",
+   "Armour.psd",
+   "Resistence - Blue.png",
+   "Resistence - Physical.png",
+   "Fortified.png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\21伪装雪人.psd",
+  "layers": [
+   "图层 0",
+   "图层 8",
+   "伪装雪人",
+   "组 1",
+   "宗派",
+   "图层 1",
+   "图层 2",
+   "1",
+   "Armour",
+   "Resistence - Blue",
+   "Brutal (2)",
+   "Attack - Physical",
+   "图层 6",
+   "0",
+   "图层 7",
+   "1",
+   "Armour",
+   "Armour"
+  ],
+  "sources": [
+   "宗派.png",
+   "Armour.psd",
+   "Resistence - Blue.png",
+   "Brutal (2).png",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\22心火魔.psd",
+  "layers": [
+   "图层 0",
+   "图层 13",
+   "心火者",
+   "Mana Tokens - Black",
+   "Night Rules Apply",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 12",
+   "宗派2",
+   "Armour",
+   "Resistence - Physical",
+   "属性攻击",
+   "Assasination",
+   "图层 10",
+   "1",
+   "图层 11",
+   "1"
+  ],
+  "sources": [
+   "Mana Tokens - Black.png",
+   "Night Rules Apply.png",
+   "宗派2.png",
+   "Armour.psd",
+   "Resistence - Physical.png",
+   "属性攻击.psd",
+   "Assasination.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\23冰咒剑士.psd",
+  "layers": [
+   "图层 0",
+   "图层 14",
+   "冰咒剑士",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "图层 12",
+   "宗派2",
+   "Armour",
+   "属性攻击",
+   "Attack - Physical",
+   "图层 16",
+   "0",
+   "图层 11",
+   "1"
+  ],
+  "sources": [
+   "宗派2.png",
+   "Armour.psd",
+   "属性攻击.psd",
+   "Attack - Physical.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\24冷焰灵.psd",
+  "layers": [
+   "图层 0",
+   "图层 12",
+   "组 1",
+   "生成奇幻刽子手",
+   "图层 1",
+   "图层 2",
+   "1",
+   "宗派2",
+   "Armour",
+   "Fast",
+   "属性攻击",
+   "Armour",
+   "图层 10",
+   "0",
+   "图层 11",
+   "1"
+  ],
+  "sources": [
+   "宗派2.png",
+   "Armour.psd",
+   "Fast.png",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\25雷霆守卫.psd",
+  "layers": [
+   "图层 0",
+   "图层 8",
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+   "组 1",
+   "生成奇幻刽子手 (2)",
+   "图层 1",
+   "图层 2",
+   "图层 7",
+   "Armour",
+   "屏障",
+   "Attack - Physical",
+   "声誉+1"
+  ],
+  "sources": [
+   "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "Armour.psd",
+   "屏障.psd",
+   "Attack - Physical.psd",
+   "声誉+1.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\26圣诞小偷.psd",
+  "layers": [
+   "图层 0",
+   "图层 8",
+   "组 1",
+   "生成奇幻刽子手 (5)",
+   "图层 1",
+   "图层 2",
+   "图层 7",
+   "Armour",
+   "Attack - Physical",
+   "偷窃",
+   "声誉+1",
+   "属性攻击"
+  ],
+  "sources": [
+   "Armour.psd",
+   "Attack - Physical.psd",
+   "偷窃.png",
+   "声誉+1.png",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\27狂热者.psd",
+  "layers": [
+   "图层 0",
+   "图层 8",
+   "组 1",
+   "生成奇幻刽子手 (6)",
+   "煽动",
+   "图层 1",
+   "图层 2",
+   "图层 7",
+   "Armour",
+   "Attack - Physical",
+   "声誉+1",
+   "属性攻击"
+  ],
+  "sources": [
+   "煽动.psd",
+   "Armour.psd",
+   "Attack - Physical.psd",
+   "声誉+1.png",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\28恐惧毒行者.psd",
+  "layers": [
+   "图层 0",
+   "图层 12",
+   "组 1",
+   "生成奇幻刽子手 (20)",
+   "图层 1",
+   "图层 2",
+   "1",
+   "Armour",
+   "精神攻击",
+   "图层 11",
+   "1",
+   "屏障",
+   "宗派3"
+  ],
+  "sources": [
+   "Armour.psd",
+   "精神攻击.psd",
+   "屏障.psd",
+   "宗派3.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\29恐惧恶行者.psd",
+  "layers": [
+   "图层 0",
+   "图层 12",
+   "生成奇幻刽子手 (21)",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "1",
+   "宗派3",
+   "Fortified",
+   "Armour",
+   "精神攻击",
+   "图层 11",
+   "0"
+  ],
+  "sources": [
+   "宗派3.png",
+   "Fortified.png",
+   "Armour.psd",
+   "精神攻击.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\30+1.psd",
+  "layers": [
+   "图层 0",
+   "图层 12",
+   "生成奇幻刽子手 (1)",
+   "宗派4",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "1",
+   "Armour",
+   "Resistence - Physical",
+   "贪婪",
+   "序列 01.00_00_00_01.Still001副本",
+   "图层 11",
+   "1"
+  ],
+  "sources": [
+   "宗派4.png",
+   "Armour.psd",
+   "Resistence - Physical.png",
+   "贪婪.psb",
+   "序列 01.00_00_00_01.Still001副本.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\30恐惧魂行者.psd",
+  "layers": [
+   "图层 12",
+   "图层 0",
+   "生成奇幻刽子手",
+   "宗派4",
+   "组 1",
+   "图层 1",
+   "图层 2",
+   "1",
+   "Armour",
+   "序列 01.00_00_00_01.Still001副本",
+   "图层 11",
+   "0"
+  ],
+  "sources": [
+   "宗派4.png",
+   "Armour.psd",
+   "序列 01.00_00_00_01.Still001副本.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\31引路人.psd",
+  "layers": [
+   "图层 0",
+   "图层 3",
+   "组 1",
+   "生成奇幻刽子手 (14)",
+   "Fortified",
+   "图层 1",
+   "图层 2",
+   "3",
+   "耐药性",
+   "Armour",
+   "属性攻击",
+   "Armour"
+  ],
+  "sources": [
+   "Fortified.png",
+   "耐药性.png",
+   "Armour.psd",
+   "属性攻击.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\32蜕变蜘蛛.psd",
+  "layers": [
+   "图层 0",
+   "图层 16",
+   "生成奇幻刽子手 (17)",
+   "Template-Circle Tiles 1.26",
+   "图层 6",
+   "组 1",
+   "图层 1",
+   "3",
+   "图层 2",
+   "Armour",
+   "图层 14",
+   "图层 15",
+   "贪婪",
+   "Attack - Ice",
+   "图层 10",
+   "0"
+  ],
+  "sources": [
+   "Template-Circle Tiles 1.26.psd",
+   "Armour.psd",
+   "贪婪.psb",
+   "Attack - Ice.psd"
+  ]
+ },
+ {
+  "file": "绿色敌人\\33心灵蜘蛛.psd",
+  "layers": [
+   "图层 0",
+   "图层 13",
+   "生成奇幻刽子手 (18)",
+   "图层 6",
+   "组 1",
+   "图层 1",
+   "Thumbs - down",
+   "图层 2",
+   "3",
+   "Armour",
+   "图层 12",
+   "属性攻击",
+   "Template-Circle Tiles 1.26",
+   "Assasination",
+   "图层 11",
+   "1",
+   "Armour",
+   "Fortified",
+   "图层 13",
+   "Armour"
+  ],
+  "sources": [
+   "Thumbs - down.psd",
+   "Armour.psd",
+   "属性攻击.psd",
+   "Template-Circle Tiles 1.26.psd",
+   "Assasination.png",
+   "Fortified.png"
+  ]
+ },
+ {
+  "file": "绿色敌人\\34邪念蜘蛛.psd",
+  "layers": [
+   "图层 0",
+   "图层 12",
+   "图层 13",
+   "生成奇幻刽子手 (19)",
+   "进化",
+   "图层 6",
+   "组 1",
+   "图层 1",
+   "声誉+1",
+   "图层 2",
+   "3",
+   "Template-Circle Tiles 1.26",
+   "Armour",
+   "Attack - Physical",
+   "Attack - Physical",
+   "图层 11",
+   "1"
+  ],
+  "sources": [
+   "图层 13.psb",
+   "进化.psd",
+   "声誉+1.png",
+   "Template-Circle Tiles 1.26.psd",
+   "Armour.psd",
+   "Attack - Physical.psd"
+  ]
+ }
+]

@@ -1,0 +1,38 @@
+{
+  "warnings": [],
+  "abilities": [
+    {
+      "key": "attackAbility.0",
+      "icon": "ability.steal",
+      "box": [
+        338,
+        209,
+        84,
+        84
+      ],
+      "z": 35
+    },
+    {
+      "key": "attackAbility.1",
+      "icon": "ability.evolve",
+      "box": [
+        327,
+        290,
+        76,
+        76
+      ],
+      "z": 35
+    },
+    {
+      "key": "attackAbility.2",
+      "icon": "ability.incite",
+      "box": [
+        332,
+        143,
+        81,
+        70
+      ],
+      "z": 35
+    }
+  ]
+}

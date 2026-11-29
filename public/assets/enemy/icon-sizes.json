@@ -1,0 +1,30 @@
+{
+  "armour_blank": [
+    106,
+    102
+  ],
+  "attack_physical_blank": [
+    76,
+    93
+  ],
+  "summon_hex_blank": [
+    57,
+    49
+  ],
+  "resist_ice": [
+    195,
+    179
+  ],
+  "resist_fire": [
+    229,
+    220
+  ],
+  "ability_fast": [
+    282,
+    290
+  ],
+  "renown_banner": [
+    119,
+    122
+  ]
+}

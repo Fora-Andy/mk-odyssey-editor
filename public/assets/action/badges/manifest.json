@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-11-28",
+  "sourcePsd": "F:/dsh/MK/mk民间扩展/奥德赛/卡牌/基础行动/白I.psd",
+  "note": "临时占位：角色纹章从 PSD 智能对象提取，等级圆牌为程序绘制。作者提供官方 PNG 后按同名替换。",
+  "size": 96,
+  "character": {
+    "AAA": {
+      "label": "巨斧（红）",
+      "source": "巨斧纹章设计.jpeg",
+      "file": "character/AAA.png"
+    },
+    "BBB": {
+      "label": "鹰与弓箭（白鹰）",
+      "source": "鹰与弓箭纹章设计 (1).jpeg",
+      "file": "character/BBB.png"
+    },
+    "CCC": {
+      "label": "水蛇（蓝蛇）",
+      "source": "水蛇主题纹章设计 (1).jpeg",
+      "file": "character/CCC.png"
+    },
+    "DDD": {
+      "label": "树（绿）",
+      "source": "水蛇主题纹章设计.jpeg",
+      "file": "character/DDD.png"
+    }
+  },
+  "level": {
+    "1": {
+      "file": "level/1.png",
+      "source": "F:\\dsh\\MK\\mk民间扩展\\奥德赛\\物料\\等级标记1-5\\I.png",
+      "note": "作者官方等级图标（I–V）"
+    },
+    "2": {
+      "file": "level/2.png",
+      "source": "F:\\dsh\\MK\\mk民间扩展\\奥德赛\\物料\\等级标记1-5\\II.png",
+      "note": "作者官方等级图标（I–V）"
+    },
+    "3": {
+      "file": "level/3.png",
+      "source": "F:\\dsh\\MK\\mk民间扩展\\奥德赛\\物料\\等级标记1-5\\III.png",
+      "note": "作者官方等级图标（I–V）"
+    },
+    "4": {
+      "file": "level/4.png",
+      "source": "F:\\dsh\\MK\\mk民间扩展\\奥德赛\\物料\\等级标记1-5\\IV.png",
+      "note": "作者官方等级图标（I–V）"
+    },
+    "5": {
+      "file": "level/5.png",
+      "source": "F:\\dsh\\MK\\mk民间扩展\\奥德赛\\物料\\等级标记1-5\\V.png",
+      "note": "作者官方等级图标（I–V）"
+    }
+  }
+}

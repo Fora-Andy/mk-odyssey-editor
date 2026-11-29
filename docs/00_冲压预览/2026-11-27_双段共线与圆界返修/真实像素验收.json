@@ -1,0 +1,1208 @@
+{
+  "failures": 0,
+  "results": {
+    "双段_physical+physical": {
+      "elements": [
+        "physical",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 95.50000000041935,
+          "y": 182.00000000041936
+        },
+        {
+          "x": 95.50000000041935,
+          "y": 287.0000000004194
+        }
+      ],
+      "alphaCenterXDelta": 0,
+      "alphaGaps": [
+        3.5792785517346033,
+        5.009861894179437
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_physical+fire": {
+      "elements": [
+        "physical",
+        "fire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 98.50000000041935,
+          "y": 179.00000000041936
+        },
+        {
+          "x": 98.50000000017647,
+          "y": 284.0000000002353
+        }
+      ],
+      "alphaCenterXDelta": 2.4287771793751745e-10,
+      "alphaGaps": [
+        5.32928082434745,
+        3.419113253943607
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_physical+ice": {
+      "elements": [
+        "physical",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 98.50000000041935,
+          "y": 179.00000000041936
+        },
+        {
+          "x": 98.49999999970589,
+          "y": 283.99999999976467
+        }
+      ],
+      "alphaCenterXDelta": 7.134559609767166e-10,
+      "alphaGaps": [
+        5.32928082434745,
+        4.007754829295692
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_physical+coldfire": {
+      "elements": [
+        "physical",
+        "coldfire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 107.50000000041935,
+          "y": 176.00000000041936
+        },
+        {
+          "x": 107.50000000005882,
+          "y": 280.9999999998235
+        }
+      ],
+      "alphaCenterXDelta": 3.6052938412467483e-10,
+      "alphaGaps": [
+        12.528288565857821,
+        3.3273070240950346
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.026951120805230388,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_physical+poison": {
+      "elements": [
+        "physical",
+        "poison"
+      ],
+      "alphaCenters": [
+        {
+          "x": 131.50000000041933,
+          "y": 176.00000000041936
+        },
+        {
+          "x": 131.2386966402451,
+          "y": 281.06243818920484
+        }
+      ],
+      "alphaCenterXDelta": 0.2613033601742245,
+      "alphaGaps": [
+        33.00125076810568,
+        3.634144022913091
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.03791496370252062,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_physical+mental": {
+      "elements": [
+        "physical",
+        "mental"
+      ],
+      "alphaCenters": [
+        {
+          "x": 104.50000000041935,
+          "y": 182.00000000041936
+        },
+        {
+          "x": 104.49999999970588,
+          "y": 286.9999999997647
+        }
+      ],
+      "alphaCenterXDelta": 7.134701718314318e-10,
+      "alphaGaps": [
+        12.00740674864062,
+        3.465163104741947
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_fire+physical": {
+      "elements": [
+        "fire",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 95.50000000017647,
+          "y": 182.0000000002353
+        },
+        {
+          "x": 95.50000000041935,
+          "y": 287.0000000004194
+        }
+      ],
+      "alphaCenterXDelta": 2.4287771793751745e-10,
+      "alphaGaps": [
+        4.475237264049895,
+        5.009861894179437
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_fire+fire": {
+      "elements": [
+        "fire",
+        "fire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 98.50000000017647,
+          "y": 179.00000000023527
+        },
+        {
+          "x": 98.50000000017647,
+          "y": 284.0000000002353
+        }
+      ],
+      "alphaCenterXDelta": 0,
+      "alphaGaps": [
+        6.136911529236983,
+        3.419113253943607
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_fire+ice": {
+      "elements": [
+        "fire",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 98.50000000017647,
+          "y": 179.00000000023527
+        },
+        {
+          "x": 98.49999999970589,
+          "y": 283.99999999976467
+        }
+      ],
+      "alphaCenterXDelta": 4.705782430391992e-10,
+      "alphaGaps": [
+        6.136911529236983,
+        4.007754829295692
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_fire+coldfire": {
+      "elements": [
+        "fire",
+        "coldfire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 107.50000000017647,
+          "y": 176.00000000023527
+        },
+        {
+          "x": 107.50000000005882,
+          "y": 280.9999999998235
+        }
+      ],
+      "alphaCenterXDelta": 1.176516661871574e-10,
+      "alphaGaps": [
+        13.189260359123097,
+        3.3273070240950346
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.03997542983546945,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_fire+poison": {
+      "elements": [
+        "fire",
+        "poison"
+      ],
+      "alphaCenters": [
+        {
+          "x": 131.50000000017647,
+          "y": 176.00000000023527
+        },
+        {
+          "x": 131.2386966402451,
+          "y": 281.06243818920484
+        }
+      ],
+      "alphaCenterXDelta": 0.261303359931361,
+      "alphaGaps": [
+        34.69764362886335,
+        3.634144022913091
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.06508223182213871,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_fire+mental": {
+      "elements": [
+        "fire",
+        "mental"
+      ],
+      "alphaCenters": [
+        {
+          "x": 104.50000000017647,
+          "y": 182.0000000002353
+        },
+        {
+          "x": 104.49999999970588,
+          "y": 286.9999999997647
+        }
+      ],
+      "alphaCenterXDelta": 4.705924538939144e-10,
+      "alphaGaps": [
+        12.828012864744181,
+        3.465163104741947
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_ice+physical": {
+      "elements": [
+        "ice",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 95.49999999970589,
+          "y": 184.9999999997647
+        },
+        {
+          "x": 95.50000000041935,
+          "y": 290.0000000004194
+        }
+      ],
+      "alphaCenterXDelta": 7.134559609767166e-10,
+      "alphaGaps": [
+        3.78928686740673,
+        3.5388057877576955
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_ice+fire": {
+      "elements": [
+        "ice",
+        "fire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 98.49999999970589,
+          "y": 178.9999999997647
+        },
+        {
+          "x": 98.50000000017647,
+          "y": 284.0000000002353
+        }
+      ],
+      "alphaCenterXDelta": 4.705782430391992e-10,
+      "alphaGaps": [
+        4.105055757817837,
+        3.419113253943607
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_ice+ice": {
+      "elements": [
+        "ice",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 98.49999999970589,
+          "y": 178.9999999997647
+        },
+        {
+          "x": 98.49999999970589,
+          "y": 283.99999999976467
+        }
+      ],
+      "alphaCenterXDelta": 0,
+      "alphaGaps": [
+        4.105055757817837,
+        4.007754829295692
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_ice+coldfire": {
+      "elements": [
+        "ice",
+        "coldfire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 107.49999999970589,
+          "y": 175.9999999997647
+        },
+        {
+          "x": 107.50000000005882,
+          "y": 280.9999999998235
+        }
+      ],
+      "alphaCenterXDelta": 3.5292657685204176e-10,
+      "alphaGaps": [
+        10.86030487931933,
+        3.3273070240950346
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.050182124828485844,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_ice+poison": {
+      "elements": [
+        "ice",
+        "poison"
+      ],
+      "alphaCenters": [
+        {
+          "x": 131.4999999997059,
+          "y": 175.9999999997647
+        },
+        {
+          "x": 131.2386966402451,
+          "y": 281.06243818920484
+        }
+      ],
+      "alphaCenterXDelta": 0.26130335946078276,
+      "alphaGaps": [
+        31.096143513660394,
+        3.634144022913091
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.08217914941086436,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_ice+mental": {
+      "elements": [
+        "ice",
+        "mental"
+      ],
+      "alphaCenters": [
+        {
+          "x": 104.49999999970589,
+          "y": 181.9999999997647
+        },
+        {
+          "x": 104.49999999970588,
+          "y": 286.9999999997647
+        }
+      ],
+      "alphaCenterXDelta": 1.4210854715202004e-14,
+      "alphaGaps": [
+        10.810312747970443,
+        3.465163104741947
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_coldfire+physical": {
+      "elements": [
+        "coldfire",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 101.50000000005882,
+          "y": 184.99999999982353
+        },
+        {
+          "x": 101.50000000041935,
+          "y": 290.0000000004194
+        }
+      ],
+      "alphaCenterXDelta": 3.6052938412467483e-10,
+      "alphaGaps": [
+        3.9660407896301137,
+        8.722758958765809
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.05712000354357994,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_coldfire+fire": {
+      "elements": [
+        "coldfire",
+        "fire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 101.50000000005882,
+          "y": 184.99999999982353
+        },
+        {
+          "x": 101.50000000017647,
+          "y": 290.0000000002353
+        }
+      ],
+      "alphaCenterXDelta": 1.176516661871574e-10,
+      "alphaGaps": [
+        3.9660407896301137,
+        3.273158839047454
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.04454542073158302,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_coldfire+ice": {
+      "elements": [
+        "coldfire",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 101.50000000005882,
+          "y": 184.99999999982353
+        },
+        {
+          "x": 101.49999999970589,
+          "y": 289.99999999976467
+        }
+      ],
+      "alphaCenterXDelta": 3.5292657685204176e-10,
+      "alphaGaps": [
+        3.9660407896301137,
+        3.1165333531524197
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.07282651623447348,
+      "maxNumberCoverage": 0.00010482912852051154,
+      "issues": []
+    },
+    "双段_coldfire+coldfire": {
+      "elements": [
+        "coldfire",
+        "coldfire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 107.50000000005882,
+          "y": 175.99999999982353
+        },
+        {
+          "x": 107.50000000005882,
+          "y": 280.9999999998235
+        }
+      ],
+      "alphaCenterXDelta": 0,
+      "alphaGaps": [
+        5.272689535821087,
+        3.3273070240950346
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.12044156437040857,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_coldfire+poison": {
+      "elements": [
+        "coldfire",
+        "poison"
+      ],
+      "alphaCenters": [
+        {
+          "x": 131.50000000005883,
+          "y": 175.99999999982353
+        },
+        {
+          "x": 131.2386966402451,
+          "y": 281.06243818920484
+        }
+      ],
+      "alphaCenterXDelta": 0.26130335981372355,
+      "alphaGaps": [
+        25.28709252485791,
+        3.634144022913091
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.1625923289186981,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_coldfire+mental": {
+      "elements": [
+        "coldfire",
+        "mental"
+      ],
+      "alphaCenters": [
+        {
+          "x": 104.50000000005882,
+          "y": 181.99999999982353
+        },
+        {
+          "x": 104.49999999970588,
+          "y": 286.9999999997647
+        }
+      ],
+      "alphaCenterXDelta": 3.5294078770675696e-10,
+      "alphaGaps": [
+        5.367260832939877,
+        3.465163104741947
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.02710774434627191,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_poison+physical": {
+      "elements": [
+        "poison",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 110.2386966402451,
+          "y": 182.0624381892049
+        },
+        {
+          "x": 110.50000000041935,
+          "y": 287.0000000004194
+        }
+      ],
+      "alphaCenterXDelta": 0.26130336017425293,
+      "alphaGaps": [
+        3.3997561602407984,
+        17.981072895599624
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.09958609739427877,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_poison+fire": {
+      "elements": [
+        "poison",
+        "fire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 110.2386966402451,
+          "y": 182.0624381892049
+        },
+        {
+          "x": 110.50000000017647,
+          "y": 287.0000000002353
+        }
+      ],
+      "alphaCenterXDelta": 0.2613033599313752,
+      "alphaGaps": [
+        3.3997561602407984,
+        12.592736581270714
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.08717112561041543,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_poison+ice": {
+      "elements": [
+        "poison",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 110.2386966402451,
+          "y": 182.0624381892049
+        },
+        {
+          "x": 110.49999999970589,
+          "y": 286.99999999976467
+        }
+      ],
+      "alphaCenterXDelta": 0.26130335946079697,
+      "alphaGaps": [
+        3.3997561602407984,
+        12.173442992776899
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.12786137655673074,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_poison+coldfire": {
+      "elements": [
+        "poison",
+        "coldfire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 113.2386966402451,
+          "y": 182.0624381892049
+        },
+        {
+          "x": 113.50000000005882,
+          "y": 286.9999999998235
+        }
+      ],
+      "alphaCenterXDelta": 0.26130335981372355,
+      "alphaGaps": [
+        6.043710944483678,
+        4.207482349677463
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.1805238875272078,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_poison+poison": {
+      "elements": [
+        "poison",
+        "poison"
+      ],
+      "alphaCenters": [
+        {
+          "x": 131.2386966402451,
+          "y": 176.0624381892049
+        },
+        {
+          "x": 131.2386966402451,
+          "y": 281.06243818920484
+        }
+      ],
+      "alphaCenterXDelta": 0,
+      "alphaGaps": [
+        18.46088878192512,
+        3.634144022913091
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.17247686843544394,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_poison+mental": {
+      "elements": [
+        "poison",
+        "mental"
+      ],
+      "alphaCenters": [
+        {
+          "x": 110.2386966402451,
+          "y": 182.0624381892049
+        },
+        {
+          "x": 110.49999999970588,
+          "y": 286.9999999997647
+        }
+      ],
+      "alphaCenterXDelta": 0.26130335946078276,
+      "alphaGaps": [
+        3.3997561602407984,
+        9.062690227830672
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.07420324265622782,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_mental+physical": {
+      "elements": [
+        "mental",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 104.49999999970588,
+          "y": 181.99999999976473
+        },
+        {
+          "x": 104.50000000041935,
+          "y": 287.0000000004194
+        }
+      ],
+      "alphaCenterXDelta": 7.134701718314318e-10,
+      "alphaGaps": [
+        4.595213464793233,
+        12.830952258587132
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_mental+fire": {
+      "elements": [
+        "mental",
+        "fire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 104.49999999970588,
+          "y": 181.99999999976473
+        },
+        {
+          "x": 104.50000000017647,
+          "y": 287.0000000002353
+        }
+      ],
+      "alphaCenterXDelta": 4.705924538939144e-10,
+      "alphaGaps": [
+        4.595213464793233,
+        7.344766941455077
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_mental+ice": {
+      "elements": [
+        "mental",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 104.49999999970588,
+          "y": 181.99999999976473
+        },
+        {
+          "x": 104.49999999970589,
+          "y": 286.99999999976467
+        }
+      ],
+      "alphaCenterXDelta": 1.4210854715202004e-14,
+      "alphaGaps": [
+        4.595213464793233,
+        7.297284243240398
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_mental+coldfire": {
+      "elements": [
+        "mental",
+        "coldfire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 107.49999999970588,
+          "y": 175.99999999976473
+        },
+        {
+          "x": 107.50000000005882,
+          "y": 280.9999999998235
+        }
+      ],
+      "alphaCenterXDelta": 3.5294078770675696e-10,
+      "alphaGaps": [
+        5.163824860466775,
+        3.3273070240950346
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.0012753723881745557,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_mental+poison": {
+      "elements": [
+        "mental",
+        "poison"
+      ],
+      "alphaCenters": [
+        {
+          "x": 131.4999999997059,
+          "y": 175.99999999976473
+        },
+        {
+          "x": 131.2386966402451,
+          "y": 281.06243818920484
+        }
+      ],
+      "alphaCenterXDelta": 0.26130335946078276,
+      "alphaGaps": [
+        27.03522076519684,
+        3.634144022913091
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.0038567541322292865,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "双段_mental+mental": {
+      "elements": [
+        "mental",
+        "mental"
+      ],
+      "alphaCenters": [
+        {
+          "x": 104.49999999970588,
+          "y": 181.99999999976473
+        },
+        {
+          "x": 104.49999999970588,
+          "y": 286.9999999997647
+        }
+      ],
+      "alphaCenterXDelta": 0,
+      "alphaGaps": [
+        4.595213464793233,
+        3.465163104741947
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "三段_physical+fire+ice": {
+      "elements": [
+        "physical",
+        "fire",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 116.00000000031577,
+          "y": 145.00000000031577
+        },
+        {
+          "x": 93.00000000041176,
+          "y": 226.99999999988233
+        },
+        {
+          "x": 115.99999999964706,
+          "y": 309.00000000011767
+        }
+      ],
+      "alphaGaps": [
+        5.345095531201508,
+        13.435955278525881,
+        3.5486490208337216
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.07129747632313971,
+      "maxNumberCoverage": 0.005765602068628133,
+      "issues": []
+    },
+    "三段_fire+coldfire+ice": {
+      "elements": [
+        "fire",
+        "coldfire",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 106.99999999970588,
+          "y": 144.99999999994117
+        },
+        {
+          "x": 83.99999999958824,
+          "y": 227.00000000023527
+        },
+        {
+          "x": 106.99999999982353,
+          "y": 309.00000000005883
+        }
+      ],
+      "alphaGaps": [
+        4.288776784222904,
+        8.552407359200544,
+        3.9466768667032284
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.062387752091587416,
+      "maxNumberCoverage": 0.007303095953595635,
+      "issues": []
+    },
+    "三段_fire+ice+physical": {
+      "elements": [
+        "fire",
+        "ice",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 109.99999999994117,
+          "y": 150.99999999958823
+        },
+        {
+          "x": 86.99999999976471,
+          "y": 233.00000000041177
+        },
+        {
+          "x": 109.99999999994736,
+          "y": 314.99999999994736
+        }
+      ],
+      "alphaGaps": [
+        3.216447404584187,
+        7.079083560227815,
+        4.279216504827701
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.08440842916466906,
+      "maxNumberCoverage": 0.0031448738556153462,
+      "issues": []
+    },
+    "三段_physical+physical+physical": {
+      "elements": [
+        "physical",
+        "physical",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 107.42105263157896,
+          "y": 154.42105263157896
+        },
+        {
+          "x": 84.42105263157896,
+          "y": 236.42105263157896
+        },
+        {
+          "x": 113.42105263157896,
+          "y": 318.42105263157896
+        }
+      ],
+      "alphaGaps": [
+        3.0177357149004536,
+        5.60529127706215,
+        3.790034306414526
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.014023471858465919,
+      "maxNumberCoverage": 0.0004050517692570253,
+      "issues": []
+    },
+    "签名_13": {
+      "elements": [
+        "fire",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 98.50588235317647,
+          "y": 179.1564705882353
+        },
+        {
+          "x": 98.5058823527059,
+          "y": 283.7635294117647
+        }
+      ],
+      "alphaCenterXDelta": 4.705782430391992e-10,
+      "alphaGaps": [
+        6.2022890357245615,
+        4.14117852840198
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "签名_18": {
+      "elements": [
+        "physical",
+        "physical",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 107.42105263157896,
+          "y": 154.42105263157896
+        },
+        {
+          "x": 84.42105263157896,
+          "y": 236.42105263157896
+        },
+        {
+          "x": 113.42105263157896,
+          "y": 318.42105263157896
+        }
+      ],
+      "alphaGaps": [
+        3.0177357149004536,
+        5.60529127706215,
+        3.790034306414526
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.014023471858465919,
+      "maxNumberCoverage": 0.0004050517692570253,
+      "issues": []
+    },
+    "签名_59": {
+      "elements": [
+        "fire",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 100.50588235317647,
+          "y": 191.1564705882353
+        },
+        {
+          "x": 100.5058823527059,
+          "y": 288.7635294117647
+        }
+      ],
+      "alphaCenterXDelta": 4.705782430391992e-10,
+      "alphaGaps": [
+        12.343412611789034,
+        3.013355354258067
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.015329573487366088,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "签名_62": {
+      "elements": [
+        "fire"
+      ],
+      "alphaCenters": [
+        {
+          "x": 90.89294117647059,
+          "y": 231.93058823529412
+        }
+      ],
+      "alphaGaps": [
+        9.374322385261593
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "签名_65": {
+      "elements": [
+        "physical",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 94.83870967741935,
+          "y": 185.83870967741936
+        },
+        {
+          "x": 94.83870967741935,
+          "y": 288.8387096774194
+        }
+      ],
+      "alphaCenterXDelta": 0,
+      "alphaGaps": [
+        4.234316061176997,
+        3.5365074257667004
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    },
+    "签名_68": {
+      "elements": [
+        "fire",
+        "ice",
+        "physical"
+      ],
+      "alphaCenters": [
+        {
+          "x": 118.89294117647059,
+          "y": 140.93058823529412
+        },
+        {
+          "x": 100.07176470588234,
+          "y": 229.90941176470588
+        },
+        {
+          "x": 157.83870967741933,
+          "y": 290.8387096774194
+        }
+      ],
+      "alphaGaps": [
+        3.3827684802913325,
+        18.880424579703913,
+        52.74194684792235
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0.05782141340611785,
+      "maxNumberCoverage": 0.003640914779838432,
+      "issues": []
+    },
+    "签名_75": {
+      "elements": [
+        "fire",
+        "coldfire",
+        "ice"
+      ],
+      "alphaCenters": [
+        {
+          "x": 121.3788235297647,
+          "y": 124.59176470635293
+        },
+        {
+          "x": 101.53411764682352,
+          "y": 224.25764705852941
+        },
+        {
+          "x": 159.51529411805882,
+          "y": 304.1282352936471
+        }
+      ],
+      "alphaGaps": [
+        5.123923782248056,
+        28.91333580119894,
+        47.44343025018463
+      ],
+      "hullInsideSafeCircle": true,
+      "maxOverlap": 0,
+      "maxNumberCoverage": 0,
+      "issues": []
+    }
+  }
+}

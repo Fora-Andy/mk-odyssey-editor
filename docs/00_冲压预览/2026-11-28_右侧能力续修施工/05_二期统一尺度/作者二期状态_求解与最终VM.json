@@ -1,0 +1,364 @@
+{
+  "authorStateRead": {
+    "armour": 1,
+    "resistances": [
+      "ice",
+      "physical"
+    ],
+    "attackAbilities": [
+      "ability.assassinate",
+      "ability.fast",
+      "ability.brutal"
+    ],
+    "bottom": "作者第二张截图裁切内无名望／声誉／派系／召唤；按空处理",
+    "art": "无底图",
+    "source": "作者第二张截图（作者反馈_二期_2026-11-28.png）"
+  },
+  "standard": {
+    "halfAngle": 28,
+    "safeZoneObstacles": 17,
+    "pairLimit": 0.03,
+    "contentOcclusion": 0.1,
+    "countScales": [
+      {
+        "count": 1,
+        "scale": 1,
+        "angles": [
+          0
+        ],
+        "centers": [
+          {
+            "x": 377.34660031954604,
+            "y": 230.5
+          }
+        ]
+      },
+      {
+        "count": 2,
+        "scale": 0.9,
+        "angles": [
+          0,
+          28
+        ],
+        "centers": [
+          {
+            "x": 381.6611816423599,
+            "y": 230.5
+          },
+          {
+            "x": 361.5519776848862,
+            "y": 300.18157257294365
+          }
+        ]
+      },
+      {
+        "count": 3,
+        "scale": 0.85,
+        "angles": [
+          8,
+          36,
+          -20
+        ],
+        "centers": [
+          {
+            "x": 385.8069645673063,
+            "y": 252.32697043538394
+          },
+          {
+            "x": 353.61882828377884,
+            "y": 319.9510647463546
+          },
+          {
+            "x": 375.4853548625224,
+            "y": 177.72964642551926
+          }
+        ]
+      }
+    ]
+  },
+  "noOverride": {
+    "metrics": {
+      "scales": [
+        0.85,
+        0.85,
+        0.85
+      ],
+      "uniformScale": true,
+      "angles": [
+        8,
+        36,
+        -20
+      ],
+      "centers": [
+        {
+          "x": 385.807,
+          "y": 252.327
+        },
+        {
+          "x": 353.619,
+          "y": 319.951
+        },
+        {
+          "x": 375.485,
+          "y": 177.73
+        }
+      ],
+      "circleGaps": [
+        3,
+        3,
+        3
+      ],
+      "pairs": {
+        "attackAbility.0+attackAbility.1": 0.002,
+        "attackAbility.0+attackAbility.2": 0.028,
+        "attackAbility.1+attackAbility.2": 0
+      },
+      "opaque": {
+        "ability.assassinate+ability.fast": {
+          "shapeOverlap": 0.002,
+          "overlapPixels": 90,
+          "softUnder64": 90,
+          "minAlphaGE96": 0,
+          "minAlphaGE160": 0,
+          "maxMinAlpha": 14
+        },
+        "ability.assassinate+ability.brutal": {
+          "shapeOverlap": 0.028,
+          "overlapPixels": 186,
+          "softUnder64": 183,
+          "minAlphaGE96": 0,
+          "minAlphaGE160": 0,
+          "maxMinAlpha": 73
+        }
+      },
+      "safeZoneOcclusion": 0.049,
+      "actualOcclusion": 0.049,
+      "solverEqualsFinal": true,
+      "z": [
+        35,
+        35,
+        35
+      ]
+    },
+    "solver": {
+      "scale": 0.8499999999999999,
+      "issues": [],
+      "placements": [
+        {
+          "iconId": "ability.assassinate",
+          "angle": 8,
+          "mode": "standard",
+          "x": 346.977,
+          "y": 211.071,
+          "width": 73.95,
+          "height": 79.05
+        },
+        {
+          "iconId": "ability.fast",
+          "angle": 36,
+          "mode": "standard",
+          "x": 311.571,
+          "y": 275.423,
+          "width": 85,
+          "height": 87.55
+        },
+        {
+          "iconId": "ability.brutal",
+          "angle": -20,
+          "mode": "standard",
+          "x": 323.043,
+          "y": 127.58,
+          "width": 100.3,
+          "height": 100.3
+        }
+      ]
+    },
+    "finalPlacements": [
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.assassinate",
+        "z": 35,
+        "x": 346.977,
+        "y": 211.071,
+        "width": 73.95,
+        "height": 79.05
+      },
+      {
+        "key": "attackAbility.1",
+        "iconId": "ability.fast",
+        "z": 35,
+        "x": 311.571,
+        "y": 275.423,
+        "width": 85,
+        "height": 87.55
+      },
+      {
+        "key": "attackAbility.2",
+        "iconId": "ability.brutal",
+        "z": 35,
+        "x": 323.043,
+        "y": 127.58,
+        "width": 100.3,
+        "height": 100.3
+      }
+    ],
+    "vmIssues": [],
+    "warnings": []
+  },
+  "legacyOverrideAuto": {
+    "metrics": {
+      "scales": [
+        0.85,
+        0.85,
+        0.85
+      ],
+      "uniformScale": true,
+      "angles": [
+        8,
+        36,
+        -20
+      ],
+      "centers": [
+        {
+          "x": 385.807,
+          "y": 252.327
+        },
+        {
+          "x": 353.619,
+          "y": 319.951
+        },
+        {
+          "x": 375.485,
+          "y": 177.73
+        }
+      ],
+      "circleGaps": [
+        3,
+        3,
+        3
+      ],
+      "pairs": {
+        "attackAbility.0+attackAbility.1": 0.002,
+        "attackAbility.0+attackAbility.2": 0.028,
+        "attackAbility.1+attackAbility.2": 0
+      },
+      "opaque": {
+        "ability.assassinate+ability.fast": {
+          "shapeOverlap": 0.002,
+          "overlapPixels": 90,
+          "softUnder64": 90,
+          "minAlphaGE96": 0,
+          "minAlphaGE160": 0,
+          "maxMinAlpha": 14
+        },
+        "ability.assassinate+ability.brutal": {
+          "shapeOverlap": 0.028,
+          "overlapPixels": 186,
+          "softUnder64": 183,
+          "minAlphaGE96": 0,
+          "minAlphaGE160": 0,
+          "maxMinAlpha": 73
+        }
+      },
+      "safeZoneOcclusion": 0.049,
+      "actualOcclusion": 0.049,
+      "solverEqualsFinal": true,
+      "z": [
+        35,
+        35,
+        35
+      ]
+    },
+    "vmIssues": [],
+    "warnings": [
+      "自动布局忽略 attackAbility.* 的显式坐标（需要旧卡坐标请在表单勾选手工布局）"
+    ]
+  },
+  "legacyOverrideManual": {
+    "metrics": {
+      "scales": [
+        1.149,
+        0.85,
+        0.85
+      ],
+      "uniformScale": false,
+      "angles": [
+        8,
+        36,
+        -20
+      ],
+      "centers": [
+        {
+          "x": 363.437,
+          "y": 290.774
+        },
+        {
+          "x": 353.619,
+          "y": 319.951
+        },
+        {
+          "x": 375.485,
+          "y": 177.73
+        }
+      ],
+      "circleGaps": [
+        13.245,
+        3,
+        3
+      ],
+      "pairs": {
+        "attackAbility.0+attackAbility.1": 0.518,
+        "attackAbility.0+attackAbility.2": 0,
+        "attackAbility.1+attackAbility.2": 0
+      },
+      "opaque": {
+        "ability.assassinate+ability.fast": {
+          "shapeOverlap": 0.518,
+          "overlapPixels": 1880,
+          "softUnder64": 1084,
+          "minAlphaGE96": 701,
+          "minAlphaGE160": 528,
+          "maxMinAlpha": 255
+        },
+        "ability.assassinate+ability.brutal": {
+          "shapeOverlap": 0,
+          "overlapPixels": 0,
+          "softUnder64": 0,
+          "minAlphaGE96": 0,
+          "minAlphaGE160": 0,
+          "maxMinAlpha": 0
+        }
+      },
+      "safeZoneOcclusion": 0.049,
+      "actualOcclusion": 0.049,
+      "solverEqualsFinal": false,
+      "z": [
+        35,
+        35,
+        35
+      ]
+    },
+    "vmIssues": [
+      {
+        "key": "attackAbility",
+        "reason": "第一项偏离水平中线（可见中心 y=290.77，期望 230.5…280）",
+        "combination": "ability.assassinate+ability.fast+ability.brutal"
+      },
+      {
+        "key": "attackAbility.0",
+        "iconId": "ability.assassinate",
+        "reason": "右侧能力 ability.assassinate 与 ability.fast 可见形状重叠过多（51.76% > 3%）",
+        "combination": "ability.assassinate+ability.fast+ability.brutal"
+      }
+    ],
+    "warnings": [
+      "手工布局：右侧能力使用 attackAbility.* 显式坐标，未经过自动避障求解",
+      "第一项偏离水平中线（可见中心 y=290.77，期望 230.5…280）",
+      "右侧能力 ability.assassinate 与 ability.fast 可见形状重叠过多（51.76% > 3%）"
+    ]
+  },
+  "punch": {
+    "size": 378,
+    "warnings": []
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "icons": [
+    "ability.fast",
+    "ability.brutal",
+    "ability.assassinate",
+    "ability.timid",
+    "ability.poison",
+    "ability.paralyse",
+    "ability.evolve",
+    "ability.vampire",
+    "ability.steal",
+    "ability.incite",
+    "ability.heavy",
+    "def.barrier"
+  ],
+  "checked": 1464,
+  "failures": [],
+  "scaleStats": {
+    "length1": {
+      "min": 1,
+      "max": 1,
+      "count": 12
+    },
+    "length2": {
+      "min": 0.7599999999999998,
+      "max": 1,
+      "count": 132
+    },
+    "length3": {
+      "min": 0.6899999999999997,
+      "max": 1,
+      "count": 1320
+    }
+  },
+  "limits": {
+    "pair": 0.03,
+    "contentOcclusion": 0.1,
+    "solverOcclusion": 0.06
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "attacks": [
+    {
+      "key": "attack.0",
+      "iconId": "attack.fire",
+      "x": 44.107058824,
+      "y": 108.069411765,
+      "width": 129,
+      "height": 133,
+      "value": "2",
+      "z": 20
+    },
+    {
+      "key": "attack.1",
+      "iconId": "attack.ice",
+      "x": 20.928235294,
+      "y": 170.090588235,
+      "width": 129,
+      "height": 133,
+      "value": "1",
+      "z": 20
+    },
+    {
+      "key": "attack.2",
+      "iconId": "attack.ice",
+      "x": 79.928235294,
+      "y": 207.090588235,
+      "width": 129,
+      "height": 133,
+      "value": "1",
+      "z": 20
+    }
+  ],
+  "issues": [
+    {
+      "key": "summon.0",
+      "reason": "召唤标记 greenundefined 不在 6 种白名单",
+      "combination": "green:undefined"
+    },
+    {
+      "key": "bottom",
+      "reason": "底部组合 infamy+summon(summon×1) 未登记",
+      "combination": "infamy+summon(summon×1)"
+    }
+  ]
+}

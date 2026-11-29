@@ -1,0 +1,1458 @@
+{
+ "scannedAt": "2026-11-25T01:07:30.424Z",
+ "enemies": [
+  {
+   "number": "01",
+   "file": "..\\..\\敌人\\绿色敌人\\01鬼魂.psd",
+   "canvas": "461x461",
+   "layers": [
+    {
+     "name": "图层 0",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 35,
+     "y": 35,
+     "w": 390,
+     "h": 390
+    },
+    {
+     "name": "图层 11",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 461,
+     "h": 461
+    },
+    {
+     "name": "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+     "kind": "smart",
+     "hidden": true,
+     "group": null,
+     "x": 35,
+     "y": 35,
+     "w": 390,
+     "h": 390,
+     "sourceId": "c1fbd37c-6dda-2b4b-b2b9-09e400d31220",
+     "sourceName": "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+     "placed": {
+      "width": 512,
+      "height": 512
+     },
+     "quad": {
+      "x": 35,
+      "y": 35,
+      "w": 390,
+      "h": 390
+     },
+     "sourceHash": "4d6f0e6a344a291b"
+    },
+    {
+     "name": "图层 9",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 79,
+     "y": 116,
+     "w": 296,
+     "h": 297
+    },
+    {
+     "name": "组 1",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0
+    },
+    {
+     "name": "图层 1",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 189,
+     "y": 330,
+     "w": 79,
+     "h": 82
+    },
+    {
+     "name": "图层 2",
+     "kind": "raster",
+     "hidden": true,
+     "group": "组 1",
+     "x": 219,
+     "y": 347,
+     "w": 18,
+     "h": 49
+    },
+    {
+     "name": "2",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 213,
+     "y": 343,
+     "w": 31,
+     "h": 50
+    },
+    {
+     "name": "Armour",
+     "kind": "smart",
+     "hidden": true,
+     "group": null,
+     "x": 166,
+     "y": 44,
+     "w": 123,
+     "h": 113,
+     "sourceId": "6ba43b95-6b3d-6747-940e-5cc3a1b0b458",
+     "sourceName": "Armour.psd",
+     "placed": {
+      "width": 106,
+      "height": 102
+     },
+     "quad": {
+      "x": 166,
+      "y": 39,
+      "w": 123,
+      "h": 118
+     },
+     "sourceHash": "e61f5a44c7ede0a6"
+    },
+    {
+     "name": "Fast",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 313,
+     "y": 237,
+     "w": 98,
+     "h": 103,
+     "sourceId": "a82fa5a2-d968-a945-add9-26383dd69aac",
+     "sourceName": "Fast.png",
+     "placed": {
+      "width": 282,
+      "height": 290
+     },
+     "quad": {
+      "x": 311,
+      "y": 237,
+      "w": 100,
+      "h": 103
+     },
+     "sourceHash": "60a33c40079aef24"
+    },
+    {
+     "name": "0",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 133,
+     "y": 330,
+     "w": 57,
+     "h": 49,
+     "sourceId": "10c69338-09ac-6645-8a08-d912e94e9690",
+     "sourceName": "0.psb",
+     "placed": {
+      "width": 57,
+      "height": 49
+     },
+     "quad": {
+      "x": 133,
+      "y": 330,
+      "w": 57,
+      "h": 49
+     },
+     "sourceHash": "1fb4efbd34130423"
+    },
+    {
+     "name": "Attack - Physical",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 45,
+     "y": 173,
+     "w": 101,
+     "h": 123,
+     "sourceId": "c7910e6c-b960-7f4d-8597-7e4d8e21ae14",
+     "sourceName": "Attack - Physical.psd",
+     "placed": {
+      "width": 76,
+      "height": 93
+     },
+     "quad": {
+      "x": 45,
+      "y": 173,
+      "w": 101,
+      "h": 123
+     },
+     "sourceHash": "f9206eb35b162e70"
+    },
+    {
+     "name": "Resistence - Blue",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 248,
+     "y": 64,
+     "w": 82,
+     "h": 75,
+     "sourceId": "1b76eb00-f76d-3e48-99f4-eb83785279b3",
+     "sourceName": "Resistence - Blue.png",
+     "placed": {
+      "width": 195,
+      "height": 179
+     },
+     "quad": {
+      "x": 247.99999999999997,
+      "y": 64,
+      "w": 82.00000000000003,
+      "h": 75
+     },
+     "sourceHash": "5f922ce51957d161"
+    },
+    {
+     "name": "Resistence - Red",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 277,
+     "y": 79,
+     "w": 91,
+     "h": 87,
+     "sourceId": "bf326aed-12c0-6f4a-8df4-d54218d0048b",
+     "sourceName": "Resistence - Red.png",
+     "placed": {
+      "width": 229,
+      "height": 220
+     },
+     "quad": {
+      "x": 277,
+      "y": 79,
+      "w": 91.00000000000006,
+      "h": 87
+     },
+     "sourceHash": "0898c1022f800f9c"
+    },
+    {
+     "name": "Armour",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 166,
+     "y": 44,
+     "w": 123,
+     "h": 113,
+     "sourceId": "e06b4749-a41d-ce43-81ea-3cef92fa2fc0",
+     "sourceName": "Armour.psd",
+     "placed": {
+      "width": 106,
+      "height": 102
+     },
+     "quad": {
+      "x": 145,
+      "y": 36,
+      "w": 123,
+      "h": 118
+     },
+     "sourceHash": "058a7f7cc7a93fa2"
+    }
+   ]
+  },
+  {
+   "number": "13",
+   "file": "..\\..\\敌人\\绿色敌人\\13双头骷髅兵.psd",
+   "canvas": "461x461",
+   "layers": [
+    {
+     "name": "图层 0",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 461,
+     "h": 461
+    },
+    {
+     "name": "图层 15",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 461,
+     "h": 461
+    },
+    {
+     "name": "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+     "kind": "smart",
+     "hidden": true,
+     "group": null,
+     "x": 35,
+     "y": 35,
+     "w": 390,
+     "h": 390,
+     "sourceId": "d9056185-cc0f-d449-8912-5a07071ae3ef",
+     "sourceName": "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+     "placed": {
+      "width": 512,
+      "height": 512
+     },
+     "quad": {
+      "x": 35,
+      "y": 35,
+      "w": 390,
+      "h": 390
+     },
+     "sourceHash": "4d6f0e6a344a291b"
+    },
+    {
+     "name": "图层 14",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 51,
+     "y": 75,
+     "w": 352,
+     "h": 324
+    },
+    {
+     "name": "组 1",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0
+    },
+    {
+     "name": "图层 1",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 189,
+     "y": 330,
+     "w": 79,
+     "h": 82
+    },
+    {
+     "name": "图层 2",
+     "kind": "raster",
+     "hidden": true,
+     "group": "组 1",
+     "x": 219,
+     "y": 347,
+     "w": 18,
+     "h": 49
+    },
+    {
+     "name": "图层 13",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 210,
+     "y": 344,
+     "w": 34,
+     "h": 55
+    },
+    {
+     "name": "图层 16",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 134,
+     "y": 330,
+     "w": 57,
+     "h": 49
+    },
+    {
+     "name": "Armour",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 166,
+     "y": 44,
+     "w": 123,
+     "h": 113,
+     "sourceId": "f5ab7e0f-0c76-8c43-aea4-d965b3465e0c",
+     "sourceName": "Armour.psd",
+     "placed": {
+      "width": 106,
+      "height": 102
+     },
+     "quad": {
+      "x": 166,
+      "y": 39,
+      "w": 123,
+      "h": 118
+     },
+     "sourceHash": "ec316e6f4d1ad8fb"
+    },
+    {
+     "name": "0",
+     "kind": "text",
+     "hidden": false,
+     "group": null,
+     "x": 155,
+     "y": 345,
+     "w": 15,
+     "h": 19,
+     "text": "0",
+     "font": {
+      "name": "Bangle-Normal",
+      "size": 36
+     },
+     "effects": []
+    },
+    {
+     "name": "城防",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 152,
+     "y": 70,
+     "w": 51,
+     "h": 72,
+     "sourceId": "6c333254-f2af-014e-b329-a0534e71a27f",
+     "sourceName": "城防.png",
+     "placed": {
+      "width": 350,
+      "height": 350
+     },
+     "quad": {
+      "x": 129,
+      "y": 58,
+      "w": 99,
+      "h": 99
+     },
+     "sourceHash": "f48e7ab36edb3746"
+    },
+    {
+     "name": "Cross",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 151,
+     "y": 93,
+     "w": 37,
+     "h": 38,
+     "sourceId": "0ec508a3-1fb9-cb4d-8594-e3b6889de74c",
+     "sourceName": "Cross.png",
+     "placed": {
+      "width": 66,
+      "height": 67
+     },
+     "quad": {
+      "x": 151,
+      "y": 93,
+      "w": 37,
+      "h": 38.00000000000003
+     },
+     "sourceHash": "fbf0eb15e91f82e0"
+    },
+    {
+     "name": "属性攻击",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 56,
+     "y": 231,
+     "w": 78,
+     "h": 112,
+     "sourceId": "0f3f6e64-11c1-7847-a918-80c3214a8594",
+     "sourceName": "属性攻击.psd",
+     "placed": {
+      "width": 425,
+      "height": 438
+     },
+     "quad": {
+      "x": 34,
+      "y": 212,
+      "w": 127,
+      "h": 131
+     },
+     "sourceHash": "64503e2279069464"
+    },
+    {
+     "name": "属性攻击",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 49,
+     "y": 131,
+     "w": 92,
+     "h": 107,
+     "sourceId": "4dd8eb63-7885-ee40-ad2a-0fbd4c8a45e1",
+     "sourceName": "属性攻击.psd",
+     "placed": {
+      "width": 425,
+      "height": 438
+     },
+     "quad": {
+      "x": 33,
+      "y": 131,
+      "w": 127,
+      "h": 131
+     },
+     "sourceHash": "2849c361e8c2460e"
+    }
+   ]
+  },
+  {
+   "number": "18",
+   "file": "..\\..\\敌人\\绿色敌人\\18恶饿鹅.psd",
+   "canvas": "461x461",
+   "layers": [
+    {
+     "name": "图层 0",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 461,
+     "h": 461
+    },
+    {
+     "name": "图层 3",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 461,
+     "h": 461
+    },
+    {
+     "name": "生成奇幻刽子手 (3)",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 98,
+     "y": 111,
+     "w": 261,
+     "h": 261
+    },
+    {
+     "name": "Defend",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 271,
+     "y": 101,
+     "w": 34,
+     "h": 44,
+     "sourceId": "770a1d88-e079-fe43-b3d8-523e27633901",
+     "sourceName": "Defend.png",
+     "placed": {
+      "width": 9196,
+      "height": 11679
+     },
+     "quad": {
+      "x": 271,
+      "y": 101,
+      "w": 34,
+      "h": 44
+     },
+     "sourceHash": "7a2be594816e3896"
+    },
+    {
+     "name": "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5",
+     "kind": "smart",
+     "hidden": true,
+     "group": null,
+     "x": 35,
+     "y": 35,
+     "w": 390,
+     "h": 390,
+     "sourceId": "1b8a87da-3ed7-8f41-a96c-92a5cca96563",
+     "sourceName": "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+     "placed": {
+      "width": 512,
+      "height": 512
+     },
+     "quad": {
+      "x": 35,
+      "y": 35,
+      "w": 390,
+      "h": 390
+     },
+     "sourceHash": "4d6f0e6a344a291b"
+    },
+    {
+     "name": "组 1",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0
+    },
+    {
+     "name": "图层 1",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 189,
+     "y": 330,
+     "w": 79,
+     "h": 82
+    },
+    {
+     "name": "图层 2",
+     "kind": "raster",
+     "hidden": true,
+     "group": "组 1",
+     "x": 219,
+     "y": 347,
+     "w": 18,
+     "h": 49
+    },
+    {
+     "name": "2",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 212,
+     "y": 344,
+     "w": 31,
+     "h": 50
+    },
+    {
+     "name": "Thumbs - up",
+     "kind": "smart",
+     "hidden": false,
+     "group": "组 1",
+     "x": 267,
+     "y": 320,
+     "w": 74,
+     "h": 76,
+     "sourceId": "34403e2c-0014-754e-b2fd-20bcee02fc00",
+     "sourceName": "Thumbs - up.psd",
+     "placed": {
+      "width": 75,
+      "height": 77
+     },
+     "quad": {
+      "x": 267,
+      "y": 320,
+      "w": 74,
+      "h": 76
+     },
+     "sourceHash": "47b4871d48194988"
+    },
+    {
+     "name": "Assasination",
+     "kind": "smart",
+     "hidden": false,
+     "group": "组 1",
+     "x": 328,
+     "y": 145,
+     "w": 84,
+     "h": 93,
+     "sourceId": "38a50fe2-121c-854d-a5a4-22a46451291a",
+     "sourceName": "Assasination.png",
+     "placed": {
+      "width": 299,
+      "height": 317
+     },
+     "quad": {
+      "x": 325,
+      "y": 145,
+      "w": 87,
+      "h": 93
+     },
+     "sourceHash": "6e52b5ea71cc7489"
+    },
+    {
+     "name": "Brutal (2)",
+     "kind": "smart",
+     "hidden": false,
+     "group": "组 1",
+     "x": 325,
+     "y": 228,
+     "w": 85,
+     "h": 117,
+     "sourceId": "c23230b5-e926-7e40-a891-b07140811bbb",
+     "sourceName": "Brutal (2).png",
+     "placed": {
+      "width": 350,
+      "height": 350
+     },
+     "quad": {
+      "x": 309,
+      "y": 228,
+      "w": 117,
+      "h": 117
+     },
+     "sourceHash": "284e342ed0d4d15b"
+    },
+    {
+     "name": "Armour",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 166,
+     "y": 44,
+     "w": 123,
+     "h": 113,
+     "sourceId": "544e4e96-b7ed-f442-9853-be9080878259",
+     "sourceName": "Armour.psd",
+     "placed": {
+      "width": 106,
+      "height": 102
+     },
+     "quad": {
+      "x": 166,
+      "y": 39,
+      "w": 123,
+      "h": 118
+     },
+     "sourceHash": "cd97267b8b1b86ac"
+    },
+    {
+     "name": "2",
+     "kind": "text",
+     "hidden": false,
+     "group": null,
+     "x": 280,
+     "y": 113,
+     "w": 16,
+     "h": 19,
+     "text": "2",
+     "font": {
+      "name": "Arial-Black",
+      "size": 62.66667,
+      "fill": {
+       "r": 255,
+       "g": 255,
+       "b": 255
+      }
+     },
+     "effects": [
+      "dropShadow"
+     ]
+    },
+    {
+     "name": "Attack - Physical",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 63,
+     "y": 113,
+     "w": 80,
+     "h": 98,
+     "sourceId": "aa9c7686-8ab3-634e-bb3d-61be41d5a36c",
+     "sourceName": "Attack - Physical.psd",
+     "placed": {
+      "width": 76,
+      "height": 93
+     },
+     "quad": {
+      "x": 63,
+      "y": 113,
+      "w": 80,
+      "h": 98
+     },
+     "sourceHash": "604a6d1c64a3c91d"
+    },
+    {
+     "name": "Attack - Physical",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 40,
+     "y": 189,
+     "w": 80,
+     "h": 98,
+     "sourceId": "1d04fae6-3059-044b-b099-2f6b0a78a1cd",
+     "sourceName": "Attack - Physical.psd",
+     "placed": {
+      "width": 76,
+      "height": 93
+     },
+     "quad": {
+      "x": 40,
+      "y": 189,
+      "w": 80,
+      "h": 98
+     },
+     "sourceHash": "604a6d1c64a3c91d"
+    },
+    {
+     "name": "Attack - Physical",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 66,
+     "y": 265,
+     "w": 80,
+     "h": 98,
+     "sourceId": "6efe8c59-cb10-6244-9df9-e8be866220d2",
+     "sourceName": "Attack - Physical.psd",
+     "placed": {
+      "width": 76,
+      "height": 93
+     },
+     "quad": {
+      "x": 66,
+      "y": 265,
+      "w": 80,
+      "h": 98
+     },
+     "sourceHash": "604a6d1c64a3c91d"
+    }
+   ]
+  },
+  {
+   "number": "50",
+   "file": "..\\..\\敌人\\棕色敌人\\50圣水蜘蛛.psd",
+   "canvas": "461x461",
+   "layers": [
+    {
+     "name": "图层 8",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 461,
+     "h": 461
+    },
+    {
+     "name": "图层 0",
+     "kind": "raster",
+     "hidden": true,
+     "group": null,
+     "x": 35,
+     "y": 35,
+     "w": 390,
+     "h": 390
+    },
+    {
+     "name": "生成奇幻刽子手 (34)",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 72,
+     "y": 101,
+     "w": 317,
+     "h": 303
+    },
+    {
+     "name": "组 1",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0
+    },
+    {
+     "name": "图层 1",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 189,
+     "y": 330,
+     "w": 79,
+     "h": 82
+    },
+    {
+     "name": "图层 2",
+     "kind": "raster",
+     "hidden": true,
+     "group": "组 1",
+     "x": 219,
+     "y": 347,
+     "w": 18,
+     "h": 49
+    },
+    {
+     "name": "Template-Circle Tiles 1.26",
+     "kind": "smart",
+     "hidden": false,
+     "group": "组 1",
+     "x": 63,
+     "y": 263,
+     "w": 82,
+     "h": 84,
+     "sourceId": "00c39f4c-5676-3346-aba9-039137b94c21",
+     "sourceName": "Template-Circle Tiles 1.26.psd",
+     "placed": {
+      "width": 384,
+      "height": 388
+     },
+     "quad": {
+      "x": 63,
+      "y": 263,
+      "w": 82,
+      "h": 84.00000000000011
+     },
+     "sourceHash": "b887753a09458025"
+    },
+    {
+     "name": "Armour",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 145,
+     "y": 44,
+     "w": 123,
+     "h": 113,
+     "sourceId": "3cf76b82-9b04-7946-9983-963e99ee8ca8",
+     "sourceName": "Armour.psd",
+     "placed": {
+      "width": 106,
+      "height": 102
+     },
+     "quad": {
+      "x": 145,
+      "y": 39,
+      "w": 123,
+      "h": 118
+     },
+     "sourceHash": "b2de59e38cd4519e"
+    },
+    {
+     "name": "Armour",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 224,
+     "y": 67,
+     "w": 84,
+     "h": 78,
+     "sourceId": "6fbd6f96-e6c8-414e-909d-553c7c1a08bf",
+     "sourceName": "Armour.psd",
+     "placed": {
+      "width": 106,
+      "height": 102
+     },
+     "quad": {
+      "x": 224,
+      "y": 64,
+      "w": 84,
+      "h": 81
+     },
+     "sourceHash": "a757faf68cdb096a"
+    },
+    {
+     "name": "Resistence - Red",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 279,
+     "y": 81,
+     "w": 66,
+     "h": 64,
+     "sourceId": "5004b893-e642-de4e-9f15-8a48de6f2332",
+     "sourceName": "Resistence - Red.png",
+     "placed": {
+      "width": 229,
+      "height": 220
+     },
+     "quad": {
+      "x": 279,
+      "y": 81,
+      "w": 66.00000000000006,
+      "h": 64
+     },
+     "sourceHash": "0898c1022f800f9c"
+    },
+    {
+     "name": "耐药性",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 322,
+     "y": 100,
+     "w": 39,
+     "h": 35,
+     "sourceId": "37768fb3-4ac7-1342-b077-ec8fbdd0ab5e",
+     "sourceName": "耐药性.png",
+     "placed": {
+      "width": 2048,
+      "height": 2048
+     },
+     "quad": {
+      "x": 308,
+      "y": 84,
+      "w": 67,
+      "h": 67
+     },
+     "sourceHash": "64a62b76d9a1846f"
+    },
+    {
+     "name": "序列 01.00_00_00_01.Still001副本",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 35,
+     "y": 118,
+     "w": 127,
+     "h": 147,
+     "sourceId": "357e891f-a52c-5e4b-8ddc-7993f0c080ac",
+     "sourceName": "序列 01.00_00_00_01.Still001副本.psd",
+     "placed": {
+      "width": 4178,
+      "height": 4500
+     },
+     "quad": {
+      "x": 35,
+      "y": 114,
+      "w": 145,
+      "h": 155
+     },
+     "sourceHash": "bbfc6f66be5bfb3c"
+    },
+    {
+     "name": "图层 9",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 266,
+     "y": 355,
+     "w": 50,
+     "h": 49
+    },
+    {
+     "name": "宗派2",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 268,
+     "y": 318,
+     "w": 47,
+     "h": 58,
+     "sourceId": "e46c6ba9-347a-b642-af59-99801bb6393c",
+     "sourceName": "宗派2.png",
+     "placed": {
+      "width": 1024,
+      "height": 1024
+     },
+     "quad": {
+      "x": 235,
+      "y": 293,
+      "w": 112,
+      "h": 112
+     },
+     "sourceHash": "0e2b135a51de1705"
+    },
+    {
+     "name": "Wound",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 55,
+     "y": 200,
+     "w": 38,
+     "h": 53,
+     "sourceId": "043e260c-165b-b440-a188-22c7554749f2",
+     "sourceName": "Wound.png",
+     "placed": {
+      "width": 207,
+      "height": 289
+     },
+     "quad": {
+      "x": 55,
+      "y": 200,
+      "w": 38,
+      "h": 53
+     },
+     "sourceHash": "ac3cb66f3777f335"
+    },
+    {
+     "name": "→",
+     "kind": "text",
+     "hidden": false,
+     "group": null,
+     "x": 46,
+     "y": 188,
+     "w": 20,
+     "h": 30,
+     "text": "→",
+     "font": {
+      "name": "AdobeHeitiStd-Regular",
+      "size": 45.83333,
+      "fill": {
+       "r": 255,
+       "g": 255,
+       "b": 255
+      }
+     },
+     "effects": [
+      "dropShadow",
+      "bevel"
+     ]
+    },
+    {
+     "name": "图层 10",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 213,
+     "y": 346,
+     "w": 32,
+     "h": 51
+    }
+   ]
+  },
+  {
+   "number": "89",
+   "file": "..\\..\\敌人\\灰色敌人\\89菜鸟.psd",
+   "canvas": "461x461",
+   "layers": [
+    {
+     "name": "图层 8",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 461,
+     "h": 461
+    },
+    {
+     "name": "菜鸟",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 53,
+     "y": 31,
+     "w": 340,
+     "h": 399
+    },
+    {
+     "name": "图层 0",
+     "kind": "raster",
+     "hidden": true,
+     "group": null,
+     "x": 35,
+     "y": 35,
+     "w": 390,
+     "h": 390
+    },
+    {
+     "name": "组 1",
+     "kind": "raster",
+     "hidden": false,
+     "group": null,
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0
+    },
+    {
+     "name": "图层 1",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 189,
+     "y": 330,
+     "w": 79,
+     "h": 82
+    },
+    {
+     "name": "图层 9",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 281,
+     "y": 251,
+     "w": 112,
+     "h": 94
+    },
+    {
+     "name": "图层 2",
+     "kind": "raster",
+     "hidden": true,
+     "group": "组 1",
+     "x": 219,
+     "y": 347,
+     "w": 18,
+     "h": 49
+    },
+    {
+     "name": "4",
+     "kind": "raster",
+     "hidden": false,
+     "group": "组 1",
+     "x": 212,
+     "y": 344,
+     "w": 31,
+     "h": 52
+    },
+    {
+     "name": "Armour",
+     "kind": "smart",
+     "hidden": true,
+     "group": null,
+     "x": 169,
+     "y": 40,
+     "w": 123,
+     "h": 113,
+     "sourceId": "de499f12-72e7-7a46-9b12-e45fca38fbde",
+     "sourceName": "Armour.psd",
+     "placed": {
+      "width": 106,
+      "height": 102
+     },
+     "quad": {
+      "x": 169,
+      "y": 35,
+      "w": 123,
+      "h": 118
+     },
+     "sourceHash": "a72e6823cb15d22a"
+    },
+    {
+     "name": "Resistence - Physical",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 268,
+     "y": 71,
+     "w": 63,
+     "h": 62,
+     "sourceId": "11fb244d-ca81-1446-99a3-92a9d927527a",
+     "sourceName": "Resistence - Physical.png",
+     "placed": {
+      "width": 195,
+      "height": 191
+     },
+     "quad": {
+      "x": 268,
+      "y": 71,
+      "w": 63,
+      "h": 62
+     },
+     "sourceHash": "47e39124aae78435"
+    },
+    {
+     "name": "Attack - Physical",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 40,
+     "y": 181,
+     "w": 101,
+     "h": 123,
+     "sourceId": "dc81acdf-5dfa-7342-926f-625b0189793c",
+     "sourceName": "Attack - Physical.psd",
+     "placed": {
+      "width": 76,
+      "height": 93
+     },
+     "quad": {
+      "x": 40,
+      "y": 181,
+      "w": 101,
+      "h": 123
+     },
+     "sourceHash": "604a6d1c64a3c91d"
+    },
+    {
+     "name": "Armour",
+     "kind": "smart",
+     "hidden": false,
+     "group": null,
+     "x": 169,
+     "y": 40,
+     "w": 123,
+     "h": 113,
+     "sourceId": "80bafe73-74aa-9547-ba0e-bc78f4144b3d",
+     "sourceName": "Armour.psd",
+     "placed": {
+      "width": 106,
+      "height": 102
+     },
+     "quad": {
+      "x": 145,
+      "y": 36,
+      "w": 123,
+      "h": 118
+     },
+     "sourceHash": "058a7f7cc7a93fa2"
+    }
+   ]
+  }
+ ],
+ "sources": {
+  "4d6f0e6a344a291b": {
+   "hash": "4d6f0e6a344a291b",
+   "name": "httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg",
+   "size": 68878,
+   "file": "tmp\\embedded\\4d6f0e6a344a291b_httpcloud3steamusercontentcomugc938341811900364343A701A52C17DF60394E45DD41AA0738C75E93CCC5.jpg"
+  },
+  "e61f5a44c7ede0a6": {
+   "hash": "e61f5a44c7ede0a6",
+   "name": "Armour.psd",
+   "size": 102574,
+   "file": "tmp\\embedded\\e61f5a44c7ede0a6_Armour.psd"
+  },
+  "60a33c40079aef24": {
+   "hash": "60a33c40079aef24",
+   "name": "Fast.png",
+   "size": 60391,
+   "file": "tmp\\embedded\\60a33c40079aef24_Fast.png"
+  },
+  "1fb4efbd34130423": {
+   "hash": "1fb4efbd34130423",
+   "name": "0.psb",
+   "size": 1048576,
+   "file": "tmp\\embedded\\1fb4efbd34130423_0.psb"
+  },
+  "f9206eb35b162e70": {
+   "hash": "f9206eb35b162e70",
+   "name": "Attack - Physical.psd",
+   "size": 91048,
+   "file": "tmp\\embedded\\f9206eb35b162e70_Attack_Physical.psd"
+  },
+  "5f922ce51957d161": {
+   "hash": "5f922ce51957d161",
+   "name": "Resistence - Blue.png",
+   "size": 50547,
+   "file": "tmp\\embedded\\5f922ce51957d161_Resistence_Blue.png"
+  },
+  "0898c1022f800f9c": {
+   "hash": "0898c1022f800f9c",
+   "name": "Resistence - Red.png",
+   "size": 54393,
+   "file": "tmp\\embedded\\0898c1022f800f9c_Resistence_Red.png"
+  },
+  "058a7f7cc7a93fa2": {
+   "hash": "058a7f7cc7a93fa2",
+   "name": "Armour.psd",
+   "size": 102275,
+   "file": "tmp\\embedded\\058a7f7cc7a93fa2_Armour.psd"
+  },
+  "ec316e6f4d1ad8fb": {
+   "hash": "ec316e6f4d1ad8fb",
+   "name": "Armour.psd",
+   "size": 102582,
+   "file": "tmp\\embedded\\ec316e6f4d1ad8fb_Armour.psd"
+  },
+  "f48e7ab36edb3746": {
+   "hash": "f48e7ab36edb3746",
+   "name": "城防.png",
+   "size": 110694,
+   "file": "tmp\\embedded\\f48e7ab36edb3746_城防.png"
+  },
+  "fbf0eb15e91f82e0": {
+   "hash": "fbf0eb15e91f82e0",
+   "name": "Cross.png",
+   "size": 14517,
+   "file": "tmp\\embedded\\fbf0eb15e91f82e0_Cross.png"
+  },
+  "64503e2279069464": {
+   "hash": "64503e2279069464",
+   "name": "属性攻击.psd",
+   "size": 1400883,
+   "file": "tmp\\embedded\\64503e2279069464_属性攻击.psd"
+  },
+  "2849c361e8c2460e": {
+   "hash": "2849c361e8c2460e",
+   "name": "属性攻击.psd",
+   "size": 1395304,
+   "file": "tmp\\embedded\\2849c361e8c2460e_属性攻击.psd"
+  },
+  "7a2be594816e3896": {
+   "hash": "7a2be594816e3896",
+   "name": "Defend.png",
+   "size": 816028,
+   "file": "tmp\\embedded\\7a2be594816e3896_Defend.png"
+  },
+  "47b4871d48194988": {
+   "hash": "47b4871d48194988",
+   "name": "Thumbs - up.psd",
+   "size": 98611,
+   "file": "tmp\\embedded\\47b4871d48194988_Thumbs_up.psd"
+  },
+  "6e52b5ea71cc7489": {
+   "hash": "6e52b5ea71cc7489",
+   "name": "Assasination.png",
+   "size": 79932,
+   "file": "tmp\\embedded\\6e52b5ea71cc7489_Assasination.png"
+  },
+  "284e342ed0d4d15b": {
+   "hash": "284e342ed0d4d15b",
+   "name": "Brutal (2).png",
+   "size": 147235,
+   "file": "tmp\\embedded\\284e342ed0d4d15b_Brutal_2.png"
+  },
+  "cd97267b8b1b86ac": {
+   "hash": "cd97267b8b1b86ac",
+   "name": "Armour.psd",
+   "size": 102313,
+   "file": "tmp\\embedded\\cd97267b8b1b86ac_Armour.psd"
+  },
+  "604a6d1c64a3c91d": {
+   "hash": "604a6d1c64a3c91d",
+   "name": "Attack - Physical.psd",
+   "size": 91048,
+   "file": "tmp\\embedded\\604a6d1c64a3c91d_Attack_Physical.psd"
+  },
+  "b887753a09458025": {
+   "hash": "b887753a09458025",
+   "name": "Template-Circle Tiles 1.26.psd",
+   "size": 926200,
+   "file": "tmp\\embedded\\b887753a09458025_Template_Circle_Tiles_1_26.psd"
+  },
+  "b2de59e38cd4519e": {
+   "hash": "b2de59e38cd4519e",
+   "name": "Armour.psd",
+   "size": 102756,
+   "file": "tmp\\embedded\\b2de59e38cd4519e_Armour.psd"
+  },
+  "a757faf68cdb096a": {
+   "hash": "a757faf68cdb096a",
+   "name": "Armour.psd",
+   "size": 102903,
+   "file": "tmp\\embedded\\a757faf68cdb096a_Armour.psd"
+  },
+  "64a62b76d9a1846f": {
+   "hash": "64a62b76d9a1846f",
+   "name": "耐药性.png",
+   "size": 1447688,
+   "file": "tmp\\embedded\\64a62b76d9a1846f_耐药性.png"
+  },
+  "bbfc6f66be5bfb3c": {
+   "hash": "bbfc6f66be5bfb3c",
+   "name": "序列 01.00_00_00_01.Still001副本.psd",
+   "size": 49730086,
+   "file": "tmp\\embedded\\bbfc6f66be5bfb3c_序列_01_00_00_00_01_Still001副本.psd"
+  },
+  "0e2b135a51de1705": {
+   "hash": "0e2b135a51de1705",
+   "name": "宗派2.png",
+   "size": 366093,
+   "file": "tmp\\embedded\\0e2b135a51de1705_宗派2.png"
+  },
+  "ac3cb66f3777f335": {
+   "hash": "ac3cb66f3777f335",
+   "name": "Wound.png",
+   "size": 152505,
+   "file": "tmp\\embedded\\ac3cb66f3777f335_Wound.png"
+  },
+  "a72e6823cb15d22a": {
+   "hash": "a72e6823cb15d22a",
+   "name": "Armour.psd",
+   "size": 102734,
+   "file": "tmp\\embedded\\a72e6823cb15d22a_Armour.psd"
+  },
+  "47e39124aae78435": {
+   "hash": "47e39124aae78435",
+   "name": "Resistence - Physical.png",
+   "size": 45884,
+   "file": "tmp\\embedded\\47e39124aae78435_Resistence_Physical.png"
+  }
+ }
+}

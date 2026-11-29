@@ -1,0 +1,106 @@
+import { z } from 'zod';
+import { SPELL_COLORS } from './template';
+import type { SpellCategory, SpellColorChoice } from './types';
+
+const spellColorSchema = z.enum([
+  'red',
+  'green',
+  'blue',
+  'white',
+  'red-white',
+  'red-green',
+  'blue-white',
+  'blue-green',
+]);
+
+export function isSpellColorValid(category: SpellCategory, color: SpellColorChoice | undefined): boolean {
+  if (category === 'holy') return color == null;
+  if (!color) return false;
+  return (SPELL_COLORS[category] as readonly string[]).includes(color);
+}
+
+export const spellRecordSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    id: z.string().min(1),
+    number: z.string().min(1),
+    title: z.string().min(1),
+    category: z.enum(['night', 'dual', 'holy']),
+    color: spellColorSchema.optional(),
+    timing: z.enum(['action', 'combat', 'influence', 'movement', 'special']),
+    bodyText: z.string(),
+    notes: z.string().optional(),
+  })
+  .superRefine((value, ctx) => {
+    const options = SPELL_COLORS[value.category];
+    if (value.category === 'holy') {
+      if (value.color != null) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['color'],
+          message: '神圣法术不允许选择颜色',
+        });
+      }
+      return;
+    }
+    if (!value.color) {
+      ctx.addIssue({ code: 'custom', path: ['color'], message: '该法术必须选择颜色' });
+      return;
+    }
+    if (!(options as readonly string[]).includes(value.color)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['color'],
+        message: value.category === 'night' ? '黑夜法术只允许红/绿/蓝/白' : '双色法术只允许红白/红绿/蓝白/蓝绿',
+      });
+    }
+  });
+
+export const artifactRecordSchema = z.object({
+  schemaVersion: z.literal(1),
+  id: z.string().min(1),
+  number: z.string().min(1),
+  title: z.string().min(1),
+  hand: z.boolean(),
+  combat: z.boolean(),
+  basicText: z.string(),
+  powerText: z.string(),
+  notes: z.string().optional(),
+});
+
+export const unitRecordSchema = z.object({
+  schemaVersion: z.literal(1),
+  id: z.string().min(1),
+  number: z.string().min(1),
+  title: z.string().min(1),
+  tier: z.enum(['basic', 'advanced']),
+  cost: z.number().int().min(0).max(20),
+  level: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  defence: z.number().int().min(0).max(20),
+  bodyText: z.string(),
+  notes: z.string().optional(),
+});
+
+export function validateSpellRecord(value: unknown) {
+  const parsed = spellRecordSchema.safeParse(value);
+  if (!parsed.success) {
+    return { ok: false as const, issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) };
+  }
+  return { ok: true as const, value: parsed.data };
+}
+
+export function validateArtifactRecord(value: unknown) {
+  const parsed = artifactRecordSchema.safeParse(value);
+  if (!parsed.success) {
+    return { ok: false as const, issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) };
+  }
+  return { ok: true as const, value: parsed.data };
+}
+
+export function validateUnitRecord(value: unknown) {
+  const parsed = unitRecordSchema.safeParse(value);
+  if (!parsed.success) {
+    return { ok: false as const, issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) };
+  }
+  return { ok: true as const, value: parsed.data };
+}
