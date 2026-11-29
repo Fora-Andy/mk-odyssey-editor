@@ -8,12 +8,10 @@ import { buildActionBatch } from '../core/action/batch';
 import {
   ACTION_BADGE_ASSET,
   ACTION_BADGE_KIND_LABEL,
-  ACTION_CHARACTERS,
-  ACTION_CHARACTER_LABEL,
-  ACTION_COLOR_LABEL,
-  ACTION_FRAME_ASSET,
   ACTION_HEROES,
   ACTION_HERO_LABEL,
+  ACTION_COLOR_LABEL,
+  ACTION_FRAME_ASSET,
   ACTION_ICON_ASSETS,
   ACTION_LEVELS,
   ACTION_LEVEL_LABEL,
@@ -22,8 +20,10 @@ import {
   DEFAULT_ACTION_BADGE,
   actionBadgeLabel,
 } from '../core/action/template';
+import { TIMING_ASSET, TIMING_LIMIT } from '../core/cards/template';
 import type { ActionBadge, ActionColorSet, ActionRecord } from '../core/action/types';
 import { downloadBlob, downloadText } from '../core/batch';
+import TimingPicker from './TimingPicker';
 import type { Lang } from './i18n';
 
 const STORAGE_KEY = 'mk-odyssey-card-generator/actions-v1';
@@ -38,12 +38,21 @@ function loadRecords(): ActionRecord[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as ActionRecord[];
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(normalizeActionRecord);
     }
   } catch {
     /* ignore */
   }
   return ACTION_SAMPLES.map(clone);
+}
+
+/** 兼容上一版独立的 hero 大类：迁移为 character。 */
+function normalizeActionRecord(record: ActionRecord): ActionRecord {
+  const legacy = record.badge as { kind?: string; hero?: string } | undefined;
+  if (legacy?.kind === 'hero' && legacy.hero) {
+    record.badge = { kind: 'character', character: legacy.hero as never };
+  }
+  return record;
 }
 
 /** 支持 ?record=A02 深链，便于验收截图；缺省选第一条。 */
@@ -65,7 +74,7 @@ function badgeFromQuery(): ActionRecord['badge'] | undefined {
   if (raw.startsWith('hero-')) {
     const hero = raw.slice('hero-'.length);
     if ((ACTION_HEROES as readonly string[]).includes(hero)) {
-      return { kind: 'hero', hero: hero as (typeof ACTION_HEROES)[number] };
+      return { kind: 'character', character: hero as (typeof ACTION_HEROES)[number] };
     }
   }
   if (raw === 'AAA' || raw === 'BBB' || raw === 'CCC' || raw === 'DDD') {
@@ -105,9 +114,9 @@ export default function ActionWorkspace({ lang, t }: Props) {
   useEffect(() => {
     let alive = true;
     const badgeAssets = [
-      ...Object.values(ACTION_BADGE_ASSET.hero),
       ...Object.values(ACTION_BADGE_ASSET.character),
       ...Object.values(ACTION_BADGE_ASSET.level),
+      ...Object.values(TIMING_ASSET),
     ];
     store.load([...Object.values(ACTION_FRAME_ASSET), ...ACTION_ICON_ASSETS, ...badgeAssets]).then(() => {
       if (alive) setReady(true);
@@ -185,6 +194,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       rank: 'I',
       tier: 'basic',
       badge: { kind: 'none' },
+      timings: [],
       basicText: '',
       powerText: '',
     };
@@ -312,9 +322,10 @@ export default function ActionWorkspace({ lang, t }: Props) {
     try {
       const parsed = JSON.parse(await file.text()) as ActionRecord[];
       if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('empty');
-      setRecords(parsed);
-      setSelectedId(parsed[0].id);
-      setDraft(clone(parsed[0]));
+      const normalized = parsed.map(normalizeActionRecord);
+      setRecords(normalized);
+      setSelectedId(normalized[0].id);
+      setDraft(clone(normalized[0]));
       setMessage(lang === 'en' ? 'Project loaded' : '项目已载入');
     } catch (e) {
       setMessage(`${lang === 'en' ? 'Invalid project' : '项目文件无效'}：${(e as Error).message}`);
@@ -466,6 +477,21 @@ export default function ActionWorkspace({ lang, t }: Props) {
             )}
           </fieldset>
 
+          <fieldset>
+            <legend>{lang === 'en' ? 'Timing (max 5)' : '时机（最多 5 个）'}</legend>
+            <TimingPicker
+              lang={lang}
+              value={draft.timings ?? []}
+              max={TIMING_LIMIT.action}
+              onChange={(timings) => update((r) => (r.timings = timings))}
+            />
+            <p className="hint">
+              {lang === 'en'
+                ? 'Check up to 5 different timings; the left-top stack follows check order.'
+                : '勾选最多 5 个不同时机；左上角按勾选顺序从上到下排列。'}
+            </p>
+          </fieldset>
+
           {(draft.tier ?? 'basic') === 'basic' && (
             <fieldset>
               <legend>{lang === 'en' ? 'Top-right badge' : '右上角标'}</legend>
@@ -479,24 +505,21 @@ export default function ActionWorkspace({ lang, t }: Props) {
                       update((r) => {
                         r.badge = kind === 'none'
                           ? { kind: 'none' }
-                          : kind === 'hero'
-                            ? { kind: 'hero', hero: 'arythea' }
-                            : kind === 'character'
-                              ? { kind: 'character', character: 'AAA' }
-                              : { kind: 'level', level: 2 };
+                          : kind === 'character'
+                            ? { kind: 'character', character: 'arythea' }
+                            : { kind: 'level', level: 2 };
                       });
                     }}
                   >
                     <option value="none">{ACTION_BADGE_KIND_LABEL.none[lang]}</option>
                     <option value="character">{ACTION_BADGE_KIND_LABEL.character[lang]}</option>
                     <option value="level">{ACTION_BADGE_KIND_LABEL.level[lang]}</option>
-                    <option value="hero">{ACTION_BADGE_KIND_LABEL.hero[lang]}</option>
                   </select>
                 </label>
                 <span className="hint" style={{ alignSelf: 'center' }}>
                   {lang === 'en'
-                    ? 'None = no badge; Character = level 1; Level = shared 2–5; Hero = official shield.'
-                    : '无＝不显示角标；角色＝1级；等级＝2–5级共用卡；英雄＝官方盾徽。'}
+                    ? 'None = no badge; Character = official hero; Level = shared 2–5.'
+                    : '无＝不显示角标；角色＝官方英雄盾徽；等级＝2–5级共用卡。'}
                 </span>
               </div>
               {badge.kind === 'none' && (
@@ -506,33 +529,17 @@ export default function ActionWorkspace({ lang, t }: Props) {
                     : '右上角不绘制任何角标。'}
                 </p>
               )}
-              {badge.kind === 'hero' && (
+              {badge.kind === 'character' && (
                 <div className="badge-choices hero-badge-choices">
                   {ACTION_HEROES.map((hero) => (
                     <button
                       type="button"
                       key={hero}
-                      className={`badge-choice ${badge.hero === hero ? 'on' : ''}`}
-                      onClick={() => update((r) => { r.badge = { kind: 'hero', hero }; })}
+                      className={`badge-choice ${badge.character === hero ? 'on' : ''}`}
+                      onClick={() => update((r) => { r.badge = { kind: 'character', character: hero }; })}
                     >
-                      <img src={assetUrl(ACTION_BADGE_ASSET.hero[hero])} alt={ACTION_HERO_LABEL[hero][lang]} />
+                      <img src={assetUrl(ACTION_BADGE_ASSET.character[hero])} alt={ACTION_HERO_LABEL[hero][lang]} />
                       <span>{ACTION_HERO_LABEL[hero][lang]}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {badge.kind === 'character' && (
-                <div className="badge-choices">
-                  {ACTION_CHARACTERS.map((character) => (
-                    <button
-                      type="button"
-                      key={character}
-                      className={`badge-choice ${badge.character === character ? 'on' : ''}`}
-                      onClick={() => update((r) => { r.badge = { kind: 'character', character }; })}
-                    >
-                      <img src={assetUrl(ACTION_BADGE_ASSET.character[character])} alt={character} />
-                      <span>{ACTION_CHARACTER_LABEL[character][lang]}</span>
-                      <small>{ACTION_CHARACTER_LABEL[character].hint}</small>
                     </button>
                   ))}
                 </div>
@@ -554,8 +561,8 @@ export default function ActionWorkspace({ lang, t }: Props) {
               )}
               <p className="hint">
                 {lang === 'en'
-                  ? 'None, hero, character and level are mutually exclusive; badges are PNG assets, not drawn text.'
-                  : '无、英雄、角色、等级四者互斥；角标使用 PNG 素材，不在渲染器里画字符。'}
+                  ? 'None, character and level are mutually exclusive; character = the eight official hero shields.'
+                  : '无、角色、等级三者互斥；角色即官方 8 位英雄的盾徽。'}
               </p>
             </fieldset>
           )}

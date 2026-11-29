@@ -189,6 +189,26 @@ body { background: var(--bg); }
 .badge-choice.on { border-color: var(--gold); background: #2f2a21; box-shadow: inset 0 0 0 1px var(--gold); }
 .badge-choice:hover { border-color: var(--gold); }
 
+.timing-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.timing-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.timing-choice img { width: 24px; height: 24px; object-fit: contain; }
+.timing-choice input { accent-color: var(--gold); margin: 0; }
+.timing-choice.on { border-color: var(--gold); background: #2f2a21; }
+.timing-choice.disabled { opacity: 0.4; cursor: not-allowed; }
+.timing-count { font-size: 11px; color: var(--muted); margin-left: auto; }
+
 .message { color: var(--gold-2); font-size: 12px; margin: 0; }
 .error { color: var(--red); font-size: 12px; }
 .warnings { width: 100%; margin: 0; padding-left: 18px; color: #e0b45f; font-size: 12px; line-height: 1.7; }

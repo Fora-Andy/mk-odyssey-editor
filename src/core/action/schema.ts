@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hasUniqueTimings, timingIconSchema } from '../cards/schema';
 
 const colorSetSchema = z.enum([
   'green',
@@ -24,12 +25,11 @@ const badgeSchema = z.discriminatedUnion('kind', [
     kind: z.literal('none'),
   }),
   z.object({
-    kind: z.literal('hero'),
-    hero: z.enum(['arythea', 'goldyx', 'norowas', 'tovak', 'wolfhawk', 'krang', 'braevalar', 'coral']),
-  }),
-  z.object({
     kind: z.literal('character'),
-    character: z.enum(['AAA', 'BBB', 'CCC', 'DDD']),
+    character: z.enum([
+      'arythea', 'goldyx', 'norowas', 'tovak', 'wolfhawk', 'krang', 'braevalar', 'coral',
+      'AAA', 'BBB', 'CCC', 'DDD',
+    ]),
   }),
   z.object({
     kind: z.literal('level'),
@@ -45,6 +45,8 @@ export const actionRecordSchema = z.object({
   colorSet: colorSetSchema,
   rank: z.enum(['I', 'II']),
   badge: badgeSchema.optional(),
+  /** 左上角时机，最多 5 个，从上到下排列。 */
+  timings: z.array(timingIconSchema).max(5).default([]),
   tier: z.enum(['basic', 'advanced']).optional(),
   basicText: z.string(),
   powerText: z.string(),
@@ -61,6 +63,10 @@ export const actionRecordSchema = z.object({
     )
     .optional(),
   notes: z.string().optional(),
+}).superRefine((value, ctx) => {
+  if (!hasUniqueTimings(value.timings)) {
+    ctx.addIssue({ code: 'custom', path: ['timings'], message: '时机不能重复' });
+  }
 });
 
 export type ActionRecordInput = z.infer<typeof actionRecordSchema>;

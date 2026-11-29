@@ -21,6 +21,7 @@ import {
   SPELL_LAYOUT,
   SPELL_SIZE,
   spellColorParts,
+  TIMING_ASSET,
 } from '../src/core/cards/template';
 import {
   validateArtifactRecord,
@@ -57,6 +58,17 @@ async function levelAssets() {
 async function spellAssets() {
   const map = new Map<string, unknown>();
   for (const asset of Object.values(SPELL_BACKGROUND_ASSET)) {
+    map.set(asset, await loadImage(path.join('public/assets', asset)));
+  }
+  for (const asset of Object.values(TIMING_ASSET)) {
+    map.set(asset, await loadImage(path.join('public/assets', asset)));
+  }
+  return { get: (p: string) => map.get(p) };
+}
+
+async function timingAssets() {
+  const map = new Map<string, unknown>();
+  for (const asset of Object.values(TIMING_ASSET)) {
     map.set(asset, await loadImage(path.join('public/assets', asset)));
   }
   return { get: (p: string) => map.get(p) };
@@ -107,6 +119,7 @@ describe('卡牌工作室：四类卡牌', () => {
   it('法术渲染 822×1122（双色/神圣背景板），神器/部队渲染 822×1122', async () => {
     const unitAssets = await levelAssets();
     const spellBackgrounds = await spellAssets();
+    const artifactTimings = await timingAssets();
     for (const sample of SPELL_SAMPLES) {
       const result = renderSpellCard(sample, create, spellBackgrounds);
       expect(result.canvas.width).toBe(SPELL_SIZE.width);
@@ -116,9 +129,10 @@ describe('卡牌工作室：四类卡牌', () => {
       expect(opaquePixels(result.canvas)).toBeGreaterThan(SPELL_SIZE.width * SPELL_SIZE.height * 0.8);
     }
     for (const sample of ARTIFACT_SAMPLES) {
-      const result = renderArtifactCard(sample, create);
+      const result = renderArtifactCard(sample, create, artifactTimings);
       expect(result.canvas.width).toBe(PORTRAIT_SIZE.width);
       expect(result.canvas.height).toBe(PORTRAIT_SIZE.height);
+      expect(result.warnings).toEqual([]);
       expect(opaquePixels(result.canvas)).toBeGreaterThan(PORTRAIT_SIZE.width * PORTRAIT_SIZE.height * 0.8);
     }
     for (const sample of UNIT_SAMPLES) {
@@ -155,6 +169,7 @@ describe('卡牌工作室：四类卡牌', () => {
   it('成品裁切：法术/神器/部队均 750×1050、300 DPI', async () => {
     const unitAssets = await levelAssets();
     const spellBackgrounds = await spellAssets();
+    const artifactTimings = await timingAssets();
     for (const sample of SPELL_SAMPLES) {
       const spell = renderCardTrim('spell', sample, create, spellBackgrounds);
       expect(spell.canvas.width).toBe(750);
@@ -162,7 +177,7 @@ describe('卡牌工作室：四类卡牌', () => {
       expect(spell.dataUrl.startsWith('data:image/png')).toBe(true);
       expect(readPngDpiDataUrl(spell.dataUrl)).toBe(300);
     }
-    const artifact = renderCardTrim('artifact', ARTIFACT_SAMPLES[0], create);
+    const artifact = renderCardTrim('artifact', ARTIFACT_SAMPLES[0], create, artifactTimings);
     expect(artifact.canvas.width).toBe(750);
     expect(artifact.canvas.height).toBe(1050);
     expect(readPngDpiDataUrl(artifact.dataUrl)).toBe(300);

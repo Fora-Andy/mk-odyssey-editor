@@ -1,6 +1,6 @@
 /** 基础行动卡牌记录（第二阶段）。 */
 
-import type { CardTier } from '../cards/types';
+import type { CardTier, TimingIcon } from '../cards/types';
 
 export type ActionColorSet =
   | 'green'
@@ -26,10 +26,11 @@ export type ActionHero =
   | 'krang'
   | 'braevalar'
   | 'coral';
+/** “角色”合并了官方 8 英雄与旧 AAA–DDD 占位；旧数据仍可渲染。 */
+export type ActionCharacterId = ActionHero | ActionCharacter;
 export type ActionBadge =
   | { kind: 'none' }
-  | { kind: 'hero'; hero: ActionHero }
-  | { kind: 'character'; character: ActionCharacter }
+  | { kind: 'character'; character: ActionCharacterId }
   | { kind: 'level'; level: ActionLevel };
 
 export const ACTION_CHARACTERS: ActionCharacter[] = ['AAA', 'BBB', 'CCC', 'DDD'];
@@ -44,6 +45,7 @@ export const ACTION_HEROES: ActionHero[] = [
   'braevalar',
   'coral',
 ];
+export const ACTION_CHARACTER_IDS: ActionCharacterId[] = [...ACTION_HEROES, ...ACTION_CHARACTERS];
 /** 无角标是默认项，放在第一位。 */
 export const DEFAULT_ACTION_BADGE: ActionBadge = { kind: 'none' };
 
@@ -72,6 +74,8 @@ export interface ActionRecord {
   rank: ActionRank;
   /** 基础行动右上角标；角色=1级，等级=2–5级。高级行动仍用 rank。 */
   badge?: ActionBadge;
+  /** 左上角时机，最多 5 个不同项，从上到下排列。 */
+  timings?: TimingIcon[];
   /** 基础行动 = 现有 8 色牌框；高级行动 = 程序绘制的全幅插画占位版。 */
   tier?: CardTier;
   basicText: string;

@@ -81,13 +81,22 @@ export const SPELL_CATEGORY_LABEL: Record<SpellCategory, { zh: string; en: strin
   holy: { zh: '神圣法术', en: 'Holy Spell' },
 };
 
+export const TIMING_ICONS: TimingIcon[] = ['combat', 'heal', 'influence', 'movement', 'special'];
 export const TIMING_LABEL: Record<TimingIcon, { zh: string; en: string }> = {
-  action: { zh: '行动', en: 'Action' },
   combat: { zh: '战斗', en: 'Combat' },
-  influence: { zh: '影响', en: 'Influence' },
-  movement: { zh: '移动', en: 'Movement' },
+  heal: { zh: '治疗', en: 'Heal' },
+  influence: { zh: '影响力', en: 'Influence' },
+  movement: { zh: '移动力', en: 'Movement' },
   special: { zh: '特殊', en: 'Special' },
 };
+export const TIMING_ASSET: Record<TimingIcon, string> = {
+  combat: 'timings/combat.png',
+  heal: 'timings/heal.png',
+  influence: 'timings/influence.png',
+  movement: 'timings/movement.png',
+  special: 'timings/special.png',
+};
+export const TIMING_LIMIT = { action: 5, spell: 2, artifact: 5 } as const;
 
 export const ACTION_TIER_LABEL: Record<CardTier, { zh: string; en: string }> = {
   basic: { zh: '基础行动', en: 'Basic Action' },
@@ -169,7 +178,7 @@ export const ARTIFACT_LAYOUT = {
   text1: { x: 104, y: 662, width: 614, height: 128 },
   divider: { x: 128, y: 818, width: 566 },
   text2: { x: 104, y: 852, width: 614, height: 150 },
-  icons: { x: 44, y: 40, size: 42, gap: 58 },
+  icons: { x: 50, y: 46, box: 54, gap: 62 },
   number: { x: 742, y: 1068 },
 };
 
@@ -199,7 +208,7 @@ export const ADVANCED_ACTION_LAYOUT = {
   text1: { x: 106, y: 662, width: 610, height: 128 },
   medallion: { x: 411, y: 822, radius: 40 },
   text2: { x: 106, y: 862, width: 610, height: 140 },
-  icons: { x: 44, y: 40, size: 42, gap: 58 },
+  icons: { x: 50, y: 46, box: 54, gap: 62 },
   rank: { x: 738, y: 88, size: 70 },
   number: { x: 742, y: 1068 },
 };

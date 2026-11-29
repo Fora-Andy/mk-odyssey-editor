@@ -1,6 +1,6 @@
 /** 基础行动卡模板：几何按 `白I.psd` 的 Layer 1 实测。 */
 
-import type { ActionBadge, ActionCharacter, ActionColorSet, ActionHero, ActionLevel } from './types';
+import type { ActionBadge, ActionCharacter, ActionCharacterId, ActionColorSet, ActionHero, ActionLevel } from './types';
 import { ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE } from './types';
 import { CARD_COLORS, LEVEL_BADGE_ASSET } from '../cards/template';
 
@@ -51,8 +51,8 @@ export const ACTION_RANK = {
 /** 白I.psd 中 4 个纹章层的设计坐标。 */
 export const ACTION_BADGE_BOX = { x: 674, y: 58, width: 96, height: 96 };
 
-export const ACTION_BADGE_ASSET: Record<'hero' | 'character' | 'level', Record<string, string>> = {
-  hero: {
+export const ACTION_BADGE_ASSET: Record<'character' | 'level', Record<string, string>> = {
+  character: {
     arythea: 'action/badges/hero/arythea.png',
     goldyx: 'action/badges/hero/goldyx.png',
     norowas: 'action/badges/hero/norowas.png',
@@ -61,8 +61,6 @@ export const ACTION_BADGE_ASSET: Record<'hero' | 'character' | 'level', Record<s
     krang: 'action/badges/hero/krang.png',
     braevalar: 'action/badges/hero/braevalar.png',
     coral: 'action/badges/hero/coral.png',
-  },
-  character: {
     AAA: 'action/badges/character/AAA.png',
     BBB: 'action/badges/character/BBB.png',
     CCC: 'action/badges/character/CCC.png',
@@ -73,7 +71,6 @@ export const ACTION_BADGE_ASSET: Record<'hero' | 'character' | 'level', Record<s
 
 export const ACTION_BADGE_KIND_LABEL = {
   none: { zh: '无', en: 'None' },
-  hero: { zh: '英雄', en: 'Hero' },
   character: { zh: '角色', en: 'Character' },
   level: { zh: '等级', en: 'Level' },
 } as const;
@@ -105,7 +102,6 @@ export const ACTION_LEVEL_LABEL: Record<ActionLevel, { zh: string; en: string }>
 
 export function actionBadgeAsset(badge: ActionBadge = DEFAULT_ACTION_BADGE): string | undefined {
   if (badge.kind === 'none') return undefined;
-  if (badge.kind === 'hero') return ACTION_BADGE_ASSET.hero[badge.hero];
   return badge.kind === 'character'
     ? ACTION_BADGE_ASSET.character[badge.character]
     : ACTION_BADGE_ASSET.level[badge.level];
@@ -113,13 +109,17 @@ export function actionBadgeAsset(badge: ActionBadge = DEFAULT_ACTION_BADGE): str
 
 export function actionBadgeLabel(badge: ActionBadge = DEFAULT_ACTION_BADGE, lang: 'zh' | 'en' = 'zh'): string {
   if (badge.kind === 'none') return ACTION_BADGE_KIND_LABEL.none[lang];
-  if (badge.kind === 'hero') {
-    return `${ACTION_BADGE_KIND_LABEL.hero[lang]} · ${ACTION_HERO_LABEL[badge.hero][lang]}`;
-  }
-  return badge.kind === 'character'
-    ? `${lang === 'en' ? 'Lv.1' : '1 级'} · ${ACTION_CHARACTER_LABEL[badge.character][lang]}`
-    : ACTION_LEVEL_LABEL[badge.level][lang];
+  if (badge.kind === 'level') return ACTION_LEVEL_LABEL[badge.level][lang];
+  const heroLabel = ACTION_HERO_LABEL[badge.character as ActionHero];
+  if (heroLabel) return `${lang === 'en' ? 'Lv.1' : '1 级'} · ${heroLabel[lang]}`;
+  return `${lang === 'en' ? 'Lv.1' : '1 级'} · ${ACTION_CHARACTER_LABEL[badge.character as ActionCharacter][lang]}`;
 }
+
+export function isActionHero(character: ActionCharacterId): character is ActionHero {
+  return (ACTION_HEROES as readonly string[]).includes(character);
+}
+
+export const ACTION_TIMING = { x: 50, y: 46, box: 54, gap: 62 };
 
 export { ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE };
 

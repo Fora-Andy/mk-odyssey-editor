@@ -10,6 +10,7 @@ export const ACTION_SAMPLES: ActionRecord[] = [
     rank: 'I',
     tier: 'basic',
     badge: { kind: 'none' },
+    timings: ['movement'],
     basicText: '移动力2',
     powerText: '移动力4',
     notes: '示例：绿 I 行进',
@@ -22,6 +23,7 @@ export const ACTION_SAMPLES: ActionRecord[] = [
     colorSet: 'blue',
     rank: 'II',
     tier: 'advanced',
+    timings: ['combat', 'heal'],
     basicText: '攻击2，格挡2，\n或者支付一点蓝色魔力以获得格挡5。',
     powerText: '治疗并重整你的1、2（魔力近乎枯竭时）\n或3（魔力完全枯竭时）级部队。',
     icons: [

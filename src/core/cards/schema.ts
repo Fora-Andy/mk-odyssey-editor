@@ -13,7 +13,11 @@ const spellColorSchema = z.enum([
   'blue-green',
 ]);
 
-export const timingIconSchema = z.enum(['action', 'combat', 'influence', 'movement', 'special']);
+export const timingIconSchema = z.enum(['combat', 'heal', 'influence', 'movement', 'special']);
+
+export function hasUniqueTimings(timings: readonly string[]): boolean {
+  return new Set(timings).size === timings.length;
+}
 
 export function isSpellColorValid(category: SpellCategory, color: SpellColorChoice | undefined): boolean {
   if (category === 'holy') return color == null;
@@ -30,7 +34,11 @@ export const spellRecordSchema = z
     powerTitle: z.string().optional(),
     category: z.enum(['night', 'dual', 'holy']),
     color: spellColorSchema.optional(),
-    timing: timingIconSchema,
+    /** 最多 2 个，顺序对应基础/强力效果左侧的时机图标。 */
+    timings: z.array(timingIconSchema).max(2).default([]),
+    /** @deprecated 旧版基本时机。 */
+    timing: timingIconSchema.optional(),
+    /** @deprecated 旧版强力时机。 */
     powerTiming: timingIconSchema.optional(),
     basicText: z.string().default(''),
     powerText: z.string().default(''),
@@ -39,6 +47,9 @@ export const spellRecordSchema = z
     notes: z.string().optional(),
   })
   .superRefine((value, ctx) => {
+    if (!hasUniqueTimings(value.timings)) {
+      ctx.addIssue({ code: 'custom', path: ['timings'], message: '时机不能重复' });
+    }
     const options = SPELL_COLORS[value.category];
     if (value.category === 'holy') {
       if (value.color != null) {
@@ -63,17 +74,27 @@ export const spellRecordSchema = z
     }
   });
 
-export const artifactRecordSchema = z.object({
-  schemaVersion: z.literal(1),
-  id: z.string().min(1),
-  number: z.string().min(1),
-  title: z.string().min(1),
-  hand: z.boolean(),
-  combat: z.boolean(),
-  basicText: z.string(),
-  powerText: z.string(),
-  notes: z.string().optional(),
-});
+export const artifactRecordSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    id: z.string().min(1),
+    number: z.string().min(1),
+    title: z.string().min(1),
+    /** 最多 5 个，从上到下排列。 */
+    timings: z.array(timingIconSchema).max(5).default([]),
+    /** @deprecated 旧版手图标；载入时迁移到 timings。 */
+    hand: z.boolean().optional(),
+    /** @deprecated 旧版剑图标；载入时迁移到 timings。 */
+    combat: z.boolean().optional(),
+    basicText: z.string(),
+    powerText: z.string(),
+    notes: z.string().optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (!hasUniqueTimings(value.timings)) {
+      ctx.addIssue({ code: 'custom', path: ['timings'], message: '时机不能重复' });
+    }
+  });
 
 export const unitRecordSchema = z.object({
   schemaVersion: z.literal(1),

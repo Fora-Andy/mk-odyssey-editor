@@ -1,6 +1,7 @@
 /** 法术 / 神器 / 部队卡原型渲染（程序绘制占位，不依赖实际素材）。 */
 
 import { withPngDpiDataUrl } from '../png-dpi';
+import { drawTimingAt, drawTimingStack } from '../timing';
 import {
   ARTIFACT_LAYOUT,
   CARD_COLORS,
@@ -8,7 +9,6 @@ import {
   SPELL_LAYOUT,
   SPELL_SIZE,
   SPELL_TRIM,
-  TIMING_LABEL,
   UNIT_LAYOUT,
   UNIT_TIER_FRAME,
   levelBadgeAsset,
@@ -19,7 +19,6 @@ import {
   drawCornerFlourish,
   drawDivider,
   drawHolyMedallion,
-  drawIconBadge,
   drawLeftText,
   drawMedallion,
   drawParchment,
@@ -106,15 +105,6 @@ function drawFrame(
   drawCornerFlourish(ctx, width - 28, height - 28, corner, accent, true, true);
 }
 
-function drawTiming(
-  ctx: CanvasRenderingContext2D,
-  timing: SpellRecord['timing'],
-  center: { x: number; y: number; radius: number },
-): void {
-  const label = TIMING_LABEL[timing].zh.slice(0, 1);
-  drawIconBadge(ctx, center.x, center.y, center.radius, label);
-}
-
 function drawSpellMedallion(
   ctx: CanvasRenderingContext2D,
   record: SpellRecord,
@@ -198,8 +188,33 @@ export function renderSpellCard(
     drawNightSpellBackground(ctx, record);
   }
 
-  drawTiming(ctx, record.timing, SPELL_LAYOUT.timing1);
-  drawTiming(ctx, record.powerTiming ?? record.timing, SPELL_LAYOUT.timing2);
+  const timings = (record.timings?.length
+    ? record.timings
+    : [record.timing, record.powerTiming].filter((timing): timing is NonNullable<typeof timing> => timing != null)
+  ).slice(0, 2);
+
+  if (timings[0]) {
+    drawTimingAt(
+      ctx,
+      timings[0],
+      SPELL_LAYOUT.timing1.x,
+      SPELL_LAYOUT.timing1.y,
+      54,
+      assets ?? { get: () => undefined },
+      warnings,
+    );
+  }
+  if (timings[1]) {
+    drawTimingAt(
+      ctx,
+      timings[1],
+      SPELL_LAYOUT.timing2.x,
+      SPELL_LAYOUT.timing2.y,
+      54,
+      assets ?? { get: () => undefined },
+      warnings,
+    );
+  }
 
   const glow = { color: 'rgba(255, 250, 235, 0.92)', blur: 4 };
   const titleFont = "'STSong', 'SimSun', serif";
@@ -293,20 +308,21 @@ export function renderSpellCard(
 
 /* ---------- 神器 ---------- */
 
-function drawArtifactIcons(ctx: CanvasRenderingContext2D, record: ArtifactRecord): void {
-  let index = 0;
-  const { x, y, size, gap } = ARTIFACT_LAYOUT.icons;
-  if (record.hand) {
-    drawIconBadge(ctx, x + size, y + size + index * gap, size, '手');
-    index += 1;
-  }
-  if (record.combat) {
-    drawIconBadge(ctx, x + size, y + size + index * gap, size, '剑');
-  }
+function drawArtifactTimings(
+  ctx: CanvasRenderingContext2D,
+  record: ArtifactRecord,
+  assets: CardAssetStore | undefined,
+  warnings: string[],
+): void {
+  drawTimingStack(ctx, record.timings, ARTIFACT_LAYOUT.icons, assets ?? { get: () => undefined }, warnings);
 }
 
 /** 神器卡：竖版 822×1122，全幅插画 + 标题 + 两段效果。 */
-export function renderArtifactCard(record: ArtifactRecord, createCanvas: CanvasFactory): CardRenderResult {
+export function renderArtifactCard(
+  record: ArtifactRecord,
+  createCanvas: CanvasFactory,
+  assets?: CardAssetStore,
+): CardRenderResult {
   const warnings: string[] = [];
   const canvas = createCanvas(822, 1122);
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
@@ -323,7 +339,7 @@ export function renderArtifactCard(record: ArtifactRecord, createCanvas: CanvasF
     '#6b5133',
     '神器插画占位',
   );
-  drawArtifactIcons(ctx, record);
+  drawArtifactTimings(ctx, record, assets, warnings);
 
   drawParchment(ctx, ARTIFACT_LAYOUT.title.x, ARTIFACT_LAYOUT.title.y, ARTIFACT_LAYOUT.title.width, ARTIFACT_LAYOUT.title.height, 8);
   drawCenteredText(
@@ -611,7 +627,7 @@ export function renderCardTrim(
     rendered = renderSpellCard(record as SpellRecord, createCanvas, assets);
     trim = SPELL_TRIM;
   } else if (kind === 'artifact') {
-    rendered = renderArtifactCard(record as ArtifactRecord, createCanvas);
+    rendered = renderArtifactCard(record as ArtifactRecord, createCanvas, assets);
     trim = { x: 36, y: 36, width: 750, height: 1050 };
   } else {
     rendered = renderUnitCard(record as UnitRecord, createCanvas, assets);

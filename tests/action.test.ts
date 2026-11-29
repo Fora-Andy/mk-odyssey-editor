@@ -6,6 +6,7 @@ import { ACTION_SAMPLES } from '../src/data/actions';
 import { renderActionCard, renderActionExport } from '../src/core/action/renderer';
 import { buildActionBatch } from '../src/core/action/batch';
 import { ACTION_FRAME_ASSET, ACTION_ICON_ASSETS, ACTION_SIZE, ACTION_TRIM, ACTION_BADGE_ASSET } from '../src/core/action/template';
+import { TIMING_ASSET } from '../src/core/cards/template';
 import { validateActionRecord } from '../src/core/action/schema';
 import { readPngDpiDataUrl } from '../src/core/png-dpi';
 
@@ -29,6 +30,9 @@ async function store() {
     map.set(asset, await loadImage(path.join(root, asset)));
   }
   for (const asset of [...Object.values(ACTION_BADGE_ASSET.character), ...Object.values(ACTION_BADGE_ASSET.level)]) {
+    map.set(asset, await loadImage(path.join(root, asset)));
+  }
+  for (const asset of Object.values(TIMING_ASSET)) {
     map.set(asset, await loadImage(path.join(root, asset)));
   }
   return { get: (p: string) => map.get(p) };

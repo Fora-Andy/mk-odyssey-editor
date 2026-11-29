@@ -14,11 +14,13 @@ import {
   SPELL_COLORS,
   SPELL_SIZE,
   SPELL_TRIM,
-  TIMING_LABEL,
+  TIMING_ASSET,
+  TIMING_LIMIT,
   UNIT_LEVEL_LABEL,
   UNIT_TIER_LABEL,
   spellColorLabel,
 } from '../core/cards/template';
+import TimingPicker from './TimingPicker';
 import type {
   ArtifactRecord,
   CardKind,
@@ -77,10 +79,30 @@ function normalizeRecord(kind: CardKind, record: AnyCard): AnyCard {
       spell.powerText = spell.powerText ?? rest.join('\n');
       delete spell.bodyText;
     }
-    spell.powerTiming = spell.powerTiming ?? spell.timing;
+    if (!Array.isArray(spell.timings)) {
+      const legacy = [spell.timing, spell.powerTiming].filter((timing): timing is TimingIcon => timing != null);
+      spell.timings = [...new Set(legacy)].slice(0, TIMING_LIMIT.spell);
+    }
+    delete spell.timing;
+    delete spell.powerTiming;
     return spell;
   }
-  if (kind !== 'unit') return record;
+  if (kind === 'artifact') {
+    const artifact = record as ArtifactRecord & {
+      hand?: boolean;
+      combat?: boolean;
+      timings?: TimingIcon[];
+    };
+    if (!Array.isArray(artifact.timings)) {
+      const legacy: TimingIcon[] = [];
+      if (artifact.hand) legacy.push('heal');
+      if (artifact.combat) legacy.push('combat');
+      artifact.timings = legacy;
+    }
+    delete artifact.hand;
+    delete artifact.combat;
+    return artifact;
+  }
   const unit = record as UnitRecord & { rank?: string };
   if (unit.level == null) {
     return { ...unit, level: unit.rank === 'II' ? 2 : 1 } as UnitRecord;
@@ -122,8 +144,7 @@ function newRecord(kind: CardKind, index: number, lang: Lang): AnyCard {
       title: lang === 'en' ? 'New spell' : '新法术',
       category: 'night',
       color: 'red',
-      timing: 'combat',
-      powerTiming: 'combat',
+      timings: [],
       basicText: '',
       powerText: '',
     };
@@ -134,8 +155,7 @@ function newRecord(kind: CardKind, index: number, lang: Lang): AnyCard {
       id: `artifact-${Date.now()}`,
       number: `R${String(index).padStart(2, '0')}`,
       title: lang === 'en' ? 'New artifact' : '新神器',
-      hand: true,
-      combat: false,
+      timings: [],
       basicText: '',
       powerText: '',
     };
@@ -179,17 +199,18 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const [message, setMessage] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
   const assetStore = useMemo(() => new ImageAssetStore(), []);
-  const [assetsReady, setAssetsReady] = useState(kind === 'artifact');
+  const [assetsReady, setAssetsReady] = useState(false);
   const previewRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let alive = true;
+    const timingAssets = Object.values(TIMING_ASSET);
     const assets = kind === 'unit'
       ? Object.values(LEVEL_BADGE_ASSET)
       : kind === 'spell'
-        ? Object.values(SPELL_BACKGROUND_ASSET)
-        : [];
+        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...timingAssets]
+        : timingAssets;
     if (!assets.length) {
       setAssetsReady(true);
       return () => {
@@ -219,7 +240,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
         label: LABEL.artifact,
         size: PORTRAIT_SIZE,
         trim: PORTRAIT_TRIM,
-        render: (r: AnyCard, c: (w: number, h: number) => any) => renderArtifactCard(r as ArtifactRecord, c),
+        render: (r: AnyCard, c: (w: number, h: number) => any) => renderArtifactCard(r as ArtifactRecord, c, assetStore),
       };
     }
     return {
@@ -240,7 +261,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
 
   useEffect(() => {
     if (!previewRef.current) return;
-    if ((kind === 'unit' || kind === 'spell') && !assetsReady) return;
+    if (!assetsReady) return;
     const canvas = previewRef.current;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -323,13 +344,13 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const hint = (() => {
     if (kind === 'spell') {
       return lang === 'en'
-        ? 'Portrait 822×1122. Dual-color/holy use the author background plates; basic and powerful effects each have a title, timing icon and text box with outer glow. Night uses the programmatic fallback.'
-        : '竖版 822×1122。双色/神圣使用作者背景板；基本效果和强力效果各有一套标题、时机图标和文字框，文字带外发光；黑夜法术暂时使用程序绘制底。';
+        ? 'Portrait 822×1122. Dual-color/holy use the author background plates; basic and powerful effects each have a title and text box with outer glow; up to 2 card timings sit at the left slots. Night uses the programmatic fallback.'
+        : '竖版 822×1122。双色/神圣使用作者背景板；基本效果和强力效果各有一套标题和文字框，文字带外发光；卡面最多 2 个时机，放在左侧两个时机位；黑夜法术暂时使用程序绘制底。';
     }
     if (kind === 'artifact') {
       return lang === 'en'
-        ? 'Portrait 822×1122. Top = artwork placeholder; title; two effect blocks; top-left hand/swords icons.'
-        : '竖版 822×1122。上＝插画占位；标题牌；两段效果；左上＝手/剑使用图标；右下编号。';
+        ? 'Portrait 822×1122. Top = artwork placeholder; title; two effect blocks; up to 5 timings at the top-left.'
+        : '竖版 822×1122。上＝插画占位；标题牌；两段效果；左上角最多 5 个时机；右下编号。';
     }
     return lang === 'en'
       ? 'Portrait 822×1122. Top = artwork; cost circle; rank; banner; defence shield; title; body.'
@@ -497,37 +518,25 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                       <input value={lang === 'en' ? 'Colorless' : '无色（神圣）'} readOnly />
                     </label>
                   )}
-                  <label className="field">
-                    <span>{lang === 'en' ? 'Basic timing' : '基本时机'}</span>
-                    <select
-                      value={spellDraft.timing}
-                      onChange={(e) => update((r) => ((r as SpellRecord).timing = e.target.value as TimingIcon))}
-                    >
-                      {(Object.keys(TIMING_LABEL) as TimingIcon[]).map((timing) => (
-                        <option key={timing} value={timing}>
-                          {TIMING_LABEL[timing][lang]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="field">
-                    <span>{lang === 'en' ? 'Powerful timing' : '强力时机'}</span>
-                    <select
-                      value={spellDraft.powerTiming ?? spellDraft.timing}
-                      onChange={(e) => update((r) => ((r as SpellRecord).powerTiming = e.target.value as TimingIcon))}
-                    >
-                      {(Object.keys(TIMING_LABEL) as TimingIcon[]).map((timing) => (
-                        <option key={timing} value={timing}>
-                          {TIMING_LABEL[timing][lang]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
                 </div>
                 <p className="hint">
                   {lang === 'en'
                     ? 'Night spells allow red/green/blue/white. Dual-color spells allow red-white, red-green, blue-white, blue-green. Holy spells have no color.'
                     : '黑夜法术只允许红/绿/蓝/白；双色法术只允许红白、红绿、蓝白、蓝绿；神圣法术不允许选择颜色。'}
+                </p>
+                <div className="field">
+                  <span>{lang === 'en' ? 'Timing (max 2)' : '时机（最多 2 个）'}</span>
+                  <TimingPicker
+                    lang={lang}
+                    value={spellDraft.timings ?? []}
+                    max={TIMING_LIMIT.spell}
+                    onChange={(timings) => update((r) => ((r as SpellRecord).timings = timings))}
+                  />
+                </div>
+                <p className="hint">
+                  {lang === 'en'
+                    ? 'Check up to 2 timings; order maps to the two timing slots at the left of the basic/power effect.'
+                    : '勾选最多 2 个时机；顺序对应基本/强力效果左侧的两个时机图标位。'}
                 </p>
                 <label className="field">
                   <span>{lang === 'en' ? 'Basic effect' : '基本效果'}</span>
@@ -550,24 +559,20 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
 
             {kind === 'artifact' && (
               <>
-                <div className="row">
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={artifactDraft.hand}
-                      onChange={(e) => update((r) => ((r as ArtifactRecord).hand = e.target.checked))}
-                    />
-                    {lang === 'en' ? 'Hand icon' : '手牌图标'}
-                  </label>
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={artifactDraft.combat}
-                      onChange={(e) => update((r) => ((r as ArtifactRecord).combat = e.target.checked))}
-                    />
-                    {lang === 'en' ? 'Combat icon' : '战斗图标'}
-                  </label>
+                <div className="field">
+                  <span>{lang === 'en' ? 'Timing (max 5)' : '时机（最多 5 个）'}</span>
+                  <TimingPicker
+                    lang={lang}
+                    value={artifactDraft.timings ?? []}
+                    max={TIMING_LIMIT.artifact}
+                    onChange={(timings) => update((r) => ((r as ArtifactRecord).timings = timings))}
+                  />
                 </div>
+                <p className="hint">
+                  {lang === 'en'
+                    ? 'Check up to 5 timings; they are stacked at the top-left in check order.'
+                    : '勾选最多 5 个时机；按勾选顺序在左上角从上到下排列。'}
+                </p>
                 <label className="field">
                   <span>{lang === 'en' ? 'Basic effect' : '基础效果'}</span>
                   <textarea rows={4} value={artifactDraft.basicText} onChange={(e) => update((r) => ((r as ArtifactRecord).basicText = e.target.value))} />
@@ -646,13 +651,13 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             <p className="hint">
               {kind === 'spell' && (
                 lang === 'en'
-                  ? 'Zones: two title plaques, two timing badges, two effect windows (lower is shorter because of the fade), number. Dual-color/holy use the author background plates; night uses the code fallback.'
-                  : '分区：上下两个标题牌、两个时机徽章、两个效果框（下方因渐隐更矮）、编号；双色/神圣使用作者背景板，黑夜为程序占位。'
+                  ? 'Zones: two title plaques, up to 2 timing icons (left slots), two effect windows (lower is shorter because of the fade), number. Dual-color/holy use the author background plates; night uses the code fallback.'
+                  : '分区：上下两个标题牌、最多 2 个时机图标（左侧时机位）、两个效果框（下方因渐隐更矮）、编号；双色/神圣使用作者背景板，黑夜为程序占位。'
               )}
               {kind === 'artifact' && (
                 lang === 'en'
-                  ? 'Zones: artwork placeholder (top), title plaque, two effect blocks, hand/swords badges, number.'
-                  : '分区：顶部插画占位、标题牌、上下两段效果、手/剑使用图标、右下编号。'
+                  ? 'Zones: artwork placeholder (top), up to 5 timings at the top-left, title plaque, two effect blocks, number.'
+                  : '分区：顶部插画占位、左上角最多 5 个时机、标题牌、上下两段效果、右下编号。'
               )}
               {kind === 'unit' && (
                 lang === 'en'

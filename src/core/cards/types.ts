@@ -11,8 +11,8 @@ export type SpellColor = 'red' | 'green' | 'blue' | 'white';
 export type DualColor = 'red-white' | 'red-green' | 'blue-white' | 'blue-green';
 export type SpellColorChoice = SpellColor | DualColor;
 
-/** 左上角时机图标（对齐参考卡的五种：行动/战斗/影响/移动/特殊）。 */
-export type TimingIcon = 'action' | 'combat' | 'influence' | 'movement' | 'special';
+/** 左上角时机图标（作者素材：战斗/治疗/影响力/移动力/特殊）。 */
+export type TimingIcon = 'combat' | 'heal' | 'influence' | 'movement' | 'special';
 
 export interface SpellRecord {
   schemaVersion: 1;
@@ -25,8 +25,11 @@ export interface SpellRecord {
   category: SpellCategory;
   /** 黑夜=单色；双色=两色组合；神圣=无。 */
   color?: SpellColorChoice;
-  timing: TimingIcon;
-  /** 强力效果时机；空则沿用基本时机。 */
+  /** 法术卡最多 2 个，顺序对应基础/强力效果左侧的时机图标。 */
+  timings: TimingIcon[];
+  /** @deprecated 旧版基本时机；载入时迁移到 timings。 */
+  timing?: TimingIcon;
+  /** @deprecated 旧版强力时机；载入时迁移到 timings。 */
   powerTiming?: TimingIcon;
   /** 基本效果文字。 */
   basicText: string;
@@ -42,9 +45,12 @@ export interface ArtifactRecord {
   id: string;
   number: string;
   title: string;
-  /** 左上角时机/使用图标，占位版用“手”“剑”表示。 */
-  hand: boolean;
-  combat: boolean;
+  /** 神器左上角时机，最多 5 个，从上到下排列。 */
+  timings: TimingIcon[];
+  /** @deprecated 旧版“手”图标；载入时迁移到 timings 的 heal。 */
+  hand?: boolean;
+  /** @deprecated 旧版“剑”图标；载入时迁移到 timings 的 combat。 */
+  combat?: boolean;
   basicText: string;
   powerText: string;
   notes?: string;

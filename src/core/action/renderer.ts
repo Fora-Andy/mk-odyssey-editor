@@ -12,11 +12,13 @@ import {
   ACTION_SAFE,
   ACTION_SIZE,
   ACTION_TEXT,
+  ACTION_TIMING,
   ACTION_TITLE,
   DEFAULT_ACTION_BADGE,
   actionBadgeAsset,
 } from './template';
 import { ADVANCED_ACTION_LAYOUT } from '../cards/template';
+import { drawTimingStack } from '../timing';
 import {
   drawCenteredText,
   drawCornerFlourish,
@@ -196,6 +198,9 @@ function renderAdvancedActionCard(
     drawPlaceholderArt(ctx, x, y, width, height, radius, ACTION_COLOR_HEX[record.colorSet].primary, '插画占位');
   }
 
+  // 左上角时机
+  drawTimingStack(ctx, record.timings, L.icons, assets, warnings);
+
   // 标题
   drawParchment(ctx, L.title.x, L.title.y, L.title.width, L.title.height, 8);
   drawCenteredText(
@@ -321,14 +326,17 @@ function renderBasicActionCard(
     }
   }
 
-  // 右上角标：无 / 英雄 / 角色 / 等级；只有角色/英雄/等级才绘制 PNG。
+  // 左上角时机
+  drawTimingStack(ctx, record.timings, ACTION_TIMING, assets, warnings);
+
+  // 右上角标：无 / 角色 / 等级；只有角色/等级才绘制 PNG。
   const badge = record.badge ?? DEFAULT_ACTION_BADGE;
   if (badge.kind !== 'none') {
     const badgeAsset = actionBadgeAsset(badge);
     const badgeImage = badgeAsset ? assets.get(badgeAsset) : undefined;
     if (badgeImage) {
-      if (badge.kind === 'character' || badge.kind === 'hero') {
-        // 角色徽章与英雄盾徽都是正方形；英雄盾徽源 512，统一落到 96×96 槽位。
+      if (badge.kind === 'character') {
+        // 英雄盾徽源 512，统一落到 96×96 槽位；旧 AAA–DDD 同样是 96×96。
         ctx.drawImage(
           badgeImage as never,
           ACTION_BADGE_BOX.x,
