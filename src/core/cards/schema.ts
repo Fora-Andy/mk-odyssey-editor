@@ -34,8 +34,10 @@ export const spellRecordSchema = z
     powerTitle: z.string().optional(),
     category: z.enum(['night', 'dual', 'holy']),
     color: spellColorSchema.optional(),
-    /** 最多 2 个，顺序对应基础/强力效果左侧的时机图标。 */
+    /** 基本效果左侧时机，最多 2 个。 */
     timings: z.array(timingIconSchema).max(2).default([]),
+    /** 强力效果左侧时机，最多 2 个。 */
+    powerTimings: z.array(timingIconSchema).max(2).default([]),
     /** @deprecated 旧版基本时机。 */
     timing: timingIconSchema.optional(),
     /** @deprecated 旧版强力时机。 */
@@ -49,6 +51,9 @@ export const spellRecordSchema = z
   .superRefine((value, ctx) => {
     if (!hasUniqueTimings(value.timings)) {
       ctx.addIssue({ code: 'custom', path: ['timings'], message: '时机不能重复' });
+    }
+    if (!hasUniqueTimings(value.powerTimings)) {
+      ctx.addIssue({ code: 'custom', path: ['powerTimings'], message: '时机不能重复' });
     }
     const options = SPELL_COLORS[value.category];
     if (value.category === 'holy') {

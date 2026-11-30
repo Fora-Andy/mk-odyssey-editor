@@ -100,6 +100,30 @@ export const TIMING_ASSET: Record<TimingIcon, string> = {
 };
 export const TIMING_LIMIT = { action: 5, spell: 2, artifact: 5 } as const;
 
+/**
+ * 法术时机：基本效果、强力效果**各自**最多 2 个（不是全卡共用 2 个）。
+ * 老数据是一条共享列表（第 1 个放在基本、第 2 个放在强力），这里统一拆开。
+ */
+export function normalizeSpellTimings(record: {
+  timings?: TimingIcon[];
+  powerTimings?: TimingIcon[];
+  timing?: TimingIcon;
+  powerTiming?: TimingIcon;
+}): { basic: TimingIcon[]; power: TimingIcon[] } {
+  const limit = TIMING_LIMIT.spell;
+  const unique = (list: TimingIcon[]) => [...new Set(list)].slice(0, limit);
+  if (Array.isArray(record.powerTimings)) {
+    return { basic: unique(record.timings ?? []), power: unique(record.powerTimings) };
+  }
+  const legacy = record.timings ?? [];
+  if (legacy.length >= 2) return { basic: [legacy[0]], power: [legacy[1]] };
+  if (legacy.length === 1) return { basic: [legacy[0]], power: [] };
+  return {
+    basic: record.timing ? [record.timing] : [],
+    power: record.powerTiming ? [record.powerTiming] : [],
+  };
+}
+
 export const ACTION_TIER_LABEL: Record<CardTier, { zh: string; en: string }> = {
   basic: { zh: '基础行动', en: 'Basic Action' },
   advanced: { zh: '高级行动', en: 'Advanced Action' },
@@ -164,6 +188,8 @@ export const SPELL_LAYOUT = {
   text2: { x: 180, y: 680, width: 540, height: 326 },
   timing1: { x: 105, y: 104, radius: 27 },
   timing2: { x: 105, y: 626, radius: 27 },
+  /** 同一段里多个时机自上而下的间距（基本/强力各最多 2 个）。 */
+  timingGap: 6,
   /** 黑夜法术的程序绘制占位徽章；双色/神圣背景已带两枚徽章。 */
   medallion1: { x: 105, y: 300, radius: 54 },
   medallion2: { x: 105, y: 820, radius: 54 },

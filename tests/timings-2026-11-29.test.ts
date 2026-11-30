@@ -15,6 +15,7 @@ import {
   TIMING_ASSET,
   TIMING_ICONS,
   TIMING_LABEL,
+  normalizeSpellTimings,
 } from '../src/core/cards/template';
 import { validateActionRecord } from '../src/core/action/schema';
 import { validateArtifactRecord, validateSpellRecord } from '../src/core/cards/schema';
@@ -78,9 +79,12 @@ describe('卡牌时机：行动 / 法术 / 神器', () => {
     expect(validateActionRecord({ ...actionBase, timings: ['combat', 'combat'] }).ok).toBe(false);
 
     const spellBase = SPELL_SAMPLES[0];
-    expect(validateSpellRecord({ ...spellBase, timings: ['combat', 'heal'] }).ok).toBe(true);
+    // 法术：基本效果、强力效果各自最多 2 个
+    expect(validateSpellRecord({ ...spellBase, timings: ['combat', 'heal'], powerTimings: ['movement', 'special'] }).ok).toBe(true);
     expect(validateSpellRecord({ ...spellBase, timings: ['combat', 'heal', 'special'] }).ok).toBe(false);
+    expect(validateSpellRecord({ ...spellBase, powerTimings: ['combat', 'heal', 'special'] }).ok).toBe(false);
     expect(validateSpellRecord({ ...spellBase, timings: ['combat', 'combat'] }).ok).toBe(false);
+    expect(validateSpellRecord({ ...spellBase, powerTimings: ['heal', 'heal'] }).ok).toBe(false);
 
     const artifactBase = ARTIFACT_SAMPLES[0];
     expect(validateArtifactRecord({ ...artifactBase, timings: five }).ok).toBe(true);
@@ -119,12 +123,52 @@ describe('卡牌时机：行动 / 法术 / 神器', () => {
     );
 
     const spellBase = SPELL_SAMPLES[0];
-    const spellNone = renderSpellCard({ ...spellBase, timings: [] }, create, assets).canvas;
-    const spellTwo = renderSpellCard({ ...spellBase, timings: ['combat', 'heal'] }, create, assets).canvas;
+    const spellNone = renderSpellCard({ ...spellBase, timings: [], powerTimings: [] }, create, assets).canvas;
+    const spellTwo = renderSpellCard({ ...spellBase, timings: ['combat', 'heal'], powerTimings: [] }, create, assets).canvas;
     const spellBox = { x: 72, y: 70, width: 70, height: 520 };
     expect(areaHash(spellTwo, spellBox.x, spellBox.y, spellBox.width, spellBox.height))
       .not.toBe(areaHash(spellNone, spellBox.x, spellBox.y, spellBox.width, spellBox.height));
     expect(SPELL_LAYOUT.timing1.x).toBe(105);
     expect(SPELL_LAYOUT.timing2.y).toBe(626);
+  });
+
+  it('法术：基本/强力各自一列，互不影响，每段最多 2 个', async () => {
+    const assets = await cardAssets();
+    const base = SPELL_SAMPLES[0];
+    const top = { x: 60, y: 60, width: 100, height: 200 };
+    const bottom = { x: 60, y: 570, width: 100, height: 260 };
+
+    const none = renderSpellCard({ ...base, timings: [], powerTimings: [] }, create, assets).canvas;
+    const basicOnly = renderSpellCard({ ...base, timings: ['combat'], powerTimings: [] }, create, assets).canvas;
+    const powerOnly = renderSpellCard({ ...base, timings: [], powerTimings: ['special'] }, create, assets).canvas;
+    const basicTwo = renderSpellCard({ ...base, timings: ['combat', 'movement'], powerTimings: [] }, create, assets).canvas;
+
+    // 基本段的时机只动上面那列，不动下面那列。
+    expect(areaHash(basicOnly, top.x, top.y, top.width, top.height)).not.toBe(areaHash(none, top.x, top.y, top.width, top.height));
+    expect(areaHash(basicOnly, bottom.x, bottom.y, bottom.width, bottom.height)).toBe(areaHash(none, bottom.x, bottom.y, bottom.width, bottom.height));
+
+    // 强力段的时机只动下面那列。
+    expect(areaHash(powerOnly, bottom.x, bottom.y, bottom.width, bottom.height)).not.toBe(areaHash(none, bottom.x, bottom.y, bottom.width, bottom.height));
+    expect(areaHash(powerOnly, top.x, top.y, top.width, top.height)).toBe(areaHash(none, top.x, top.y, top.width, top.height));
+
+    // 同一段放 2 个：第二枚图标画在第一枚下方。
+    expect(areaHash(basicTwo, top.x, top.y, top.width, top.height)).not.toBe(areaHash(basicOnly, top.x, top.y, top.width, top.height));
+    const secondArea = {
+      x: top.x,
+      y: SPELL_LAYOUT.timing1.y + 60,
+      width: top.width,
+      height: SPELL_LAYOUT.timing1.y + 150,
+    };
+    expect(areaHash(basicTwo, secondArea.x, secondArea.y, secondArea.width, secondArea.height))
+      .not.toBe(areaHash(basicOnly, secondArea.x, secondArea.y, secondArea.width, secondArea.height));
+  });
+
+  it('法术：旧的两段共享时机列表按位置拆到基本/强力', () => {
+    expect(normalizeSpellTimings({ timings: ['combat', 'heal'] })).toEqual({ basic: ['combat'], power: ['heal'] });
+    expect(normalizeSpellTimings({ timings: ['combat'] })).toEqual({ basic: ['combat'], power: [] });
+    expect(normalizeSpellTimings({ timings: ['combat', 'heal'], powerTimings: ['special'] }))
+      .toEqual({ basic: ['combat', 'heal'], power: ['special'] });
+    expect(normalizeSpellTimings({ timing: 'movement', powerTiming: 'round' }))
+      .toEqual({ basic: ['movement'], power: ['round'] });
   });
 });

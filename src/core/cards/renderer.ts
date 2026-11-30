@@ -9,9 +9,12 @@ import {
   SPELL_LAYOUT,
   SPELL_SIZE,
   SPELL_TRIM,
+  TIMING_ASSET,
+  TIMING_LIMIT,
   UNIT_LAYOUT,
   UNIT_TIER_FRAME,
   levelBadgeAsset,
+  normalizeSpellTimings,
   spellBackgroundAsset,
 } from './template';
 import {
@@ -28,7 +31,7 @@ import {
   readableOn,
   strokeRoundRect,
 } from './draw';
-import type { ArtifactRecord, CardKind, SpellRecord, UnitRecord } from './types';
+import type { ArtifactRecord, CardKind, SpellRecord, TimingIcon, UnitRecord } from './types';
 import { spellColorParts } from './template';
 
 export type CanvasFactory = (width: number, height: number) => any;
@@ -168,6 +171,36 @@ function drawNightSpellBackground(ctx: CanvasRenderingContext2D, record: SpellRe
   );
 }
 
+/**
+ * 同一段（基本/强力效果）左侧的时机列：最多 2 个，第一个图标中心落在 (cx, cy)，其余向下排。
+ */
+function drawSpellTimingColumn(
+  ctx: CanvasRenderingContext2D,
+  timings: readonly TimingIcon[],
+  cx: number,
+  cy: number,
+  assets: CardAssetStore,
+  warnings: string[],
+): void {
+  const list = timings.slice(0, TIMING_LIMIT.spell);
+  if (!list.length) return;
+  const first = assets.get(TIMING_ASSET[list[0]]) as { width: number; height: number } | undefined;
+  if (!first || !first.height) {
+    warnings.push(`缺少时机素材：${TIMING_ASSET[list[0]]}`);
+    return;
+  }
+  let top = cy - first.height / 2;
+  for (const timing of list) {
+    const image = assets.get(TIMING_ASSET[timing]) as { width: number; height: number } | undefined;
+    if (!image || !image.height) {
+      warnings.push(`缺少时机素材：${TIMING_ASSET[timing]}`);
+      continue;
+    }
+    drawTimingAt(ctx, timing, cx, top + image.height / 2, assets, warnings);
+    top += image.height + SPELL_LAYOUT.timingGap;
+  }
+}
+
 /** 法术卡：作者竖版 822×1122 模板；双色/神圣有背景板，黑夜为程序底。 */
 export function renderSpellCard(
   record: SpellRecord,
@@ -188,31 +221,11 @@ export function renderSpellCard(
     drawNightSpellBackground(ctx, record);
   }
 
-  const timings = (record.timings?.length
-    ? record.timings
-    : [record.timing, record.powerTiming].filter((timing): timing is NonNullable<typeof timing> => timing != null)
-  ).slice(0, 2);
-
-  if (timings[0]) {
-    drawTimingAt(
-      ctx,
-      timings[0],
-      SPELL_LAYOUT.timing1.x,
-      SPELL_LAYOUT.timing1.y,
-      assets ?? { get: () => undefined },
-      warnings,
-    );
-  }
-  if (timings[1]) {
-    drawTimingAt(
-      ctx,
-      timings[1],
-      SPELL_LAYOUT.timing2.x,
-      SPELL_LAYOUT.timing2.y,
-      assets ?? { get: () => undefined },
-      warnings,
-    );
-  }
+  // 基本效果、强力效果各自最多 2 个时机，各自排成一列（自上而下）。
+  const { basic: basicTimings, power: powerTimings } = normalizeSpellTimings(record);
+  const timingStore = assets ?? { get: () => undefined };
+  drawSpellTimingColumn(ctx, basicTimings, SPELL_LAYOUT.timing1.x, SPELL_LAYOUT.timing1.y, timingStore, warnings);
+  drawSpellTimingColumn(ctx, powerTimings, SPELL_LAYOUT.timing2.x, SPELL_LAYOUT.timing2.y, timingStore, warnings);
 
   const glow = { color: 'rgba(255, 250, 235, 0.92)', blur: 4 };
   const titleFont = "'STSong', 'SimSun', serif";

@@ -18,6 +18,7 @@ import {
   TIMING_LIMIT,
   UNIT_LEVEL_LABEL,
   UNIT_TIER_LABEL,
+  normalizeSpellTimings,
   spellColorLabel,
 } from '../core/cards/template';
 import TimingPicker from './TimingPicker';
@@ -80,8 +81,13 @@ function normalizeRecord(kind: CardKind, record: AnyCard): AnyCard {
       delete spell.bodyText;
     }
     if (!Array.isArray(spell.timings)) {
-      const legacy = [spell.timing, spell.powerTiming].filter((timing): timing is TimingIcon => timing != null);
-      spell.timings = [...new Set(legacy)].slice(0, TIMING_LIMIT.spell);
+      spell.timings = [];
+    }
+    if (!Array.isArray(spell.powerTimings)) {
+      // 旧数据：一条共享列表（第 1 个=基本、第 2 个=强力），或更旧的两个单值字段。
+      const { basic, power } = normalizeSpellTimings(spell);
+      spell.timings = basic;
+      spell.powerTimings = power;
     }
     delete spell.timing;
     delete spell.powerTiming;
@@ -344,8 +350,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const hint = (() => {
     if (kind === 'spell') {
       return lang === 'en'
-        ? 'Portrait 822×1122. Dual-color/holy use the author background plates; basic and powerful effects each have a title and text box with outer glow; up to 2 card timings sit at the left slots. Night uses the programmatic fallback.'
-        : '竖版 822×1122。双色/神圣使用作者背景板；基本效果和强力效果各有一套标题和文字框，文字带外发光；卡面最多 2 个时机，放在左侧两个时机位；黑夜法术暂时使用程序绘制底。';
+        ? 'Portrait 822×1122. Dual-color/holy use the author background plates; basic and powerful effects each have a title, a text box with outer glow, and their own up-to-2 timing stack on the left. Night uses the programmatic fallback.'
+        : '竖版 822×1122。双色/神圣使用作者背景板；基本效果和强力效果各有一套标题、文字框（带外发光）和各自的时机列（每段最多 2 个，左侧自上而下）；黑夜法术暂时使用程序绘制底。';
     }
     if (kind === 'artifact') {
       return lang === 'en'
@@ -525,7 +531,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                     : '黑夜法术只允许红/绿/蓝/白；双色法术只允许红白、红绿、蓝白、蓝绿；神圣法术不允许选择颜色。'}
                 </p>
                 <div className="field">
-                  <span>{lang === 'en' ? 'Timing (max 2)' : '时机（最多 2 个）'}</span>
+                  <span>{lang === 'en' ? 'Timings · basic effect (max 2)' : '时机 · 基本效果（最多 2 个）'}</span>
                   <TimingPicker
                     lang={lang}
                     value={spellDraft.timings ?? []}
@@ -533,10 +539,19 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                     onChange={(timings) => update((r) => ((r as SpellRecord).timings = timings))}
                   />
                 </div>
+                <div className="field">
+                  <span>{lang === 'en' ? 'Timings · powerful effect (max 2)' : '时机 · 强力效果（最多 2 个）'}</span>
+                  <TimingPicker
+                    lang={lang}
+                    value={spellDraft.powerTimings ?? []}
+                    max={TIMING_LIMIT.spell}
+                    onChange={(timings) => update((r) => ((r as SpellRecord).powerTimings = timings))}
+                  />
+                </div>
                 <p className="hint">
                   {lang === 'en'
-                    ? 'Check up to 2 timings; order maps to the two timing slots at the left of the basic/power effect.'
-                    : '勾选最多 2 个时机；顺序对应基本/强力效果左侧的两个时机图标位。'}
+                    ? 'Basic and powerful effects each pick up to 2 timings; they stack top-down at the left of their own effect block.'
+                    : '基本效果、强力效果各自最多 2 个时机；分别在各自效果区左侧从上到下排列。'}
                 </p>
                 <label className="field">
                   <span>{lang === 'en' ? 'Basic effect' : '基本效果'}</span>
@@ -651,8 +666,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             <p className="hint">
               {kind === 'spell' && (
                 lang === 'en'
-                  ? 'Zones: two title plaques, up to 2 timing icons (left slots), two effect windows following the author text layers, number. Dual-color/holy use the author background plates; night uses the code fallback.'
-                  : '分区：上下两个标题牌、最多 2 个时机图标（左侧时机位）、按作者文字层摆放的两个效果框、编号；双色/神圣使用作者背景板，黑夜为程序占位。'
+                  ? 'Zones: two title plaques, each effect block has its own left timing column (up to 2 each, top-down), two effect windows following the author text layers, number. Dual-color/holy use the author background plates; night uses the code fallback.'
+                  : '分区：上下两个标题牌、两段各自最多 2 个时机图标（各自左侧时机列、自上而下）、按作者文字层摆放的两个效果框、编号；双色/神圣使用作者背景板，黑夜为程序占位。'
               )}
               {kind === 'artifact' && (
                 lang === 'en'

@@ -25,8 +25,14 @@ export interface SpellRecord {
   category: SpellCategory;
   /** 黑夜=单色；双色=两色组合；神圣=无。 */
   color?: SpellColorChoice;
-  /** 法术卡最多 2 个，顺序对应基础/强力效果左侧的时机图标。 */
+  /**
+   * 基本效果左侧的时机，最多 2 个，自上而下排列。
+   * 旧数据里这一串是「第 1 个=基本、第 2 个=强力」的共享列表，载入时由
+   * `normalizeSpellTimings` 拆到 `timings` / `powerTimings`。
+   */
   timings: TimingIcon[];
+  /** 强力效果左侧的时机，最多 2 个，自上而下排列。 */
+  powerTimings: TimingIcon[];
   /** @deprecated 旧版基本时机；载入时迁移到 timings。 */
   timing?: TimingIcon;
   /** @deprecated 旧版强力时机；载入时迁移到 timings。 */
