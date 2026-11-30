@@ -2,6 +2,9 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
+  // 相对基址：构建产物可以放在任意子路径（GitHub Pages 的 /repo/、Netlify 根目录、
+  // 甚至别人自己丢到 NAS 的子目录）都能直接跑，不需要为每个托管方改配置。
+  base: './',
   plugins: [react()],
   server: {
     port: 5173,

@@ -6,6 +6,23 @@
 
 仓库：<https://gitee.com/fora/mk-odyssey-editor>
 
+## ▶ 在线预览（不用克隆、不用编译）
+
+这是一个**纯前端**应用：渲染、素材、导出都在浏览器里完成，数据只写本机（localStorage / IndexedDB），
+没有任何后端请求。所以只要把 `dist/` 放到任意静态托管上，点链接就能直接用。
+
+```powershell
+npm install
+npm run build                    # 产出 dist/（约 168 MB，主要是 public/assets）
+node scripts/serve-dist.mjs      # 本地自检：http://127.0.0.1:8080/
+```
+
+`vite.config.ts` 已设 `base: './'`，构建产物放根目录或任意子路径都能跑。
+托管方式（Netlify Drop / Cloudflare Pages / GitHub Pages / Gitee Pages / 内网）与注意点见
+[docs/在线预览_静态部署.md](docs/在线预览_静态部署.md)。
+
+> 部署完成后把链接放这里，例如：`[▶ 在线试用](https://mk-odyssey.pages.dev/)`
+
 📖 **[奥德赛规则书 1.1](public/docs/odyssey-rulebook-1.1.pdf)**（仓库内 PDF；编辑器主页也可直接打开） · [raw PDF](https://gitee.com/fora/mk-odyssey-editor/raw/main/public/docs/odyssey-rulebook-1.1.pdf)
 
 按《施工单_卡牌图片生成工具_第一阶段_2026-11-25.md》实现，**当前只做敌人**，行动卡延后。
