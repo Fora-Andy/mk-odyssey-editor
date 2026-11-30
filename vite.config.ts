@@ -18,6 +18,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // 统一注册随包字体 + Windows 中文字体，避免各测试文件漏注册导致静默回退
+    setupFiles: ['tests/setup-fonts.ts'],
   },
 });
 

@@ -11,6 +11,7 @@ import { validateEnemyRecord } from './core/schema';
 import { importFactTable, type ImportResult } from './core/import/factTable';
 import { getBakedAsset } from './core/baked';
 import { allRenownAssets } from './core/renown';
+import { loadWebFonts, setFontLang } from './core/fonts';
 import { buildTemplateCsv, FIELD_DICTIONARY } from './core/import/template';
 import { buildTemplateXlsx } from './core/import/xlsx';
 import { getAllArt, putArt } from './core/art-db';
@@ -112,11 +113,13 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem(LANG_KEY, lang);
+    // 卡面字体跟着编辑器语言走（中文重宋体 / 英文 Bangle+MoolBoran）
+    setFontLang(lang);
   }, [lang]);
 
   useEffect(() => {
     let alive = true;
-    store.load(ALL_ASSETS).then((failed) => {
+    Promise.all([store.load(ALL_ASSETS), loadWebFonts()]).then(([failed]) => {
       if (!alive) return;
       setMissing(failed);
       setReady(true);
@@ -209,7 +212,7 @@ export default function App() {
       setWarnings(renderWarnings);
     }, 120);
     return () => window.clearTimeout(handle);
-  }, [draft, ready, showGuides, store, tab, renderNonce, assetNonce]);
+  }, [draft, ready, showGuides, store, tab, renderNonce, assetNonce, lang]);
 
   const update = (mutate: (record: EnemyRecord) => void) => {
     setDraft((prev) => {

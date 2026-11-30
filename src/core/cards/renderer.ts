@@ -1,6 +1,7 @@
 /** 法术 / 神器 / 部队卡原型渲染（程序绘制占位，不依赖实际素材）。 */
 
 import { withPngDpiDataUrl } from '../png-dpi';
+import { bodyFont, getFontLang, numeralFont, titleFont } from '../fonts';
 import { drawTimingStack } from '../timing';
 import {
   ARTIFACT_LAYOUT,
@@ -123,14 +124,14 @@ function drawSpellMedallion(
   const parts = spellColorParts(record.color);
   if (parts.length === 1) {
     const spec = CARD_COLORS[parts[0]];
-    drawMedallion(ctx, x, y, radius, spec.hex, spec.zh);
+    drawMedallion(ctx, x, y, radius, spec.hex, spec[getFontLang()]);
     return;
   }
   // 双色/神圣的背景板已经烘焙了两枚徽章；这里只给黑夜程序底用，双色兜底时上下分开。
   const gap = 42;
   parts.forEach((part, index) => {
     const spec = CARD_COLORS[part];
-    drawMedallion(ctx, x, y - gap + index * gap * 2, radius - 12, spec.hex, spec.zh);
+    drawMedallion(ctx, x, y - gap + index * gap * 2, radius - 12, spec.hex, spec[getFontLang()]);
   });
 }
 
@@ -225,9 +226,9 @@ export function renderSpellCard(
   drawSpellTimingColumn(ctx, powerTimings, SPELL_LAYOUT.timing2.x, SPELL_LAYOUT.timing2.y, timingStore, warnings);
 
   const glow = { color: 'rgba(255, 250, 235, 0.92)', blur: 4 };
-  const titleFont = "'STSong', 'SimSun', serif";
+  const titleFamily = titleFont();
   // 作者卡牌正文是 SimHei faux bold 29.17，行高 41.67；不是宋体。
-  const bodyFont = "'SimHei', 'Microsoft YaHei', sans-serif";
+  const bodyFamily = bodyFont();
   const bodyTextOptions = { glow, clip: true, lineHeight: 1.43 };
   const basicText = record.basicText ?? record.bodyText ?? '';
   const powerText = record.powerText ?? '';
@@ -252,7 +253,7 @@ export function renderSpellCard(
     SPELL_LAYOUT.title1.y,
     SPELL_LAYOUT.title1.width - 18,
     SPELL_LAYOUT.title1.height,
-    titleFont,
+    titleFamily,
     basicTitleColor,
     42,
     22,
@@ -266,7 +267,7 @@ export function renderSpellCard(
     SPELL_LAYOUT.text1.y,
     SPELL_LAYOUT.text1.width,
     SPELL_LAYOUT.text1.height,
-    bodyFont,
+    bodyFamily,
     basicTextColor,
     29,
     16,
@@ -280,7 +281,7 @@ export function renderSpellCard(
     SPELL_LAYOUT.title2.y,
     SPELL_LAYOUT.title2.width - 18,
     SPELL_LAYOUT.title2.height,
-    titleFont,
+    titleFamily,
     powerTitleColor,
     42,
     22,
@@ -294,7 +295,7 @@ export function renderSpellCard(
     SPELL_LAYOUT.text2.y,
     SPELL_LAYOUT.text2.width,
     SPELL_LAYOUT.text2.height,
-    bodyFont,
+    bodyFamily,
     powerTextColor,
     29,
     16,
@@ -359,7 +360,7 @@ export function renderArtifactCard(
     ARTIFACT_LAYOUT.title.y + 6,
     ARTIFACT_LAYOUT.title.width - 50,
     ARTIFACT_LAYOUT.title.height - 10,
-    "'STSong', 'SimSun', serif",
+    titleFont(),
     '#2b2118',
     40,
     24,
@@ -374,7 +375,7 @@ export function renderArtifactCard(
     ARTIFACT_LAYOUT.text1.y,
     ARTIFACT_LAYOUT.text1.width,
     ARTIFACT_LAYOUT.text1.height,
-    "'Microsoft YaHei', 'SimHei', sans-serif",
+    bodyFont(),
     record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
     26,
     18,
@@ -387,7 +388,7 @@ export function renderArtifactCard(
     ARTIFACT_LAYOUT.text2.y,
     ARTIFACT_LAYOUT.text2.width,
     ARTIFACT_LAYOUT.text2.height,
-    "'Microsoft YaHei', 'SimHei', sans-serif",
+    bodyFont(),
     record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
     26,
     18,
@@ -458,7 +459,7 @@ function drawUnitDefence(ctx: CanvasRenderingContext2D, value: number, metal: st
   ctx.fillStyle = readableOn(metal);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.round(radius * 0.95)}px "Bangle Normal", "STSong", "SimSun", serif`;
+  ctx.font = `700 ${Math.round(radius * 0.95)}px ${numeralFont()}`;
   ctx.fillText(String(value), x, y + 2);
   ctx.restore();
 }
@@ -517,7 +518,7 @@ export function renderUnitCard(
   ctx.fillStyle = '#f4efe2';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 58px "Bangle Normal", "STSong", "SimSun", serif`;
+  ctx.font = `700 58px ${numeralFont()}`;
   ctx.fillText(String(record.cost), cost.x, cost.y + 3);
   ctx.restore();
 
@@ -552,7 +553,7 @@ export function renderUnitCard(
     UNIT_LAYOUT.title.y + 6,
     UNIT_LAYOUT.title.width - 40,
     UNIT_LAYOUT.title.height - 10,
-    "'STSong', 'SimSun', serif",
+    titleFont(),
     '#2b2118',
     38,
     22,
@@ -582,7 +583,7 @@ export function renderUnitCard(
     left,
     top,
     width,
-    "'Microsoft YaHei', 'SimHei', sans-serif",
+    bodyFont(),
     '#2a2119',
     26,
     35,
@@ -604,7 +605,7 @@ export function renderUnitCard(
         left,
         bottomY,
         width,
-        "'Microsoft YaHei', 'SimHei', sans-serif",
+        bodyFont(),
         '#2a2119',
         26,
         35,

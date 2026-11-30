@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImageAssetStore } from '../core/assets';
 import { assetUrl } from '../core/assets';
 import { getAllArt, putArt } from '../core/art-db';
+import { loadWebFonts, setFontLang } from '../core/fonts';
 import { ACTION_SAMPLES } from '../data/actions';
 import { renderActionCard, renderActionExport } from '../core/action/renderer';
 import { buildActionBatch } from '../core/action/batch';
@@ -134,7 +135,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       ...ACTION_ICON_ASSETS,
     ];
     if (badgeAssetKey) need.push(badgeAssetKey);
-    store.load(need).then(() => {
+    Promise.all([store.load(need), loadWebFonts()]).then(() => {
       if (!alive) return;
       setReady(true);
       setAssetNonce((n) => n + 1);
@@ -143,6 +144,11 @@ export default function ActionWorkspace({ lang, t }: Props) {
       alive = false;
     };
   }, [store, draft.colorSet, badgeAssetKey]);
+
+  // 卡面字体跟编辑器语言走
+  useEffect(() => {
+    setFontLang(lang);
+  }, [lang]);
 
   // 上传过的行动卡插画
   useEffect(() => {
@@ -206,7 +212,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       ctx.stroke();
       ctx.restore();
     }
-  }, [draft, ready, showGuides, store, assetNonce]);
+  }, [draft, ready, showGuides, store, assetNonce, lang]);
 
   const update = (mutate: (r: ActionRecord) => void) => {
     setDraft((prev) => {

@@ -24,6 +24,24 @@
 - 如果你要复用本项目的代码，请自行准备你有权使用的素材；不要把本仓库的 `public/assets/` 当作可自由使用的开源素材。
 - 如果权利人不希望相关素材被公开，请通过 Gitee Issue 联系，我会尽快移除对应文件；代码部分可继续保留。
 
+## 字体
+
+public/assets/fonts/ 里是卡面用的字体，来源与许可：
+
+| 文件 | 用途 | 许可 |
+|---|---|---|
+| SourceHanSerifSC-Heavy.ttf | 中文标题（重宋体） | **SIL Open Font License 1.1**（Source Han Serif / 思源宋体） |
+| Bangle-Normal.ttf | 英文标题（ITC Benguiat Pro Book 的免费替代） | 免费字体，见 [whatfontis](https://www.whatfontis.com/FF_Bangle-Normal.font)；作者自用卡面也用它 |
+| MoolBoran-Regular.ttf | 英文正文 | 免费字体，见 [dafontfree](https://www.dafontfree.net/moolboran-regular-font/f38514.htm) |
+| FaberSansPro-85.otf | 英文强调小字 | 免费字体（作者《PnP/Fonts.txt》里列的 FaberSansPro-Halbfett 子集） |
+
+说明：
+
+- 这些字体是**随应用分发**的免费字体，用户不需要自己安装；
+- Bangle-Normal.ttf 原始文件会被 Chrome 的字体校验拒绝（FontFace 加载报 NetworkError），
+  已用 fontTools 重新编译保存过（字形不变，只重算了表校验），所以文件大小从 59 KB 变为 56 KB；
+- FaberSansPro-85.otf 是作者提供的 “reduced” 子集（只含卡面用到的字形），不是完整字体；
+- ITC Benguiat Pro Book（官方英文标题字体）和 Bastardre Hand（Fame/Influence）是商业字体，**未打包**。
 ## 不随仓库发布的开发证据图
 
 `docs/**/*.png` 等开发过程证据图体积较大（约 239 MB），不随仓库发布；对应的 `docs/**/说明.md` 等文字说明仍保留。README 中指向证据图片的链接在公开仓库中可能无法显示。

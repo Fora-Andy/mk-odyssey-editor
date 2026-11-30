@@ -39,6 +39,16 @@ npm run deploy                   # 以后每次发布就这一条（增量上传
 
 按《施工单_卡牌图片生成工具_第一阶段_2026-11-25.md》实现，**当前只做敌人**，行动卡延后。
 
+### 卡面字体（2026-11-30）
+
+- **中文标题**：改用 **Source Han Serif SC Heavy**（思源宋体 Heavy，OFL）。之前是 STSong，canvas 不合成粗体，渲染出来偏细；现在与官方卡字重一致，字号 44 且超宽自动缩字。
+- **英文标题**：**Bangle Normal**（作者自己出卡用的免费字体，替代商业版 ITC Benguiat Pro Book）。
+- **英文正文**：**MoolBoran**；英文强调小字：**FaberSansPro-85**。
+- 字体**随应用打包**（public/assets/fonts/，约 2.9 MB），用户不需要本机安装；浏览器用 FontFace、
+  测试用 GlobalFonts 注册。
+- 字体跟**编辑器右上角语言**切换：core/fonts.ts 的 setFontLang()。
+- 细节与踩坑（Bangle 原文件被 Chrome 拒绝、已用 fontTools 重存修复）见
+  [docs/00_冲压预览/2026-11-30_卡面字体/说明.md](docs/00_冲压预览/2026-11-30_卡面字体/说明.md)。
 ## 当前基线（2026-11-28 二期）
 
 - **右侧能力布局**：`docs/模块说明_右侧能力布局.md`（统一整体缩放 + 倾斜第一项 + ±28° + 固定安全区 + z=35）。

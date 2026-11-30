@@ -1,6 +1,7 @@
 /** 基础行动卡渲染：牌框 + 插画 + 标题/效果文字 + 等级。 */
 
 import { withPngDpiDataUrl } from '../png-dpi';
+import { bodyFont, numeralFont, titleFont } from '../fonts';
 import type { ActionRecord } from './types';
 import {
   ACTION_ART_FADE,
@@ -273,7 +274,7 @@ function renderAdvancedActionCard(
 
   // 等级 + 编号
   ctx.save();
-  ctx.font = `700 ${L.rank.size}px "Bangle Normal", "STSong", "SimSun", serif`;
+  ctx.font = `700 ${L.rank.size}px ${numeralFont()}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 5;
@@ -392,12 +393,19 @@ function renderBasicActionCard(
     }
   }
 
-  // 标题
+  // 标题（按标题栏宽度自动缩字，长标题不会顶出牌框）
   ctx.save();
-  ctx.font = `${ACTION_TEXT.title.size}px ${ACTION_TEXT.title.family}`;
   ctx.fillStyle = ACTION_TEXT.title.color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  const titleFamily = titleFont();
+  let titleSize = ACTION_TEXT.title.size;
+  const titleMaxWidth = ACTION_TEXT.titleMaxWidth;
+  for (; titleSize > ACTION_TEXT.titleMinSize; titleSize -= 1) {
+    ctx.font = `${titleSize}px ${titleFamily}`;
+    if (ctx.measureText(record.title).width <= titleMaxWidth) break;
+  }
+  ctx.font = `${titleSize}px ${titleFamily}`;
   ctx.fillText(record.title, ACTION_TITLE.x, ACTION_TITLE.y);
   ctx.restore();
 
@@ -408,7 +416,7 @@ function renderBasicActionCard(
   ] as const) {
     if (!text.trim()) continue;
     ctx.save();
-    ctx.font = `${ACTION_TEXT.body.size}px ${ACTION_TEXT.body.family}`;
+    ctx.font = `${ACTION_TEXT.body.size}px ${bodyFont()}`;
     ctx.fillStyle = ACTION_TEXT.body.color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

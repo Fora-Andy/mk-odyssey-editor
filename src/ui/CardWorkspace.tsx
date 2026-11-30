@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImageAssetStore } from '../core/assets';
 import { downloadText } from '../core/batch';
 import { withPngDpiDataUrl } from '../core/png-dpi';
+import { loadWebFonts, setFontLang } from '../core/fonts';
 import { renderArtifactCard, renderCardTrim, renderSpellCard, renderUnitCard } from '../core/cards/renderer';
 import { ARTIFACT_SAMPLES, SPELL_SAMPLES, UNIT_SAMPLES } from '../core/cards/samples';
 import {
@@ -210,6 +211,10 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    setFontLang(lang);
+  }, [lang]);
+
+  useEffect(() => {
     let alive = true;
     const timingAssets = Object.values(TIMING_ASSET);
     const assets = kind === 'unit'
@@ -218,13 +223,15 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
         ? [...Object.values(SPELL_BACKGROUND_ASSET), ...timingAssets]
         : timingAssets;
     if (!assets.length) {
-      setAssetsReady(true);
+      void loadWebFonts().then(() => {
+        if (alive) setAssetsReady(true);
+      });
       return () => {
         alive = false;
       };
     }
     setAssetsReady(false);
-    void assetStore.load(assets).then(() => {
+    void Promise.all([assetStore.load(assets), loadWebFonts()]).then(() => {
       if (alive) setAssetsReady(true);
     });
     return () => {
@@ -275,7 +282,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(rendered.canvas, 0, 0);
     setWarnings(rendered.warnings);
-  }, [config, draft, kind, assetsReady]);
+  }, [config, draft, kind, assetsReady, lang]);
 
   const update = (mutate: (record: AnyCard) => void) => {
     setDraft((previous) => {

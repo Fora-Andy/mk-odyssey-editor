@@ -173,9 +173,12 @@ export const ACTION_TIMING = { x: 50, y: 46, width: 90, gap: 8 };
 export { ACTION_CHARACTER_IDS, ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE };
 
 export const ACTION_TEXT = {
-  title: { size: 42, family: "'STSong', 'SimSun', serif", color: '#241a10' },
-  body: { size: 29, family: "'SimHei', 'Microsoft YaHei', sans-serif", color: '#1c1c1c', lineHeight: 38 },
+  title: { size: 44, color: '#241a10' },
+  body: { size: 29, color: '#1c1c1c', lineHeight: 38 },
   maxWidth: 540,
+  /** 标题最多占这么宽（标题栏内沿），超了自动缩字号 */
+  titleMaxWidth: 470,
+  titleMinSize: 26,
 };
 
 export const ACTION_FRAME_ASSET: Record<ActionColorSet, string> = {
