@@ -18,6 +18,7 @@ import {
   ACTION_BADGE_BOX,
   ACTION_BADGE_KIND_LABEL,
   ACTION_CHARACTERS,
+  ACTION_CHARACTER_IDS,
   ACTION_CHARACTER_LABEL,
   ACTION_HEROES,
   ACTION_HERO_LABEL,
@@ -118,6 +119,10 @@ describe('基础行动右上角标：无 / 角色 / 等级', () => {
     expect(ACTION_BADGE_KIND_LABEL.level.zh).toBe('等级');
     for (const key of ACTION_CHARACTERS) expect(ACTION_CHARACTER_LABEL[key].hint.length).toBeGreaterThan(0);
     for (const hero of ACTION_HEROES) expect(ACTION_HERO_LABEL[hero].zh.length).toBeGreaterThan(0);
+    // 「角色」下拉里必须同时有官方 8 英雄和作者自定 AAA–DDD（编辑器 UI 就按这一份列表渲染）。
+    expect(ACTION_CHARACTER_IDS).toEqual([...ACTION_HEROES, ...ACTION_CHARACTERS]);
+    expect(ACTION_CHARACTER_IDS).toHaveLength(12);
+    expect(ACTION_CHARACTER_IDS).toEqual(expect.arrayContaining(['AAA', 'BBB', 'CCC', 'DDD']));
     for (const level of ACTION_LEVELS) expect(ACTION_LEVEL_LABEL[level].zh).toContain(String(level));
   });
 

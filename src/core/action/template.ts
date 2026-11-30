@@ -1,7 +1,7 @@
 /** 基础行动卡模板：几何按 `白I.psd` 的 Layer 1 实测。 */
 
 import type { ActionBadge, ActionCharacter, ActionCharacterId, ActionColorSet, ActionHero, ActionLevel } from './types';
-import { ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE } from './types';
+import { ACTION_CHARACTER_IDS, ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE } from './types';
 import { CARD_COLORS, LEVEL_BADGE_ASSET } from '../cards/template';
 
 export const ACTION_TIER_LABEL = {
@@ -170,7 +170,7 @@ export function isActionHero(character: ActionCharacterId): character is ActionH
 
 export const ACTION_TIMING = { x: 50, y: 46, width: 90, gap: 8 };
 
-export { ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE };
+export { ACTION_CHARACTER_IDS, ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE };
 
 export const ACTION_TEXT = {
   title: { size: 42, family: "'STSong', 'SimSun', serif", color: '#241a10' },
