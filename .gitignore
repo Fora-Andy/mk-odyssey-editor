@@ -16,3 +16,7 @@ dev-server*.log
 
 *.local
 .DS_Store
+
+# Netlify 站点关联（本地状态，不进仓库）
+.netlify/
+dist.zip
