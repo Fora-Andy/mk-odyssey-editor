@@ -15,7 +15,6 @@ import {
   ACTION_HEROES,
   ACTION_HERO_LABEL,
   ACTION_COLOR_LABEL,
-  ACTION_FRAME_ASSET,
   ACTION_FRAME_BACK_ASSET,
   ACTION_FRAME_PANEL_ASSET,
   ACTION_ICON_ASSETS,
@@ -25,6 +24,7 @@ import {
   ACTION_TIER_LABEL,
   ACTION_TRIM,
   DEFAULT_ACTION_BADGE,
+  actionBadgeAsset,
   actionBadgeLabel,
 } from '../core/action/template';
 import { TIMING_ASSET, TIMING_LIMIT } from '../core/cards/template';
@@ -110,6 +110,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
   const [selectedId, setSelectedId] = useState(() => preferredRecord(records).id);
   const [draft, setDraft] = useState<ActionRecord>(() => initialDraft(records));
   const [ready, setReady] = useState(false);
+  const [assetNonce, setAssetNonce] = useState(0);
   const [showGuides, setShowGuides] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -119,26 +120,29 @@ export default function ActionWorkspace({ lang, t }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const artRef = useRef<HTMLInputElement>(null);
 
+  /**
+   * 只加载当前卡片用得到的素材：当前颜色套的底色+文本框、当前角标、时机图标、小图标。
+   * 以前是 8 套牌框（含合并牌框）一次全拉 ~33MB，慢网络下预览要等几十秒。
+   */
+  const badgeAssetKey = actionBadgeAsset(draft.badge ?? DEFAULT_ACTION_BADGE) ?? '';
   useEffect(() => {
     let alive = true;
-    const badgeAssets = [
-      ...Object.values(ACTION_BADGE_ASSET.character),
-      ...Object.values(ACTION_BADGE_ASSET.level),
+    const need = [
+      ACTION_FRAME_BACK_ASSET[draft.colorSet],
+      ACTION_FRAME_PANEL_ASSET[draft.colorSet],
       ...Object.values(TIMING_ASSET),
-    ];
-    store.load([
-      ...Object.values(ACTION_FRAME_ASSET),
-      ...Object.values(ACTION_FRAME_BACK_ASSET),
-      ...Object.values(ACTION_FRAME_PANEL_ASSET),
       ...ACTION_ICON_ASSETS,
-      ...badgeAssets,
-    ]).then(() => {
-      if (alive) setReady(true);
+    ];
+    if (badgeAssetKey) need.push(badgeAssetKey);
+    store.load(need).then(() => {
+      if (!alive) return;
+      setReady(true);
+      setAssetNonce((n) => n + 1);
     });
     return () => {
       alive = false;
     };
-  }, [store]);
+  }, [store, draft.colorSet, badgeAssetKey]);
 
   // 上传过的行动卡插画
   useEffect(() => {
@@ -202,7 +206,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       ctx.stroke();
       ctx.restore();
     }
-  }, [draft, ready, showGuides, store]);
+  }, [draft, ready, showGuides, store, assetNonce]);
 
   const update = (mutate: (r: ActionRecord) => void) => {
     setDraft((prev) => {

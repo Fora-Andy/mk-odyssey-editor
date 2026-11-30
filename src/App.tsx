@@ -14,7 +14,6 @@ import { allRenownAssets } from './core/renown';
 import { buildTemplateCsv, FIELD_DICTIONARY } from './core/import/template';
 import { buildTemplateXlsx } from './core/import/xlsx';
 import { getAllArt, putArt } from './core/art-db';
-import importedBases from './data/imported-bases.json';
 import type { EnemyRecord } from './core/types';
 import { buildEnemyViewModel } from './types/enemy/adapter';
 import EnemyForm from './ui/EnemyForm';
@@ -28,10 +27,8 @@ const TABS: Tab[] = ['home', 'enemy', 'action', 'spell', 'artifact', 'unit', 'se
 
 const ALL_ASSETS = [
   ...Object.values(ICONS).map((icon) => icon.asset),
-  // 烘焙贴图（图标+数字）不在这里：按当前记录按需加载，见下面的 baked effect。
   ...allRenownAssets(),
-  ...ENEMIES.map((e) => e.art?.assetId).filter((x): x is string => !!x),
-  ...(importedBases as string[]).map((n) => `enemy/base/imported/${n}.png`),
+  // 敌人插画（enemy/base/* ~13MB）和烘焙贴图都按当前记录按需加载，见下面的 record-assets effect。
 ];
 
 const LANG_KEY = 'mk-odyssey-card-generator/lang';
@@ -130,17 +127,18 @@ export default function App() {
   }, [store]);
 
   /**
-   * 烘焙贴图（图标+数字）按需加载：只有当前记录真正用到的才去拉。
-   * 之前是一次性预载全部（毒攻击那 10 张 4178×4500 就 94MB），首屏被拖到不可用。
+   * 当前记录用到的素材按需加载：敌人插画（enemy/base/*，~1–2MB/张）+ 烘焙贴图。
+   * 以前启动就预载全部插画和全部烘焙贴图（合计 120MB+），首屏被拖到不可用。
    */
   useEffect(() => {
     if (!ready) return undefined;
     let alive = true;
     const handle = window.setTimeout(() => {
-      let needed: (string | undefined)[] = [];
+      const needed: (string | undefined)[] = [];
+      if (draft.art?.assetId) needed.push(draft.art.assetId);
       try {
         const { vm } = buildEnemyViewModel(draft);
-        needed = vm.placements.map((p) => getBakedAsset(p.iconId, p.value));
+        needed.push(...vm.placements.map((p) => getBakedAsset(p.iconId, p.value)));
       } catch {
         /* 模型还没准备好也没关系：渲染器会回退到代码绘制 */
       }

@@ -8,29 +8,32 @@
 
 ## ▶ 在线预览（不用克隆、不用编译）
 
-> **状态：构建已就绪，托管待开通。** 本应用是纯前端（渲染 / 素材 / 导出全在浏览器，数据只写本机
-> localStorage + IndexedDB），只要把 `dist/` 放到任意静态托管，点链接就能直接用。
-> **Gitee Pages 已于 2024-05 下线**（[官方回复](https://gitee.com/oschina/git-osc/issues/I9K4ST)），
-> 所以 Gitee 介绍页只能放指向外部托管的链接。等下面任一条跑完，会在这里补上 `▶ 在线试用` 链接。
+**[https://neon-entremet-cbf9e4.netlify.app/](https://neon-entremet-cbf9e4.netlify.app/)** ← 点开即用
+
+纯前端应用：渲染 / 素材 / 导出全在浏览器里完成，数据只写本机（localStorage + IndexedDB），**不上传任何东西**。
+托管在 Netlify（Gitee Pages 已于 2024-05 下线，[官方回复](https://gitee.com/oschina/git-osc/issues/I9K4ST)，
+所以仓库介绍页只能放外部链接）。
+
+首屏已按需加载：进编辑器只下 ~4 MB（敌人）/~3 MB（行动卡），毒攻击那套 94 MB 的烘焙贴图改成用到才拉。
+
+自己构建 / 本地预览：
 
 ```powershell
 npm install
-npm run build                    # 产出 dist/（约 168 MB，主要是 public/assets）
+npm run build                    # 产出 dist/（约 81 MB，主要是 public/assets）
 node scripts/serve-dist.mjs      # 本地自检：http://127.0.0.1:8080/
 ```
 
-`vite.config.ts` 已设 `base: './'`，构建产物放根目录或任意子路径都能跑。部署方式：
+`vite.config.ts` 已设 `base: './'`，构建产物放根目录或任意子路径都能跑。更新线上版本：
 
-| 方式 | 一条命令 / 操作 | 需要 |
-|---|---|---|
-| Cloudflare Pages（推荐，国内可用） | `npx wrangler pages deploy dist --project-name mk-odyssey` | 登录一次或 `CLOUDFLARE_API_TOKEN` |
-| Netlify Drop | 把 `dist` 文件夹拖到 <https://app.netlify.com/drop> | 浏览器 |
-| Vercel | `npx vercel deploy --prod dist` | `VERCEL_TOKEN` |
-| GitHub Pages | 镜像仓库 + Actions（模板见文档） | GitHub 账号 |
-| ~~Gitee Pages~~ | ❌ 2024-05 已下线，不再可用 | — |
+```powershell
+npx netlify-cli@latest login     # 只需一次
+npx netlify-cli@latest link      # 只需一次，选中 neon-entremet-cbf9e4
+npm run deploy                   # 以后每次发布就这一条（增量上传，通常只传 1–2 MB）
+```
 
-细节（子路径、素材体积、离线、把链接写进 Gitee 介绍页）见
-[docs/在线预览_静态部署.md](docs/在线预览_静态部署.md)。
+其他托管方式（Cloudflare Pages / Vercel / GitHub Pages / 内网）、子路径、离线、
+把链接写进 Gitee 介绍页的细节见 [docs/在线预览_静态部署.md](docs/在线预览_静态部署.md)。
 
 📖 **[奥德赛规则书 1.1](public/docs/odyssey-rulebook-1.1.pdf)**（仓库内 PDF；编辑器主页也可直接打开） · [raw PDF](https://gitee.com/fora/mk-odyssey-editor/raw/main/public/docs/odyssey-rulebook-1.1.pdf)
 
