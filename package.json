@@ -14,8 +14,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "deploy": "npm run build && npx netlify-cli@latest deploy --prod --dir=dist",
-    "deploy:dry": "npm run build && npx netlify-cli@latest deploy --dir=dist"
+    "deploy": "npm run build && npx netlify-cli@latest deploy --prod --dir=dist --site 9c2f871c-45ae-4ea4-bbef-1cf070fc1d6b",
+    "deploy:dry": "npm run build && npx netlify-cli@latest deploy --dir=dist --site 9c2f871c-45ae-4ea4-bbef-1cf070fc1d6b"
   },
   "dependencies": {
     "jszip": "^3.10.2",
