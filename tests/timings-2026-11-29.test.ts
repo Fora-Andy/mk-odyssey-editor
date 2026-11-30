@@ -128,8 +128,45 @@ describe('卡牌时机：行动 / 法术 / 神器', () => {
     const spellBox = { x: 72, y: 70, width: 70, height: 520 };
     expect(areaHash(spellTwo, spellBox.x, spellBox.y, spellBox.width, spellBox.height))
       .not.toBe(areaHash(spellNone, spellBox.x, spellBox.y, spellBox.width, spellBox.height));
-    expect(SPELL_LAYOUT.timing1.x).toBe(105);
-    expect(SPELL_LAYOUT.timing2.y).toBe(626);
+    expect(SPELL_LAYOUT.timing1.x).toBe(74);
+    expect(SPELL_LAYOUT.timing2.y).toBe(593);
+  });
+
+  it('法术：时机图标按可见左上角落到作者卡的位置', async () => {
+    const assets = await cardAssets();
+    const base = { ...SPELL_SAMPLES[0], powerTimings: [] };
+    const none = renderSpellCard({ ...base, timings: [] }, create, assets).canvas;
+    const withBasic = renderSpellCard({ ...base, timings: ['combat'] }, create, assets).canvas;
+    const withPower = renderSpellCard({ ...base, timings: [], powerTimings: ['combat'] }, create, assets).canvas;
+
+    const diffBox = (a: ReturnType<typeof createCanvas>, b: ReturnType<typeof createCanvas>, box: { x: number; y: number; width: number; height: number }) => {
+      const da = a.getContext('2d').getImageData(box.x, box.y, box.width, box.height).data;
+      const db = b.getContext('2d').getImageData(box.x, box.y, box.width, box.height).data;
+      let minX = Infinity, minY = Infinity, maxX = -1, maxY = -1;
+      for (let y = 0; y < box.height; y++) {
+        for (let x = 0; x < box.width; x++) {
+          const i = (y * box.width + x) * 4;
+          const d = Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]);
+          if (d <= 10) continue;
+          minX = Math.min(minX, x + box.x);
+          minY = Math.min(minY, y + box.y);
+          maxX = Math.max(maxX, x + box.x);
+          maxY = Math.max(maxY, y + box.y);
+        }
+      }
+      return { minX, minY, maxX, maxY };
+    };
+
+    const topBox = { x: 20, y: 20, width: 220, height: 300 };
+    const bottomBox = { x: 20, y: 540, width: 220, height: 300 };
+    const top = diffBox(withBasic, none, topBox);
+    const bottom = diffBox(withPower, none, bottomBox);
+
+    // 可见左上角落在 layout 锚点（作者卡实测 74,69 / 74,593），允许 ±3px 的抗锯齿误差。
+    expect(Math.abs(top.minX - SPELL_LAYOUT.timing1.x)).toBeLessThanOrEqual(3);
+    expect(Math.abs(top.minY - SPELL_LAYOUT.timing1.y)).toBeLessThanOrEqual(3);
+    expect(Math.abs(bottom.minX - SPELL_LAYOUT.timing2.x)).toBeLessThanOrEqual(3);
+    expect(Math.abs(bottom.minY - SPELL_LAYOUT.timing2.y)).toBeLessThanOrEqual(3);
   });
 
   it('法术：基本/强力各自一列，互不影响，每段最多 2 个', async () => {

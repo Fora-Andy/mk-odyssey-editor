@@ -98,7 +98,24 @@ export const TIMING_ASSET: Record<TimingIcon, string> = {
   movement: 'timings/movement.png',
   special: 'timings/special.png',
 };
+
+/** 时机数量上限：行动 5 / 神器 5；法术的 2 是「每段最多 2 个」（基本、强力各一段）。 */
 export const TIMING_LIMIT = { action: 5, spell: 2, artifact: 5 } as const;
+
+/**
+ * 时机素材的**可见内容**相对图片左上角的包围盒。
+ * 作者卡面上的图标是人工拖的，对齐的是“看见的图案”而不是图片框（素材四周有透明边），
+ * 所以法术卡按可见左上角定位，不同素材之间才不会差 5~10px。
+ * 数值由 `public/assets/timings/*.png` 的 alpha>24 包围盒实测。
+ */
+export const TIMING_VISIBLE_BOX: Record<TimingIcon, { x: number; y: number; width: number; height: number }> = {
+  round: { x: 2, y: 2, width: 78, height: 84 },
+  combat: { x: 2, y: 1, width: 75, height: 74 },
+  heal: { x: 2, y: 2, width: 55, height: 70 },
+  influence: { x: 1, y: 1, width: 72, height: 85 },
+  movement: { x: 2, y: 2, width: 57, height: 74 },
+  special: { x: 2, y: 1, width: 79, height: 76 },
+};
 
 /**
  * 法术时机：基本效果、强力效果**各自**最多 2 个（不是全卡共用 2 个）。
@@ -186,8 +203,13 @@ export const SPELL_LAYOUT = {
   title2: { x: 186, y: 586, width: 520, height: 58 },
   /** 作者卡牌下段文字可写到约 y=1006；不能再用之前过短的框。 */
   text2: { x: 180, y: 680, width: 540, height: 326 },
-  timing1: { x: 105, y: 104, radius: 27 },
-  timing2: { x: 105, y: 626, radius: 27 },
+  /**
+   * 时机列锚点：第一个图标**可见左上角**（不是图片框、也不是中心）。
+   * 数值取作者导出卡 1–40 张实测中位数（可见左上角 74,69 / 74,593），
+   * 作者是人工拖的，逐张有 ±5px 浮动。
+   */
+  timing1: { x: 74, y: 69 },
+  timing2: { x: 74, y: 593 },
   /** 同一段里多个时机自上而下的间距（基本/强力各最多 2 个）。 */
   timingGap: 6,
   /** 黑夜法术的程序绘制占位徽章；双色/神圣背景已带两枚徽章。 */

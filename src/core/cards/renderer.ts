@@ -1,7 +1,7 @@
 /** 法术 / 神器 / 部队卡原型渲染（程序绘制占位，不依赖实际素材）。 */
 
 import { withPngDpiDataUrl } from '../png-dpi';
-import { drawTimingAt, drawTimingStack } from '../timing';
+import { drawTimingStack } from '../timing';
 import {
   ARTIFACT_LAYOUT,
   CARD_COLORS,
@@ -11,6 +11,7 @@ import {
   SPELL_TRIM,
   TIMING_ASSET,
   TIMING_LIMIT,
+  TIMING_VISIBLE_BOX,
   UNIT_LAYOUT,
   UNIT_TIER_FRAME,
   levelBadgeAsset,
@@ -172,32 +173,28 @@ function drawNightSpellBackground(ctx: CanvasRenderingContext2D, record: SpellRe
 }
 
 /**
- * 同一段（基本/强力效果）左侧的时机列：最多 2 个，第一个图标中心落在 (cx, cy)，其余向下排。
+ * 同一段（基本/强力效果）左侧的时机列：最多 2 个。
+ * 按**可见左上角**定位（素材四周有透明边），第一个可见左上角落在 (anchorX, anchorY)，其余向下排。
  */
 function drawSpellTimingColumn(
   ctx: CanvasRenderingContext2D,
   timings: readonly TimingIcon[],
-  cx: number,
-  cy: number,
+  anchorX: number,
+  anchorY: number,
   assets: CardAssetStore,
   warnings: string[],
 ): void {
   const list = timings.slice(0, TIMING_LIMIT.spell);
-  if (!list.length) return;
-  const first = assets.get(TIMING_ASSET[list[0]]) as { width: number; height: number } | undefined;
-  if (!first || !first.height) {
-    warnings.push(`缺少时机素材：${TIMING_ASSET[list[0]]}`);
-    return;
-  }
-  let top = cy - first.height / 2;
+  let cursor = anchorY;
   for (const timing of list) {
     const image = assets.get(TIMING_ASSET[timing]) as { width: number; height: number } | undefined;
-    if (!image || !image.height) {
+    if (!image || !image.width) {
       warnings.push(`缺少时机素材：${TIMING_ASSET[timing]}`);
       continue;
     }
-    drawTimingAt(ctx, timing, cx, top + image.height / 2, assets, warnings);
-    top += image.height + SPELL_LAYOUT.timingGap;
+    const box = TIMING_VISIBLE_BOX[timing];
+    ctx.drawImage(image as never, anchorX - box.x, cursor - box.y, image.width, image.height);
+    cursor += box.height + SPELL_LAYOUT.timingGap;
   }
 }
 
