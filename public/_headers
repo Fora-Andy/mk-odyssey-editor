@@ -1,0 +1,12 @@
+# Netlify 响应头（构建时随 public/ 一起进 dist/）
+# 思路：index.html 永远回源校验（发版立刻生效），静态素材缓存一周（二次访问基本秒开）。
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+
+/assets/*
+  Cache-Control: public, max-age=604800
