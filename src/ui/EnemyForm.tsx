@@ -30,12 +30,12 @@ const COLORS = ['green', 'brown', 'purple', 'gray', 'red'] as const;
 const SECTS = SECT_IDS;
 /** 召唤板块只有 6 种固定标记，不允许自由填数字 */
 const SUMMON_TOKENS = [
-  { value: 'green:0', label: '绿 0' },
-  { value: 'green:1', label: '绿 1' },
-  { value: 'brown:0', label: '棕 0' },
-  { value: 'brown:1', label: '棕 1' },
-  { value: 'blue:0', label: '蓝 0' },
-  { value: 'blue:1', label: '蓝 1' },
+  { value: 'green:0', label: '绿 0', en: 'Green 0' },
+  { value: 'green:1', label: '绿 1', en: 'Green 1' },
+  { value: 'brown:0', label: '棕 0', en: 'Brown 0' },
+  { value: 'brown:1', label: '棕 1', en: 'Brown 1' },
+  { value: 'blue:0', label: '蓝 0', en: 'Blue 0' },
+  { value: 'blue:1', label: '蓝 1', en: 'Blue 1' },
 ];
 
 interface Props {
@@ -401,7 +401,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
             {t('form.ignite')}
           </label>
         </div>
-        <div className="subhead">{t('form.resistances')}（右侧 {defenceCounts.right}/{rightDefenceLimit}）</div>
+        <div className="subhead">{t('form.resistances')}{lang === 'en' ? ' (right ' : '（右侧 '}{defenceCounts.right}/{rightDefenceLimit}{lang === 'en' ? ')' : '）'}</div>
         <Chips
           ids={RESISTANCES}
           selected={record.defence.resistances}
@@ -416,7 +416,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
             })
           }
         />
-        <div className="subhead">{t('form.leftDefence')}（{defenceCounts.left}/3）</div>
+        <div className="subhead">{t('form.leftDefence')}{lang === 'en' ? ' (' : '（'}{defenceCounts.left}/3{lang === 'en' ? ')' : '）'}</div>
         <Chips
           ids={LEFT_DEFENCE_ABILITIES}
           selected={[
@@ -437,7 +437,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
             })
           }
         />
-        <div className="subhead">{t('form.rightDefence')}（{defenceCounts.right}/{rightDefenceLimit}）</div>
+        <div className="subhead">{t('form.rightDefence')}{lang === 'en' ? ' (' : '（'}{defenceCounts.right}/{rightDefenceLimit}{lang === 'en' ? ')' : '）'}</div>
         <Chips
           ids={RIGHT_DEFENCE_ABILITIES}
           selected={record.defence.abilities}
@@ -516,7 +516,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
             ))}
           </select>
         </label>
-        <div className="hint">{t('form.rewardLimit')}（{rightRewardCount}/2）</div>
+        <div className="hint">{t('form.rewardLimit')}{lang === 'en' ? ' (' : '（'}{rightRewardCount}/2{lang === 'en' ? ')' : '）'}</div>
       </fieldset>
 
       <fieldset>
@@ -545,12 +545,12 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
                 >
                   {!known && (
                     <option value={current} disabled>
-                      旧数据 {current}（请重新选择）
+                      {lang === 'en' ? `Legacy value ${current} (please reselect)` : `旧数据 ${current}（请重新选择）`}
                     </option>
                   )}
                   {SUMMON_TOKENS.map((tok) => (
                     <option key={tok.value} value={tok.value}>
-                      {tok.label}
+                      {lang === 'en' ? tok.en : tok.label}
                     </option>
                   ))}
                 </select>
@@ -645,10 +645,10 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
             checked={record.layoutMode === 'manual'}
             onChange={(e) => update((r) => (r.layoutMode = e.target.checked ? 'manual' : undefined))}
           />
-          允许手工布局导出（未标定组合）
+          {lang === 'en' ? 'Allow manual layout export (uncalibrated combinations)' : '允许手工布局导出（未标定组合）'}
         </label>
         <p className="hint">
-          手工布局会保留 attackAbility.* 等显式覆盖坐标；自动布局会忽略右侧能力的旧坐标，并按最终生效框报告布局问题。
+          {lang === 'en' ? 'Manual layout keeps explicit override coordinates such as attackAbility.*; automatic layout ignores the old right-side ability coordinates and reports layout problems against the final render.' : '手工布局会保留 attackAbility.* 等显式覆盖坐标；自动布局会忽略右侧能力的旧坐标，并按最终生效框报告布局问题。'}
         </p>
         <button
           type="button"
@@ -659,7 +659,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
             })
           }
         >
-          清除布局覆盖（重新自适应）
+          {lang === 'en' ? 'Clear layout overrides (re-fit automatically)' : '清除布局覆盖（重新自适应）'}
         </button>
         <label className="field">
           <span>{t('form.notes')}</span>

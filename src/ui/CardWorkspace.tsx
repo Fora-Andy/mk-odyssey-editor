@@ -357,7 +357,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const hint = (() => {
     if (kind === 'spell') {
       return lang === 'en'
-        ? 'Portrait 822×1122. Dual-color/holy use the author background plates; basic and powerful effects each have a title, a text box with outer glow, and their own up-to-2 timing stack on the left. Night uses the programmatic fallback.'
+        ? 'Portrait 822×1122. Dual-color/holy use the author background plates; basic and strong effects each have a title, a text box with outer glow, and their own up-to-2 timing stack on the left. Night uses the programmatic fallback.'
         : '竖版 822×1122。双色/神圣使用作者背景板；基本效果和强力效果各有一套标题、文字框（带外发光）和各自的时机列（每段最多 2 个，左侧自上而下）；黑夜法术暂时使用程序绘制底。';
     }
     if (kind === 'artifact') {
@@ -478,7 +478,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             {kind === 'spell' && (
               <div className="row">
                 <label className="field grow">
-                  <span>{lang === 'en' ? 'Powerful title' : '强力效果标题'}</span>
+                  <span>{lang === 'en' ? 'Strong title' : '强力效果标题'}</span>
                   <input
                     value={spellDraft.powerTitle ?? ''}
                     placeholder={spellDraft.title}
@@ -547,7 +547,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                   />
                 </div>
                 <div className="field">
-                  <span>{lang === 'en' ? 'Timings · powerful effect (max 2)' : '时机 · 强力效果（最多 2 个）'}</span>
+                  <span>{lang === 'en' ? 'Timings · strong effect (max 2)' : '时机 · 强力效果（最多 2 个）'}</span>
                   <TimingPicker
                     lang={lang}
                     value={spellDraft.powerTimings ?? []}
@@ -557,7 +557,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                 </div>
                 <p className="hint">
                   {lang === 'en'
-                    ? 'Basic and powerful effects each pick up to 2 timings; they stack top-down at the left of their own effect block.'
+                    ? 'Basic and strong effects each pick up to 2 timings; they stack top-down at the left of their own effect block.'
                     : '基本效果、强力效果各自最多 2 个时机；分别在各自效果区左侧从上到下排列。'}
                 </p>
                 <label className="field">
@@ -569,7 +569,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                   />
                 </label>
                 <label className="field">
-                  <span>{lang === 'en' ? 'Powerful effect' : '强力效果'}</span>
+                  <span>{lang === 'en' ? 'Strong effect' : '强力效果'}</span>
                   <textarea
                     rows={4}
                     value={spellDraft.powerText}
@@ -600,7 +600,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                   <textarea rows={4} value={artifactDraft.basicText} onChange={(e) => update((r) => ((r as ArtifactRecord).basicText = e.target.value))} />
                 </label>
                 <label className="field">
-                  <span>{lang === 'en' ? 'Powerful effect' : '强化效果'}</span>
+                  <span>{lang === 'en' ? 'Strong effect' : '强化效果'}</span>
                   <textarea rows={4} value={artifactDraft.powerText} onChange={(e) => update((r) => ((r as ArtifactRecord).powerText = e.target.value))} />
                 </label>
               </>

@@ -403,7 +403,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
               <span className="name">{r.title}</span>
               <span className="muted">
                 {(r.tier ?? 'basic') === 'advanced'
-                  ? `高级 · ${r.rank}`
+                  ? (lang === 'en' ? `Advanced · ${r.rank}` : `高级 · ${r.rank}`)
                   : actionBadgeLabel(r.badge ?? DEFAULT_ACTION_BADGE, lang)}
               </span>
             </li>
@@ -552,7 +552,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
               <legend>{lang === 'en' ? 'Top-right badge' : '右上角标'}</legend>
               <div className="row">
                 <label className="field">
-                  <span>{lang === 'en' ? 'Major class' : '大类'}</span>
+                  <span>{lang === 'en' ? 'Badge type' : '大类'}</span>
                   <select
                     value={badge.kind}
                     onChange={(e) => {
@@ -656,7 +656,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
               <textarea rows={3} value={draft.basicText} onChange={(e) => update((r) => (r.basicText = e.target.value))} />
             </label>
             <label className="field">
-              <span>{lang === 'en' ? 'Powerful effect' : '强力效果'}</span>
+              <span>{lang === 'en' ? 'Strong effect' : '强力效果'}</span>
               <textarea rows={3} value={draft.powerText} onChange={(e) => update((r) => (r.powerText = e.target.value))} />
             </label>
             <div className="row">
