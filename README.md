@@ -8,8 +8,10 @@
 
 ## ▶ 在线预览（不用克隆、不用编译）
 
-这是一个**纯前端**应用：渲染、素材、导出都在浏览器里完成，数据只写本机（localStorage / IndexedDB），
-没有任何后端请求。所以只要把 `dist/` 放到任意静态托管上，点链接就能直接用。
+> **状态：构建已就绪，托管待开通。** 本应用是纯前端（渲染 / 素材 / 导出全在浏览器，数据只写本机
+> localStorage + IndexedDB），只要把 `dist/` 放到任意静态托管，点链接就能直接用。
+> **Gitee Pages 已于 2024-05 下线**（[官方回复](https://gitee.com/oschina/git-osc/issues/I9K4ST)），
+> 所以 Gitee 介绍页只能放指向外部托管的链接。等下面任一条跑完，会在这里补上 `▶ 在线试用` 链接。
 
 ```powershell
 npm install
@@ -17,11 +19,18 @@ npm run build                    # 产出 dist/（约 168 MB，主要是 public/
 node scripts/serve-dist.mjs      # 本地自检：http://127.0.0.1:8080/
 ```
 
-`vite.config.ts` 已设 `base: './'`，构建产物放根目录或任意子路径都能跑。
-托管方式（Netlify Drop / Cloudflare Pages / GitHub Pages / Gitee Pages / 内网）与注意点见
-[docs/在线预览_静态部署.md](docs/在线预览_静态部署.md)。
+`vite.config.ts` 已设 `base: './'`，构建产物放根目录或任意子路径都能跑。部署方式：
 
-> 部署完成后把链接放这里，例如：`[▶ 在线试用](https://mk-odyssey.pages.dev/)`
+| 方式 | 一条命令 / 操作 | 需要 |
+|---|---|---|
+| Cloudflare Pages（推荐，国内可用） | `npx wrangler pages deploy dist --project-name mk-odyssey` | 登录一次或 `CLOUDFLARE_API_TOKEN` |
+| Netlify Drop | 把 `dist` 文件夹拖到 <https://app.netlify.com/drop> | 浏览器 |
+| Vercel | `npx vercel deploy --prod dist` | `VERCEL_TOKEN` |
+| GitHub Pages | 镜像仓库 + Actions（模板见文档） | GitHub 账号 |
+| ~~Gitee Pages~~ | ❌ 2024-05 已下线，不再可用 | — |
+
+细节（子路径、素材体积、离线、把链接写进 Gitee 介绍页）见
+[docs/在线预览_静态部署.md](docs/在线预览_静态部署.md)。
 
 📖 **[奥德赛规则书 1.1](public/docs/odyssey-rulebook-1.1.pdf)**（仓库内 PDF；编辑器主页也可直接打开） · [raw PDF](https://gitee.com/fora/mk-odyssey-editor/raw/main/public/docs/odyssey-rulebook-1.1.pdf)
 
