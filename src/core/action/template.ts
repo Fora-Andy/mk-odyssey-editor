@@ -41,11 +41,45 @@ export const ACTION_ART_FADE = { start: 578, end: 630 };
 /** 文本框中段起点；下半部 UI 面板从这里压住大图（渐隐已下移到标题牌上沿 578）。 */
 export const ACTION_TEXT_BOX_TOP = 546;
 /**
- * 下半部 UI 面板的 alpha 遮罩（`scripts/build-action-panel-mask-2026-11-29.ts` 从作者 PSD 导出）。
- * 渲染时用它把面板不透明的区域从大图里挖掉 —— 等于把大图夹在「牌框底色」和「面板」之间，
- * 大图只会从面板镂空处（边缘、雕花缝隙）透出来，标题牌/正文永远压在上面。
+ * 牌框拆成两层（`scripts/build-action-frame-layers-2026-11-30.ts` 生成）：
+ * - `{color}-back.png` 底色，不含文本框；
+ * - `{color}-panel.png` 作者导出的下部 UI 文本框（RGBA，自带投影）。
+ * 渲染顺序：底色 → 大图 → 文本框 → 文字，大图真正夹在中间，不用任何遮罩硬凑。
  */
-export const ACTION_PANEL_MASK = 'action/panel-mask.png';
+export const ACTION_FRAME_BACK_ASSET: Record<ActionColorSet, string> = {
+  green: 'action/frames/green-back.png',
+  blue: 'action/frames/blue-back.png',
+  white: 'action/frames/white-back.png',
+  red: 'action/frames/red-back.png',
+  'blue-green': 'action/frames/blue-green-back.png',
+  'blue-white': 'action/frames/blue-white-back.png',
+  'red-white': 'action/frames/red-white-back.png',
+  'red-green': 'action/frames/red-green-back.png',
+};
+export const ACTION_FRAME_PANEL_ASSET: Record<ActionColorSet, string> = {
+  green: 'action/frames/green-panel.png',
+  blue: 'action/frames/blue-panel.png',
+  white: 'action/frames/white-panel.png',
+  red: 'action/frames/red-panel.png',
+  'blue-green': 'action/frames/blue-green-panel.png',
+  'blue-white': 'action/frames/blue-white-panel.png',
+  'red-white': 'action/frames/red-white-panel.png',
+  'red-green': 'action/frames/red-green-panel.png',
+};
+/**
+ * 文本框在 822×1122 卡面上的落位（作者按视觉对齐后，脚本再用像素差复核，误差 ~1 灰阶）。
+ * 8 套扫描件各自有轻微歪斜/裁切差，所以是逐套的偏移，不能共用。
+ */
+export const ACTION_PANEL_OFFSET: Record<ActionColorSet, { x: number; y: number }> = {
+  green: { x: 19, y: 544 },
+  blue: { x: 15, y: 546 },
+  white: { x: 14, y: 535 },
+  red: { x: 20, y: 546 },
+  'blue-green': { x: 18, y: 545 },
+  'blue-white': { x: 14, y: 538 },
+  'red-white': { x: 15, y: 533 },
+  'red-green': { x: 21, y: 544 },
+};
 
 /** 标题牌中心 */
 export const ACTION_TITLE = { x: 411, y: 604 };

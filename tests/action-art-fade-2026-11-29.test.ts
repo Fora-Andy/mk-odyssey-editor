@@ -1,5 +1,6 @@
 /**
- * 行动卡大图：铺满整卡、位于下半部 UI 面板下层（不遮标题牌/正文），
+ * 行动卡牌框拆层 + 大图渐隐：
+ * 渲染顺序是 底色 → 大图 → 下部 UI 文本框 → 文字，大图真正夹在中间；
  * 渐隐以标题牌中线（作者红线 y=604）为基准上下对称。
  */
 import { describe, expect, it } from 'vitest';
@@ -10,23 +11,32 @@ import { renderActionCard } from '../src/core/action/renderer';
 import {
   ACTION_ART_FADE,
   ACTION_ART_FADE_CENTER,
-  ACTION_FRAME_ASSET,
   ACTION_BADGE_ASSET,
-  ACTION_PANEL_MASK,
+  ACTION_FRAME_ASSET,
+  ACTION_FRAME_BACK_ASSET,
+  ACTION_FRAME_PANEL_ASSET,
+  ACTION_PANEL_OFFSET,
+  ACTION_SIZE,
   ACTION_TITLE,
 } from '../src/core/action/template';
 import { TIMING_ASSET } from '../src/core/cards/template';
 
 GlobalFonts.registerFromPath('public/assets/fonts/Bangle-Normal.ttf', 'Bangle Normal');
-try { GlobalFonts.registerFromPath('C:/Windows/Fonts/simsun.ttc', 'SimSun'); } catch { /* 可选 */ }
+try { GlobalFonts.registerFromPath('C:/Windows/fonts/simsun.ttc', 'SimSun'); } catch { /* 可选 */ }
 const create = (w: number, h: number) => createCanvas(w, h);
+const FRAMES = 'public/assets';
 
-async function assets(withArt: boolean, withPanelMask = true) {
+async function assets(withArt: boolean, withLayers = true) {
   const map = new Map<string, unknown>();
-  for (const asset of [...Object.values(ACTION_FRAME_ASSET), ...Object.values(TIMING_ASSET), ...Object.values(ACTION_BADGE_ASSET.character)]) {
-    map.set(asset, await loadImage(path.join('public/assets', asset)));
+  const list = [
+    ...Object.values(ACTION_FRAME_ASSET),
+    ...Object.values(TIMING_ASSET),
+    ...Object.values(ACTION_BADGE_ASSET.character),
+    ...(withLayers ? [...Object.values(ACTION_FRAME_BACK_ASSET), ...Object.values(ACTION_FRAME_PANEL_ASSET)] : []),
+  ];
+  for (const asset of list) {
+    map.set(asset, await loadImage(path.join(FRAMES, asset)));
   }
-  if (withPanelMask) map.set(ACTION_PANEL_MASK, await loadImage(path.join('public/assets', ACTION_PANEL_MASK)));
   if (withArt) {
     const art = createCanvas(1200, 800);
     const actx = art.getContext('2d');
@@ -67,8 +77,37 @@ function artAlpha(
   return ratios.reduce((sum, r) => sum + r, 0) / ratios.length;
 }
 
+describe('行动卡牌框拆层', () => {
+  it('8 套底色 + 文本框按偏移合回去 ≈ 原牌框', async () => {
+    for (const color of Object.keys(ACTION_FRAME_BACK_ASSET) as (keyof typeof ACTION_FRAME_BACK_ASSET)[]) {
+      const back = await loadImage(path.join(FRAMES, ACTION_FRAME_BACK_ASSET[color]));
+      const panel = await loadImage(path.join(FRAMES, ACTION_FRAME_PANEL_ASSET[color]));
+      const frame = await loadImage(path.join(FRAMES, ACTION_FRAME_ASSET[color]));
+      const merged = createCanvas(ACTION_SIZE.width, ACTION_SIZE.height);
+      const mctx = merged.getContext('2d');
+      mctx.drawImage(back, 0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+      const offset = ACTION_PANEL_OFFSET[color];
+      mctx.drawImage(panel, offset.x, offset.y, panel.width, panel.height);
+      const a = mctx.getImageData(0, 0, ACTION_SIZE.width, ACTION_SIZE.height).data;
+      const ref = createCanvas(ACTION_SIZE.width, ACTION_SIZE.height);
+      ref.getContext('2d').drawImage(frame, 0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+      const b = ref.getContext('2d').getImageData(0, 0, ACTION_SIZE.width, ACTION_SIZE.height).data;
+      let sum = 0;
+      let n = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        for (let k = 0; k < 3; k++) {
+          sum += Math.abs(a[i + k] - b[i + k]);
+          n += 1;
+        }
+      }
+      const mean = sum / n;
+      expect(mean, `${color} 拆层合回误差`).toBeLessThan(1);
+    }
+  });
+});
+
 describe('行动卡大图羽化', () => {
-  it('大图铺满全卡、位于 UI 面板下层，渐隐以标题牌中线对称', async () => {
+  it('大图铺满全卡、位于文本框下层，渐隐以标题牌中线对称', async () => {
     const base = { ...ACTION_SAMPLES[0], art: { assetId: 'test-art', scale: 1 } };
     const withArt = renderActionCard(base, await assets(true), create).canvas;
     const noArt = renderActionCard({ ...base, art: undefined }, await assets(false), create).canvas;
@@ -78,28 +117,26 @@ describe('行动卡大图羽化', () => {
     expect(difference(pixel(withArt, 812, 120), pixel(noArt, 812, 120))).toBeGreaterThan(20);
     expect(difference(pixel(withArt, 200, 200), pixel(noArt, 200, 200))).toBeGreaterThan(20);
 
-    // 面板下层：大图从面板镂空处（卡面最外 6px 边）透出，一直到渐隐终点前都还在。
-    expect(difference(pixel(withArt, 6, 600), pixel(noArt, 6, 600))).toBeGreaterThan(12);
+    // 文本框下层：贴到标题牌上沿之前一直接着大图（不再有“面板外一圈底色”）。
+    expect(artAlpha(withArt, noArt, 6, 570)).toBeGreaterThan(0.9);
+    expect(artAlpha(withArt, noArt, 200, 540)).toBeGreaterThan(0.9);
 
-    // 不遮挡文本框：标题牌内、正文绒面内都不出现大图。
+    // 不遮挡文本框：标题牌、正文绒面内都不出现大图。
     expect(difference(pixel(withArt, ACTION_TITLE.x, ACTION_TITLE.y), pixel(noArt, ACTION_TITLE.x, ACTION_TITLE.y))).toBeLessThan(8);
     expect(difference(pixel(withArt, 200, 800), pixel(noArt, 200, 800))).toBeLessThan(8);
 
-    // 渐隐：中线=标题牌中心（作者红线），上下对称。
+    // 渐隐：中线=标题牌中心（作者红线），上下对称；主图区域保持不透明。
     expect(ACTION_ART_FADE_CENTER).toBe(ACTION_TITLE.y);
     expect((ACTION_ART_FADE.start + ACTION_ART_FADE.end) / 2).toBe(ACTION_ART_FADE_CENTER);
-
-    // 主图区域（渐隐起点以上）必须是 100% 不透明，不能再出现半透明。
     expect(artAlpha(withArt, noArt, 6, 300)).toBeGreaterThan(0.97);
-    expect(artAlpha(withArt, noArt, 6, 520)).toBeGreaterThan(0.97);
     expect(artAlpha(withArt, noArt, 6, ACTION_ART_FADE.start - 8)).toBeGreaterThan(0.97);
-    // 中线处约一半，终点之后彻底透明。
-    expect(artAlpha(withArt, noArt, 6, ACTION_ART_FADE_CENTER)).toBeGreaterThan(0.35);
-    expect(artAlpha(withArt, noArt, 6, ACTION_ART_FADE_CENTER)).toBeLessThan(0.65);
+    const atCenter = artAlpha(withArt, noArt, 6, ACTION_ART_FADE_CENTER);
+    expect(atCenter).toBeGreaterThan(0.35);
+    expect(atCenter).toBeLessThan(0.65);
     expect(artAlpha(withArt, noArt, 6, ACTION_ART_FADE.end + 20)).toBeLessThan(0.05);
   });
 
-  it('缺面板遮罩时退回整块盖回，文字框仍不被大图遮挡', async () => {
+  it('缺拆层素材时退回合并牌框，文字框仍不被大图遮挡', async () => {
     const base = { ...ACTION_SAMPLES[0], art: { assetId: 'test-art', scale: 1 } };
     const withArt = renderActionCard(base, await assets(true, false), create).canvas;
     const noArt = renderActionCard({ ...base, art: undefined }, await assets(false, false), create).canvas;

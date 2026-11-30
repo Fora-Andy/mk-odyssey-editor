@@ -14,10 +14,11 @@ import {
   ACTION_HERO_LABEL,
   ACTION_COLOR_LABEL,
   ACTION_FRAME_ASSET,
+  ACTION_FRAME_BACK_ASSET,
+  ACTION_FRAME_PANEL_ASSET,
   ACTION_ICON_ASSETS,
   ACTION_LEVELS,
   ACTION_LEVEL_LABEL,
-  ACTION_PANEL_MASK,
   ACTION_SIZE,
   ACTION_TIER_LABEL,
   ACTION_TRIM,
@@ -123,7 +124,13 @@ export default function ActionWorkspace({ lang, t }: Props) {
       ...Object.values(ACTION_BADGE_ASSET.level),
       ...Object.values(TIMING_ASSET),
     ];
-    store.load([...Object.values(ACTION_FRAME_ASSET), ACTION_PANEL_MASK, ...ACTION_ICON_ASSETS, ...badgeAssets]).then(() => {
+    store.load([
+      ...Object.values(ACTION_FRAME_ASSET),
+      ...Object.values(ACTION_FRAME_BACK_ASSET),
+      ...Object.values(ACTION_FRAME_PANEL_ASSET),
+      ...ACTION_ICON_ASSETS,
+      ...badgeAssets,
+    ]).then(() => {
       if (alive) setReady(true);
     });
     return () => {

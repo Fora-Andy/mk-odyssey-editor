@@ -8,7 +8,9 @@ import {
   ACTION_BASIC,
   ACTION_COLOR_HEX,
   ACTION_FRAME_ASSET,
-  ACTION_PANEL_MASK,
+  ACTION_FRAME_BACK_ASSET,
+  ACTION_FRAME_PANEL_ASSET,
+  ACTION_PANEL_OFFSET,
   ACTION_POWER,
   ACTION_SAFE,
   ACTION_SIZE,
@@ -39,8 +41,8 @@ export interface ActionRenderResult {
 }
 
 /**
- * 行动卡大图：覆盖整张卡，以标题牌中心为中线向下羽化到透明，
- * 并按「下半部 UI 面板」的 alpha 挖洞 —— 大图位于面板下层，只从面板镂空处透出。
+ * 行动卡大图：覆盖整张卡，以标题牌中心为中线向下羽化到透明；
+ * 之后由「下部 UI 文本框」盖在它上面，所以大图既不会盖住文字，也不会在文本框外露边。
  */
 function drawFadedActionArt(
   ctx: CanvasRenderingContext2D,
@@ -48,7 +50,6 @@ function drawFadedActionArt(
   assets: ActionAssetStore,
   createCanvas: (w: number, h: number) => any,
   warnings: string[],
-  options: { behindPanel?: boolean } = {},
 ): boolean {
   const art = assets.get(record.art?.assetId ?? '') as { width: number; height: number } | undefined;
   if (!art || !art.width || !art.height) {
@@ -80,19 +81,6 @@ function drawFadedActionArt(
   gradient.addColorStop(1, 'rgba(0,0,0,0)');
   mctx.fillStyle = gradient;
   mctx.fillRect(0, start, ACTION_SIZE.width, end - start);
-
-  // 面板下层：把下半部 UI 面板（含标题牌）不透明的地方从大图里挖掉，
-  // 大图只从面板镂空处透出，不会盖住标题牌/正文。
-  if (options.behindPanel) {
-    const panelMask = assets.get(ACTION_PANEL_MASK) as { width: number; height: number } | undefined;
-    if (panelMask) {
-      mctx.globalCompositeOperation = 'destination-out';
-      mctx.drawImage(panelMask as never, 0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
-      mctx.globalCompositeOperation = 'source-over';
-    } else {
-      warnings.push(`缺少 UI 面板遮罩：${ACTION_PANEL_MASK}`);
-    }
-  }
 
   lctx.globalCompositeOperation = 'destination-in';
   lctx.drawImage(mask as never, 0, 0);
@@ -325,22 +313,28 @@ function renderBasicActionCard(
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
 
+  // 底色（不含文本框）；没有拆层素材时退回合并牌框。
+  const back = assets.get(ACTION_FRAME_BACK_ASSET[record.colorSet]);
+  const panel = assets.get(ACTION_FRAME_PANEL_ASSET[record.colorSet]) as
+    | { width: number; height: number }
+    | undefined;
   const frame = assets.get(ACTION_FRAME_ASSET[record.colorSet]);
-  if (frame) {
-    ctx.drawImage(frame as never, 0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
-    if (hasBakedLegacyBadge(ctx)) clearBakedLegacyBadge(ctx, frame, createCanvas);
+  const base = back ?? frame;
+  if (base) {
+    ctx.drawImage(base as never, 0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+    if (hasBakedLegacyBadge(ctx)) clearBakedLegacyBadge(ctx, base, createCanvas);
   } else {
     warnings.push(`缺少牌框资产：${ACTION_FRAME_ASSET[record.colorSet]}`);
     ctx.fillStyle = '#3f5d2f';
     ctx.fillRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
   }
 
-  // 插画：全卡覆盖，以标题牌中心为中线向下羽化，压在「下半部 UI 面板」下层。
+  // 插画：铺满全卡、以标题牌中心为中线向下羽化，然后由文本框压在它上面。
   if (record.art?.assetId) {
-    const panelMask = assets.get(ACTION_PANEL_MASK);
-    const artDrawn = drawFadedActionArt(ctx, record, assets, createCanvas, warnings, { behindPanel: true });
-    // 兜底：没有面板遮罩时，退回「下半部牌框整块重新盖回」，保证文字框不被大图盖住。
-    if (artDrawn && !panelMask && frame) {
+    const artDrawn = drawFadedActionArt(ctx, record, assets, createCanvas, warnings);
+    if (artDrawn && !panel && frame) {
+      // 兜底：没有拆出文本框时，退回「下半部牌框整块重新盖回」，保证文字框不被大图盖住。
+      warnings.push(`缺少文本框资产：${ACTION_FRAME_PANEL_ASSET[record.colorSet]}`);
       ctx.drawImage(
         frame as never,
         0,
@@ -353,6 +347,12 @@ function renderBasicActionCard(
         ACTION_SIZE.height - ACTION_TEXT_BOX_TOP,
       );
     }
+  }
+
+  // 下部 UI 文本框始终压在最上面（海报/文本/角标之前）。
+  if (panel) {
+    const offset = ACTION_PANEL_OFFSET[record.colorSet];
+    ctx.drawImage(panel as never, offset.x, offset.y, panel.width, panel.height);
   }
 
   // 左上角时机
