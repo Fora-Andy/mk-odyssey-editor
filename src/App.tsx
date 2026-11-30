@@ -9,7 +9,7 @@ import { buildBatch, downloadBlob, downloadText } from './core/batch';
 import { serializeProject, parseProject, PROJECT_VERSION, STORAGE_KEY } from './core/storage';
 import { validateEnemyRecord } from './core/schema';
 import { importFactTable, type ImportResult } from './core/import/factTable';
-import { allBakedAssets } from './core/baked';
+import { getBakedAsset } from './core/baked';
 import { allRenownAssets } from './core/renown';
 import { buildTemplateCsv, FIELD_DICTIONARY } from './core/import/template';
 import { buildTemplateXlsx } from './core/import/xlsx';
@@ -28,7 +28,7 @@ const TABS: Tab[] = ['home', 'enemy', 'action', 'spell', 'artifact', 'unit', 'se
 
 const ALL_ASSETS = [
   ...Object.values(ICONS).map((icon) => icon.asset),
-  ...allBakedAssets(),
+  // 烘焙贴图（图标+数字）不在这里：按当前记录按需加载，见下面的 baked effect。
   ...allRenownAssets(),
   ...ENEMIES.map((e) => e.art?.assetId).filter((x): x is string => !!x),
   ...(importedBases as string[]).map((n) => `enemy/base/imported/${n}.png`),
@@ -105,6 +105,7 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [jsonText, setJsonText] = useState(() => JSON.stringify(records[0], null, 2));
   const [importPreview, setImportPreview] = useState<ImportResult | null>(null);
+  const [assetNonce, setAssetNonce] = useState(0);
   const store = useMemo(() => new ImageAssetStore(), []);
   const previewRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -127,6 +128,33 @@ export default function App() {
       alive = false;
     };
   }, [store]);
+
+  /**
+   * 烘焙贴图（图标+数字）按需加载：只有当前记录真正用到的才去拉。
+   * 之前是一次性预载全部（毒攻击那 10 张 4178×4500 就 94MB），首屏被拖到不可用。
+   */
+  useEffect(() => {
+    if (!ready) return undefined;
+    let alive = true;
+    const handle = window.setTimeout(() => {
+      let needed: (string | undefined)[] = [];
+      try {
+        const { vm } = buildEnemyViewModel(draft);
+        needed = vm.placements.map((p) => getBakedAsset(p.iconId, p.value));
+      } catch {
+        /* 模型还没准备好也没关系：渲染器会回退到代码绘制 */
+      }
+      const unique = [...new Set(needed.filter((x): x is string => !!x))];
+      if (!unique.length) return;
+      void store.load(unique).then(() => {
+        if (alive) setAssetNonce((n) => n + 1);
+      });
+    }, 150);
+    return () => {
+      alive = false;
+      window.clearTimeout(handle);
+    };
+  }, [draft, ready, store]);
 
   // 重新加载项目/导入记录后，把 dataURL 插画重新解码进资产库
   useEffect(() => {
@@ -183,7 +211,7 @@ export default function App() {
       setWarnings(renderWarnings);
     }, 120);
     return () => window.clearTimeout(handle);
-  }, [draft, ready, showGuides, store, tab, renderNonce]);
+  }, [draft, ready, showGuides, store, tab, renderNonce, assetNonce]);
 
   const update = (mutate: (record: EnemyRecord) => void) => {
     setDraft((prev) => {
