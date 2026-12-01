@@ -112,7 +112,7 @@ export function bodyScale(lang: FontLang = currentLang): number {
  */
 export function titleBoldStroke(size: number, lang: FontLang = currentLang): number {
   if (lang === 'en') return 0;
-  return Math.max(0.9, size * 0.08);
+  return Math.max(0.8, size * 0.05);
 }
 let webFontsPromise: Promise<void> | null = null;
 

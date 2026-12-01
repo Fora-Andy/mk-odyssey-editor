@@ -258,7 +258,7 @@ export function renderSpellCard(
     Math.round(42 * titleScale()),
     22,
     getFontLang() === 'zh' ? '400' : '700',
-    { glow, clip: true, boldStrokeFactor: getFontLang() === 'zh' ? 0.08 : undefined },
+    { glow, clip: true, boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
   );
   drawCenteredText(
     ctx,
@@ -286,7 +286,7 @@ export function renderSpellCard(
     Math.round(42 * titleScale()),
     22,
     getFontLang() === 'zh' ? '400' : '700',
-    { glow: powerTitleGlow, clip: true, boldStrokeFactor: getFontLang() === 'zh' ? 0.08 : undefined },
+    { glow: powerTitleGlow, clip: true, boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
   );
   drawCenteredText(
     ctx,
@@ -365,7 +365,7 @@ export function renderArtifactCard(
     Math.round(40 * titleScale()),
     24,
     getFontLang() === 'zh' ? '400' : '700',
-    { boldStrokeFactor: getFontLang() === 'zh' ? 0.08 : undefined },
+    { boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
   );
 
   drawParchment(ctx, ARTIFACT_LAYOUT.body.x, ARTIFACT_LAYOUT.body.y, ARTIFACT_LAYOUT.body.width, ARTIFACT_LAYOUT.body.height, 10);
@@ -559,7 +559,7 @@ export function renderUnitCard(
     Math.round(38 * titleScale()),
     22,
     getFontLang() === 'zh' ? '400' : '700',
-    { boldStrokeFactor: getFontLang() === 'zh' ? 0.08 : undefined },
+    { boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
   );
 
   // 正文

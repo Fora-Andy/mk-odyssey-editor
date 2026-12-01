@@ -137,7 +137,7 @@ describe('卡面字体：语言切换 / 英文放大 / 中文标题加粗', () =
   });
 
   it('中文标题用描边加粗（字体本身不换）', () => {
-    expect(titleBoldStroke(42, 'zh')).toBeGreaterThan(2);
+    expect(titleBoldStroke(42, 'zh')).toBeGreaterThan(1.5);
     expect(titleBoldStroke(42, 'en')).toBe(0);
     const draw = (stroke: number) => {
       const canvas = createCanvas(300, 100);
