@@ -1,7 +1,7 @@
 /** 法术 / 神器 / 部队卡原型渲染（程序绘制占位，不依赖实际素材）。 */
 
 import { withPngDpiDataUrl } from '../png-dpi';
-import { bodyFont, getFontLang, numeralFont, titleFont } from '../fonts';
+import { bodyFontFor, getFontLang, numeralFont, titleFontFor } from '../fonts';
 import { drawTimingStack } from '../timing';
 import {
   ARTIFACT_LAYOUT,
@@ -226,14 +226,14 @@ export function renderSpellCard(
   drawSpellTimingColumn(ctx, powerTimings, SPELL_LAYOUT.timing2.x, SPELL_LAYOUT.timing2.y, timingStore, warnings);
 
   const glow = { color: 'rgba(255, 250, 235, 0.92)', blur: 4 };
-  const titleFamily = titleFont();
-  // 作者卡牌正文是 SimHei faux bold 29.17，行高 41.67；不是宋体。
-  const bodyFamily = bodyFont();
   const bodyTextOptions = { glow, clip: true, lineHeight: 1.43 };
   const basicText = record.basicText ?? record.bodyText ?? '';
   const powerText = record.powerText ?? '';
   const basicTitle = record.title.trim() || '法术';
   const powerTitle = (record.powerTitle ?? '').trim() || basicTitle;
+  // 字体按文字内容取：中文用 STSong/SimHei，英文界面下纯英文用 Bangle/MoolBoran。
+  const titleFamily = titleFontFor(basicTitle);
+  const bodyFamily = bodyFontFor(basicText);
 
   const isHoly = record.category === 'holy';
   const lightText = '#f1e8d4';
@@ -360,7 +360,7 @@ export function renderArtifactCard(
     ARTIFACT_LAYOUT.title.y + 6,
     ARTIFACT_LAYOUT.title.width - 50,
     ARTIFACT_LAYOUT.title.height - 10,
-    titleFont(),
+    titleFontFor(record.title),
     '#2b2118',
     40,
     24,
@@ -375,7 +375,7 @@ export function renderArtifactCard(
     ARTIFACT_LAYOUT.text1.y,
     ARTIFACT_LAYOUT.text1.width,
     ARTIFACT_LAYOUT.text1.height,
-    bodyFont(),
+    bodyFontFor(record.basicText),
     record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
     26,
     18,
@@ -388,7 +388,7 @@ export function renderArtifactCard(
     ARTIFACT_LAYOUT.text2.y,
     ARTIFACT_LAYOUT.text2.width,
     ARTIFACT_LAYOUT.text2.height,
-    bodyFont(),
+    bodyFontFor(record.powerText),
     record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
     26,
     18,
@@ -553,7 +553,7 @@ export function renderUnitCard(
     UNIT_LAYOUT.title.y + 6,
     UNIT_LAYOUT.title.width - 40,
     UNIT_LAYOUT.title.height - 10,
-    titleFont(),
+    titleFontFor(record.title),
     '#2b2118',
     38,
     22,
@@ -583,7 +583,7 @@ export function renderUnitCard(
     left,
     top,
     width,
-    bodyFont(),
+    bodyFontFor(paragraphs[0] ?? ''),
     '#2a2119',
     26,
     35,
@@ -605,7 +605,7 @@ export function renderUnitCard(
         left,
         bottomY,
         width,
-        bodyFont(),
+        bodyFontFor(paragraph),
         '#2a2119',
         26,
         35,

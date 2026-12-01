@@ -36,7 +36,6 @@ export interface BundledFont {
 /** 随应用打包的字体文件；浏览器与 Node 共用这一份清单。 */
 export const BUNDLED_FONTS: BundledFont[] = [
   { family: FONT_FAMILIES.bangle, file: 'fonts/Bangle-Normal.ttf' },
-  { family: FONT_FAMILIES.hanSerifHeavy, file: 'fonts/SourceHanSerifSC-Heavy.ttf' },
   { family: FONT_FAMILIES.moolboran, file: 'fonts/MoolBoran-Regular.ttf' },
   { family: FONT_FAMILIES.faber, file: 'fonts/FaberSansPro-85.otf' },
 ];
@@ -52,18 +51,43 @@ export function getFontLang(): FontLang {
   return currentLang;
 }
 
-const TITLE_ZH = `"${FONT_FAMILIES.hanSerifHeavy}", "STSong", "SimSun", serif`;
-const TITLE_EN = `"${FONT_FAMILIES.bangle}", "STSong", serif`;
+/**
+ * 中文保持原字体（STSong / SimHei），不随语言变化；
+ * 英文模式只在字体栈最前面加英文字体，中文仍逐字回退到原来的中文字体。
+ */
+const TITLE_ZH = `"STSong", "SimSun", serif`;
+const TITLE_EN = `"${FONT_FAMILIES.bangle}", "STSong", "SimSun", serif`;
 const BODY_ZH = `"SimHei", "Microsoft YaHei", "Noto Sans SC", sans-serif`;
-const BODY_EN = `"${FONT_FAMILIES.moolboran}", "${FONT_FAMILIES.faber}", "Segoe UI", sans-serif`;
-const EMPHASIS_EN = `"${FONT_FAMILIES.faber}", "${FONT_FAMILIES.moolboran}", sans-serif`;
+const BODY_EN = `"${FONT_FAMILIES.moolboran}", "${FONT_FAMILIES.faber}", "SimHei", "Microsoft YaHei", sans-serif`;
+const EMPHASIS_EN = `"${FONT_FAMILIES.faber}", "${FONT_FAMILIES.moolboran}", "SimHei", "Microsoft YaHei", sans-serif`;
 
-/** 卡牌标题（行动/法术/神器/部队）：中文重宋体，英文 Bangle。 */
+const CJK = /[\u2e80-\u2fff\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
+
+/** 文字里是否含中日韩字符（含全角标点）。 */
+export function hasCjk(text: string): boolean {
+  return CJK.test(text);
+}
+
+/**
+ * 卡牌标题（行动/法术/神器/部队）。
+ * - 中文界面：恒定 STSong，和加字体功能之前完全一致；
+ * - 英文界面：纯英文文字用 Bangle，含中文的文字仍走 STSong（中文不换字体）。
+ */
+export function titleFontFor(text: string, lang: FontLang = currentLang): string {
+  return lang === 'en' && !hasCjk(text) ? TITLE_EN : TITLE_ZH;
+}
+
+/** 卡面正文/效果文字：中文界面恒定 SimHei；英文界面下纯英文用 MoolBoran。 */
+export function bodyFontFor(text: string, lang: FontLang = currentLang): string {
+  return lang === 'en' && !hasCjk(text) ? BODY_EN : BODY_ZH;
+}
+
+/** 按语言取标题字体（不看内容；渲染器优先用 titleFontFor）。 */
 export function titleFont(lang: FontLang = currentLang): string {
   return lang === 'en' ? TITLE_EN : TITLE_ZH;
 }
 
-/** 卡面正文/效果文字：中文黑体，英文 MoolBoran。 */
+/** 按语言取正文字体（不看内容；渲染器优先用 bodyFontFor）。 */
 export function bodyFont(lang: FontLang = currentLang): string {
   return lang === 'en' ? BODY_EN : BODY_ZH;
 }

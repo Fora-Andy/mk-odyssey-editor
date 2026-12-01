@@ -1,6 +1,6 @@
 /** 卡牌原型共用的 Canvas 绘制工具（无外部素材，全部程序绘制）。 */
 
-import { titleFont } from '../fonts';
+import { titleFontFor } from '../fonts';
 
 export interface RectLike {
   x: number;
@@ -315,7 +315,7 @@ export function drawMedallion(
   ctx.fillStyle = readableOn(color);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.round(radius * 0.72)}px ${titleFont()}`;
+  ctx.font = `700 ${Math.round(radius * 0.72)}px ${titleFontFor(label)}`;
   ctx.fillText(label, cx, cy + 2);
   ctx.restore();
 }
@@ -347,7 +347,7 @@ export function drawHolyMedallion(ctx: CanvasRenderingContext2D, cx: number, cy:
   ctx.fillStyle = '#5a4119';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.round(radius * 0.7)}px ${titleFont()}`;
+  ctx.font = `700 ${Math.round(radius * 0.7)}px ${titleFontFor('圣')}`;
   ctx.fillText('圣', cx, cy + 2);
   ctx.restore();
 }
@@ -374,7 +374,7 @@ export function drawIconBadge(
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.round(radius * 0.95)}px ${titleFont()}`;
+  ctx.font = `700 ${Math.round(radius * 0.95)}px ${titleFontFor(label)}`;
   ctx.fillText(label, cx, cy + 1);
   ctx.restore();
 }

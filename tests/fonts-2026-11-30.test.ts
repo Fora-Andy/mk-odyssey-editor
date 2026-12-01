@@ -61,21 +61,6 @@ const record: ActionRecord = {
   notes: '',
 } as ActionRecord;
 
-/** 统计标题栏区域的深色墨量（字越粗/越大，墨量越多） */
-function titleInk(ctxCanvas: CanvasRenderingContext2D | any): number {
-  const left = Math.round(ACTION_TITLE.x - 260);
-  const top = Math.round(ACTION_TITLE.y - 34);
-  const width = 520;
-  const height = 68;
-  const image = ctxCanvas.getImageData(left, top, width, height).data;
-  let ink = 0;
-  for (let i = 0; i < image.length; i += 4) {
-    const luminance = 0.299 * image[i] + 0.587 * image[i + 1] + 0.114 * image[i + 2];
-    if (image[i + 3] > 128 && luminance < 110) ink += 1;
-  }
-  return ink;
-}
-
 describe('卡面字体：随包 + 语言切换', () => {
   it('四个随包字体文件存在且非空', () => {
     for (const font of BUNDLED_FONTS) {
@@ -84,57 +69,75 @@ describe('卡面字体：随包 + 语言切换', () => {
       expect(fs.statSync(file).size, font.file).toBeGreaterThan(5_000);
     }
     expect(BUNDLED_FONTS.map((f) => f.family)).toEqual(
-      expect.arrayContaining([FONT_FAMILIES.bangle, FONT_FAMILIES.hanSerifHeavy, FONT_FAMILIES.moolboran]),
+      expect.arrayContaining([FONT_FAMILIES.bangle, FONT_FAMILIES.moolboran, FONT_FAMILIES.faber]),
     );
   });
 
-  it('字体栈跟语言一致', () => {
-    expect(titleFont('zh')).toContain(FONT_FAMILIES.hanSerifHeavy);
-    expect(titleFont('zh')).toContain('STSong'); // 缺字（空格/中文标点）回退
-    expect(titleFont('en')).toContain(FONT_FAMILIES.bangle);
-    expect(titleFont('en')).not.toContain(FONT_FAMILIES.hanSerifHeavy);
-    expect(bodyFont('en')).toContain(FONT_FAMILIES.moolboran);
+  it('字体栈跟语言一致（中文保持原字体）', () => {
+    // 中文：与改字体前完全一致
+    expect(titleFont('zh')).toBe(`"STSong", "SimSun", serif`);
     expect(bodyFont('zh')).toContain('SimHei');
+    // 英文：英文字体在前，中文原字体在后逐字回退
+    expect(titleFont('en').startsWith(`"${FONT_FAMILIES.bangle}"`)).toBe(true);
+    expect(titleFont('en')).toContain('STSong');
+    expect(bodyFont('en').startsWith(`"${FONT_FAMILIES.moolboran}"`)).toBe(true);
+    expect(bodyFont('en')).toContain('SimHei');
+    expect(titleFont('en')).not.toBe(titleFont('zh'));
+    expect(bodyFont('en')).not.toBe(bodyFont('zh'));
     // 默认值随 setFontLang 变
     setFontLang('en');
     expect(getFontLang()).toBe('en');
     expect(titleFont()).toBe(titleFont('en'));
+    expect(bodyFont()).toBe(bodyFont('en'));
     setFontLang('zh');
     expect(titleFont()).toBe(titleFont('zh'));
+    expect(bodyFont()).toBe(bodyFont('zh'));
   });
 
-  it('中文标题比旧的 STSong 方案更粗（墨量更多）', () => {
-    const measure = (family: string) => {
-      const canvas = createCanvas(300, 90);
+  it('英文标题和正文都真的换了字体，中文不换', () => {
+    const ink = (family: string, text: string, size = 44) => {
+      const canvas = createCanvas(400, 100);
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#000';
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'center';
-      ctx.font = `700 44px ${family}`;
-      ctx.fillText('狂怒', 150, 45);
-      const data = ctx.getImageData(0, 0, 300, 90).data;
-      let ink = 0;
-      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 128) ink += 1;
-      return ink;
+      ctx.font = `${size}px ${family}`;
+      ctx.fillText(text, 200, 50);
+      const data = ctx.getImageData(0, 0, 400, 100).data;
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 128) count += 1;
+      return count;
     };
-    const oldInk = measure(`'STSong', 'SimSun', serif`);
-    const newInk = measure(titleFont('zh'));
-    expect(oldInk).toBeGreaterThan(200);
-    // 重宋体应在旧宋体基础上明显加粗
-    expect(newInk).toBeGreaterThan(oldInk * 1.05);
+    // 英文：Bangle / MoolBoran 与中文字体字形不同 → 墨量不同，说明真的换了
+    expect(ink(titleFont('en'), 'Advance')).not.toBe(ink(titleFont('zh'), 'Advance'));
+    expect(ink(bodyFont('en'), 'Move', 29)).not.toBe(ink(bodyFont('zh'), 'Move', 29));
+    // 中文：两种语言下都落在 STSong / SimHei 上，墨量一致
+    expect(ink(titleFont('en'), '行进')).toBe(ink(titleFont('zh'), '行进'));
+    expect(ink(bodyFont('en'), '移动力', 29)).toBe(ink(bodyFont('zh'), '移动力', 29));
   });
 
-  it('切换语言后卡面输出不同（字体真的生效）', async () => {
+  it('切换语言：英文卡面变、中文卡面不变', async () => {
     const assets = await store();
+    const english = { ...record, title: 'Advance', basicText: 'Move 2', powerText: 'Move 4' } as ActionRecord;
     setFontLang('zh');
-    const zh = renderActionCard(record, assets, create).canvas;
+    const enZh = renderActionCard(english, assets, create).canvas;
+    const zhZh = renderActionCard(record, assets, create).canvas;
     setFontLang('en');
-    const en = renderActionCard(record, assets, create).canvas;
+    const enEn = renderActionCard(english, assets, create).canvas;
+    const zhEn = renderActionCard(record, assets, create).canvas;
     setFontLang('zh');
-    const zhInk = titleInk(zh.getContext('2d'));
-    const enInk = titleInk(en.getContext('2d'));
-    // 同一段中文在 Bangle（无中文字形）与宋体下墨量必然不同
-    expect(Math.abs(zhInk - enInk)).toBeGreaterThan(30);
+
+    // 英文卡面：两种语言下不同（换了字体）
+    const diff = (a: any, b: any) => {
+      const x = a.getContext('2d').getImageData(120, 560, 580, 100).data;
+      const y = b.getContext('2d').getImageData(120, 560, 580, 100).data;
+      let d = 0;
+      for (let i = 0; i < x.length; i += 4) d += Math.abs(x[i] - y[i]);
+      return d;
+    };
+    expect(diff(enZh, enEn)).toBeGreaterThan(2000);
+    // 中文卡面：两种语言下一致（中文不换字体）
+    expect(diff(zhZh, zhEn)).toBe(0);
   });
 
   it('长标题自动缩小，不超出标题栏', async () => {

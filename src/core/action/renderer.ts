@@ -1,7 +1,7 @@
 /** 基础行动卡渲染：牌框 + 插画 + 标题/效果文字 + 等级。 */
 
 import { withPngDpiDataUrl } from '../png-dpi';
-import { bodyFont, numeralFont, titleFont } from '../fonts';
+import { bodyFontFor, numeralFont, titleFontFor } from '../fonts';
 import type { ActionRecord } from './types';
 import {
   ACTION_ART_FADE,
@@ -398,7 +398,7 @@ function renderBasicActionCard(
   ctx.fillStyle = ACTION_TEXT.title.color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const titleFamily = titleFont();
+  const titleFamily = titleFontFor(record.title);
   let titleSize = ACTION_TEXT.title.size;
   const titleMaxWidth = ACTION_TEXT.titleMaxWidth;
   for (; titleSize > ACTION_TEXT.titleMinSize; titleSize -= 1) {
@@ -416,7 +416,7 @@ function renderBasicActionCard(
   ] as const) {
     if (!text.trim()) continue;
     ctx.save();
-    ctx.font = `${ACTION_TEXT.body.size}px ${bodyFont()}`;
+    ctx.font = `${ACTION_TEXT.body.size}px ${bodyFontFor(text)}`;
     ctx.fillStyle = ACTION_TEXT.body.color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

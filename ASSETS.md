@@ -30,7 +30,6 @@ public/assets/fonts/ 里是卡面用的字体，来源与许可：
 
 | 文件 | 用途 | 许可 |
 |---|---|---|
-| SourceHanSerifSC-Heavy.ttf | 中文标题（重宋体） | **SIL Open Font License 1.1**（Source Han Serif / 思源宋体） |
 | Bangle-Normal.ttf | 英文标题（ITC Benguiat Pro Book 的免费替代） | 免费字体，见 [whatfontis](https://www.whatfontis.com/FF_Bangle-Normal.font)；作者自用卡面也用它 |
 | MoolBoran-Regular.ttf | 英文正文 | 免费字体，见 [dafontfree](https://www.dafontfree.net/moolboran-regular-font/f38514.htm) |
 | FaberSansPro-85.otf | 英文强调小字 | 免费字体（作者《PnP/Fonts.txt》里列的 FaberSansPro-Halbfett 子集） |
@@ -38,6 +37,8 @@ public/assets/fonts/ 里是卡面用的字体，来源与许可：
 说明：
 
 - 这些字体是**随应用分发**的免费字体，用户不需要自己安装；
+- **中文卡面不换字体**：标题用系统 `STSong`、正文用 `SimHei`，与加字体功能之前一致；
+  英文字体只在英文界面下、且文字是纯英文时生效；
 - Bangle-Normal.ttf 原始文件会被 Chrome 的字体校验拒绝（FontFace 加载报 NetworkError），
   已用 fontTools 重新编译保存过（字形不变，只重算了表校验），所以文件大小从 59 KB 变为 56 KB；
 - FaberSansPro-85.otf 是作者提供的 “reduced” 子集（只含卡面用到的字形），不是完整字体；
