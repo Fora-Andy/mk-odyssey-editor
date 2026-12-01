@@ -24,7 +24,7 @@ const ATTACK_ABILITIES = [
 ];
 
 const RESISTANCES = ['resist.ice', 'resist.fire', 'resist.physical'];
-const ELEMENTS: AttackElement[] = ['physical', 'ice', 'fire', 'poison', 'mental', 'coldfire', 'summon'];
+const ELEMENTS: AttackElement[] = ['physical', 'ice', 'fire', 'poison', 'mental', 'coldfire', 'summon', 'vokar'];
 const SUMMON_ATTACK_TYPES: SummonAttackType[] = ['contraption', 'green', 'brown', 'purple', 'gray', 'red', 'white'];
 const COLORS = ['green', 'brown', 'purple', 'gray', 'red'] as const;
 const SECTS = SECT_IDS;
@@ -232,9 +232,15 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
                     if (next === 'summon') {
                       current.value = 0;
                       current.summonType = current.summonType ?? 'contraption';
+                    } else if (next === 'vokar') {
+                      // 沃卡里攻击没有数值，也不挂任何附加内容
+                      delete current.value;
+                      delete current.summonType;
+                      delete current.modifier;
+                      current.abilities = [];
                     } else {
                       delete current.summonType;
-                      if (current.value === 0) current.value = 1;
+                      if (current.value == null || current.value === 0) current.value = 1;
                     }
                     delete current.summonColor;
                     delete current.summonKind;
@@ -266,6 +272,12 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
                   ))}
                 </select>
               </label>
+            ) : attack.element === 'vokar' ? (
+              <div className="hint" style={{ flex: 1 }}>
+                {lang === 'en'
+                  ? 'Vokar attack: no value and no secondary options.'
+                  : '沃卡里攻击：无数值、无二级选项（攻击能力由骰子决定）。'}
+              </div>
             ) : (
               <Num
                 label={t('form.value')}

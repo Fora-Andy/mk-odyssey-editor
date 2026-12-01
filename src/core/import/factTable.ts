@@ -68,7 +68,8 @@ const DEFENCE_ABILITY: Record<string, string> = {
   贪婪: 'def.greed',
   黑夜之子: 'def.nightChild',
   奥术免疫: 'def.arcaneImmunity',
-  点燃: 'def.ignite',
+  点燃: 'armour.ignite',
+  屏障: 'def.barrier',
   共命: 'def.sharedFate',
   自毁: 'def.selfDestruct',
 };
@@ -105,6 +106,10 @@ interface RowContext {
   issues: ImportIssue[];
   warnings: ImportIssue[];
   usedIcons: Set<string>;
+  /** 攻击能力列里写成了「召唤攻击（X圆饼）」的条目，最终并入 attacks */
+  summonAttacks: AttackEntry[];
+  /** 攻击能力列里写成防御能力（黑夜之子）的条目，最终并入 defence.abilities */
+  defenceExtras: string[];
 }
 
 function issue(ctx: RowContext, field: string, value: string, message: string): void {
@@ -129,15 +134,23 @@ export function parseAttackLine(ctx: RowContext, raw: string): AttackEntry[] {
   const segments = text.split(/\s*\+\s*/);
   const attacks: AttackEntry[] = [];
   for (const seg of segments) {
-    const summon = seg.match(/^(召唤攻击|控偶)(?:[（(](控偶|绿|棕|紫|灰|红|白)[）)])?$/);
+    const summon = seg.match(/^(召唤攻击|控偶)(?:[（(]([^）)]*)[）)])?$/);
     if (summon) {
-      const type = summon[2] ? SUMMON_ATTACK_TYPE[summon[2]] : 'contraption';
+      const inner = summon[2]?.trim() ?? '';
+      const type = SUMMON_ATTACK_TYPE[inner] ?? 'contraption';
       attacks.push({
         element: 'summon',
         value: 0,
         abilities: [],
         summonType: type,
+        // 括号里不是类型名时（例如「控偶(≈3.08)」）当备注保留，不编造数值
+        ...(inner && !SUMMON_ATTACK_TYPE[inner] ? { modifier: inner } : {}),
       });
+      continue;
+    }
+    // 沃卡里攻击：独立攻击类别，没有数值、不挂能力（规则书：骰子决定攻击能力）
+    if (/^沃卡里$/.test(seg)) {
+      attacks.push({ element: 'vokar', abilities: [] });
       continue;
     }
     const m = seg.match(/^(物理|火焰|寒冰|精神|瘴气|冰火)(\d+)(?:[（(](.+?)[）)])?$/);
@@ -217,8 +230,22 @@ export function parseAttackAbilities(ctx: RowContext, raw: string): string[] {
   if (!text || text === '—') return [];
   const globalAbilities: string[] = [];
   for (const token of text.split('、').map((t) => t.trim()).filter(Boolean)) {
-    if (/^召唤攻击/.test(token)) {
-      issue(ctx, '攻击能力列表', token, '召唤攻击图标需要单独定义（需要人工整理）');
+    // 「召唤攻击（绿圆饼）×2」这类写法：本质是召唤攻击段，拆到 attacks 里
+    const summonAttack = token.match(/^召唤攻击[（(](控偶|绿|棕|紫|灰|红|白)圆饼[）)](?:×([0-9]+))?$/);
+    if (summonAttack) {
+      const type = SUMMON_ATTACK_TYPE[summonAttack[1]] ?? 'contraption';
+      const times = summonAttack[2] ? Number(summonAttack[2]) : 1;
+      for (let i = 0; i < times; i += 1) {
+        ctx.summonAttacks.push({ element: 'summon', value: 0, abilities: [], summonType: type });
+      }
+      warn(ctx, '攻击能力列表', token, '已按召唤攻击段录入（源表写在能力列）');
+      continue;
+    }
+    // 黑夜之子实际是防御类能力，写错列了：归到防御
+    if (token === '黑夜之子') {
+      ctx.defenceExtras.push('def.nightChild');
+      noteIcon(ctx, 'def.nightChild', '攻击能力列表');
+      warn(ctx, '攻击能力列表', token, '黑夜之子是防御类，已归入防御能力');
       continue;
     }
     const iconId = ATTACK_ABILITY[token];
@@ -269,7 +296,7 @@ export function importFactTableRows(tableRows: Record<string, string>[]): Import
   tableRows.forEach((row, index) => {
     const number = (row['编号'] ?? '').trim();
     const name = (row['名称'] ?? '').trim();
-    const ctx: RowContext = { row: index + 1, number, name, issues: [], warnings: [], usedIcons: new Set() };
+    const ctx: RowContext = { row: index + 1, number, name, issues: [], warnings: [], usedIcons: new Set(), summonAttacks: [], defenceExtras: [] };
     if (!number || !name) {
       issue(ctx, '编号/名称', `${number}/${name}`, '缺少编号或名称');
       issues.push(...ctx.issues);
@@ -291,6 +318,9 @@ export function importFactTableRows(tableRows: Record<string, string>[]): Import
     const attacks = parseAttackLine(ctx, row['攻击段'] ?? '');
     const attackAbilities = parseAttackAbilities(ctx, row['攻击能力列表'] ?? '');
     const defence = parseDefenceLine(ctx, row['防御能力列表'] ?? '');
+    // 攻击能力列里写成召唤攻击 / 黑夜之子的，按语义并到对应字段
+    attacks.push(...ctx.summonAttacks);
+    defence.abilities.push(...ctx.defenceExtras);
     const summons = parseSummons(ctx, row['召唤类型'] ?? '');
 
     const renown = parseNumber(row['名望'] ?? '');
@@ -299,7 +329,14 @@ export function importFactTableRows(tableRows: Record<string, string>[]): Import
     let sect: string | undefined;
     if (sectRaw && sectRaw !== '—') {
       if (sectRaw.endsWith('?')) {
-        issue(ctx, '派系', sectRaw, '派系带问号，需要人工确认');
+        const base = sectRaw.replace(/\?+$/, '').trim();
+        if (SECT[base]) {
+          sect = SECT[base];
+          noteIcon(ctx, sect, '派系');
+          warn(ctx, '派系', sectRaw, '派系带问号，已按去掉问号后的名称映射');
+        } else {
+          issue(ctx, '派系', sectRaw, '派系带问号，需要人工确认');
+        }
       } else if (SECT[sectRaw]) {
         sect = SECT[sectRaw];
         noteIcon(ctx, sect, '派系');

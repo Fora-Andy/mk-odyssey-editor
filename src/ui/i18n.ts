@@ -251,6 +251,7 @@ export const ELEMENT_LABEL: Record<string, { zh: string; en: string }> = {
   attribute: { zh: '属性', en: 'Attribute' },
   coldfire: { zh: '冰火', en: 'Coldfire' },
   summon: { zh: '召唤攻击', en: 'Summon attack' },
+  vokar: { zh: '沃卡里攻击', en: 'Vokar attack' },
 };
 
 export const SUMMON_ATTACK_TYPE_LABEL: Record<string, { zh: string; en: string }> = {
@@ -302,6 +303,7 @@ export const ICON_LABEL_EN: Record<string, string> = {
   'attack.coldfire': 'Cold Fire Attack',
   'attack.poison': 'Poison Attack',
   'attack.mental': 'Mental Attack',
+  'attack.vokar': 'Vokar Attack',
   armour: 'Armor',
   'armour.ignite': 'Armor (Ignite)',
   wound: 'Wound',

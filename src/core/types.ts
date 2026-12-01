@@ -10,7 +10,7 @@ export type EnemyColor = 'green' | 'brown' | 'purple' | 'gray' | 'red';
 /** 召唤物颜色：敌人五色 + 蓝/白 */
 export type SummonColor = EnemyColor | 'blue' | 'white';
 
-export type AttackElement = 'physical' | 'ice' | 'fire' | 'poison' | 'mental' | 'attribute' | 'coldfire' | 'summon';
+export type AttackElement = 'physical' | 'ice' | 'fire' | 'poison' | 'mental' | 'attribute' | 'coldfire' | 'summon' | 'vokar';
 
 /** 召唤攻击的“类型”是同一层级：控偶 / 绿 / 棕 / 紫 / 灰 / 红 / 白。 */
 export type SummonAttackType = 'contraption' | 'green' | 'brown' | 'purple' | 'gray' | 'red' | 'white';
@@ -24,7 +24,8 @@ export type ArmourVariant = 'none' | 'escape' | 'weakness';
 
 export interface AttackEntry {
   element: AttackElement;
-  value: number;
+  /** 沃卡里攻击没有数值（攻击能力由骰子决定），此时为 undefined */
+  value?: number;
   /** 只作用于本段的攻击能力（icon id） */
   abilities: string[];
   /** 括号内的附加说明（如「去除1手牌创伤」），只作展示/备注 */

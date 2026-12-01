@@ -9,17 +9,37 @@ export const summonAttackTypeSchema = z.enum(['contraption', 'green', 'brown', '
 /** @deprecated 旧两字段模型；仅用于载入旧项目。 */
 export const summonAttackColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'white']);
 export const summonAttackKindSchema = z.enum(['contraption']);
-export const attackElementSchema = z.enum(['physical', 'ice', 'fire', 'poison', 'mental', 'attribute', 'coldfire', 'summon']);
+export const attackElementSchema = z.enum(['physical', 'ice', 'fire', 'poison', 'mental', 'attribute', 'coldfire', 'summon', 'vokar']);
 export const armourVariantSchema = z.enum(['none', 'escape', 'weakness']);
 
 const attackSchema = z.object({
   element: attackElementSchema,
-  value: z.number().int().min(0),
+  /** 沃卡里攻击没有数值；其余攻击必须有 */
+  value: z.number().int().min(0).optional(),
   abilities: z.array(z.string()).default([]),
   modifier: z.string().optional(),
   summonType: summonAttackTypeSchema.optional(),
   summonColor: summonAttackColorSchema.optional(),
   summonKind: summonAttackKindSchema.optional(),
+}).superRefine((value, ctx) => {
+  if (value.element === 'vokar') {
+    if (value.value != null) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: '沃卡里攻击没有数值', path: ['value'] });
+    }
+    if (value.abilities.length > 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: '沃卡里攻击不挂攻击能力', path: ['abilities'] });
+    }
+    if (value.modifier) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: '沃卡里攻击不允许附加说明', path: ['modifier'] });
+    }
+    if (value.summonType) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: '沃卡里攻击不是召唤攻击', path: ['summonType'] });
+    }
+    return;
+  }
+  if (value.value == null) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: '除沃卡里攻击外都必须有数值', path: ['value'] });
+  }
 });
 
 const armourSchema = z
