@@ -1,7 +1,7 @@
 /** 基础行动卡渲染：牌框 + 插画 + 标题/效果文字 + 等级。 */
 
 import { withPngDpiDataUrl } from '../png-dpi';
-import { bodyFontFor, numeralFont, titleFontFor } from '../fonts';
+import { bodyFont, bodyScale, numeralFont, titleBoldStroke, titleFont, titleScale } from '../fonts';
 import type { ActionRecord } from './types';
 import {
   ACTION_ART_FADE,
@@ -396,10 +396,11 @@ function renderBasicActionCard(
   // 标题（按标题栏宽度自动缩字，长标题不会顶出牌框）
   ctx.save();
   ctx.fillStyle = ACTION_TEXT.title.color;
+  ctx.strokeStyle = ACTION_TEXT.title.color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const titleFamily = titleFontFor(record.title);
-  let titleSize = ACTION_TEXT.title.size;
+  const titleFamily = titleFont();
+  let titleSize = Math.round(ACTION_TEXT.title.size * titleScale());
   const titleMaxWidth = ACTION_TEXT.titleMaxWidth;
   for (; titleSize > ACTION_TEXT.titleMinSize; titleSize -= 1) {
     ctx.font = `${titleSize}px ${titleFamily}`;
@@ -407,21 +408,38 @@ function renderBasicActionCard(
   }
   ctx.font = `${titleSize}px ${titleFamily}`;
   ctx.fillText(record.title, ACTION_TITLE.x, ACTION_TITLE.y);
+  // STSong 没有粗体字重：用同色描边加粗（不换字体）
+  const titleBold = titleBoldStroke(titleSize);
+  if (titleBold > 0) {
+    ctx.lineWidth = titleBold;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(record.title, ACTION_TITLE.x, ACTION_TITLE.y);
+  }
   ctx.restore();
 
-  // 基础效果 / 强力效果
+  // 基础效果 / 强力效果：英文默认字号放大到与中文视觉一致，超框才逐级缩小
   for (const [text, center] of [
     [record.basicText, ACTION_BASIC],
     [record.powerText, ACTION_POWER],
   ] as const) {
     if (!text.trim()) continue;
     ctx.save();
-    ctx.font = `${ACTION_TEXT.body.size}px ${bodyFontFor(text)}`;
+    const family = bodyFont();
+    const lineFactor = ACTION_TEXT.body.lineHeight / ACTION_TEXT.body.size;
+    let size = Math.round(ACTION_TEXT.body.size * bodyScale());
+    let lineHeight = Math.round(size * lineFactor);
+    let lines: string[] = [];
+    for (; size >= 16; size -= 1) {
+      ctx.font = `${size}px ${family}`;
+      lines = wrapLines(ctx, text, ACTION_TEXT.maxWidth);
+      lineHeight = Math.round(size * lineFactor);
+      if (lines.length * lineHeight <= ACTION_TEXT.bodyMaxHeight) break;
+    }
+    ctx.font = `${size}px ${family}`;
     ctx.fillStyle = ACTION_TEXT.body.color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const lines = wrapLines(ctx, text, ACTION_TEXT.maxWidth);
-    drawCenteredLines(ctx, lines, center.x, center.y, ACTION_TEXT.body.lineHeight);
+    drawCenteredLines(ctx, lines, center.x, center.y, lineHeight);
     ctx.restore();
   }
 

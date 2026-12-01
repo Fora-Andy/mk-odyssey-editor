@@ -1,6 +1,6 @@
 /** 卡牌原型共用的 Canvas 绘制工具（无外部素材，全部程序绘制）。 */
 
-import { titleFontFor } from '../fonts';
+import { titleFont } from '../fonts';
 
 export interface RectLike {
   x: number;
@@ -173,6 +173,11 @@ export interface CenteredTextOptions {
   clip?: boolean;
   /** 行高倍数；默认 1.38。法术正文作者模板为 41.67/29.17≈1.43。 */
   lineHeight?: number;
+  /**
+   * 伪粗体：按「字号 × 该系数」用同色描边加粗文字。
+   * 用于 STSong 这类没有粗体字重的中文字体（不换字体也要够粗）。
+   */
+  boldStrokeFactor?: number;
 }
 
 export function drawCenteredText(
@@ -227,6 +232,17 @@ export function drawCenteredText(
   for (const line of lines) {
     ctx.fillText(line, cx, y);
     y += lineHeight;
+  }
+  if (options.boldStrokeFactor) {
+    // 伪粗体：同色描边，字重不够的中文字体靠这个加粗（字体本身不换）
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(0.6, size * options.boldStrokeFactor);
+    ctx.lineJoin = 'round';
+    y = top + Math.max(0, (maxHeight - total) / 2) + lineHeight / 2;
+    for (const line of lines) {
+      ctx.strokeText(line, cx, y);
+      y += lineHeight;
+    }
   }
   ctx.restore();
   return size;
@@ -315,7 +331,7 @@ export function drawMedallion(
   ctx.fillStyle = readableOn(color);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.round(radius * 0.72)}px ${titleFontFor(label)}`;
+  ctx.font = `700 ${Math.round(radius * 0.72)}px ${titleFont()}`;
   ctx.fillText(label, cx, cy + 2);
   ctx.restore();
 }
@@ -347,7 +363,7 @@ export function drawHolyMedallion(ctx: CanvasRenderingContext2D, cx: number, cy:
   ctx.fillStyle = '#5a4119';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.round(radius * 0.7)}px ${titleFontFor('圣')}`;
+  ctx.font = `700 ${Math.round(radius * 0.7)}px ${titleFont()}`;
   ctx.fillText('圣', cx, cy + 2);
   ctx.restore();
 }
@@ -374,7 +390,7 @@ export function drawIconBadge(
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.round(radius * 0.95)}px ${titleFontFor(label)}`;
+  ctx.font = `700 ${Math.round(radius * 0.95)}px ${titleFont()}`;
   ctx.fillText(label, cx, cy + 1);
   ctx.restore();
 }

@@ -179,6 +179,8 @@ export const ACTION_TEXT = {
   /** 标题最多占这么宽（标题栏内沿），超了自动缩字号 */
   titleMaxWidth: 470,
   titleMinSize: 26,
+  /** 单段效果文字允许的最大高度；英文默认字号更大，超了逐级缩小 */
+  bodyMaxHeight: 120,
 };
 
 export const ACTION_FRAME_ASSET: Record<ActionColorSet, string> = {

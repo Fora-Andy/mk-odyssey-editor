@@ -61,33 +61,17 @@ const BODY_ZH = `"SimHei", "Microsoft YaHei", "Noto Sans SC", sans-serif`;
 const BODY_EN = `"${FONT_FAMILIES.moolboran}", "${FONT_FAMILIES.faber}", "SimHei", "Microsoft YaHei", sans-serif`;
 const EMPHASIS_EN = `"${FONT_FAMILIES.faber}", "${FONT_FAMILIES.moolboran}", "SimHei", "Microsoft YaHei", sans-serif`;
 
-const CJK = /[\u2e80-\u2fff\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
-
-/** 文字里是否含中日韩字符（含全角标点）。 */
-export function hasCjk(text: string): boolean {
-  return CJK.test(text);
-}
-
 /**
- * 卡牌标题（行动/法术/神器/部队）。
- * - 中文界面：恒定 STSong，和加字体功能之前完全一致；
- * - 英文界面：纯英文文字用 Bangle，含中文的文字仍走 STSong（中文不换字体）。
+ * 字体完全按**界面语言**选（2026-12-01 修订）：
+ * - 中文界面：STSong / SimHei，和加字体功能之前完全一致；
+ * - 英文界面：Bangle / MoolBoran。英文界面里输入中文会显示方框或缺字，属于预期，
+ *   数据本身保存原文，切回中文界面即恢复显示。
  */
-export function titleFontFor(text: string, lang: FontLang = currentLang): string {
-  return lang === 'en' && !hasCjk(text) ? TITLE_EN : TITLE_ZH;
-}
-
-/** 卡面正文/效果文字：中文界面恒定 SimHei；英文界面下纯英文用 MoolBoran。 */
-export function bodyFontFor(text: string, lang: FontLang = currentLang): string {
-  return lang === 'en' && !hasCjk(text) ? BODY_EN : BODY_ZH;
-}
-
-/** 按语言取标题字体（不看内容；渲染器优先用 titleFontFor）。 */
 export function titleFont(lang: FontLang = currentLang): string {
   return lang === 'en' ? TITLE_EN : TITLE_ZH;
 }
 
-/** 按语言取正文字体（不看内容；渲染器优先用 bodyFontFor）。 */
+/** 卡面正文/效果文字：中文 SimHei，英文 MoolBoran。 */
 export function bodyFont(lang: FontLang = currentLang): string {
   return lang === 'en' ? BODY_EN : BODY_ZH;
 }
@@ -102,6 +86,34 @@ export function numeralFont(): string {
   return `"${FONT_FAMILIES.bangle}", "Arial Black", serif`;
 }
 
+/**
+ * 英文卡面的字号放大倍数。
+ *
+ * Bangle / MoolBoran 的字面（ascent）比中文小很多：同样 29px，
+ * SimHei 的「移动力」高约 23px，而 MoolBoran 的「move」只有 13px（≈0.57）。
+ * 所以英文默认字号按倍数放大，再在超出文本框时逐级缩小（见 renderer 的 fit 逻辑）。
+ */
+export const FONT_SIZE_SCALE = {
+  title: { zh: 1, en: 1.15 },
+  body: { zh: 1, en: 1.7 },
+} as const;
+
+export function titleScale(lang: FontLang = currentLang): number {
+  return lang === 'en' ? FONT_SIZE_SCALE.title.en : 1;
+}
+
+export function bodyScale(lang: FontLang = currentLang): number {
+  return lang === 'en' ? FONT_SIZE_SCALE.body.en : 1;
+}
+
+/**
+ * 中文标题的伪粗体描边宽度（相对字号）。
+ * STSong 没有粗体字重，直接用同色描边加粗，字体本身不换。
+ */
+export function titleBoldStroke(size: number, lang: FontLang = currentLang): number {
+  if (lang === 'en') return 0;
+  return Math.max(0.9, size * 0.08);
+}
 let webFontsPromise: Promise<void> | null = null;
 
 /**

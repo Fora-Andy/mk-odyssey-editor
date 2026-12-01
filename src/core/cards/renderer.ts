@@ -1,7 +1,7 @@
 /** 法术 / 神器 / 部队卡原型渲染（程序绘制占位，不依赖实际素材）。 */
 
 import { withPngDpiDataUrl } from '../png-dpi';
-import { bodyFontFor, getFontLang, numeralFont, titleFontFor } from '../fonts';
+import { bodyFont, bodyScale, getFontLang, numeralFont, titleFont, titleScale } from '../fonts';
 import { drawTimingStack } from '../timing';
 import {
   ARTIFACT_LAYOUT,
@@ -232,8 +232,8 @@ export function renderSpellCard(
   const basicTitle = record.title.trim() || '法术';
   const powerTitle = (record.powerTitle ?? '').trim() || basicTitle;
   // 字体按文字内容取：中文用 STSong/SimHei，英文界面下纯英文用 Bangle/MoolBoran。
-  const titleFamily = titleFontFor(basicTitle);
-  const bodyFamily = bodyFontFor(basicText);
+  const titleFamily = titleFont();
+  const bodyFamily = bodyFont();
 
   const isHoly = record.category === 'holy';
   const lightText = '#f1e8d4';
@@ -255,10 +255,10 @@ export function renderSpellCard(
     SPELL_LAYOUT.title1.height,
     titleFamily,
     basicTitleColor,
-    42,
+    Math.round(42 * titleScale()),
     22,
-    '700',
-    { glow, clip: true },
+    getFontLang() === 'zh' ? '400' : '700',
+    { glow, clip: true, boldStrokeFactor: getFontLang() === 'zh' ? 0.08 : undefined },
   );
   drawCenteredText(
     ctx,
@@ -269,7 +269,7 @@ export function renderSpellCard(
     SPELL_LAYOUT.text1.height,
     bodyFamily,
     basicTextColor,
-    29,
+    Math.round(29 * bodyScale()),
     16,
     '700',
     bodyTextOptions,
@@ -283,10 +283,10 @@ export function renderSpellCard(
     SPELL_LAYOUT.title2.height,
     titleFamily,
     powerTitleColor,
-    42,
+    Math.round(42 * titleScale()),
     22,
-    '700',
-    { glow: powerTitleGlow, clip: true },
+    getFontLang() === 'zh' ? '400' : '700',
+    { glow: powerTitleGlow, clip: true, boldStrokeFactor: getFontLang() === 'zh' ? 0.08 : undefined },
   );
   drawCenteredText(
     ctx,
@@ -297,7 +297,7 @@ export function renderSpellCard(
     SPELL_LAYOUT.text2.height,
     bodyFamily,
     powerTextColor,
-    29,
+    Math.round(29 * bodyScale()),
     16,
     '700',
     { ...bodyTextOptions, glow: isHoly ? darkGlow : glow },
@@ -360,11 +360,12 @@ export function renderArtifactCard(
     ARTIFACT_LAYOUT.title.y + 6,
     ARTIFACT_LAYOUT.title.width - 50,
     ARTIFACT_LAYOUT.title.height - 10,
-    titleFontFor(record.title),
+    titleFont(),
     '#2b2118',
-    40,
+    Math.round(40 * titleScale()),
     24,
-    '700',
+    getFontLang() === 'zh' ? '400' : '700',
+    { boldStrokeFactor: getFontLang() === 'zh' ? 0.08 : undefined },
   );
 
   drawParchment(ctx, ARTIFACT_LAYOUT.body.x, ARTIFACT_LAYOUT.body.y, ARTIFACT_LAYOUT.body.width, ARTIFACT_LAYOUT.body.height, 10);
@@ -375,9 +376,9 @@ export function renderArtifactCard(
     ARTIFACT_LAYOUT.text1.y,
     ARTIFACT_LAYOUT.text1.width,
     ARTIFACT_LAYOUT.text1.height,
-    bodyFontFor(record.basicText),
+    bodyFont(),
     record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
-    26,
+    Math.round(26 * bodyScale()),
     18,
   );
   drawDivider(ctx, ARTIFACT_LAYOUT.divider.x, ARTIFACT_LAYOUT.divider.y, ARTIFACT_LAYOUT.divider.width);
@@ -388,9 +389,9 @@ export function renderArtifactCard(
     ARTIFACT_LAYOUT.text2.y,
     ARTIFACT_LAYOUT.text2.width,
     ARTIFACT_LAYOUT.text2.height,
-    bodyFontFor(record.powerText),
+    bodyFont(),
     record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
-    26,
+    Math.round(26 * bodyScale()),
     18,
   );
 
@@ -553,11 +554,12 @@ export function renderUnitCard(
     UNIT_LAYOUT.title.y + 6,
     UNIT_LAYOUT.title.width - 40,
     UNIT_LAYOUT.title.height - 10,
-    titleFontFor(record.title),
+    titleFont(),
     '#2b2118',
-    38,
+    Math.round(38 * titleScale()),
     22,
-    '700',
+    getFontLang() === 'zh' ? '400' : '700',
+    { boldStrokeFactor: getFontLang() === 'zh' ? 0.08 : undefined },
   );
 
   // 正文
@@ -583,10 +585,10 @@ export function renderUnitCard(
     left,
     top,
     width,
-    bodyFontFor(paragraphs[0] ?? ''),
+    bodyFont(),
     '#2a2119',
-    26,
-    35,
+    Math.round(26 * bodyScale()),
+    Math.round(35 * bodyScale()),
   );
   if (paragraphs.length > 1) {
     drawDivider(ctx, left + 20, Math.max(y + 28, 846), width - 40);
@@ -605,10 +607,10 @@ export function renderUnitCard(
         left,
         bottomY,
         width,
-        bodyFontFor(paragraph),
+        bodyFont(),
         '#2a2119',
-        26,
-        35,
+        Math.round(26 * bodyScale()),
+        Math.round(35 * bodyScale()),
       );
       if (bottomY > bottom + 34) break;
     }
