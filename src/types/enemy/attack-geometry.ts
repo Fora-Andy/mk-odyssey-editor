@@ -32,6 +32,16 @@ import {
   attackNumberCoverageOf,
 } from './attack-collision';
 
+/** 召唤攻击按类型换图标：控偶用齿轮，其余颜色用对应圆形图标 */
+export function attackIconId(attack: { element: AttackElement; summonType?: string }): string | undefined {
+  if (attack.element === 'summon') {
+    return attack.summonType && attack.summonType !== 'contraption'
+      ? `attack.summon.${attack.summonType}`
+      : ATTACK_ICON.summon;
+  }
+  return ATTACK_ICON[attack.element];
+}
+
 export const ATTACK_ICON: Partial<Record<AttackElement, string>> = {
   physical: 'attack.physical',
   fire: 'attack.fire',
@@ -194,7 +204,7 @@ function buildBox(
   center: Point,
   preferredSize?: AttackReferenceSize,
 ): Box | undefined {
-  const iconId = ATTACK_ICON[attack.element];
+  const iconId = attackIconId(attack);
   const reference = preferredSize ?? ATTACK_REFERENCE[attack.element]?.[count];
   if (!iconId || !reference) return undefined;
   const box = boxForVisibleCenter(iconId, reference, center);
@@ -218,7 +228,7 @@ function buildPart(
     { x: center.x + offset.dx, y: center.y + offset.dy },
     preferredSize,
   );
-  const iconId = ATTACK_ICON[attack.element];
+  const iconId = attackIconId(attack);
   const bounds = box && iconId ? visibleBoundsOf(iconId, box) : undefined;
   if (!box || !bounds || !iconId || !isInsideSafeCircle(bounds)) return undefined;
   const rect = bounds.rect;
@@ -389,7 +399,7 @@ export function fitAttackLayoutToCircle(
   const sizes: AttackReferenceSize[] = [];
   for (let index = 0; index < count; index += 1) {
     const box = preferredBoxes[index];
-    const iconId = ATTACK_ICON[attacks[index].element];
+    const iconId = attackIconId(attacks[index]);
     const bounds = box && iconId ? visibleBoundsOf(iconId, box) : undefined;
     if (!box || !bounds) {
       return {

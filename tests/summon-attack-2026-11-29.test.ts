@@ -45,7 +45,7 @@ describe('2026-11-29 自毁 / 控偶 / 召唤攻击', () => {
     expect(validateEnemyRecord(invalid).ok).toBe(false);
   });
 
-  it('单段召唤攻击进入攻击槽，使用控偶图标且不打数字', () => {
+  it('单段召唤攻击进入攻击槽：控偶用齿轮图标，颜色型用对应圆形图标且不打数字', () => {
     const record = {
       ...GHOST,
       attacks: [{
@@ -58,8 +58,15 @@ describe('2026-11-29 自毁 / 控偶 / 召唤攻击', () => {
     const { vm, warnings } = buildEnemyViewModel(record);
     expect(warnings.filter((w) => !w.includes('未标定'))).toEqual([]);
     const attack = vm.placements.find((p) => p.key === 'attack.0');
-    expect(attack?.iconId).toBe('def.contraption');
+    // 白色召唤攻击 → 白色圆形图标
+    expect(attack?.iconId).toBe('attack.summon.white');
     expect(attack?.value).toBe('0');
+
+    const contraption = buildEnemyViewModel({
+      ...GHOST,
+      attacks: [{ element: 'summon' as const, value: 0, abilities: [], summonType: 'contraption' as const }],
+    }).vm.placements.find((p) => p.key === 'attack.0');
+    expect(contraption?.iconId).toBe('def.contraption');
     expect(ICONS['def.contraption'].number).toBeUndefined();
   });
 

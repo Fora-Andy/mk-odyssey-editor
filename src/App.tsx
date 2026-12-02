@@ -6,7 +6,8 @@ import { BLEED_DIAMETER_PX, CUT_DIAMETER_PX, DEFAULT_DPI } from './core/punch';
 import { DESIGN_SIZE } from './core/design';
 import { renderDesign, renderPunch, renderBleedPage, domCanvasFactory } from './core/render-canvas';
 import { buildBatch, downloadBlob, downloadText } from './core/batch';
-import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from './core/export-pair';
+import { backDataUrl, buildFrontBackZip } from './core/export-pair';
+import { drawEnemyBackCanvas, enemyBackAsset } from './core/enemy-back';
 import { exportCanvasSize } from './core/batch';
 import { serializeProject, parseProject, PROJECT_VERSION, STORAGE_KEY } from './core/storage';
 import { validateEnemyRecord } from './core/schema';
@@ -31,8 +32,7 @@ const TABS: Tab[] = ['home', 'enemy', 'action', 'spell', 'artifact', 'unit', 'se
 const ALL_ASSETS = [
   ...Object.values(ICONS).map((icon) => icon.asset),
   ...allRenownAssets(),
-  CARD_BACK_ASSET,
-  // 敌人插画（enemy/base/* ~13MB）和烘焙贴图都按当前记录按需加载，见下面的 record-assets effect。
+  // 敌人插画（enemy/base/* ~13MB）、烘焙贴图、敌人背面都按需加载，见下面的 record-assets effect / 导出流程。
 ];
 
 const LANG_KEY = 'mk-odyssey-card-generator/lang';
@@ -372,8 +372,12 @@ export default function App() {
         ? renderBleedPage(draft, store)
         : renderPunch(draft, store, { mode: 'cut', dpi: DEFAULT_DPI });
       const size = exportCanvasSize(mode, DEFAULT_DPI);
-      const back = store.get(CARD_BACK_ASSET) as unknown as { width: number; height: number } | undefined;
-      const backData = back ? backDataUrl(drawBackCanvas(domCanvasFactory, size, back as never)) : result.dataUrl;
+      const backPath = enemyBackAsset(draft.color, !!draft.rewards?.spiderWebs);
+      await store.load([backPath]);
+      const back = store.get(backPath) as unknown as { width: number; height: number } | undefined;
+      const backData = back
+        ? backDataUrl(drawEnemyBackCanvas(domCanvasFactory, draft, mode, DEFAULT_DPI, back as never, size))
+        : result.dataUrl;
       const zip = await buildFrontBackZip([
         {
           number: draft.number,

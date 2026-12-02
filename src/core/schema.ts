@@ -122,6 +122,15 @@ export const enemyRecordSchema = z.object({
     .optional(),
   notes: z.string().optional(),
   layoutMode: z.enum(['auto', 'manual']).optional(),
+}).superRefine((value, ctx) => {
+  // 蜘蛛网（蜘蛛标记）只允许红 / 棕 / 绿三色，其它颜色一律不允许勾选
+  if (value.rewards.spiderWebs && !['red', 'brown', 'green'].includes(value.color)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: '只有红 / 棕 / 绿敌人可以勾选蜘蛛网',
+      path: ['rewards', 'spiderWebs'],
+    });
+  }
 });
 
 export interface ValidationIssue {

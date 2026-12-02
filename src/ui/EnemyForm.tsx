@@ -161,7 +161,13 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
             <span>{t('form.color')}</span>
             <select
               value={record.color}
-              onChange={(e) => update((r) => (r.color = e.target.value as EnemyRecord['color']))}
+              onChange={(e) =>
+                update((r) => {
+                  r.color = e.target.value as EnemyRecord['color'];
+                  // 只有红/棕/绿可以带蜘蛛网，其它颜色切过去就清掉
+                  if (!['red', 'brown', 'green'].includes(r.color)) delete r.rewards.spiderWebs;
+                })
+              }
             >
               {COLORS.map((c) => (
                 <option key={c} value={c}>
@@ -496,7 +502,17 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
             <input
               type="checkbox"
               checked={!!record.rewards.spiderWebs}
-              disabled={!record.rewards.spiderWebs && rightRewardCount >= 2}
+              disabled={
+                !['red', 'brown', 'green'].includes(record.color) ||
+                (!record.rewards.spiderWebs && rightRewardCount >= 2)
+              }
+              title={
+                ['red', 'brown', 'green'].includes(record.color)
+                  ? undefined
+                  : lang === 'en'
+                    ? 'Spider web is only for red / brown / green enemies'
+                    : '只有红 / 棕 / 绿敌人可以勾选蜘蛛网'
+              }
               onChange={(e) =>
                 update((r) => {
                   if (e.target.checked) r.rewards.spiderWebs = 1;

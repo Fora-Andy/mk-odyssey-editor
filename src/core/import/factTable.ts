@@ -348,8 +348,16 @@ export function importFactTableRows(tableRows: Record<string, string>[]): Import
     if (webRaw && webRaw !== '是' && webRaw !== '否') {
       issue(ctx, '蜘蛛网', webRaw, '蜘蛛网只接受 是/否');
     }
-    const spiderWebs = webRaw === '是' ? 1 : undefined;
-    if (spiderWebs) noteIcon(ctx, 'web', '蜘蛛网');
+    let spiderWebs = webRaw === '是' ? 1 : undefined;
+    if (spiderWebs) {
+      // 蜘蛛网（蜘蛛标记）只允许红/棕/绿：其它颜色按未勾选处理并告警
+      if (!['red', 'brown', 'green'].includes(color)) {
+        warn(ctx, '蜘蛛网', webRaw, '只有红/棕/绿敌人可以勾选蜘蛛网，已忽略该标记');
+        spiderWebs = undefined;
+      } else {
+        noteIcon(ctx, 'web', '蜘蛛网');
+      }
+    }
 
     const quantity = parseNumber(row['数量'] ?? '');
 

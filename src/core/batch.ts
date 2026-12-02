@@ -1,7 +1,8 @@
 /** 批量导出：逐条渲染 → 正面 + 背面 → ZIP + manifest。 */
 
 import { buildManifest, type ExportItem, type ExportManifest } from './export';
-import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas, type FrontBackItem } from './export-pair';
+import { backDataUrl, buildFrontBackZip, type FrontBackItem } from './export-pair';
+import { drawEnemyBackCanvas, enemyBackAsset } from './enemy-back';
 import { domCanvasFactory, renderPunch, renderBleedPage, type CanvasFactory } from './render-canvas';
 import type { AssetStore } from './renderer';
 import { punchSizePx, type PunchMode } from './punch';
@@ -55,8 +56,6 @@ export async function buildBatch(
 
   const items: ExportItem[] = [];
   const pairs: FrontBackItem[] = [];
-  const back = assets.get(CARD_BACK_ASSET) as unknown as { width: number; height: number } | undefined;
-
   for (const { record, size } of planned) {
     try {
       const result = options.mode === 'bleed'
@@ -64,7 +63,11 @@ export async function buildBatch(
         : renderPunch(record, assets, options, createCanvas);
       const { dataUrl, warnings } = result;
       if (!dataUrl) throw new Error('渲染结果为空');
-      const backData = back ? backDataUrl(drawBackCanvas(createCanvas, size, back as never)) : dataUrl;
+      const backPath = enemyBackAsset(record.color, !!record.rewards?.spiderWebs);
+      const back = assets.get(backPath) as unknown as { width: number; height: number } | undefined;
+      const backData = back
+        ? backDataUrl(drawEnemyBackCanvas(createCanvas, record, options.mode, options.dpi, back as never, size))
+        : dataUrl;
       pairs.push({
         key: record.id,
         number: record.number,

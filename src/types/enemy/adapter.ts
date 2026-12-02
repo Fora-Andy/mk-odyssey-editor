@@ -18,7 +18,7 @@ import {
 } from './layout';
 import { buildDefenceLayout, visibleTargetBox } from './defence-layout';
 import {
-  ATTACK_ICON,
+  attackIconId,
   fitAttackLayoutToCircle,
   genericAttackLayout,
   type AttackLayoutInput,
@@ -419,7 +419,7 @@ export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
   }
 
   record.attacks.forEach((atk, i) => {
-    const iconId = ATTACK_ICON[atk.element];
+    const iconId = attackIconId(atk);
     if (!iconId) {
       warnings.push(`未知攻击元素：${atk.element}（未标定该元素的单段锚点）`);
       return;
