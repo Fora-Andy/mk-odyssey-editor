@@ -7,10 +7,10 @@ import { SUMMON_TILE_SAMPLES } from '../data/summon-tiles';
 import { renderSummonCut, renderSummonExport, renderSummonPreview } from '../core/summon/renderer';
 import type { SummonTileColor, SummonTileRecord } from '../core/summon/types';
 import {
-  SUMMON_EXPORT,
+  SUMMON_HEX,
   SUMMON_MM,
+  SUMMON_PAGE,
   SUMMON_PREVIEW,
-  SUMMON_ROTATION_DEG,
 } from '../core/summon/template';
 import { canvasToJpegDataUrl } from '../core/export-jpeg';
 import JSZip from 'jszip';
@@ -69,7 +69,6 @@ export default function SummonWorkspace({ lang }: Props) {
   const [ready, setReady] = useState(false);
   const [assetNonce, setAssetNonce] = useState(0);
   const [showGuides, setShowGuides] = useState(true);
-  const [showTemplate, setShowTemplate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const store = useMemo(() => new ImageAssetStore(), []);
@@ -115,7 +114,7 @@ export default function SummonWorkspace({ lang }: Props) {
   // 预览
   useEffect(() => {
     if (!ready || !previewRef.current) return;
-    const result = renderSummonPreview(draft, store, createCanvas, { drawGuides: showGuides, showTemplate });
+    const result = renderSummonPreview(draft, store, createCanvas, { drawGuides: showGuides });
     const canvas = previewRef.current;
     canvas.width = SUMMON_PREVIEW.width;
     canvas.height = SUMMON_PREVIEW.height;
@@ -125,7 +124,7 @@ export default function SummonWorkspace({ lang }: Props) {
     ctx.drawImage(result.canvas, 0, 0);
     if (result.warnings.length) setMessage(result.warnings.join('；'));
     void assetNonce;
-  }, [draft, ready, showGuides, showTemplate, store, assetNonce]);
+  }, [draft, ready, showGuides, store, assetNonce]);
 
   const update = (fn: (record: SummonTileRecord) => void) => {
     setDraft((current) => {
@@ -176,14 +175,14 @@ export default function SummonWorkspace({ lang }: Props) {
     setMessage(lang === 'en' ? 'Tile image imported' : '板块图已导入');
   };
 
-  const exportTile = async (mode: 'bleed' | 'cut') => {
+  const exportTile = async (mode: 'page' | 'cut') => {
     setBusy(true);
     try {
       const result = mode === 'cut'
         ? renderSummonCut(draft, store, createCanvas)
         : renderSummonExport(draft, store, createCanvas);
       const dataUrl = canvasToJpegDataUrl(result.canvas);
-      const size = mode === 'cut' ? `${SUMMON_EXPORT.cutWidth}x${SUMMON_EXPORT.cutHeight}` : `${SUMMON_EXPORT.width}x${SUMMON_EXPORT.height}`;
+      const size = mode === 'cut' ? `${SUMMON_HEX.cutWidth}x${SUMMON_HEX.cutHeight}` : `${SUMMON_PAGE.width}x${SUMMON_PAGE.height}`;
       const link = document.createElement('a');
       link.href = dataUrl;
       link.download = `${draft.number}_${draft.title || 'tile'}_${mode}_${size}.jpg`;
@@ -191,7 +190,7 @@ export default function SummonWorkspace({ lang }: Props) {
       setMessage(
         lang === 'en'
           ? `Exported ${mode} jpg (${size}px, 300 DPI)`
-          : `已导出${mode === 'cut' ? '成品（裁切）' : '出血'}（${size}px，JPG，300 DPI，已旋转 ${Math.abs(SUMMON_ROTATION_DEG)}° 匹配模板）`,
+          : `已导出${mode === 'cut' ? '裁切对照图' : '整页版面'}（${size}px，JPG 300 DPI）`,
       );
     } catch (error) {
       setMessage(`Export failed: ${(error as Error).message}`);
@@ -216,9 +215,8 @@ export default function SummonWorkspace({ lang }: Props) {
         version: 1,
         format: 'jpg',
         dpi: 300,
-        size: { width: SUMMON_EXPORT.width, height: SUMMON_EXPORT.height },
-        cut: { width: SUMMON_EXPORT.cutWidth, height: SUMMON_EXPORT.cutHeight },
-        rotationDeg: Math.abs(SUMMON_ROTATION_DEG),
+        page: { width: SUMMON_PAGE.width, height: SUMMON_PAGE.height },
+        cut: { width: SUMMON_HEX.cutWidth, height: SUMMON_HEX.cutHeight },
         count: records.length,
       }, null, 2));
       const data = await zip.generateAsync({ type: 'uint8array' });
@@ -286,22 +284,17 @@ export default function SummonWorkspace({ lang }: Props) {
       <main className="stage">
         <div className="stage-head">
           <span>
-            预览 {SUMMON_PREVIEW.width}×{SUMMON_PREVIEW.height}（尖顶正向）· 导出 {SUMMON_EXPORT.width}×{SUMMON_EXPORT.height}（平顶模板 · 旋转 {draft.rotation ?? SUMMON_ROTATION_DEG}°）·{' '}
-            {SUMMON_MM.cut.width}×{SUMMON_MM.cut.height}mm 裁切 / {SUMMON_MM.bleed.width}×{SUMMON_MM.bleed.height}mm 出血 · 300 DPI
+            版面 {SUMMON_PAGE.width}×{SUMMON_PAGE.height} @300 DPI（不裁剪，按 PSD 位置） · 预览 {SUMMON_PREVIEW.width}×{SUMMON_PREVIEW.height} · 模板 {SUMMON_MM.cut.width}×{SUMMON_MM.cut.height}mm 裁切 / {SUMMON_MM.bleed.width}×{SUMMON_MM.bleed.height}mm 出血
           </span>
         </div>
         <canvas ref={previewRef} className="summon-preview" />
         <div className="stage-actions">
-          <button disabled={busy} onClick={() => void exportTile('cut')}>{lang === 'en' ? 'Export trim' : '导出成品（裁切）'}</button>
-          <button disabled={busy} onClick={() => void exportTile('bleed')}>{lang === 'en' ? 'Export bleed' : '导出血'}</button>
+          <button disabled={busy} onClick={() => void exportTile('page')}>{lang === 'en' ? `Export page ${SUMMON_PAGE.width}×${SUMMON_PAGE.height}` : `导出版面 ${SUMMON_PAGE.width}×${SUMMON_PAGE.height}`}</button>
+          <button disabled={busy} onClick={() => void exportTile('cut')}>{lang === 'en' ? 'Cut crop (604×529)' : '裁切对照 604×529'}</button>
           <button disabled={busy} onClick={() => void exportBatch()}>{lang === 'en' ? 'Batch ZIP' : '批量 ZIP'}</button>
           <label className="check">
             <input type="checkbox" checked={showGuides} onChange={(e) => setShowGuides(e.target.checked)} />
             {lang === 'en' ? 'Cut guide' : '裁切参考线'}
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={showTemplate} onChange={(e) => setShowTemplate(e.target.checked)} />
-            {lang === 'en' ? 'Template view' : '模板方向（预览旋转）'}
           </label>
           {message && <span className="muted">{message}</span>}
         </div>
@@ -331,20 +324,6 @@ export default function SummonWorkspace({ lang }: Props) {
           </select>
         </label>
 
-        <label className="field">
-          <span>{lang === 'en' ? 'Export rotation' : '导出旋转'}</span>
-          <select
-            value={String(draft.rotation ?? SUMMON_ROTATION_DEG)}
-            onChange={(e) => update((record) => (record.rotation = Number(e.target.value)))}
-          >
-            <option value="0">0°（模板方向）</option>
-            <option value="30">+30°</option>
-            <option value="-30">−30°</option>
-            <option value="60">+60°</option>
-            <option value="-60">−60°</option>
-          </select>
-        </label>
-
         <div className="subhead">{lang === 'en' ? 'Tile image' : '板块图'}</div>
         <div className="row">
           <button className="mini" onClick={() => fileRef.current?.click()}>{lang === 'en' ? 'Import image' : '导入图片'}</button>
@@ -352,8 +331,8 @@ export default function SummonWorkspace({ lang }: Props) {
         </div>
         <p className="hint">
           {lang === 'en'
-            ? `Any image; it is stretched to the print bleed (${SUMMON_EXPORT.width}×${SUMMON_EXPORT.height}) and rotated -60° for the upright preview.`
-            : `任意图片：会被铺满到印刷出血尺寸（${SUMMON_EXPORT.width}×${SUMMON_EXPORT.height}），预览时旋转 -60° 显示为正向。`}
+            ? `Whole-page image (${SUMMON_PAGE.width}×${SUMMON_PAGE.height} @300 DPI). Nothing is cropped: the export is the full page.`
+            : `整张版面图（${SUMMON_PAGE.width}×${SUMMON_PAGE.height} @300 DPI）。不裁剪：导出就是整页。`}
         </p>
 
         <div className="subhead">{lang === 'en' ? 'Notes' : '备注'}</div>

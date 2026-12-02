@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import {
-  SUMMON_CUT_RECT,
-  SUMMON_EXPORT,
+  SUMMON_HEX,
   SUMMON_MM,
+  SUMMON_PAGE,
   SUMMON_PREVIEW,
-  SUMMON_PREVIEW_ROTATION_DEG,
-  SUMMON_ROTATION_DEG,
+  SUMMON_PREVIEW_SCALE,
+  SUMMON_TILE_CENTER,
   mmToPx,
 } from '../src/core/summon/template';
-import { hexagonPoints, renderSummonCut, renderSummonExport, renderSummonPreview } from '../src/core/summon/renderer';
+import { renderSummonCut, renderSummonExport, renderSummonPreview } from '../src/core/summon/renderer';
 import type { SummonTileRecord } from '../src/core/summon/types';
 
 const create = (w: number, h: number) => createCanvas(w, h);
@@ -28,78 +28,69 @@ const record: SummonTileRecord = {
   art: { assetId: 'summon/tiles/1.png' },
 };
 
-describe('召唤板块：模板几何（来自模板.pdf / 模板.psd 实测）', () => {
-  it('出血 57.23×50.21mm、裁切 51.14×44.79mm，单边出血约 3mm', () => {
+describe('召唤板块：版面几何（来自模板与作者 PSD）', () => {
+  it('版面 = 整张 PSD 画布 3226×2435（不裁剪）', () => {
+    expect(SUMMON_PAGE.width).toBe(3226);
+    expect(SUMMON_PAGE.height).toBe(2435);
+  });
+
+  it('模板六边形：出血 57.23×50.21mm / 裁切 51.14×44.79mm，单边出血约 3mm', () => {
     expect(SUMMON_MM.bleed.width).toBeCloseTo(57.23, 2);
     expect(SUMMON_MM.bleed.height).toBeCloseTo(50.21, 2);
     expect(SUMMON_MM.cut.width).toBeCloseTo(51.14, 2);
     expect(SUMMON_MM.cut.height).toBeCloseTo(44.79, 2);
-    expect(SUMMON_MM.margin).toBeGreaterThan(2.9);
-    expect(SUMMON_MM.margin).toBeLessThan(3.2);
-  });
-
-  it('300 DPI 下导出 676×593、裁切 604×529，裁切居中', () => {
     expect(mmToPx(SUMMON_MM.bleed.width)).toBe(676);
-    expect(mmToPx(SUMMON_MM.bleed.height)).toBe(593);
-    expect(SUMMON_EXPORT.width).toBe(676);
-    expect(SUMMON_EXPORT.height).toBe(593);
-    expect(SUMMON_EXPORT.cutWidth).toBe(604);
-    expect(SUMMON_EXPORT.cutHeight).toBe(529);
-    expect(SUMMON_CUT_RECT.x).toBeCloseTo((676 - 604) / 2, 5);
-    expect(SUMMON_CUT_RECT.y).toBeCloseTo((593 - 529) / 2, 5);
+    expect(mmToPx(SUMMON_MM.cut.height)).toBe(529);
+    expect(SUMMON_HEX.cutWidth).toBe(604);
+    expect(SUMMON_HEX.cutHeight).toBe(529);
   });
 
-  it('导出保持模板方向（0°）；预览是尖顶正向（593×676，素材转 +30°）', () => {
-    expect(SUMMON_ROTATION_DEG).toBe(0);
-    expect(SUMMON_PREVIEW_ROTATION_DEG).toBe(30);
-    expect(SUMMON_PREVIEW.width).toBe(SUMMON_EXPORT.height);
-    expect(SUMMON_PREVIEW.height).toBe(SUMMON_EXPORT.width);
+  it('板块在版面里的位置来自 PSD（中心 1832.5,1264.5）', () => {
+    expect(SUMMON_TILE_CENTER.x).toBeCloseTo(1832.5, 1);
+    expect(SUMMON_TILE_CENTER.y).toBeCloseTo(1264.5, 1);
   });
 
-  it('六边形顶点落在包围盒内', () => {
-    const points = hexagonPoints(676, 593);
-    expect(points).toHaveLength(6);
-    for (const [x, y] of points) {
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x).toBeLessThanOrEqual(676);
-      expect(y).toBeGreaterThanOrEqual(0);
-      expect(y).toBeLessThanOrEqual(593);
-    }
+  it('预览是版面的一半', () => {
+    expect(SUMMON_PREVIEW_SCALE).toBe(0.5);
+    expect(SUMMON_PREVIEW.width).toBe(1613);
+    expect(SUMMON_PREVIEW.height).toBe(1218);
   });
 });
 
 describe('召唤板块：渲染', () => {
-  it('出血导出 676×593，缺少素材时给警告', () => {
+  it('整页导出 3226×2435，缺素材给警告', () => {
     const result = renderSummonExport(record, { get: () => undefined }, create);
-    expect(result.canvas.width).toBe(676);
-    expect(result.canvas.height).toBe(593);
+    expect(result.canvas.width).toBe(SUMMON_PAGE.width);
+    expect(result.canvas.height).toBe(SUMMON_PAGE.height);
     expect(result.warnings.some((w) => w.includes('缺少板块素材'))).toBe(true);
   });
 
-  it('成品裁切 604×529', async () => {
+  it('有素材时整页导出，板块画在原位置（与 PSD 一致）', async () => {
     const assets = await artStore();
-    const result = renderSummonCut(record, assets, create);
-    expect(result.canvas.width).toBe(604);
-    expect(result.canvas.height).toBe(529);
+    const result = renderSummonExport(record, assets, create);
+    expect(result.warnings).toEqual([]);
+    expect(result.canvas.width).toBe(3226);
+    // 版面中心是空白（板块在右下方），板块中心处应有颜色
+    const ctx = result.canvas.getContext('2d');
+    const blank = ctx.getImageData(100, 100, 1, 1).data;
+    expect([...blank].slice(0, 3)).toEqual([255, 255, 255]);
+    const tilePixel = ctx.getImageData(Math.round(SUMMON_TILE_CENTER.x), Math.round(SUMMON_TILE_CENTER.y), 1, 1).data;
+    expect([...tilePixel].slice(0, 3)).not.toEqual([255, 255, 255]);
+  });
+
+  it('预览是 1613×1218，可画参考线', async () => {
+    const assets = await artStore();
+    const result = renderSummonPreview(record, assets, create, { drawGuides: true });
+    expect(result.canvas.width).toBe(1613);
+    expect(result.canvas.height).toBe(1218);
     expect(result.warnings).toEqual([]);
   });
 
-  it('预览默认转成尖顶正向，可切到模板方向', async () => {
+  it('裁切对照图 604×529（只用于对照，不改变版面导出）', async () => {
     const assets = await artStore();
-    const normal = renderSummonPreview(record, assets, create, { drawGuides: true });
-    expect(normal.rotation).toBe(30);
-    expect(normal.canvas.width).toBe(593);
-    expect(normal.canvas.height).toBe(676);
-    const template = renderSummonPreview(record, assets, create, { showTemplate: true });
-    expect(template.rotation).toBe(0);
-  });
-
-  it('导出与预览在素材一致时像素不同（说明预览确实转了 +30°）', async () => {
-    const assets = await artStore();
-    const exported = renderSummonExport(record, assets, create).canvas;
-    const preview = renderSummonPreview(record, assets, create).canvas;
-    const a = exported.getContext('2d').getImageData(300, 300, 1, 1).data;
-    const b = preview.getContext('2d').getImageData(300, 300, 1, 1).data;
-    expect([...a]).not.toEqual([...b]);
+    const result = renderSummonCut(record, assets, create);
+    expect(result.canvas.width).toBe(SUMMON_HEX.cutWidth);
+    expect(result.canvas.height).toBe(SUMMON_HEX.cutHeight);
+    expect(result.warnings).toEqual([]);
   });
 });

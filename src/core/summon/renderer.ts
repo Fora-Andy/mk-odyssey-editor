@@ -1,19 +1,18 @@
 /**
  * 召唤板块渲染。
  *
- * 版面关系（实测模板）：
- *  - 印刷模板（模板.pdf / 模板.psd）里的六角格是「平顶」；作者 PSD 里的板块图就是按这个方向画的。
- *  - 出图时按模板把内容旋转 60°（作者说明：导出模板因角度限制会旋转 60°），
- *    预览默认给用户「正向」的样子（不旋转），可切换成「模板方向」核对。
+ * 版面 = 整张版面（3226×2435 @300 DPI），板块按作者 PSD 里的位置摆放，**不裁剪**。
+ * 预览把版面按 0.5 缩放显示，可叠加模板裁切/出血参考线。
+ * 「裁切导出」只是从版面里按模板六边形裁一个小图，供对照用，不影响版面导出。
  */
 
 import type { SummonTileRecord } from './types';
 import {
-  SUMMON_CUT_RECT,
-  SUMMON_EXPORT,
+  SUMMON_HEX,
+  SUMMON_PAGE,
   SUMMON_PREVIEW,
-  SUMMON_PREVIEW_ROTATION_DEG,
-  SUMMON_ROTATION_DEG,
+  SUMMON_PREVIEW_SCALE,
+  SUMMON_TILE_CENTER,
 } from './template';
 
 export interface SummonAssetStore {
@@ -22,7 +21,7 @@ export interface SummonAssetStore {
 
 type CreateCanvas = (w: number, h: number) => any;
 
-/** 平顶六边形的 6 个顶点（在宽度 × 高度的包围盒内） */
+/** 平顶六边形顶点（宽 × 高的包围盒内） */
 export function hexagonPoints(width: number, height: number): [number, number][] {
   return [
     [width * 0.25, 0],
@@ -34,129 +33,129 @@ export function hexagonPoints(width: number, height: number): [number, number][]
   ];
 }
 
-function rotationFor(record: SummonTileRecord): number {
-  return record.rotation ?? SUMMON_ROTATION_DEG;
-}
-
-function drawTile(
+function drawPage(
   target: any,
+  scale: number,
   image: { width: number; height: number },
-  rotationDeg: number,
   art?: { offsetX?: number; offsetY?: number; scale?: number },
-): any {
-  const canvasWidth = target.width as number;
-  const canvasHeight = target.height as number;
+): void {
   const ctx = target.getContext('2d') as CanvasRenderingContext2D;
-  ctx.fillStyle = '#F2E6C8';
-  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-  const cover = Math.max(SUMMON_EXPORT.width / image.width, SUMMON_EXPORT.height / image.height) * (art?.scale ?? 1);
-  const width = image.width * cover;
-  const height = image.height * cover;
-  ctx.save();
-  ctx.translate(canvasWidth / 2, canvasHeight / 2);
-  if (rotationDeg) ctx.rotate((rotationDeg * Math.PI) / 180);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, target.width, target.height);
+  const s = scale * (art?.scale ?? 1);
+  const width = image.width * s;
+  const height = image.height * s;
+  const x = (target.width - width) / 2 + (art?.offsetX ?? 0) * scale;
+  const y = (target.height - height) / 2 + (art?.offsetY ?? 0) * scale;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(
-    image as never,
-    -width / 2 + (art?.offsetX ?? 0),
-    -height / 2 + (art?.offsetY ?? 0),
-    width,
-    height,
-  );
-  ctx.restore();
-  return target;
+  ctx.drawImage(image as never, x, y, width, height);
 }
 
-/** 导出画布：676×593（平顶出血），内容按模板旋转 60° */
+/** 版面导出：整页 3226×2435，板块按原位置，不裁剪不旋转 */
 export function renderSummonExport(
   record: SummonTileRecord,
   assets: SummonAssetStore,
   createCanvas: CreateCanvas,
 ): { canvas: any; warnings: string[] } {
   const warnings: string[] = [];
-  const canvas = createCanvas(SUMMON_EXPORT.width, SUMMON_EXPORT.height);
+  const canvas = createCanvas(SUMMON_PAGE.width, SUMMON_PAGE.height);
   const image = record.art?.assetId
     ? (assets.get(record.art.assetId) as { width: number; height: number } | undefined)
     : undefined;
   if (!image) {
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-    ctx.fillStyle = '#F2E6C8';
-    ctx.fillRect(0, 0, SUMMON_EXPORT.width, SUMMON_EXPORT.height);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, SUMMON_PAGE.width, SUMMON_PAGE.height);
     warnings.push('缺少板块素材');
     return { canvas, warnings };
   }
-  drawTile(canvas, image, rotationFor(record), record.art);
+  drawPage(canvas, 1, image, record.art);
   return { canvas, warnings };
 }
 
-/** 预览：默认正向（不旋转）；showTemplate 时显示模板方向（旋转 60°） */
+/** 预览：版面缩放 0.5，可选参考线（裁切红虚线 / 出血洋红虚线） */
 export function renderSummonPreview(
   record: SummonTileRecord,
   assets: SummonAssetStore,
   createCanvas: CreateCanvas,
-  options: { drawGuides?: boolean; showTemplate?: boolean } = {},
-): { canvas: any; warnings: string[]; rotation: number } {
+  options: { drawGuides?: boolean } = {},
+): { canvas: any; warnings: string[] } {
   const warnings: string[] = [];
-  const rotation = options.showTemplate ? rotationFor(record) : SUMMON_PREVIEW_ROTATION_DEG;
   const canvas = createCanvas(SUMMON_PREVIEW.width, SUMMON_PREVIEW.height);
   const image = record.art?.assetId
     ? (assets.get(record.art.assetId) as { width: number; height: number } | undefined)
     : undefined;
   if (!image) {
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-    ctx.fillStyle = '#F2E6C8';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, SUMMON_PREVIEW.width, SUMMON_PREVIEW.height);
     warnings.push('缺少板块素材');
-    return { canvas, warnings, rotation };
+    return { canvas, warnings };
   }
-  drawTile(canvas, image, rotation, record.art);
+  drawPage(canvas, SUMMON_PREVIEW_SCALE, image, record.art);
 
   if (options.drawGuides) {
-    // 正向（尖顶）：顶点在上下，两侧是竖边
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-    const w = SUMMON_PREVIEW.width;
-    const h = SUMMON_PREVIEW.height;
-    const strokePointy = (width: number, height: number, color: string, dash: number[]) => {
-      const cx = w / 2;
-      const cy = h / 2;
+    const cx = SUMMON_TILE_CENTER.x * SUMMON_PREVIEW_SCALE;
+    const cy = SUMMON_TILE_CENTER.y * SUMMON_PREVIEW_SCALE;
+    const strokeHex = (width: number, height: number, color: string, dash: number[]) => {
+      const w = width * SUMMON_PREVIEW_SCALE;
+      const h = height * SUMMON_PREVIEW_SCALE;
       const points: [number, number][] = [
-        [cx, cy - height / 2],
-        [cx + width / 2, cy - height / 4],
-        [cx + width / 2, cy + height / 4],
-        [cx, cy + height / 2],
-        [cx - width / 2, cy + height / 4],
-        [cx - width / 2, cy - height / 4],
+        [cx + w * 0.25, cy - h * 0.5],
+        [cx + w * 0.75, cy - h * 0.5],
+        [cx + w * 0.5, cy - h * 0.5],
       ];
+      // 平顶六边形：左右两个尖角 + 上下平边
+      const hex: [number, number][] = [
+        [cx - w / 2, cy],
+        [cx - w / 4, cy - h / 2],
+        [cx + w / 4, cy - h / 2],
+        [cx + w / 2, cy],
+        [cx + w / 4, cy + h / 2],
+        [cx - w / 4, cy + h / 2],
+      ];
+      void points;
       ctx.save();
       ctx.beginPath();
-      points.forEach(([x, y], index) => {
+      hex.forEach(([x, y], index) => {
         if (index === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
       ctx.closePath();
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.setLineDash(dash);
       ctx.stroke();
       ctx.restore();
     };
-    strokePointy(w, h, 'rgba(255, 0, 200, 0.8)', [12, 8]);
-    strokePointy(SUMMON_CUT_RECT.height, SUMMON_CUT_RECT.width, 'rgba(255, 60, 60, 0.9)', [10, 7]);
+    strokeHex(SUMMON_HEX.bleedWidth, SUMMON_HEX.bleedHeight, 'rgba(255, 0, 200, 0.85)', [10, 6]);
+    strokeHex(SUMMON_HEX.cutWidth, SUMMON_HEX.cutHeight, 'rgba(255, 60, 60, 0.9)', [8, 5]);
   }
 
-  return { canvas, warnings, rotation };
+  return { canvas, warnings };
 }
 
-/** 成品（裁切）：从出血图里裁出裁切六边形的包围盒 */
+/** 对照用：从版面里按模板裁切六边形裁一张小图（不改版面） */
 export function renderSummonCut(
   record: SummonTileRecord,
   assets: SummonAssetStore,
   createCanvas: CreateCanvas,
 ): { canvas: any; warnings: string[] } {
-  const { canvas: bleed, warnings } = renderSummonExport(record, assets, createCanvas);
-  const canvas = createCanvas(SUMMON_EXPORT.cutWidth, SUMMON_EXPORT.cutHeight);
+  const { canvas: page, warnings } = renderSummonExport(record, assets, createCanvas);
+  const canvas = createCanvas(SUMMON_HEX.cutWidth, SUMMON_HEX.cutHeight);
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-  ctx.drawImage(bleed, -SUMMON_CUT_RECT.x, -SUMMON_CUT_RECT.y);
+  ctx.drawImage(
+    page,
+    Math.round(SUMMON_TILE_CENTER.x - SUMMON_HEX.cutWidth / 2),
+    Math.round(SUMMON_TILE_CENTER.y - SUMMON_HEX.cutHeight / 2),
+    SUMMON_HEX.cutWidth,
+    SUMMON_HEX.cutHeight,
+    0,
+    0,
+    SUMMON_HEX.cutWidth,
+    SUMMON_HEX.cutHeight,
+  );
   return { canvas, warnings };
 }
