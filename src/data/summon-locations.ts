@@ -52,10 +52,15 @@ export interface LocationOverride {
   dy?: number;
   /** 相对默认大小的倍率 */
   scale?: number;
+  /** 旋转角度（度，顺时针） */
+  rotate?: number;
 }
 
 /** 每个地点单独的摆放微调（默认空 = 视觉重心居中） */
-export const LOCATION_OVERRIDES: Record<string, LocationOverride> = {};
+export const LOCATION_OVERRIDES: Record<string, LocationOverride> = {
+  // 瘴气：烟柱往左上，烟雾的拐角贴到上顶点，泉眼落在格子中间
+  '瘴气喷涌点': { dx: -18, dy: -26, scale: 0.9 },
+};
 
 export function locationMetric(id: string): LocationMetric | undefined {
   return LOCATION_METRICS[id];

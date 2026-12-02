@@ -220,9 +220,11 @@ export function renderSummonDesign(
         cy: loc.height / 2,
       };
       const override = { ...(LOCATION_OVERRIDES[record.location] ?? {}), ...(record.locationOffset ?? {}) };
+      // 原版地形图是「裁切线以内」的画面，所以按裁切面积算大小（524/596 ≈ 0.879）
+      const CUT_RATIO = 524 / HEX_SIZE.width;
       const fit = Math.min(
-        (HEX_SIZE.width * 0.62) / metric.bw,
-        (HEX_SIZE.height * 0.72) / metric.bh,
+        (HEX_SIZE.width * 0.47 * CUT_RATIO) / metric.bw,
+        (HEX_SIZE.height * 0.56 * CUT_RATIO) / metric.bh,
       );
       const scale = fit * (override.scale ?? 1);
       const w = metric.w * scale;
@@ -230,7 +232,7 @@ export function renderSummonDesign(
       // 让视觉重心落在中心
       const x = CX + (override.dx ?? 0) - metric.cx * scale + w / 2;
       const y = CY + (override.dy ?? 0) - metric.cy * scale + h / 2;
-      drawTransform(ctx, loc, x, y, w, h);
+      drawTransform(ctx, loc, x, y, w, h, override.rotate ?? 0);
     }
   }
   drawEdge(0);
