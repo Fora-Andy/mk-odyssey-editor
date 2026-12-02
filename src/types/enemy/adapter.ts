@@ -426,7 +426,7 @@ export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
     }
     const box = attackBoxes[i];
     if (!box) return;
-    add(`attack.${i}`, iconId, box, String(atk.value), 20);
+    add(`attack.${i}`, iconId, box, atk.value == null ? undefined : String(atk.value), 20);
     atk.abilities.forEach((ability, j) => {
       add(`attack.${i}.ability.${j}`, ability, slot(`attackAbility.${j}`), undefined, 50);
     });

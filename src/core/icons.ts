@@ -187,6 +187,13 @@ export const ICONS: Record<string, IconDef> = {
       glow: { color: 'rgba(255,255,255,0.7)', blur: 2 },
     },
   },
+  'attack.vokar': {
+    id: 'attack.vokar',
+    label: '沃卡里攻击',
+    asset: 'enemy/icons/attack_vokar.png',
+    width: 157,
+    height: 161,
+  },
   'attack.coldfire': {
     id: 'attack.coldfire',
     label: '冰火攻击',

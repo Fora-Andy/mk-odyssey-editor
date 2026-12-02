@@ -193,7 +193,7 @@ describe('2026-11-27 奖励复合布局', () => {
 });
 
 describe('2026-11-27 数据归一与清除', () => {
-  it('屏障只从攻击能力列导入，黑夜之子只从防御列导入', () => {
+  it('屏障/黑夜之子 两列都能导入（2026-12-01 起不再按列丢弃）', () => {
     const context = () => ({
       row: 1,
       number: 'T',
@@ -201,15 +201,20 @@ describe('2026-11-27 数据归一与清除', () => {
       issues: [] as unknown[],
       warnings: [] as unknown[],
       usedIcons: new Set<string>(),
+      summonAttacks: [] as unknown[],
+      defenceExtras: [] as string[],
     });
     const attackCtx = context();
     expect(parseAttackAbilities(attackCtx as never, '屏障')).toEqual(['def.barrier']);
+    // 黑夜之子写在攻击能力列时归入防御
+    expect(parseAttackAbilities(attackCtx as never, '黑夜之子')).toEqual([]);
+    expect(attackCtx.defenceExtras).toEqual(['def.nightChild']);
     expect(attackCtx.issues).toEqual([]);
+
     const defenceCtx = context();
     expect(parseDefenceLine(defenceCtx as never, '黑夜之子').abilities).toEqual(['def.nightChild']);
-    const legacyCtx = context();
-    parseDefenceLine(legacyCtx as never, '屏障');
-    expect(legacyCtx.issues).toHaveLength(1);
+    expect(parseDefenceLine(defenceCtx as never, '屏障').abilities).toEqual(['def.barrier']);
+    expect(defenceCtx.issues).toEqual([]);
   });
 
   it('守卫字段清空后，即使存在旧 def.0 覆盖也不会生成守卫图标', () => {

@@ -40,6 +40,7 @@ export const ATTACK_ICON: Partial<Record<AttackElement, string>> = {
   poison: 'attack.poison',
   mental: 'attack.mental',
   summon: 'def.contraption',
+  vokar: 'attack.vokar',
 };
 
 export interface AttackReferenceSize {
@@ -73,6 +74,11 @@ export const ATTACK_REFERENCE: Record<string, Record<number, AttackReferenceSize
     1: { width: 92, height: 94 },
     2: { width: 88, height: 90 },
     3: { width: 82, height: 84 },
+  },
+  vokar: {
+    1: { width: 118, height: 121 },
+    2: { width: 104, height: 107 },
+    3: { width: 92, height: 95 },
   },
   poison: {
     1: { width: 144, height: 156 },

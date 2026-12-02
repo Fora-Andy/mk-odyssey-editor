@@ -60,33 +60,38 @@ describe('旧表导入：需要人工整理的语法', () => {
 
   const result = importFactTable(bad);
 
-  it('控偶作为召唤攻击导入，其余问题行不产生记录', () => {
+  it('控偶 / 派系问号 / 召唤攻击写法都能导入（不再整行丢弃）', () => {
     expect(result.total).toBe(3);
-    expect(result.records).toHaveLength(1);
-    expect(result.issues.map((i) => i.field)).toEqual(['派系', '攻击能力列表']);
-    expect(result.records[0].number).toBe('03');
-    expect(result.records[0].attacks).toEqual([{
-      element: 'summon',
-      value: 0,
-      abilities: [],
-      summonType: 'contraption',
-    }]);
-  });
+    expect(result.records).toHaveLength(3);
+    expect(result.issues).toEqual([]);
 
-  it('保留原始值用于人工整理', () => {
-    expect(result.issues[0].value).toBe('议会?');
-    expect(result.issues[1].value).toBe('召唤攻击（绿圆饼）×2');
+    const spider = result.records.find((r) => r.number === '03')!;
+    expect(spider.attacks).toEqual([
+      { element: 'summon', value: 0, abilities: [], summonType: 'contraption' },
+    ]);
+
+    // 派系「议会?」按去掉问号映射，并留 warning
+    const fear = result.records.find((r) => r.number === '28')!;
+    expect(fear.defence.abilities).toEqual([]);
+    expect(result.warnings.some((w) => w.field === '派系' && w.value === '议会?')).toBe(true);
+
+    // 「召唤攻击（绿圆饼）×2」并进攻击段：原本物理2 + 两条绿色召唤攻击
+    const tamer = result.records.find((r) => r.number === '80')!;
+    expect(tamer.attacks).toHaveLength(3);
+    expect(tamer.attacks[0].element).toBe('physical');
+    expect(tamer.attacks.slice(1).every((a) => a.element === 'summon' && a.summonType === 'green')).toBe(true);
   });
 });
 
 describe('旧表导入：缺图标只告警', () => {
   const withMissing = [HEADER, '33,心灵蜘蛛,绿,1,2,,,精神2,1,1,0,点燃,—,—,—,—,否,缺图标,33心灵蜘蛛.psd'].join('\n');
 
-  it('记录仍导入，但列出未提取图标', () => {
+  it('点燃 映射到 armour.ignite（图标已存在，不再告警）', () => {
     const result = importFactTable(withMissing);
     expect(result.records).toHaveLength(1);
     expect(result.issues).toEqual([]);
-    expect(result.warnings.some((w) => w.value === 'def.ignite')).toBe(true);
+    expect(result.records[0].defence.abilities).toEqual(['armour.ignite']);
+    expect(result.warnings.filter((w) => w.field === '防御能力列表')).toEqual([]);
   });
 });
 

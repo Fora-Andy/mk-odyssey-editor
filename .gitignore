@@ -20,3 +20,7 @@ dev-server*.log
 # Netlify 站点关联（本地状态，不进仓库）
 .netlify/
 dist.zip
+
+# 私用数据：敌人/卡牌导入 JSON 不随仓库发布（存在仓库外，用 /import/ 页面手动载入）
+public/import/*.json
+private/
