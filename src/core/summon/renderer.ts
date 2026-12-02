@@ -110,14 +110,14 @@ function wallRule(wallId: string, edge: number) {
           scale: 0.98,
           rotation: mirror ? 90 + 54.7 : 90 - 54.7,
           mirror,
-          inset: 52,
+          inset: 96,
         }
       : {
           asset: 'summon/walls/city_diag.png',
           scale: 0.78,
           rotation: edge === 2 || edge === 5 ? 87.7 : -87.7,
           mirror,
-          inset: 56,
+          inset: 100,
         };
   }
   return undefined;
@@ -165,7 +165,7 @@ export function renderSummonDesign(
       else {
         const scale = rule ? rule.scale : (EDGE_LEN / Math.max(wall.width, wall.height)) * 1.0;
         const rotation = rule ? rule.rotation : EDGE_ANGLES[index] + 90;
-        const inset = rule?.inset ?? 50;
+        const inset = rule?.inset ?? 90;
         // 从边中点沿法线往里收，保证不超出血线
         drawTransform(
           ctx,
