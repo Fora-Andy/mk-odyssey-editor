@@ -55,6 +55,48 @@ body { background: var(--bg); }
   background: var(--panel-2);
 }
 .tabs small { font-size: 10px; color: var(--gold); margin-left: 4px; }
+/* 功能牌：悬停展开 / 点击固定 */
+.tab-dropdown { position: relative; display: inline-flex; }
+.tab-dropdown > button::after {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  margin-left: 6px;
+  vertical-align: middle;
+  opacity: 0.7;
+}
+.tab-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  min-width: 168px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+.tab-menu button {
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 14px;
+  cursor: pointer;
+}
+.tab-menu button:hover { background: rgba(255, 255, 255, 0.06); }
+.tab-menu button.on { border-color: var(--line); background: rgba(255, 255, 255, 0.08); }
+.tab-menu .tab-menu-hint { font-size: 11px; color: var(--muted); padding: 4px 10px 2px; }
 .lang { margin-left: auto; display: flex; gap: 4px; align-items: center; }
 .lang button, .settings .row button {
   background: var(--panel-2);

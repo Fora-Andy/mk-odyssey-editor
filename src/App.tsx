@@ -83,6 +83,31 @@ export default function App() {
     return saved === 'en' ? 'en' : 'zh';
   });
   const t = useMemo(() => makeT(lang), [lang]);
+  const [cardsOpen, setCardsOpen] = useState(false);
+  const [cardsPinned, setCardsPinned] = useState(false);
+  const cardsMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // 功能牌下拉：点击页面其它位置或按 Esc 收起并取消固定
+  useEffect(() => {
+    if (!cardsOpen && !cardsPinned) return undefined;
+    const onDown = (event: MouseEvent) => {
+      if (cardsMenuRef.current?.contains(event.target as Node)) return;
+      setCardsOpen(false);
+      setCardsPinned(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setCardsOpen(false);
+        setCardsPinned(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [cardsOpen, cardsPinned]);
   const [tab, setTab] = useState<Tab>(() => {
     if (typeof window !== 'undefined') {
       const fromQuery = new URLSearchParams(window.location.search).get('tab');
@@ -505,15 +530,53 @@ export default function App() {
           <button className={tab === 'enemy' ? 'on' : ''} onClick={() => setTab('enemy')}>
             {t('tab.enemy')}
           </button>
-          <button className={tab === 'action' ? 'on' : ''} onClick={() => setTab('action')}>
-            {t('tab.action')}
-          </button>
-          <button className={tab === 'spell' ? 'on' : ''} onClick={() => setTab('spell')}>
-            {t('tab.spell')}
-          </button>
-          <button className={tab === 'artifact' ? 'on' : ''} onClick={() => setTab('artifact')}>
-            {t('tab.artifact')}
-          </button>
+                    <div
+            className="tab-dropdown"
+            ref={cardsMenuRef}
+            onMouseEnter={() => setCardsOpen(true)}
+            onMouseLeave={() => setCardsOpen(false)}
+          >
+            <button
+              className={['action', 'spell', 'artifact'].includes(tab) ? 'on' : ''}
+              aria-haspopup="menu"
+              aria-expanded={cardsOpen || cardsPinned}
+              onClick={() => {
+                // 只负责固定 / 取消固定下拉，不切页签
+                if (cardsPinned) {
+                  setCardsPinned(false);
+                  setCardsOpen(false);
+                } else {
+                  setCardsPinned(true);
+                  setCardsOpen(true);
+                }
+              }}
+            >
+              {t('tab.cards')}
+            </button>
+            {(cardsOpen || cardsPinned) && (
+              <div className="tab-menu" role="menu">
+                <div className="tab-menu-hint">{t('tab.cardsHint')}</div>
+                {([
+                  ['action', 'tab.action'],
+                  ['spell', 'tab.spell'],
+                  ['artifact', 'tab.artifact'],
+                ] as [Tab, string][]).map(([id, label]) => (
+                  <button
+                    key={id}
+                    role="menuitem"
+                    className={tab === id ? 'on' : ''}
+                    onClick={() => {
+                      setTab(id);
+                      setCardsOpen(false);
+                      setCardsPinned(false);
+                    }}
+                  >
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button className={tab === 'unit' ? 'on' : ''} onClick={() => setTab('unit')}>
             {t('tab.unit')}
           </button>
