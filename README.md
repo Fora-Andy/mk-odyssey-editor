@@ -6,6 +6,10 @@
 
 仓库：<https://gitee.com/fora/mk-odyssey-editor>
 
+> 📘 **唯一入口文档：[docs/项目唯一文档_2026-12-02.md](docs/项目唯一文档_2026-12-02.md)**
+> —— 功能、目录、命令、约定、已知缺口、文档索引都在这一份里；
+> 数据边界（公开/个人）见 [docs/数据分类_公开与私用_2026-12-02.md](docs/数据分类_公开与私用_2026-12-02.md)。
+
 ## ▶ 在线预览（不用克隆、不用编译）
 
 **[https://neon-entremet-cbf9e4.netlify.app/](https://neon-entremet-cbf9e4.netlify.app/)** ← 点开即用
