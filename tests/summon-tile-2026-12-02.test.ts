@@ -49,9 +49,9 @@ describe('召唤板块：版面几何（来自模板与作者 PSD）', () => {
     expect(SUMMON_TILE_CENTER.y).toBeCloseTo(1263.5, 0);
   });
 
-  it('预览画布 = 六边形 + 96px 留白，导出转 +30° 对齐模板', () => {
-    expect(DESIGN.width).toBe(HEX_SIZE.width + 96 * 2);
-    expect(DESIGN.height).toBe(HEX_SIZE.height + 96 * 2);
+  it('预览画布 = 六边形 + 4px 边距（内容裁在出血内），导出转 +30° 对齐模板', () => {
+    expect(DESIGN.width).toBe(HEX_SIZE.width + 4 * 2);
+    expect(DESIGN.height).toBe(HEX_SIZE.height + 4 * 2);
     expect(SUMMON_PREVIEW_ROTATION_DEG).toBe(30);
   });
 });
@@ -82,7 +82,7 @@ describe('召唤板块：渲染', () => {
     const result = renderSummonPreview(record, assets, create, { drawGuides: true });
     expect(result.canvas.width).toBe(DESIGN.width);
     expect(result.canvas.height).toBe(DESIGN.height);
-    expect(result.canvas.width).toBe(HEX_SIZE.width + 96 * 2);
+    expect(result.canvas.width).toBe(HEX_SIZE.width + 4 * 2);
     expect(result.warnings).toEqual([]);
   });
 

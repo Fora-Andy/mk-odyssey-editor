@@ -8,6 +8,7 @@ import { DESIGN, EDGE_ANGLES, HEX_SIZE, edgeMidpoint, renderSummonExport, render
 import type { SummonTileColor, SummonTileRecord } from '../core/summon/types';
 import { SUMMON_HEX, SUMMON_MM, SUMMON_PAGE } from '../core/summon/template';
 import {
+  CITY_WALL_ASSETS,
   LOCATION_IDS,
   MARKER_LABEL,
   TERRAIN_ASSET,
@@ -88,6 +89,7 @@ export default function SummonWorkspace({ lang }: Props) {
     const assets = [
       ...Object.values(TERRAIN_ASSET),
       ...Object.values(WALL_ASSET),
+      ...CITY_WALL_ASSETS,
       ...LOCATION_IDS.map((id) => locationAsset(id)),
       ...Object.values(TRAIT_ASSET),
       ...Object.values(MARKER_LABEL).map((_, i) => `summon/markers/${['green0', 'green1', 'brown0', 'brown1', 'blue0', 'blue1'][i]}.png`),
@@ -330,23 +332,20 @@ export default function SummonWorkspace({ lang }: Props) {
           {LOCATION_IDS.map((id) => (<option key={id} value={id}>{id}</option>))}
         </select>
 
-        <div className="subhead">{lang === 'en' ? 'Traits' : '地点特性'}</div>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={!!draft.traits?.ambush}
-            onChange={(e) => update((record) => (record.traits = { ...(record.traits ?? {}), ambush: e.target.checked }))}
-          />
-          {lang === 'en' ? 'Ambush' : '伏击'}
-        </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={!!draft.traits?.pursuit}
-            onChange={(e) => update((record) => (record.traits = { ...(record.traits ?? {}), pursuit: e.target.checked }))}
-          />
-          {lang === 'en' ? 'Pursuit' : '追击'}
-        </label>
+        <div className="subhead">{lang === 'en' ? 'Trait (one only)' : '地点特性（二选一）'}</div>
+        <select
+          value={draft.traits?.ambush ? 'ambush' : draft.traits?.pursuit ? 'pursuit' : ''}
+          onChange={(e) =>
+            update((record) => {
+              const value = e.target.value;
+              record.traits = value === 'ambush' ? { ambush: true } : value === 'pursuit' ? { pursuit: true } : {};
+            })
+          }
+        >
+          <option value="">{lang === 'en' ? 'None' : '无'}</option>
+          <option value="ambush">{lang === 'en' ? 'Ambush' : '伏击'}</option>
+          <option value="pursuit">{lang === 'en' ? 'Pursuit' : '追击'}</option>
+        </select>
 
         <div className="subhead">{lang === 'en' ? 'Edges' : '六条边'}</div>
         <ul className="edge-summary">

@@ -80,6 +80,9 @@ export const WALL_BASE_EDGE: Record<WallId, number> = {
   fire_vert: 2, // PSD 左下边 → 设计坐标左边
 };
 
+/** 城墙的正式素材（左右用竖版、四个斜边用斜版） */
+export const CITY_WALL_ASSETS = ['summon/walls/city_vert.png', 'summon/walls/city_diag.png'] as const;
+
 export const TRAIT_ASSET = {
   ambush: 'summon/traits/ambush.png',
   pursuit: 'summon/traits/pursuit.png',

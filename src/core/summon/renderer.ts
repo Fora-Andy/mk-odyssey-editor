@@ -1,17 +1,14 @@
 /**
  * 召唤板块渲染（组合式）。
  *
- * 设计画布 = 正向（尖顶）六边形：596 × 682 px（= 模板出血六边形转 30° 后的尺寸）。
- * 组成：地形底 → 地点图标 → 6 条边上的墙/召唤标记 → 地点特性（伏击/追击）。
- * 导出：把设计画布转 +30° 变成模板的平顶六边形（682×596），居中放进模板页 3665×2527。
+ * 设计画布 = 正向尖顶六边形（596×682）+ 4px 边距；**所有内容都裁在出血六边形内**。
+ * 组成顺序（作者规定）：
+ *   1 地形 → 2 左上/右上墙 → 3 地点 + 左右墙 → 4 左下/右下墙 → 5 地点特性（伏击 / 追击，二选一，正下方）
+ * 导出：把六边形区域转 +30° 变成模板的平顶六边形（682×596），居中放进模板页 3665×2527。
  */
 
 import type { SummonTileRecord } from './types';
-import {
-  SUMMON_HEX,
-  SUMMON_PAGE,
-  SUMMON_PREVIEW_ROTATION_DEG,
-} from './template';
+import { SUMMON_HEX, SUMMON_PAGE, SUMMON_PREVIEW_ROTATION_DEG } from './template';
 import {
   MARKER_ASSET,
   TERRAIN_ASSET,
@@ -26,75 +23,58 @@ export interface SummonAssetStore {
 
 type CreateCanvas = (w: number, h: number) => any;
 
-/** 六边形（正向尖顶）的尺寸 */
+/** 六边形（正向尖顶）尺寸 */
 export const HEX_SIZE = {
   width: SUMMON_HEX.bleedHeight, // 596
   height: SUMMON_HEX.bleedWidth, // 682
 } as const;
 
-/** 设计画布 = 六边形 + 四周留白，避免墙/标记被画布裁掉 */
-export const DESIGN_MARGIN = 96;
+/** 设计画布 = 六边形 + 4px 边距 */
+export const DESIGN_MARGIN = 4;
 export const DESIGN = {
   width: HEX_SIZE.width + DESIGN_MARGIN * 2,
   height: HEX_SIZE.height + DESIGN_MARGIN * 2,
 } as const;
 
-/** 六边形对边距的一半（apothem） */
+const CX = DESIGN.width / 2;
+const CY = DESIGN.height / 2;
+/** 对边距的一半（圆心到边的距离） */
 const APOTHEM = HEX_SIZE.width / 2;
+/** 六边形边长 */
+const EDGE_LEN = HEX_SIZE.width / Math.sqrt(3);
 
 /** 每条边的外法线角度（度，屏幕坐标：0=右，顺时针） */
 export const EDGE_ANGLES = [0, 60, 120, 180, 240, 300];
 
-/** 墙素材本身的长轴角度（度），用于贴到任意边 */
-const WALL_BASE_ANGLE: Record<string, number> = {
-  wall: 54.7,
-  ice: 0,
-  fire_vert: 60,
-  fire_diag: 0,
-  wind_vert: 90,
-  wind_diag: 0,
-};
-
-/** 六边形边长（尖顶，宽 = 对边距） */
-const EDGE_LEN = HEX_SIZE.width / Math.sqrt(3);
-
-/**
- * 城墙：左右用「城墙竖」，四个斜边用「城墙」；
- * 左下 / 右上同一张（不镜像），左上 / 右下用镜像；其它墙暂用 PSD 抽出的占位素材。
- */
-function wallSprite(wallId: string, edge: number) {
-  const vertical = edge === 0 || edge === 3;
-  if (wallId === 'wall') {
-    const mirror = edge === 3;
-    return vertical
-      ? {
-          asset: 'summon/walls/city_vert.png',
-          scale: 0.98,
-          // 素材本身长轴 54.7°；不镜像转 35.3° 到竖直，镜像时 90 + 54.7
-          rotation: mirror ? 90 + 54.7 : 90 - 54.7,
-          mirror,
-        }
-      : {
-          asset: 'summon/walls/city_diag.png',
-          scale: 0.78,
-          // 素材本身长轴 -57.7°；左下/右上转 87.7°，左上/右下镜像后转 -87.7°
-          rotation: edge === 2 || edge === 5 ? 30 - -57.7 : -30 + -57.7,
-          mirror: edge === 1 || edge === 4,
-        };
-  }
-  return undefined;
+/** 尖顶六边形的 6 个顶点（相对中心） */
+function hexPoints(): [number, number][] {
+  const R = HEX_SIZE.height / 2;
+  const w = (R * Math.sqrt(3)) / 2;
+  return [
+    [CX, CY - R],
+    [CX + w, CY - R / 2],
+    [CX + w, CY + R / 2],
+    [CX, CY + R],
+    [CX - w, CY + R / 2],
+    [CX - w, CY - R / 2],
+  ];
 }
 
-/** 预览/边热区用：某条边的中点（设计坐标） */
+/** 把画布裁剪到出血六边形 */
+function clipToHex(ctx: CanvasRenderingContext2D): void {
+  ctx.beginPath();
+  hexPoints().forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  ctx.clip();
+}
+
+/** 边的中点（设计画布坐标） */
 export function edgeMidpoint(edge: number): { x: number; y: number } {
   const rad = (EDGE_ANGLES[edge] * Math.PI) / 180;
-  return {
-    x: DESIGN.width / 2 + Math.cos(rad) * APOTHEM,
-    y: DESIGN.height / 2 + Math.sin(rad) * APOTHEM,
-  };
+  return { x: CX + Math.cos(rad) * APOTHEM, y: CY + Math.sin(rad) * APOTHEM };
 }
 
-function drawImageFit(
+function drawTransform(
   ctx: CanvasRenderingContext2D,
   image: { width: number; height: number },
   x: number,
@@ -102,26 +82,7 @@ function drawImageFit(
   width: number,
   height: number,
   rotationDeg = 0,
-): void {
-  ctx.save();
-  ctx.translate(x, y);
-  if (rotationDeg) ctx.rotate((rotationDeg * Math.PI) / 180);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(image as never, -width / 2, -height / 2, width, height);
-  ctx.restore();
-}
-
-/** 带镜像的绘制（镜像在旋转后的局部坐标系里做） */
-function drawImageTransform(
-  ctx: CanvasRenderingContext2D,
-  image: { width: number; height: number },
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  rotationDeg: number,
-  mirror: boolean,
+  mirror = false,
 ): void {
   ctx.save();
   ctx.translate(x, y);
@@ -133,7 +94,35 @@ function drawImageTransform(
   ctx.restore();
 }
 
-/** 画设计画布（正向尖顶）：地形 + 地点 + 边上的墙/标记 + 特性 */
+/**
+ * 城墙：左右用「城墙竖」，四个斜边用「城墙」。
+ * 左下 / 右上同一张（不镜像），左上 / 右下镜像。
+ * 返回素材、旋转、镜像和沿法线内缩量（保证墙整体落在出血线内）。
+ */
+function wallRule(wallId: string, edge: number) {
+  const vertical = edge === 0 || edge === 3;
+  if (wallId === 'wall') {
+    const mirror = vertical ? edge === 0 : edge === 1 || edge === 4;
+    return vertical
+      ? {
+          asset: 'summon/walls/city_vert.png',
+          scale: 0.98,
+          rotation: mirror ? 90 + 54.7 : 90 - 54.7,
+          mirror,
+          inset: 52,
+        }
+      : {
+          asset: 'summon/walls/city_diag.png',
+          scale: 0.78,
+          rotation: edge === 2 || edge === 5 ? 87.7 : -87.7,
+          mirror,
+          inset: 56,
+        };
+  }
+  return undefined;
+}
+
+/** 画设计画布：地形 + 墙 + 地点 + 特性，全部裁在出血六边形内 */
 export function renderSummonDesign(
   record: SummonTileRecord,
   assets: SummonAssetStore,
@@ -143,46 +132,50 @@ export function renderSummonDesign(
   const canvas = createCanvas(DESIGN.width, DESIGN.height);
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
   ctx.clearRect(0, 0, DESIGN.width, DESIGN.height);
+  ctx.save();
+  clipToHex(ctx);
 
+  // 1 地形：按六边形铺满（同一比例，不拉伸）
   const terrainId = record.terrain ?? 'plain';
   const terrain = assets.get(TERRAIN_ASSET[terrainId as keyof typeof TERRAIN_ASSET] ?? TERRAIN_ASSET.plain) as
     | { width: number; height: number }
     | undefined;
   if (terrain) {
-    // 地形图是 681×785（比设计画布略大一圈），按高度铺满
-    const scale = HEX_SIZE.height / terrain.height;
-    drawImageFit(ctx, terrain, DESIGN.width / 2, DESIGN.height / 2, terrain.width * scale, terrain.height * scale);
+    // cover：保证六边形完全铺满（宽高任一不足都会露出白边）
+    const scale = Math.max(HEX_SIZE.width / terrain.width, HEX_SIZE.height / terrain.height);
+    drawTransform(ctx, terrain, CX, CY, terrain.width * scale, terrain.height * scale);
   } else {
     warnings.push('缺少地形素材');
     ctx.fillStyle = '#7d8f4a';
     ctx.fillRect(0, 0, DESIGN.width, DESIGN.height);
   }
 
-  // 分层绘制（作者规定）：
-  //   1 地形 → 2 左上/右上墙 → 3 地点 + 左右墙 → 4 左下/右下墙 → 5 地点特性
-  const drawLocation = () => {
-    if (!record.location) return;
-    const loc = assets.get(locationAsset(record.location)) as { width: number; height: number } | undefined;
-    if (!loc) { warnings.push(`缺少地点素材：${record.location}`); return; }
-    const h = HEX_SIZE.height * 0.34;
-    const w = (loc.width * h) / loc.height;
-    drawImageFit(ctx, loc, DESIGN.width / 2, DESIGN.height / 2 - HEX_SIZE.height * 0.22, w, h);
-  };
-
+  // 2 左上 / 右上墙
   const drawEdge = (index: number) => {
     const edge = record.edges?.[index];
     if (!edge) return;
     const mid = edgeMidpoint(index);
-    const tangent = EDGE_ANGLES[index] + 90;
+    const rad = (EDGE_ANGLES[index] * Math.PI) / 180;
     if (edge.wall) {
-      const rule = wallSprite(edge.wall, index);
+      const rule = wallRule(edge.wall, index);
       const asset = rule?.asset ?? WALL_ASSET[edge.wall as keyof typeof WALL_ASSET];
       const wall = assets.get(asset) as { width: number; height: number } | undefined;
       if (!wall) warnings.push(`缺少墙素材：${edge.wall}`);
       else {
-        const scale = rule ? rule.scale : (EDGE_LEN / Math.max(wall.width, wall.height)) * 1.1;
-        const rotation = rule ? rule.rotation : tangent - (WALL_BASE_ANGLE[edge.wall] ?? 0);
-        drawImageTransform(ctx, wall, mid.x, mid.y, wall.width * scale, wall.height * scale, rotation, rule?.mirror ?? false);
+        const scale = rule ? rule.scale : (EDGE_LEN / Math.max(wall.width, wall.height)) * 1.0;
+        const rotation = rule ? rule.rotation : EDGE_ANGLES[index] + 90;
+        const inset = rule?.inset ?? 50;
+        // 从边中点沿法线往里收，保证不超出血线
+        drawTransform(
+          ctx,
+          wall,
+          mid.x - Math.cos(rad) * inset,
+          mid.y - Math.sin(rad) * inset,
+          wall.width * scale,
+          wall.height * scale,
+          rotation,
+          rule?.mirror ?? false,
+        );
       }
     }
     if (edge.marker) {
@@ -192,15 +185,15 @@ export function renderSummonDesign(
       if (!marker) warnings.push(`缺少标记素材：${edge.marker}`);
       else {
         const scale = (HEX_SIZE.width * 0.1) / marker.width;
-        const inner = 0.86;
-        drawImageFit(
+        const inset = 48;
+        drawTransform(
           ctx,
           marker,
-          DESIGN.width / 2 + (mid.x - DESIGN.width / 2) * inner,
-          DESIGN.height / 2 + (mid.y - DESIGN.height / 2) * inner,
+          mid.x - Math.cos(rad) * inset,
+          mid.y - Math.sin(rad) * inset,
           marker.width * scale,
           marker.height * scale,
-          tangent,
+          EDGE_ANGLES[index] + 90,
         );
       }
     }
@@ -208,32 +201,45 @@ export function renderSummonDesign(
 
   drawEdge(5);
   drawEdge(4);
-  drawLocation();
+
+  // 3 地点 + 左右墙
+  if (record.location) {
+    const loc = assets.get(locationAsset(record.location)) as { width: number; height: number } | undefined;
+    if (!loc) warnings.push(`缺少地点素材：${record.location}`);
+    else {
+      const h = HEX_SIZE.height * 0.3;
+      const w = (loc.width * h) / loc.height;
+      drawTransform(ctx, loc, CX, CY - HEX_SIZE.height * 0.25, w, h);
+    }
+  }
   drawEdge(0);
   drawEdge(3);
+
+  // 4 左下 / 右下墙
   drawEdge(1);
   drawEdge(2);
 
-  // 地点特性
-  const drawTrait = (asset: string, dx: number, dy: number, size: number) => {
-    const img = assets.get(asset) as { width: number; height: number } | undefined;
-    if (!img) return;
-    const h = HEX_SIZE.height * size;
-    const w = (img.width * h) / img.height;
-    drawImageFit(ctx, img, DESIGN.width / 2 + dx, DESIGN.height / 2 + dy, w, h);
-  };
-  if (record.traits?.ambush) drawTrait(TRAIT_ASSET.ambush, HEX_SIZE.width * 0.22, HEX_SIZE.height * 0.28, 0.13);
-  if (record.traits?.pursuit) drawTrait(TRAIT_ASSET.pursuit, HEX_SIZE.width * 0.3, HEX_SIZE.height * 0.16, 0.12);
+  // 5 地点特性：伏击 / 追击 二选一，固定在正下方
+  const trait = record.traits?.ambush ? 'ambush' : record.traits?.pursuit ? 'pursuit' : null;
+  if (trait) {
+    const img = assets.get(TRAIT_ASSET[trait]) as { width: number; height: number } | undefined;
+    if (!img) warnings.push('缺少特性素材');
+    else {
+      const h = HEX_SIZE.height * 0.11;
+      const w = (img.width * h) / img.height;
+      drawTransform(ctx, img, CX, CY + HEX_SIZE.height * 0.3, w, h);
+    }
+  }
 
+  ctx.restore();
   return { canvas, warnings };
 }
 
-/** 旧数据（整图导入）的直出 */
 function legacyArt(record: SummonTileRecord, assets: SummonAssetStore) {
   return record.art?.assetId ? (assets.get(record.art.assetId) as { width: number; height: number } | undefined) : undefined;
 }
 
-/** 模板页导出：设计画布转 +30°，缩放成平顶六边形，居中放进模板页 */
+/** 模板页导出：设计画布 → 转 +30° → 居中放进模板页 */
 export function renderSummonExport(
   record: SummonTileRecord,
   assets: SummonAssetStore,
@@ -245,49 +251,36 @@ export function renderSummonExport(
   ctx.fillRect(0, 0, SUMMON_PAGE.width, SUMMON_PAGE.height);
 
   const legacy = legacyArt(record, assets);
-  const warnings: string[] = [];
-  let design: any;
   if (legacy) {
-    // 整图导入：本身就是版面方向的板块图
-    const width = legacy.width;
-    const height = legacy.height;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(legacy as never, SUMMON_PAGE.width / 2 - width / 2, SUMMON_PAGE.height / 2 - height / 2, width, height);
-    return { canvas, warnings };
+    ctx.drawImage(legacy as never, SUMMON_PAGE.width / 2 - legacy.width / 2, SUMMON_PAGE.height / 2 - legacy.height / 2, legacy.width, legacy.height);
+    return { canvas, warnings: [] };
   }
   const composed = renderSummonDesign(record, assets, createCanvas);
-  design = composed.canvas;
-  warnings.push(...composed.warnings);
-
+  const warnings = [...composed.warnings];
   const cx = SUMMON_PAGE.width / 2;
   const cy = SUMMON_PAGE.height / 2;
-  // 从设计画布里裁出六边形区域，再转 +30° 放进模板的平顶六边形
-  const cropped = createCanvas(HEX_SIZE.width, HEX_SIZE.height);
-  cropped
-    .getContext('2d')
-    .drawImage(
-      design,
-      DESIGN_MARGIN,
-      DESIGN_MARGIN,
-      HEX_SIZE.width,
-      HEX_SIZE.height,
-      0,
-      0,
-      HEX_SIZE.width,
-      HEX_SIZE.height,
-    );
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(((SUMMON_PREVIEW_ROTATION_DEG >= 0 ? 30 : -30) * Math.PI) / 180);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(cropped, -HEX_SIZE.width / 2, -HEX_SIZE.height / 2);
+  ctx.drawImage(
+    composed.canvas,
+    DESIGN_MARGIN,
+    DESIGN_MARGIN,
+    HEX_SIZE.width,
+    HEX_SIZE.height,
+    -HEX_SIZE.width / 2,
+    -HEX_SIZE.height / 2,
+    HEX_SIZE.width,
+    HEX_SIZE.height,
+  );
   ctx.restore();
   return { canvas, warnings };
 }
 
-/** 预览：设计画布正向（尖顶），可带参考线 */
-export const PREVIEW_SCALE = 1;
+/** 预览：设计画布本身（正向尖顶），可带参考线 */
 export function renderSummonPreview(
   record: SummonTileRecord,
   assets: SummonAssetStore,
@@ -295,20 +288,13 @@ export function renderSummonPreview(
   options: { drawGuides?: boolean } = {},
 ): { canvas: any; warnings: string[] } {
   const legacy = legacyArt(record, assets);
-  if (legacy && record.art) {
-    // 旧整图：按原样显示
+  if (legacy) {
     const canvas = createCanvas(DESIGN.width, DESIGN.height);
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, DESIGN.width, DESIGN.height);
     const scale = Math.min(DESIGN.width / legacy.width, DESIGN.height / legacy.height);
-    ctx.drawImage(
-      legacy as never,
-      DESIGN.width / 2 - (legacy.width * scale) / 2,
-      DESIGN.height / 2 - (legacy.height * scale) / 2,
-      legacy.width * scale,
-      legacy.height * scale,
-    );
+    ctx.drawImage(legacy as never, CX - (legacy.width * scale) / 2, CY - (legacy.height * scale) / 2, legacy.width * scale, legacy.height * scale);
     return { canvas, warnings: [] };
   }
   const { canvas, warnings } = renderSummonDesign(record, assets, createCanvas);
@@ -316,27 +302,18 @@ export function renderSummonPreview(
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
     ctx.save();
     ctx.beginPath();
-    const R = HEX_SIZE.height / 2;
-    const points: [number, number][] = [
-      [DESIGN.width / 2, DESIGN.height / 2 - R],
-      [DESIGN.width / 2 + (R * Math.sqrt(3)) / 2, DESIGN.height / 2 - R / 2],
-      [DESIGN.width / 2 + (R * Math.sqrt(3)) / 2, DESIGN.height / 2 + R / 2],
-      [DESIGN.width / 2, DESIGN.height / 2 + R],
-      [DESIGN.width / 2 - (R * Math.sqrt(3)) / 2, DESIGN.height / 2 + R / 2],
-      [DESIGN.width / 2 - (R * Math.sqrt(3)) / 2, DESIGN.height / 2 - R / 2],
-    ];
-    points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    hexPoints().forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
     ctx.closePath();
-    ctx.strokeStyle = 'rgba(255, 0, 200, 0.85)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([10, 6]);
+    ctx.strokeStyle = 'rgba(255, 0, 200, 0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([8, 6]);
     ctx.stroke();
     ctx.restore();
   }
   return { canvas, warnings };
 }
 
-/** 对照用裁切图：从版面里按裁切六边形取一块 */
+/** 对照用：按模板裁切六边形取一块 */
 export function renderSummonCut(
   record: SummonTileRecord,
   assets: SummonAssetStore,
