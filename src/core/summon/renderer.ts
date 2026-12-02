@@ -9,6 +9,7 @@
 
 import type { SummonTileRecord } from './types';
 import { SUMMON_HEX, SUMMON_PAGE, SUMMON_PREVIEW_ROTATION_DEG } from './template';
+import { LOCATION_OVERRIDES, locationMetric } from '../../data/summon-locations';
 import {
   MARKER_ASSET,
   TERRAIN_ASSET,
@@ -207,17 +208,29 @@ export function renderSummonDesign(
     const loc = assets.get(locationAsset(record.location)) as { width: number; height: number } | undefined;
     if (!loc) warnings.push(`缺少地点素材：${record.location}`);
     else {
-      // 参考原版地形：图标水平居中，宽约六边形的 58%，
-      // 底边落在中心下方 28% 高度处（建筑向下延伸、地形类居中偏下），再按高度上限收一档
-      let w = HEX_SIZE.width * 0.58;
-      let h = (w * loc.height) / loc.width;
-      const maxH = HEX_SIZE.height * 0.82;
-      if (h > maxH) {
-        h = maxH;
-        w = (h * loc.width) / loc.height;
-      }
-      const bottom = CY + HEX_SIZE.height * 0.28;
-      drawTransform(ctx, loc, CX, bottom - h / 2, w, h);
+      // 每个地点单独定位：默认把「视觉重心」放在六边形正中；
+      // 内容尺寸按可见区域收进六边形（宽 62%、高 72% 上限），
+      // 需要逐格微调时在 LOCATION_OVERRIDES 里给 dx/dy/scale。
+      const metric = locationMetric(record.location) ?? {
+        w: loc.width,
+        h: loc.height,
+        bw: loc.width,
+        bh: loc.height,
+        cx: loc.width / 2,
+        cy: loc.height / 2,
+      };
+      const override = { ...(LOCATION_OVERRIDES[record.location] ?? {}), ...(record.locationOffset ?? {}) };
+      const fit = Math.min(
+        (HEX_SIZE.width * 0.62) / metric.bw,
+        (HEX_SIZE.height * 0.72) / metric.bh,
+      );
+      const scale = fit * (override.scale ?? 1);
+      const w = metric.w * scale;
+      const h = metric.h * scale;
+      // 让视觉重心落在中心
+      const x = CX + (override.dx ?? 0) - metric.cx * scale + w / 2;
+      const y = CY + (override.dy ?? 0) - metric.cy * scale + h / 2;
+      drawTransform(ctx, loc, x, y, w, h);
     }
   }
   drawEdge(0);

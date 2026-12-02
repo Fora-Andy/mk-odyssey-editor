@@ -332,6 +332,45 @@ export default function SummonWorkspace({ lang }: Props) {
           {LOCATION_IDS.map((id) => (<option key={id} value={id}>{id}</option>))}
         </select>
 
+        {draft.location && (
+          <>
+            <div className="subhead">{lang === 'en' ? 'Location offset' : '地点微调（px / 倍率）'}</div>
+            <div className="row">
+              <label className="field">
+                <span>dx</span>
+                <input
+                  type="number"
+                  value={draft.locationOffset?.dx ?? 0}
+                  onChange={(e) => update((record) => (record.locationOffset = { ...(record.locationOffset ?? {}), dx: Number(e.target.value) || 0 }))}
+                />
+              </label>
+              <label className="field">
+                <span>dy</span>
+                <input
+                  type="number"
+                  value={draft.locationOffset?.dy ?? 0}
+                  onChange={(e) => update((record) => (record.locationOffset = { ...(record.locationOffset ?? {}), dy: Number(e.target.value) || 0 }))}
+                />
+              </label>
+              <label className="field">
+                <span>scale</span>
+                <input
+                  type="number"
+                  step="0.05"
+                  value={draft.locationOffset?.scale ?? 1}
+                  onChange={(e) => update((record) => (record.locationOffset = { ...(record.locationOffset ?? {}), scale: Number(e.target.value) || 1 }))}
+                />
+              </label>
+              <button
+                className="mini"
+                onClick={() => update((record) => { delete record.locationOffset; })}
+              >
+                {lang === 'en' ? 'Reset' : '归位'}
+              </button>
+            </div>
+          </>
+        )}
+
         <div className="subhead">{lang === 'en' ? 'Trait (one only)' : '地点特性（二选一）'}</div>
         <select
           value={draft.traits?.ambush ? 'ambush' : draft.traits?.pursuit ? 'pursuit' : ''}

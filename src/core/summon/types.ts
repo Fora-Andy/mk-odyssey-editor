@@ -29,6 +29,8 @@ export interface SummonTileRecord {
   location?: string;
   /** 6 条边的内容，索引 0..5（外法线方向 0°=右，顺时针每 60°） */
   edges?: (EdgeContent | null)[];
+  /** 地点单独微调（设计画布像素；scale 为倍率） */
+  locationOffset?: { dx?: number; dy?: number; scale?: number };
   /** 地点特性 */
   traits?: { ambush?: boolean; pursuit?: boolean };
   notes?: string;
