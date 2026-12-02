@@ -47,6 +47,7 @@ export const spellRecordSchema = z
     /** @deprecated 旧版单段正文；只为兼容旧项目。 */
     bodyText: z.string().optional(),
     notes: z.string().optional(),
+    quantity: z.number().int().min(1).max(99).optional(),
   })
   .superRefine((value, ctx) => {
     if (!hasUniqueTimings(value.timings)) {
@@ -94,6 +95,7 @@ export const artifactRecordSchema = z
     basicText: z.string(),
     powerText: z.string(),
     notes: z.string().optional(),
+    quantity: z.number().int().min(1).max(99).optional(),
   })
   .superRefine((value, ctx) => {
     if (!hasUniqueTimings(value.timings)) {
@@ -112,6 +114,7 @@ export const unitRecordSchema = z.object({
   defence: z.number().int().min(0).max(20),
   bodyText: z.string(),
   notes: z.string().optional(),
+  quantity: z.number().int().min(1).max(99).optional(),
 });
 
 export function validateSpellRecord(value: unknown) {

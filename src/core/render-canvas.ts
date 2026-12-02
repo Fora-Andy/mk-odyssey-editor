@@ -4,7 +4,8 @@ import { DESIGN_SIZE, COLOR_HEX } from './design';
 import { buildEnemyViewModel } from '../types/enemy/adapter';
 import { renderEnemy, type AssetStore } from './renderer';
 import { drawPunch, punchGeometry, type PunchMode } from './punch';
-import { withPngDpiDataUrl, PNG_DPI } from './png-dpi';
+import { canvasToJpegDataUrl } from './export-jpeg';
+import { PNG_DPI } from './png-dpi';
 import { CIRCLE_TEMPLATE, CIRCLE_CUT_CLIP_RADIUS } from './template-bleed';
 import type { EnemyRecord } from './types';
 
@@ -57,7 +58,7 @@ export function renderPunch(
     return { canvas, dataUrl: '', warnings: [...warnings, '无法获取 2D 上下文'], size: geo.size };
   }
   drawPunch(ctx, design.canvas, { mode: options.mode, dpi: options.dpi });
-  const dataUrl = withPngDpiDataUrl(canvas.toDataURL('image/png'), options.dpi);
+  const dataUrl = canvasToJpegDataUrl(canvas, undefined, options.dpi);
   return { canvas, dataUrl, warnings, size: geo.size };
 }
 
@@ -109,7 +110,7 @@ export function renderBleedPage(
 
   return {
     canvas,
-    dataUrl: withPngDpiDataUrl(canvas.toDataURL('image/png'), PNG_DPI),
+    dataUrl: canvasToJpegDataUrl(canvas, undefined, PNG_DPI),
     warnings,
     width,
     height,

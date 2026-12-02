@@ -1,6 +1,6 @@
 /** 法术 / 神器 / 部队卡原型渲染（程序绘制占位，不依赖实际素材）。 */
 
-import { withPngDpiDataUrl } from '../png-dpi';
+import { canvasToJpegDataUrl } from '../export-jpeg';
 import { bodyFont, bodyScale, getFontLang, numeralFont, titleFont, titleScale } from '../fonts';
 import { drawTimingStack } from '../timing';
 import {
@@ -651,7 +651,7 @@ export function renderCardTrim(
   ctx.drawImage(rendered.canvas, -trim.x, -trim.y);
   return {
     canvas,
-    dataUrl: withPngDpiDataUrl(canvas.toDataURL('image/png')),
+    dataUrl: canvasToJpegDataUrl(canvas),
     size: trim.width,
     warnings: rendered.warnings,
   };

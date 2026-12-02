@@ -6,6 +6,7 @@ import { loadWebFonts, setFontLang } from '../core/fonts';
 import { ACTION_SAMPLES } from '../data/actions';
 import { renderActionCard, renderActionExport } from '../core/action/renderer';
 import { buildActionBatch } from '../core/action/batch';
+import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from '../core/export-pair';
 import {
   ACTION_ART_FADE,
   ACTION_ART_FADE_CENTER,
@@ -135,6 +136,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       ...ACTION_ICON_ASSETS,
     ];
     if (badgeAssetKey) need.push(badgeAssetKey);
+    need.push(CARD_BACK_ASSET);
     Promise.all([store.load(need), loadWebFonts()]).then(() => {
       if (!alive) return;
       setReady(true);
@@ -328,17 +330,27 @@ export default function ActionWorkspace({ lang, t }: Props) {
     reader.readAsDataURL(file);
   };
 
-  const exportCard = (mode: 'trim' | 'bleed') => {
-    const result = renderActionExport(draft, store, mode, (w, h) => {
+  const exportCard = async (mode: 'trim' | 'bleed') => {
+    const createCanvas = (w: number, h: number) => {
       const c = document.createElement('canvas');
       c.width = w;
       c.height = h;
       return c;
-    });
-    const link = document.createElement('a');
-    link.href = result.dataUrl;
-    link.download = `${draft.number}_${draft.title}_${mode}_${result.size}.png`;
-    link.click();
+    };
+    const result = renderActionExport(draft, store, mode, createCanvas);
+    const size = mode === 'trim' ? { width: 750, height: 1050 } : { width: 822, height: 1122 };
+    const back = store.get(CARD_BACK_ASSET) as unknown as { width: number; height: number } | undefined;
+    const backData = back ? backDataUrl(drawBackCanvas(createCanvas, size, back as never)) : result.dataUrl;
+    const zip = await buildFrontBackZip([
+      {
+        number: draft.number,
+        title: draft.title,
+        frontDataUrl: result.dataUrl,
+        backDataUrl: backData,
+        copies: draft.quantity ?? 1,
+      },
+    ]);
+    downloadBlob(zip.data, `${draft.number}_${draft.title}_${mode}_jpg.zip`);
     setMessage(
       lang === 'en'
         ? `Exported ${mode} (${result.size}px)`
@@ -491,6 +503,16 @@ export default function ActionWorkspace({ lang, t }: Props) {
               <label className="field grow">
                 <span>{lang === 'en' ? 'Title' : '标题'}</span>
                 <input value={draft.title} onChange={(e) => update((r) => (r.title = e.target.value))} />
+              </label>
+              <label className="field">
+                <span>{lang === 'en' ? 'Copies' : '份数'}</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={99}
+                  value={draft.quantity ?? 1}
+                  onChange={(e) => update((r) => (r.quantity = Math.max(1, Math.min(99, Number(e.target.value) || 1))))}
+                />
               </label>
             </div>
             <div className="row">

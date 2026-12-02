@@ -5,7 +5,7 @@ import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import { renderDesign, renderPunch, renderBleedPage } from '../src/core/render-canvas';
 import { CIRCLE_TEMPLATE } from '../src/core/template-bleed';
 import { COLOR_HEX } from '../src/core/design';
-import { readPngDpiDataUrl } from '../src/core/png-dpi';
+import { readJpegDpiDataUrl } from '../src/core/export-jpeg';
 import { ICONS } from '../src/core/icons';
 import { allBakedAssets } from '../src/core/baked';
 import { allRenownAssets } from '../src/core/renown';
@@ -49,7 +49,7 @@ describe('2026-11-29 出血页（无模板图层）', () => {
     expect(result.canvas.width).toBe(1791);
     expect(result.canvas.height).toBe(1199);
     expect(result.warnings).toEqual([]);
-    expect(readPngDpiDataUrl(result.dataUrl)).toBe(300);
+    expect(readJpegDpiDataUrl(result.dataUrl)).toBe(300);
 
     // 页面底色（无模板层）
     expect(rgba(result.canvas, 2, 2)).toEqual([191, 202, 100, 255]);
@@ -76,6 +76,6 @@ describe('2026-11-29 出血页（无模板图层）', () => {
     const cut = renderPunch(GHOST, store, { mode: 'cut', dpi: 300 }, create);
     expect(cut.canvas.width).toBe(378);
     expect(cut.canvas.height).toBe(378);
-    expect(readPngDpiDataUrl(cut.dataUrl)).toBe(300);
+    expect(readJpegDpiDataUrl(cut.dataUrl)).toBe(300);
   });
 });

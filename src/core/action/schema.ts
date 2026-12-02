@@ -50,6 +50,7 @@ export const actionRecordSchema = z.object({
   tier: z.enum(['basic', 'advanced']).optional(),
   basicText: z.string(),
   powerText: z.string(),
+  quantity: z.number().int().min(1).max(99).optional(),
   art: artSchema.optional(),
   icons: z
     .array(

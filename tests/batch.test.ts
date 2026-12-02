@@ -6,7 +6,7 @@ import { ICONS } from '../src/core/icons';
 import { allBakedAssets } from '../src/core/baked';
 import { allRenownAssets } from '../src/core/renown';
 import { DESIGN_SIZE, COLOR_HEX } from '../src/core/design';
-import { readPngDpiBytes } from '../src/core/png-dpi';
+import { readJpegDpiBytes } from '../src/core/export-jpeg';
 import { GHOST, NEWBIE } from '../src/data/enemies';
 import type { AssetStore } from '../src/core/renderer';
 
@@ -31,7 +31,7 @@ function makeStore(): AssetStore {
 const createCanvasNode = (w: number, h: number) => createCanvas(w, h);
 
 describe('批量导出', () => {
-  it('两条记录产出两张 PNG + manifest', async () => {
+  it('按数量展开后每条记录产出正反两面 JPG + manifest', async () => {
     const result = await buildBatch([GHOST, NEWBIE], makeStore(), { mode: 'cut', dpi: 300 }, createCanvasNode);
     expect(result.items).toHaveLength(2);
     expect(result.manifest.skipped).toHaveLength(0);
@@ -40,24 +40,29 @@ describe('批量导出', () => {
     const zip = await JSZip.loadAsync(result.data);
     const names = Object.keys(zip.files);
     expect(names).toContain('manifest.json');
-    expect(names).toContain('敌人/绿/01_鬼魂_cut_378.png');
-    expect(names).toContain('敌人/灰/89_菜鸟_cut_378.png');
+    expect(names).toContain('正面/001_鬼魂.jpg');
+    expect(names).toContain('背面/001_鬼魂.jpg');
+    // GHOST 数量 2 → 两组；NEWBIE 数量 1 → 一组
+    expect(names.filter((n) => n.startsWith('正面/') && n.endsWith('.jpg')).length).toBe(3);
+    expect(names.filter((n) => n.startsWith('背面/') && n.endsWith('.jpg')).length).toBe(3);
 
     const manifest = JSON.parse(await zip.file('manifest.json')!.async('string'));
+    // manifest 里每条记录一份（数量只影响正反面文件数）
     expect(manifest.records).toHaveLength(2);
+    expect(manifest.files).toHaveLength(3);
     expect(manifest.records[0].warnings).toEqual([]);
   });
 
   it('出血批量产出 1791×1199 纯敌人页面', async () => {
     const result = await buildBatch([GHOST], makeStore(), { mode: 'bleed', dpi: 300 }, createCanvasNode);
     expect(result.items).toHaveLength(1);
-    expect(result.items[0].path).toBe('敌人/绿/01_鬼魂_bleed_1791x1199.png');
+    expect(result.items[0].path).toBe('正面/001_鬼魂.jpg');
     expect(result.manifest.punch).toMatchObject({ mode: 'bleed', width: 1791, height: 1199, size: 1791 });
 
     const zip = await JSZip.loadAsync(result.data);
-    const png = await zip.file('敌人/绿/01_鬼魂_bleed_1791x1199.png')!.async('nodebuffer');
-    expect(readPngDpiBytes(png)).toBe(300);
-    const image = await loadImage(png);
+    const jpg = await zip.file('正面/001_鬼魂.jpg')!.async('nodebuffer');
+    expect(readJpegDpiBytes(jpg)).toBe(300);
+    const image = await loadImage(jpg);
     expect(image.width).toBe(1791);
     expect(image.height).toBe(1199);
     // 页面底色应为敌人颜色
@@ -70,11 +75,14 @@ describe('批量导出', () => {
     expect(result.items[0].warnings.length).toBeGreaterThan(0);
   });
 
-  it('重名记录在写 ZIP 前就被拒绝', async () => {
-    const duplicate = { ...GHOST, id: 'enemy-01-copy' };
-    await expect(
-      buildBatch([GHOST, duplicate], makeStore(), { mode: 'cut', dpi: 300 }, createCanvasNode),
-    ).rejects.toThrow('导出文件名冲突');
+  it('同编号记录按份数连续导出，不再因重名报错', async () => {
+    const duplicate = { ...GHOST, id: 'enemy-01-copy', quantity: 2 };
+    const result = await buildBatch([GHOST, duplicate], makeStore(), { mode: 'cut', dpi: 300 }, createCanvasNode);
+    const zip = await JSZip.loadAsync(result.data);
+    const names = Object.keys(zip.files);
+    expect(names).toContain('正面/001_鬼魂.jpg');
+    expect(names).toContain('正面/002_鬼魂.jpg');
+    expect(names).toContain('背面/002_鬼魂.jpg');
   });
 
   it('600 dpi 输出 756 圆', async () => {

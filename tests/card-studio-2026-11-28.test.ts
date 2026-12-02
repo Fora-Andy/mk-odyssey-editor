@@ -31,7 +31,7 @@ import {
 import { ACTION_SAMPLES } from '../src/data/actions';
 import { renderActionCard } from '../src/core/action/renderer';
 import { ACTION_SIZE } from '../src/core/action/template';
-import { readPngDpiDataUrl } from '../src/core/png-dpi';
+import { readJpegDpiDataUrl } from '../src/core/export-jpeg';
 
 GlobalFonts.registerFromPath('C:/Windows/Fonts/msyh.ttc', 'Microsoft YaHei');
 try { GlobalFonts.registerFromPath('C:/Windows/Fonts/simhei.ttf', 'SimHei'); } catch { /* 可选 */ }
@@ -176,17 +176,17 @@ describe('卡牌工作室：四类卡牌', () => {
       const spell = renderCardTrim('spell', sample, create, spellBackgrounds);
       expect(spell.canvas.width).toBe(750);
       expect(spell.canvas.height).toBe(1050);
-      expect(spell.dataUrl.startsWith('data:image/png')).toBe(true);
-      expect(readPngDpiDataUrl(spell.dataUrl)).toBe(300);
+      expect(spell.dataUrl.startsWith('data:image/jpeg')).toBe(true);
+      expect(readJpegDpiDataUrl(spell.dataUrl)).toBe(300);
     }
     const artifact = renderCardTrim('artifact', ARTIFACT_SAMPLES[0], create, artifactTimings);
     expect(artifact.canvas.width).toBe(750);
     expect(artifact.canvas.height).toBe(1050);
-    expect(readPngDpiDataUrl(artifact.dataUrl)).toBe(300);
+    expect(readJpegDpiDataUrl(artifact.dataUrl)).toBe(300);
     const unit = renderCardTrim('unit', UNIT_SAMPLES[0], create, unitAssets);
     expect(unit.canvas.width).toBe(750);
     expect(unit.canvas.height).toBe(1050);
-    expect(readPngDpiDataUrl(unit.dataUrl)).toBe(300);
+    expect(readJpegDpiDataUrl(unit.dataUrl)).toBe(300);
   });
 
   it('行动卡高级占位版：822×1122，不依赖牌框素材', () => {

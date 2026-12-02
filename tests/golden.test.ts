@@ -66,15 +66,19 @@ describe('黄金样本回归（真实资产）', () => {
     expect(center).toBe(255);
   });
 
-  it('5 张样本批量 ZIP 含 5 PNG + manifest', async () => {
+  it('5 张样本批量 ZIP 含正反两面 JPG + manifest', async () => {
     const store = await loadRealStore();
     const result = await buildBatch(ENEMIES, store, { mode: 'cut', dpi: 300 }, create);
     expect(result.items).toHaveLength(5);
     expect(result.manifest.skipped).toEqual([]);
     const JSZip = (await import('jszip')).default;
     const zip = await JSZip.loadAsync(result.data);
-    const pngs = Object.keys(zip.files).filter((n) => n.endsWith('.png'));
-    expect(pngs).toHaveLength(5);
+    const jpgs = Object.keys(zip.files).filter((n) => n.endsWith('.jpg'));
+    // 5 个样本里鬼魂数量为 2，所以按数量展开是 6 组
+    const fronts = jpgs.filter((n) => n.startsWith('正面/'));
+    const backs = jpgs.filter((n) => n.startsWith('背面/'));
+    expect(fronts).toHaveLength(6);
+    expect(backs).toHaveLength(6);
     expect(zip.file('manifest.json')).toBeTruthy();
     expect(fs.existsSync(path.join(assetRoot, 'enemy/base/01_ghost.png'))).toBe(true);
   });

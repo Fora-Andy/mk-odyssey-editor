@@ -4,8 +4,10 @@ import { ImageAssetStore } from './core/assets';
 import { ICONS } from './core/icons';
 import { BLEED_DIAMETER_PX, CUT_DIAMETER_PX, DEFAULT_DPI } from './core/punch';
 import { DESIGN_SIZE } from './core/design';
-import { renderDesign, renderPunch, renderBleedPage } from './core/render-canvas';
+import { renderDesign, renderPunch, renderBleedPage, domCanvasFactory } from './core/render-canvas';
 import { buildBatch, downloadBlob, downloadText } from './core/batch';
+import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from './core/export-pair';
+import { exportCanvasSize } from './core/batch';
 import { serializeProject, parseProject, PROJECT_VERSION, STORAGE_KEY } from './core/storage';
 import { validateEnemyRecord } from './core/schema';
 import { importFactTable, type ImportResult } from './core/import/factTable';
@@ -29,6 +31,7 @@ const TABS: Tab[] = ['home', 'enemy', 'action', 'spell', 'artifact', 'unit', 'se
 const ALL_ASSETS = [
   ...Object.values(ICONS).map((icon) => icon.asset),
   ...allRenownAssets(),
+  CARD_BACK_ASSET,
   // 敌人插画（enemy/base/* ~13MB）和烘焙贴图都按当前记录按需加载，见下面的 record-assets effect。
 ];
 
@@ -368,14 +371,20 @@ export default function App() {
       const result = mode === 'bleed'
         ? renderBleedPage(draft, store)
         : renderPunch(draft, store, { mode: 'cut', dpi: DEFAULT_DPI });
-      const width = 'width' in result ? result.width : result.size;
-      const height = 'height' in result ? result.height : result.size;
-      const suffix = mode === 'bleed' ? `${width}x${height}` : String(width);
-      const link = document.createElement('a');
-      link.href = result.dataUrl;
-      link.download = `${draft.number}_${draft.name}_${mode}_${suffix}.png`;
-      link.click();
-      setMessage(`${t('msg.exported')} (${mode}, ${width}×${height}px, 300 DPI)`);
+      const size = exportCanvasSize(mode, DEFAULT_DPI);
+      const back = store.get(CARD_BACK_ASSET) as unknown as { width: number; height: number } | undefined;
+      const backData = back ? backDataUrl(drawBackCanvas(domCanvasFactory, size, back as never)) : result.dataUrl;
+      const zip = await buildFrontBackZip([
+        {
+          number: draft.number,
+          title: draft.name,
+          frontDataUrl: result.dataUrl,
+          backDataUrl: backData,
+          copies: draft.quantity ?? 1,
+        },
+      ]);
+      downloadBlob(zip.data, `${draft.number}_${draft.name}_${mode}_jpg.zip`);
+      setMessage(`${t('msg.exported')} (${mode}, ${size.width}×${size.height}px, 300 DPI JPG, ${zip.total} 组正反)`);
     } catch (e) {
       setMessage(`Export failed: ${(e as Error).message}`);
     } finally {

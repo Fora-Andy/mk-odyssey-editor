@@ -8,7 +8,7 @@ import { buildActionBatch } from '../src/core/action/batch';
 import { ACTION_FRAME_ASSET, ACTION_ICON_ASSETS, ACTION_SIZE, ACTION_TRIM, ACTION_BADGE_ASSET } from '../src/core/action/template';
 import { TIMING_ASSET } from '../src/core/cards/template';
 import { validateActionRecord } from '../src/core/action/schema';
-import { readPngDpiDataUrl } from '../src/core/png-dpi';
+import { readJpegDpiDataUrl } from '../src/core/export-jpeg';
 
 const root = path.resolve('public/assets');
 GlobalFonts.registerFromPath(path.join(root, 'fonts/Bangle-Normal.ttf'), 'Bangle Normal');
@@ -53,10 +53,10 @@ describe('行动卡', () => {
     const trim = renderActionExport(ACTION_SAMPLES[0], assets, 'trim', create);
     expect(trim.canvas.width).toBe(ACTION_TRIM.width);
     expect(trim.canvas.height).toBe(ACTION_TRIM.height);
-    expect(readPngDpiDataUrl(trim.dataUrl)).toBe(300);
+    expect(readJpegDpiDataUrl(trim.dataUrl)).toBe(300);
     const bleed = renderActionExport(ACTION_SAMPLES[0], assets, 'bleed', create);
     expect(bleed.canvas.width).toBe(ACTION_SIZE.width);
-    expect(readPngDpiDataUrl(bleed.dataUrl)).toBe(300);
+    expect(readJpegDpiDataUrl(bleed.dataUrl)).toBe(300);
   });
 
   it('写出样张供人工检查', async () => {
@@ -77,9 +77,11 @@ describe('行动卡', () => {
     expect(result.manifest.skipped).toEqual([]);
     const JSZip = (await import('jszip')).default;
     const zip = await JSZip.loadAsync(result.data);
-    const pngs = Object.keys(zip.files).filter((n) => n.endsWith('.png'));
-    expect(pngs).toHaveLength(2);
-    expect(pngs[0]).toContain('行动卡/');
+    const jpgs = Object.keys(zip.files).filter((n) => n.endsWith('.jpg'));
+    // 两点记录 × （正面 + 背面）
+    expect(jpgs).toHaveLength(4);
+    expect(jpgs.some((n) => n.startsWith('正面/'))).toBe(true);
+    expect(jpgs.some((n) => n.startsWith('背面/'))).toBe(true);
     expect(zip.file('manifest.json')).toBeTruthy();
   });
 });

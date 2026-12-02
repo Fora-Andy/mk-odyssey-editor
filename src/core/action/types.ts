@@ -80,6 +80,8 @@ export interface ActionRecord {
   tier?: CardTier;
   basicText: string;
   powerText: string;
+  /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
+  quantity?: number;
   art?: ActionArt;
   /** 卡面小图标（战斗/治疗/笨重等），位置为设计画布坐标 */
   icons?: ActionIcon[];

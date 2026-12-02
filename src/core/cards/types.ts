@@ -44,6 +44,8 @@ export interface SpellRecord {
   /** @deprecated 旧版单段正文；载入时拆分为 basicText/powerText。 */
   bodyText?: string;
   notes?: string;
+  /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
+  quantity?: number;
 }
 
 export interface ArtifactRecord {
@@ -60,6 +62,8 @@ export interface ArtifactRecord {
   basicText: string;
   powerText: string;
   notes?: string;
+  /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
+  quantity?: number;
 }
 
 export interface UnitRecord {
@@ -76,4 +80,6 @@ export interface UnitRecord {
   defence: number;
   bodyText: string;
   notes?: string;
+  /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
+  quantity?: number;
 }

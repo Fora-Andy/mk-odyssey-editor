@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImageAssetStore } from '../core/assets';
-import { downloadText } from '../core/batch';
-import { withPngDpiDataUrl } from '../core/png-dpi';
+import { downloadText, downloadBlob } from '../core/batch';
+import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from '../core/export-pair';
+import { canvasToJpegDataUrl } from '../core/export-jpeg';
 import { loadWebFonts, setFontLang } from '../core/fonts';
 import { renderArtifactCard, renderCardTrim, renderSpellCard, renderUnitCard } from '../core/cards/renderer';
 import { ARTIFACT_SAMPLES, SPELL_SAMPLES, UNIT_SAMPLES } from '../core/cards/samples';
@@ -218,10 +219,10 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     let alive = true;
     const timingAssets = Object.values(TIMING_ASSET);
     const assets = kind === 'unit'
-      ? Object.values(LEVEL_BADGE_ASSET)
+      ? [...Object.values(LEVEL_BADGE_ASSET), CARD_BACK_ASSET]
       : kind === 'spell'
-        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...timingAssets]
-        : timingAssets;
+        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...timingAssets, CARD_BACK_ASSET]
+        : [...timingAssets, CARD_BACK_ASSET];
     if (!assets.length) {
       void loadWebFonts().then(() => {
         if (alive) setAssetsReady(true);
@@ -314,22 +315,30 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     setMessage('');
   };
 
-  const exportCard = (mode: 'trim' | 'bleed') => {
-    if (mode === 'trim') {
-      const result = renderCardTrim(kind, draft, createCanvas, assetStore);
-      const link = document.createElement('a');
-      link.href = result.dataUrl;
-      link.download = `${draft.number}_${draft.title}_${mode}_${result.size}.png`;
-      link.click();
-      setMessage(lang === 'en' ? `Exported ${mode} (${result.size}px)` : `已导出成品（${result.size}px）`);
-      return;
-    }
-    const result = config.render(draft, createCanvas);
-    const link = document.createElement('a');
-    link.href = withPngDpiDataUrl(result.canvas.toDataURL('image/png'));
-    link.download = `${draft.number}_${draft.title}_bleed_${config.size.width}.png`;
-    link.click();
-    setMessage(lang === 'en' ? `Exported bleed (${config.size.width}px)` : `已导出出血（${config.size.width}px）`);
+  const exportCard = async (mode: 'trim' | 'bleed') => {
+    const face =
+      mode === 'trim'
+        ? renderCardTrim(kind, draft, createCanvas, assetStore)
+        : config.render(draft, createCanvas);
+    const canvas =
+      mode === 'trim'
+        ? (face as { canvas: any }).canvas
+        : (face as { canvas: any }).canvas;
+    const size = { width: canvas.width, height: canvas.height };
+    const frontData = canvasToJpegDataUrl(canvas);
+    const back = assetStore.get(CARD_BACK_ASSET) as unknown as { width: number; height: number } | undefined;
+    const backData = back ? backDataUrl(drawBackCanvas(createCanvas, size, back as never)) : frontData;
+    const zip = await buildFrontBackZip([
+      {
+        number: draft.number,
+        title: draft.title,
+        frontDataUrl: frontData,
+        backDataUrl: backData,
+        copies: (draft as { quantity?: number }).quantity ?? 1,
+      },
+    ]);
+    downloadBlob(zip.data, `${draft.number}_${draft.title}_${mode}_jpg.zip`);
+    setMessage(lang === 'en' ? `Exported ${mode} jpg (${size.width}px)` : `已导出${mode === 'trim' ? '成品' : '出血'}（${size.width}px，JPG 正反面）`);
   };
 
   const exportProject = () => {
@@ -472,6 +481,20 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
               <label className="field grow">
                 <span>{lang === 'en' ? 'Title' : '标题'}</span>
                 <input value={draft.title} onChange={(e) => update((r) => (r.title = e.target.value))} />
+              </label>
+              <label className="field">
+                <span>{lang === 'en' ? 'Copies' : '份数'}</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={99}
+                  value={(draft as { quantity?: number }).quantity ?? 1}
+                  onChange={(e) =>
+                    update((r) => {
+                      (r as { quantity?: number }).quantity = Math.max(1, Math.min(99, Number(e.target.value) || 1));
+                    })
+                  }
+                />
               </label>
             </div>
 

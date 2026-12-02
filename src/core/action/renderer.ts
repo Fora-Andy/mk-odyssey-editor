@@ -1,6 +1,6 @@
 /** 基础行动卡渲染：牌框 + 插画 + 标题/效果文字 + 等级。 */
 
-import { withPngDpiDataUrl } from '../png-dpi';
+import { canvasToJpegDataUrl } from '../export-jpeg';
 import { bodyFont, bodyScale, numeralFont, titleBoldStroke, titleFont, titleScale } from '../fonts';
 import type { ActionRecord } from './types';
 import {
@@ -476,7 +476,7 @@ export function renderActionExport(
   if (mode === 'bleed') {
     return {
       canvas: design,
-      dataUrl: withPngDpiDataUrl(design.toDataURL('image/png')),
+      dataUrl: canvasToJpegDataUrl(design),
       size: ACTION_SIZE.width,
       warnings,
     };
@@ -484,5 +484,5 @@ export function renderActionExport(
   const canvas = createCanvas(750, 1050);
   const ctx = canvas.getContext('2d');
   ctx.drawImage(design, -36, -36);
-  return { canvas, dataUrl: withPngDpiDataUrl(canvas.toDataURL('image/png')), size: 750, warnings };
+  return { canvas, dataUrl: canvasToJpegDataUrl(canvas), size: 750, warnings };
 }
