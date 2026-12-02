@@ -5,6 +5,7 @@ import {
   SUMMON_EXPORT,
   SUMMON_MM,
   SUMMON_PREVIEW,
+  SUMMON_PREVIEW_ROTATION_DEG,
   SUMMON_ROTATION_DEG,
   mmToPx,
 } from '../src/core/summon/template';
@@ -48,10 +49,11 @@ describe('召唤板块：模板几何（来自模板.pdf / 模板.psd 实测）'
     expect(SUMMON_CUT_RECT.y).toBeCloseTo((593 - 529) / 2, 5);
   });
 
-  it('默认导出旋转 60°，预览画布与导出一致', () => {
-    expect(SUMMON_ROTATION_DEG).toBe(60);
-    expect(SUMMON_PREVIEW.width).toBe(SUMMON_EXPORT.width);
-    expect(SUMMON_PREVIEW.height).toBe(SUMMON_EXPORT.height);
+  it('导出保持模板方向（0°）；预览是尖顶正向（593×676，素材转 +30°）', () => {
+    expect(SUMMON_ROTATION_DEG).toBe(0);
+    expect(SUMMON_PREVIEW_ROTATION_DEG).toBe(30);
+    expect(SUMMON_PREVIEW.width).toBe(SUMMON_EXPORT.height);
+    expect(SUMMON_PREVIEW.height).toBe(SUMMON_EXPORT.width);
   });
 
   it('六边形顶点落在包围盒内', () => {
@@ -82,21 +84,22 @@ describe('召唤板块：渲染', () => {
     expect(result.warnings).toEqual([]);
   });
 
-  it('预览默认不旋转，可切到模板方向', async () => {
+  it('预览默认转成尖顶正向，可切到模板方向', async () => {
     const assets = await artStore();
     const normal = renderSummonPreview(record, assets, create, { drawGuides: true });
-    expect(normal.rotation).toBe(0);
-    expect(normal.canvas.width).toBe(676);
+    expect(normal.rotation).toBe(30);
+    expect(normal.canvas.width).toBe(593);
+    expect(normal.canvas.height).toBe(676);
     const template = renderSummonPreview(record, assets, create, { showTemplate: true });
-    expect(template.rotation).toBe(60);
+    expect(template.rotation).toBe(0);
   });
 
-  it('导出与预览在素材一致时像素不同（说明确实旋转了 60°）', async () => {
+  it('导出与预览在素材一致时像素不同（说明预览确实转了 +30°）', async () => {
     const assets = await artStore();
     const exported = renderSummonExport(record, assets, create).canvas;
     const preview = renderSummonPreview(record, assets, create).canvas;
-    const a = exported.getContext('2d').getImageData(200, 300, 1, 1).data;
-    const b = preview.getContext('2d').getImageData(200, 300, 1, 1).data;
+    const a = exported.getContext('2d').getImageData(300, 300, 1, 1).data;
+    const b = preview.getContext('2d').getImageData(300, 300, 1, 1).data;
     expect([...a]).not.toEqual([...b]);
   });
 });

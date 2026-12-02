@@ -12,6 +12,7 @@ import {
   SUMMON_CUT_RECT,
   SUMMON_EXPORT,
   SUMMON_PREVIEW,
+  SUMMON_PREVIEW_ROTATION_DEG,
   SUMMON_ROTATION_DEG,
 } from './template';
 
@@ -43,14 +44,16 @@ function drawTile(
   rotationDeg: number,
   art?: { offsetX?: number; offsetY?: number; scale?: number },
 ): any {
+  const canvasWidth = target.width as number;
+  const canvasHeight = target.height as number;
   const ctx = target.getContext('2d') as CanvasRenderingContext2D;
   ctx.fillStyle = '#F2E6C8';
-  ctx.fillRect(0, 0, SUMMON_EXPORT.width, SUMMON_EXPORT.height);
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
   const cover = Math.max(SUMMON_EXPORT.width / image.width, SUMMON_EXPORT.height / image.height) * (art?.scale ?? 1);
   const width = image.width * cover;
   const height = image.height * cover;
   ctx.save();
-  ctx.translate(SUMMON_EXPORT.width / 2, SUMMON_EXPORT.height / 2);
+  ctx.translate(canvasWidth / 2, canvasHeight / 2);
   if (rotationDeg) ctx.rotate((rotationDeg * Math.PI) / 180);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
@@ -95,7 +98,7 @@ export function renderSummonPreview(
   options: { drawGuides?: boolean; showTemplate?: boolean } = {},
 ): { canvas: any; warnings: string[]; rotation: number } {
   const warnings: string[] = [];
-  const rotation = options.showTemplate ? rotationFor(record) : 0;
+  const rotation = options.showTemplate ? rotationFor(record) : SUMMON_PREVIEW_ROTATION_DEG;
   const canvas = createCanvas(SUMMON_PREVIEW.width, SUMMON_PREVIEW.height);
   const image = record.art?.assetId
     ? (assets.get(record.art.assetId) as { width: number; height: number } | undefined)
@@ -110,22 +113,26 @@ export function renderSummonPreview(
   drawTile(canvas, image, rotation, record.art);
 
   if (options.drawGuides) {
+    // 正向（尖顶）：顶点在上下，两侧是竖边
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-    const cx = SUMMON_PREVIEW.width / 2;
-    const cy = SUMMON_PREVIEW.height / 2;
-    const rad = (rotation * Math.PI) / 180;
-    const toCanvas = (x: number, y: number): [number, number] => {
-      const dx = x - SUMMON_EXPORT.width / 2;
-      const dy = y - SUMMON_EXPORT.height / 2;
-      return [cx + dx * Math.cos(rad) - dy * Math.sin(rad), cy + dx * Math.sin(rad) + dy * Math.cos(rad)];
-    };
-    const strokeHex = (points: [number, number][], color: string, dash: number[]) => {
+    const w = SUMMON_PREVIEW.width;
+    const h = SUMMON_PREVIEW.height;
+    const strokePointy = (width: number, height: number, color: string, dash: number[]) => {
+      const cx = w / 2;
+      const cy = h / 2;
+      const points: [number, number][] = [
+        [cx, cy - height / 2],
+        [cx + width / 2, cy - height / 4],
+        [cx + width / 2, cy + height / 4],
+        [cx, cy + height / 2],
+        [cx - width / 2, cy + height / 4],
+        [cx - width / 2, cy - height / 4],
+      ];
       ctx.save();
       ctx.beginPath();
       points.forEach(([x, y], index) => {
-        const [px, py] = toCanvas(x, y);
-        if (index === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       });
       ctx.closePath();
       ctx.strokeStyle = color;
@@ -134,14 +141,8 @@ export function renderSummonPreview(
       ctx.stroke();
       ctx.restore();
     };
-    strokeHex(hexagonPoints(SUMMON_EXPORT.width, SUMMON_EXPORT.height), 'rgba(255, 0, 200, 0.8)', [12, 8]);
-    strokeHex(
-      hexagonPoints(SUMMON_CUT_RECT.width, SUMMON_CUT_RECT.height).map(
-        ([x, y]) => [x + SUMMON_CUT_RECT.x, y + SUMMON_CUT_RECT.y] as [number, number],
-      ),
-      'rgba(255, 60, 60, 0.9)',
-      [10, 7],
-    );
+    strokePointy(w, h, 'rgba(255, 0, 200, 0.8)', [12, 8]);
+    strokePointy(SUMMON_CUT_RECT.height, SUMMON_CUT_RECT.width, 'rgba(255, 60, 60, 0.9)', [10, 7]);
   }
 
   return { canvas, warnings, rotation };

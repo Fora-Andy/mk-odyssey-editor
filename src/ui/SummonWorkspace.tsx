@@ -286,7 +286,7 @@ export default function SummonWorkspace({ lang }: Props) {
       <main className="stage">
         <div className="stage-head">
           <span>
-            预览 {SUMMON_PREVIEW.width}×{SUMMON_PREVIEW.height}（正向）· 导出 {SUMMON_EXPORT.width}×{SUMMON_EXPORT.height}（模板方向 · 旋转 {draft.rotation ?? SUMMON_ROTATION_DEG}°）·{' '}
+            预览 {SUMMON_PREVIEW.width}×{SUMMON_PREVIEW.height}（尖顶正向）· 导出 {SUMMON_EXPORT.width}×{SUMMON_EXPORT.height}（平顶模板 · 旋转 {draft.rotation ?? SUMMON_ROTATION_DEG}°）·{' '}
             {SUMMON_MM.cut.width}×{SUMMON_MM.cut.height}mm 裁切 / {SUMMON_MM.bleed.width}×{SUMMON_MM.bleed.height}mm 出血 · 300 DPI
           </span>
         </div>
@@ -337,8 +337,10 @@ export default function SummonWorkspace({ lang }: Props) {
             value={String(draft.rotation ?? SUMMON_ROTATION_DEG)}
             onChange={(e) => update((record) => (record.rotation = Number(e.target.value)))}
           >
-            <option value="0">0°</option>
-            <option value="60">+60°（模板默认）</option>
+            <option value="0">0°（模板方向）</option>
+            <option value="30">+30°</option>
+            <option value="-30">−30°</option>
+            <option value="60">+60°</option>
             <option value="-60">−60°</option>
           </select>
         </label>
