@@ -69,6 +69,7 @@ export default function SummonWorkspace({ lang }: Props) {
   const [ready, setReady] = useState(false);
   const [assetNonce, setAssetNonce] = useState(0);
   const [showGuides, setShowGuides] = useState(true);
+  const [overlayTemplate, setOverlayTemplate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const store = useMemo(() => new ImageAssetStore(), []);
@@ -84,9 +85,12 @@ export default function SummonWorkspace({ lang }: Props) {
   // 载入素材与字体
   useEffect(() => {
     let alive = true;
-    const assets = records
-      .map((record) => record.art?.assetId)
-      .filter((id): id is string => !!id && !id.startsWith('summon-art:'));
+    const assets = [
+      ...records
+        .map((record) => record.art?.assetId)
+        .filter((id): id is string => !!id && !id.startsWith('summon-art:')),
+      'summon/template-lines.png',
+    ];
     void Promise.all([store.load(assets), loadWebFonts()]).then(() => {
       if (alive) {
         setReady(true);
@@ -114,7 +118,7 @@ export default function SummonWorkspace({ lang }: Props) {
   // 预览
   useEffect(() => {
     if (!ready || !previewRef.current) return;
-    const result = renderSummonPreview(draft, store, createCanvas, { drawGuides: showGuides });
+    const result = renderSummonPreview(draft, store, createCanvas, { drawGuides: showGuides, overlayTemplate });
     const canvas = previewRef.current;
     canvas.width = SUMMON_PREVIEW.width;
     canvas.height = SUMMON_PREVIEW.height;
@@ -124,7 +128,7 @@ export default function SummonWorkspace({ lang }: Props) {
     ctx.drawImage(result.canvas, 0, 0);
     if (result.warnings.length) setMessage(result.warnings.join('；'));
     void assetNonce;
-  }, [draft, ready, showGuides, store, assetNonce]);
+  }, [draft, ready, showGuides, overlayTemplate, store, assetNonce]);
 
   const update = (fn: (record: SummonTileRecord) => void) => {
     setDraft((current) => {
@@ -295,6 +299,10 @@ export default function SummonWorkspace({ lang }: Props) {
           <label className="check">
             <input type="checkbox" checked={showGuides} onChange={(e) => setShowGuides(e.target.checked)} />
             {lang === 'en' ? 'Cut guide' : '裁切参考线'}
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={overlayTemplate} onChange={(e) => setOverlayTemplate(e.target.checked)} />
+            {lang === 'en' ? 'Overlay template' : '叠加模板线'}
           </label>
           {message && <span className="muted">{message}</span>}
         </div>

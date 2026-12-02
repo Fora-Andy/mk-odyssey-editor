@@ -38,6 +38,15 @@ export const SUMMON_HEX = {
   cutHeight: mmToPx(SUMMON_MM.cut.height),
 } as const;
 
+/** 模板线层（洋红=出血、黑=裁切），与版面同尺寸的叠加图，供预览核对 */
+export const SUMMON_TEMPLATE_LINES = {
+  asset: 'summon/template-lines.png',
+  width: 725,
+  height: 630,
+  offsetX: 1469,
+  offsetY: 945,
+} as const;
+
 /** 板块在版面里的中心（作者 PSD 实测，平顶六边形） */
 export const SUMMON_TILE_CENTER = { x: 1832.5, y: 1264.5 } as const;
 

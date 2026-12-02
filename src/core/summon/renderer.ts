@@ -12,6 +12,7 @@ import {
   SUMMON_PAGE,
   SUMMON_PREVIEW,
   SUMMON_PREVIEW_SCALE,
+  SUMMON_TEMPLATE_LINES,
   SUMMON_TILE_CENTER,
 } from './template';
 
@@ -79,7 +80,7 @@ export function renderSummonPreview(
   record: SummonTileRecord,
   assets: SummonAssetStore,
   createCanvas: CreateCanvas,
-  options: { drawGuides?: boolean } = {},
+  options: { drawGuides?: boolean; overlayTemplate?: boolean } = {},
 ): { canvas: any; warnings: string[] } {
   const warnings: string[] = [];
   const canvas = createCanvas(SUMMON_PREVIEW.width, SUMMON_PREVIEW.height);
@@ -132,6 +133,25 @@ export function renderSummonPreview(
     };
     strokeHex(SUMMON_HEX.bleedWidth, SUMMON_HEX.bleedHeight, 'rgba(255, 0, 200, 0.85)', [10, 6]);
     strokeHex(SUMMON_HEX.cutWidth, SUMMON_HEX.cutHeight, 'rgba(255, 60, 60, 0.9)', [8, 5]);
+  }
+
+  if (options.overlayTemplate) {
+    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+    const tpl = assets.get(SUMMON_TEMPLATE_LINES.asset) as { width: number; height: number } | undefined;
+    if (!tpl) warnings.push('缺少模板线层');
+    else {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(
+        tpl as never,
+        SUMMON_TEMPLATE_LINES.offsetX * SUMMON_PREVIEW_SCALE,
+        SUMMON_TEMPLATE_LINES.offsetY * SUMMON_PREVIEW_SCALE,
+        SUMMON_TEMPLATE_LINES.width * SUMMON_PREVIEW_SCALE,
+        SUMMON_TEMPLATE_LINES.height * SUMMON_PREVIEW_SCALE,
+      );
+      ctx.restore();
+    }
   }
 
   return { canvas, warnings };
