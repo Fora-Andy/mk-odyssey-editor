@@ -207,9 +207,17 @@ export function renderSummonDesign(
     const loc = assets.get(locationAsset(record.location)) as { width: number; height: number } | undefined;
     if (!loc) warnings.push(`缺少地点素材：${record.location}`);
     else {
-      const h = HEX_SIZE.height * 0.3;
-      const w = (loc.width * h) / loc.height;
-      drawTransform(ctx, loc, CX, CY - HEX_SIZE.height * 0.25, w, h);
+      // 参考原版地形：图标水平居中，宽约六边形的 58%，
+      // 底边落在中心下方 28% 高度处（建筑向下延伸、地形类居中偏下），再按高度上限收一档
+      let w = HEX_SIZE.width * 0.58;
+      let h = (w * loc.height) / loc.width;
+      const maxH = HEX_SIZE.height * 0.82;
+      if (h > maxH) {
+        h = maxH;
+        w = (h * loc.width) / loc.height;
+      }
+      const bottom = CY + HEX_SIZE.height * 0.28;
+      drawTransform(ctx, loc, CX, bottom - h / 2, w, h);
     }
   }
   drawEdge(0);
