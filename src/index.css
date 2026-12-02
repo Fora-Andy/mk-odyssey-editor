@@ -505,3 +505,39 @@ input[type='range'] { accent-color: var(--gold); width: 100%; }
   border-radius: 12px;
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5));
 }
+
+/* 召唤板块：预览舞台 + 六条边热区 */
+.summon-stage { position: relative; display: inline-block; margin: 12px auto 0; }
+.summon-stage canvas.summon-preview { display: block; width: 560px; height: auto; border-radius: 10px; }
+.edge-layer { position: absolute; inset: 0; pointer-events: none; }
+.edge-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+  background: rgba(20, 22, 26, 0.55);
+  color: #d8d3c8;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.edge-hotspot:hover, .edge-hotspot.open { background: #b4552d; border-color: #f0c08a; color: #fff; }
+.edge-hotspot.filled { border-style: solid; border-color: #7fd1a5; color: #9fe8bf; }
+.edge-menu {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 30;
+  width: 320px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
+  padding: 8px;
+  pointer-events: auto;
+}
+.edge-menu-head { font-size: 12px; color: var(--muted); padding: 2px 6px 6px; }
+.edge-menu-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.edge-summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.edge-summary li { display: flex; justify-content: space-between; font-size: 13px; }

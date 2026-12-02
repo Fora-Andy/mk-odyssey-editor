@@ -1,15 +1,18 @@
-/** 召唤板块记录：一侧版面（尖顶预览、平顶导出）。 */
+/** 召唤板块记录：地形 + 地点 + 6 条边（墙/召唤标记）+ 地点特性。 */
 
 export type SummonTileColor = 'blue' | 'green' | 'brown' | 'purple' | 'gray' | 'red' | 'white';
 
 export interface SummonTileArt {
-  /** 素材 id（浏览器里是 `summon-art:<id>`，也可能直接是 public/assets 下的路径） */
   assetId: string;
-  /** 导入的图片本体（IndexedDB 里也存一份，这里存 dataUrl 以便导出项目） */
   dataUrl?: string;
   offsetX?: number;
   offsetY?: number;
   scale?: number;
+}
+
+export interface EdgeContent {
+  wall?: string;
+  marker?: string;
 }
 
 export interface SummonTileRecord {
@@ -17,10 +20,16 @@ export interface SummonTileRecord {
   id: string;
   number: string;
   title: string;
-  /** 独立板块所属颜色（蓝色独立板块 / 绿色独立板块 ...） */
   color: SummonTileColor;
+  /** 旧数据：整张导入的板块图（优先于组合渲染） */
   art?: SummonTileArt;
-  /** 导出时旋转角度（默认 60° 对齐印刷模板；可按板块微调） */
-  rotation?: number;
+  /** 地形，默认平原 */
+  terrain?: string;
+  /** 地点（`物料/地点` 文件名） */
+  location?: string;
+  /** 6 条边的内容，索引 0..5（外法线方向 0°=右，顺时针每 60°） */
+  edges?: (EdgeContent | null)[];
+  /** 地点特性 */
+  traits?: { ambush?: boolean; pursuit?: boolean };
   notes?: string;
 }

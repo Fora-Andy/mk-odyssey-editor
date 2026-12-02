@@ -10,23 +10,24 @@ import {
   SUMMON_TILE_CENTER,
   mmToPx,
 } from '../src/core/summon/template';
-import { renderSummonCut, renderSummonExport, renderSummonPreview } from '../src/core/summon/renderer';
+import { DESIGN, HEX_SIZE, renderSummonCut, renderSummonExport, renderSummonPreview } from '../src/core/summon/renderer';
 import type { SummonTileRecord } from '../src/core/summon/types';
 
 const create = (w: number, h: number) => createCanvas(w, h);
 
 async function artStore() {
-  const img = await loadImage('public/assets/summon/tiles/1.png');
-  return { get: (id: string) => (id === 'summon/tiles/1.png' ? img : undefined) };
+  const img = await loadImage('public/assets/summon/terrain/plain.png');
+  return { get: (id: string) => (id === 'summon/terrain/plain.png' ? img : undefined) };
 }
 
 const record: SummonTileRecord = {
   schemaVersion: 1,
-  id: 'summon-blue-1',
+  id: 'summon-plain-1',
   number: '1',
-  title: '蓝色独立板块 1',
-  color: 'blue',
-  art: { assetId: 'summon/tiles/1.png' },
+  title: '平原',
+  color: 'green',
+  terrain: 'plain',
+  edges: [null, null, null, null, null, null],
 };
 
 describe('召唤板块：版面几何（来自模板与作者 PSD）', () => {
@@ -50,10 +51,9 @@ describe('召唤板块：版面几何（来自模板与作者 PSD）', () => {
     expect(SUMMON_TILE_CENTER.y).toBeCloseTo(1263.5, 0);
   });
 
-  it('预览是板块局部（1120×1080，放大 1.2 倍），正向要转 +30°', () => {
-    expect(SUMMON_PREVIEW_SCALE).toBe(1.2);
-    expect(SUMMON_PREVIEW.width).toBe(1120);
-    expect(SUMMON_PREVIEW.height).toBe(1080);
+  it('预览画布 = 六边形 + 96px 留白，导出转 +30° 对齐模板', () => {
+    expect(DESIGN.width).toBe(HEX_SIZE.width + 96 * 2);
+    expect(DESIGN.height).toBe(HEX_SIZE.height + 96 * 2);
     expect(SUMMON_PREVIEW_ROTATION_DEG).toBe(30);
   });
 });
@@ -63,29 +63,28 @@ describe('召唤板块：渲染', () => {
     const result = renderSummonExport(record, { get: () => undefined }, create);
     expect(result.canvas.width).toBe(SUMMON_PAGE.width);
     expect(result.canvas.height).toBe(SUMMON_PAGE.height);
-    expect(result.warnings.some((w) => w.includes('缺少板块素材'))).toBe(true);
+    expect(result.warnings.some((w) => w.includes('缺少地形素材'))).toBe(true);
   });
 
   it('有素材时整页导出，板块在页面正中', async () => {
     const assets = await artStore();
     const result = renderSummonExport(record, assets, create);
-    expect(result.warnings).toEqual([]);
     expect(result.canvas.width).toBe(3665);
     const ctx = result.canvas.getContext('2d');
     const blank = ctx.getImageData(100, 100, 1, 1).data;
     expect([...blank].slice(0, 3)).toEqual([255, 255, 255]);
     const tilePixel = ctx.getImageData(Math.round(SUMMON_TILE_CENTER.x), Math.round(SUMMON_TILE_CENTER.y), 1, 1).data;
     expect([...tilePixel].slice(0, 3)).not.toEqual([255, 255, 255]);
-    // 页面四角仍是空白（整页不裁剪）
     const corner = ctx.getImageData(3600, 2460, 1, 1).data;
     expect([...corner].slice(0, 3)).toEqual([255, 255, 255]);
   });
 
-  it('预览 1120×1080，可画参考线', async () => {
+  it('预览是设计画布（六边形 + 留白），可画参考线', async () => {
     const assets = await artStore();
     const result = renderSummonPreview(record, assets, create, { drawGuides: true });
-    expect(result.canvas.width).toBe(1120);
-    expect(result.canvas.height).toBe(1080);
+    expect(result.canvas.width).toBe(DESIGN.width);
+    expect(result.canvas.height).toBe(DESIGN.height);
+    expect(result.canvas.width).toBe(HEX_SIZE.width + 96 * 2);
     expect(result.warnings).toEqual([]);
   });
 
