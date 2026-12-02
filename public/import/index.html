@@ -34,6 +34,7 @@
       <tr><td>actions.json</td><td>行动卡</td></tr>
       <tr><td>spells.json</td><td>法术卡</td></tr>
       <tr><td>units.json</td><td>部队卡</td></tr>
+      <tr><td>action-art.json</td><td>行动卡插画（写进 IndexedDB）</td></tr>
     </table>
     <div id="drop" style="margin-top: 20px">
       <p><strong>把上面的 JSON 拖进来</strong>，或者</p>
@@ -63,7 +64,40 @@
         if (n.includes('unit')) return 'units';
         return null;
       };
+      // IndexedDB：与 src/core/art-db.ts 同一套库/表
+      const ART_DB = 'mk-odyssey-card-generator';
+      const ART_STORE = 'art';
+      function openArtDb() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(ART_DB, 1);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(ART_STORE)) db.createObjectStore(ART_STORE);
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+      async function writeArt(entries) {
+        const db = await openArtDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(ART_STORE, 'readwrite');
+          const store = tx.objectStore(ART_STORE);
+          for (const [id, dataUrl] of Object.entries(entries)) store.put(dataUrl, id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+        return Object.keys(entries).length;
+      }
       async function ingest(file) {
+        // 行动卡插画单独处理：写 IndexedDB
+        if (file.name.toLowerCase().includes('action-art')) {
+          const entries = JSON.parse(await file.text());
+          const n = await writeArt(entries);
+          log('✔ ' + file.name + ' → IndexedDB 插画 ' + n + ' 张');
+          return;
+        }
         const kind = kindOf(file.name);
         if (!kind) {
           log('✘ 跳过（文件名不匹配）：' + file.name);

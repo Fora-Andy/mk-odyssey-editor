@@ -150,14 +150,18 @@ export default function ActionWorkspace({ lang, t }: Props) {
     setFontLang(lang);
   }, [lang]);
 
-  // 上传过的行动卡插画
+  // 上传过 / 导入过的行动卡插画；载入完成后触发一次重绘（否则首帧没有插画）
   useEffect(() => {
     let alive = true;
-    void getAllArt().then((entries) => {
+    void getAllArt().then(async (entries) => {
       if (!alive) return;
+      const loads: Promise<boolean>[] = [];
       for (const [id, dataUrl] of Object.entries(entries)) {
-        if (id.startsWith(ART_PREFIX)) void store.loadDataUrl(id, dataUrl);
+        if (id.startsWith(ART_PREFIX)) loads.push(store.loadDataUrl(id, dataUrl));
       }
+      if (!loads.length) return;
+      await Promise.all(loads);
+      if (alive) setAssetNonce((n) => n + 1);
     });
     return () => {
       alive = false;
