@@ -286,7 +286,7 @@ export default function SummonWorkspace({ lang }: Props) {
       <main className="stage">
         <div className="stage-head">
           <span>
-            版面 {SUMMON_PAGE.width}×{SUMMON_PAGE.height} @300 DPI（不裁剪，按 PSD 位置） · 预览 {SUMMON_PREVIEW.width}×{SUMMON_PREVIEW.height} · 模板 {SUMMON_MM.cut.width}×{SUMMON_MM.cut.height}mm 裁切 / {SUMMON_MM.bleed.width}×{SUMMON_MM.bleed.height}mm 出血
+            预览 {SUMMON_PREVIEW.width}×{SUMMON_PREVIEW.height}（板块局部，正向 +30°）· 导出版面 {SUMMON_PAGE.width}×{SUMMON_PAGE.height}（模板整页，不旋转）· 模板 {SUMMON_MM.cut.width}×{SUMMON_MM.cut.height}mm 裁切 / {SUMMON_MM.bleed.width}×{SUMMON_MM.bleed.height}mm 出血
           </span>
         </div>
         <canvas ref={previewRef} className="summon-preview" />

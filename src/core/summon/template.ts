@@ -48,9 +48,18 @@ export const SUMMON_MM = {
   margin: 3.05,
 } as const;
 
-/** 预览：模板页 ×0.4 */
-export const SUMMON_PREVIEW_SCALE = 0.4;
+/**
+ * 预览角度：版面里板块是模板方向（平顶），用户视角要转成正向（尖顶，伏击标记在正下方），
+ * 实测 +30° 正好对应作者给的 伏击示意图.png。导出不转，保持模板方向。
+ */
+export const SUMMON_PREVIEW_ROTATION_DEG = 30;
+
+/**
+ * 预览：只截板块周围一块（页面仍是整页，导出不受影响），
+ * 让板块在预览里足够大，方便看方向和参考线。
+ */
+export const SUMMON_PREVIEW_SCALE = 1.2;
 export const SUMMON_PREVIEW = {
-  width: Math.round(SUMMON_PAGE.width * SUMMON_PREVIEW_SCALE),
-  height: Math.round(SUMMON_PAGE.height * SUMMON_PREVIEW_SCALE),
+  width: 1120,
+  height: 1080,
 } as const;

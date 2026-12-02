@@ -11,6 +11,7 @@ import {
   SUMMON_HEX,
   SUMMON_PAGE,
   SUMMON_PREVIEW,
+  SUMMON_PREVIEW_ROTATION_DEG,
   SUMMON_PREVIEW_SCALE,
   SUMMON_TILE_CENTER,
 } from './template';
@@ -38,6 +39,7 @@ function drawTile(
   scale: number,
   image: { width: number; height: number },
   art?: { offsetX?: number; offsetY?: number; scale?: number },
+  rotationDeg = 0,
 ): void {
   const ctx = target.getContext('2d') as CanvasRenderingContext2D;
   ctx.fillStyle = '#FFFFFF';
@@ -45,11 +47,15 @@ function drawTile(
   const s = scale * (art?.scale ?? 1);
   const width = image.width * s;
   const height = image.height * s;
-  const x = SUMMON_TILE_CENTER.x * scale - width / 2 + (art?.offsetX ?? 0) * scale;
-  const y = SUMMON_TILE_CENTER.y * scale - height / 2 + (art?.offsetY ?? 0) * scale;
+  const cx = SUMMON_TILE_CENTER.x * scale + (art?.offsetX ?? 0) * scale;
+  const cy = SUMMON_TILE_CENTER.y * scale + (art?.offsetY ?? 0) * scale;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (rotationDeg) ctx.rotate((rotationDeg * Math.PI) / 180);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(image as never, x, y, width, height);
+  ctx.drawImage(image as never, -width / 2, -height / 2, width, height);
+  ctx.restore();
 }
 
 /** 版面导出：模板页 3665×2527，板块居中 */
@@ -93,22 +99,43 @@ export function renderSummonPreview(
     warnings.push('缺少板块素材');
     return { canvas, warnings };
   }
-  drawTile(canvas, SUMMON_PREVIEW_SCALE, image, record.art);
+  {
+    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, SUMMON_PREVIEW.width, SUMMON_PREVIEW.height);
+    const s = SUMMON_PREVIEW_SCALE * (record.art?.scale ?? 1);
+    const width = image.width * s;
+    const height = image.height * s;
+    ctx.save();
+    ctx.translate(SUMMON_PREVIEW.width / 2, SUMMON_PREVIEW.height / 2);
+    if (SUMMON_PREVIEW_ROTATION_DEG) ctx.rotate((SUMMON_PREVIEW_ROTATION_DEG * Math.PI) / 180);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(
+      image as never,
+      -width / 2 + (record.art?.offsetX ?? 0) * s,
+      -height / 2 + (record.art?.offsetY ?? 0) * s,
+      width,
+      height,
+    );
+    ctx.restore();
+  }
 
   if (options.drawGuides) {
+    // 预览是转过的正向（尖顶）：参考线也按尖顶画，尺寸取六边形旋转 30° 后的包围盒
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-    const cx = SUMMON_TILE_CENTER.x * SUMMON_PREVIEW_SCALE;
-    const cy = SUMMON_TILE_CENTER.y * SUMMON_PREVIEW_SCALE;
-    const strokeHex = (widthPx: number, heightPx: number, color: string, dash: number[]) => {
-      const w = widthPx * SUMMON_PREVIEW_SCALE;
-      const h = heightPx * SUMMON_PREVIEW_SCALE;
+    const cx = SUMMON_PREVIEW.width / 2;
+    const cy = SUMMON_PREVIEW.height / 2;
+    const strokePointy = (widthPx: number, heightPx: number, color: string, dash: number[]) => {
+      const w = widthPx * SUMMON_PREVIEW_SCALE; // 对边距（宽）
+      const h = heightPx * SUMMON_PREVIEW_SCALE; // 对角距（高）
       const hex: [number, number][] = [
-        [cx - w / 2, cy],
-        [cx - w / 4, cy - h / 2],
-        [cx + w / 4, cy - h / 2],
-        [cx + w / 2, cy],
-        [cx + w / 4, cy + h / 2],
-        [cx - w / 4, cy + h / 2],
+        [cx, cy - h / 2],
+        [cx + w / 2, cy - h / 4],
+        [cx + w / 2, cy + h / 4],
+        [cx, cy + h / 2],
+        [cx - w / 2, cy + h / 4],
+        [cx - w / 2, cy - h / 4],
       ];
       ctx.save();
       ctx.beginPath();
@@ -123,8 +150,9 @@ export function renderSummonPreview(
       ctx.stroke();
       ctx.restore();
     };
-    strokeHex(SUMMON_HEX.bleedWidth, SUMMON_HEX.bleedHeight, 'rgba(255, 0, 200, 0.85)', [10, 6]);
-    strokeHex(SUMMON_HEX.cutWidth, SUMMON_HEX.cutHeight, 'rgba(255, 60, 60, 0.9)', [8, 5]);
+    // 模板六边形是平顶的；预览转了 30°，包围盒宽高互换
+    strokePointy(SUMMON_HEX.bleedHeight, SUMMON_HEX.bleedWidth, 'rgba(255, 0, 200, 0.85)', [10, 6]);
+    strokePointy(SUMMON_HEX.cutHeight, SUMMON_HEX.cutWidth, 'rgba(255, 60, 60, 0.9)', [8, 5]);
   }
 
   return { canvas, warnings };

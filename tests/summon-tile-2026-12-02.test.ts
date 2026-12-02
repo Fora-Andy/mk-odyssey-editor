@@ -5,6 +5,7 @@ import {
   SUMMON_MM,
   SUMMON_PAGE,
   SUMMON_PREVIEW,
+  SUMMON_PREVIEW_ROTATION_DEG,
   SUMMON_PREVIEW_SCALE,
   SUMMON_TILE_CENTER,
   mmToPx,
@@ -49,10 +50,11 @@ describe('召唤板块：版面几何（来自模板与作者 PSD）', () => {
     expect(SUMMON_TILE_CENTER.y).toBeCloseTo(1263.5, 0);
   });
 
-  it('预览是模板页的 0.4', () => {
-    expect(SUMMON_PREVIEW_SCALE).toBe(0.4);
-    expect(SUMMON_PREVIEW.width).toBe(1466);
-    expect(SUMMON_PREVIEW.height).toBe(1011);
+  it('预览是板块局部（1120×1080，放大 1.2 倍），正向要转 +30°', () => {
+    expect(SUMMON_PREVIEW_SCALE).toBe(1.2);
+    expect(SUMMON_PREVIEW.width).toBe(1120);
+    expect(SUMMON_PREVIEW.height).toBe(1080);
+    expect(SUMMON_PREVIEW_ROTATION_DEG).toBe(30);
   });
 });
 
@@ -79,11 +81,11 @@ describe('召唤板块：渲染', () => {
     expect([...corner].slice(0, 3)).toEqual([255, 255, 255]);
   });
 
-  it('预览是 1466×1011，可画参考线', async () => {
+  it('预览 1120×1080，可画参考线', async () => {
     const assets = await artStore();
     const result = renderSummonPreview(record, assets, create, { drawGuides: true });
-    expect(result.canvas.width).toBe(1466);
-    expect(result.canvas.height).toBe(1011);
+    expect(result.canvas.width).toBe(1120);
+    expect(result.canvas.height).toBe(1080);
     expect(result.warnings).toEqual([]);
   });
 
