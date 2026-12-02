@@ -47,13 +47,43 @@ export const EDGE_ANGLES = [0, 60, 120, 180, 240, 300];
 
 /** 墙素材本身的长轴角度（度），用于贴到任意边 */
 const WALL_BASE_ANGLE: Record<string, number> = {
-  wall: -60,
+  wall: 54.7,
   ice: 0,
   fire_vert: 60,
   fire_diag: 0,
   wind_vert: 90,
   wind_diag: 0,
 };
+
+/** 六边形边长（尖顶，宽 = 对边距） */
+const EDGE_LEN = HEX_SIZE.width / Math.sqrt(3);
+
+/**
+ * 城墙：左右用「城墙竖」，四个斜边用「城墙」；
+ * 左下 / 右上同一张（不镜像），左上 / 右下用镜像；其它墙暂用 PSD 抽出的占位素材。
+ */
+function wallSprite(wallId: string, edge: number) {
+  const vertical = edge === 0 || edge === 3;
+  if (wallId === 'wall') {
+    const mirror = edge === 3;
+    return vertical
+      ? {
+          asset: 'summon/walls/city_vert.png',
+          scale: 0.98,
+          // 素材本身长轴 54.7°；不镜像转 35.3° 到竖直，镜像时 90 + 54.7
+          rotation: mirror ? 90 + 54.7 : 90 - 54.7,
+          mirror,
+        }
+      : {
+          asset: 'summon/walls/city_diag.png',
+          scale: 0.78,
+          // 素材本身长轴 -57.7°；左下/右上转 87.7°，左上/右下镜像后转 -87.7°
+          rotation: edge === 2 || edge === 5 ? 30 - -57.7 : -30 + -57.7,
+          mirror: edge === 1 || edge === 4,
+        };
+  }
+  return undefined;
+}
 
 /** 预览/边热区用：某条边的中点（设计坐标） */
 export function edgeMidpoint(edge: number): { x: number; y: number } {
@@ -76,6 +106,27 @@ function drawImageFit(
   ctx.save();
   ctx.translate(x, y);
   if (rotationDeg) ctx.rotate((rotationDeg * Math.PI) / 180);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image as never, -width / 2, -height / 2, width, height);
+  ctx.restore();
+}
+
+/** 带镜像的绘制（镜像在旋转后的局部坐标系里做） */
+function drawImageTransform(
+  ctx: CanvasRenderingContext2D,
+  image: { width: number; height: number },
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  rotationDeg: number,
+  mirror: boolean,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  if (rotationDeg) ctx.rotate((rotationDeg * Math.PI) / 180);
+  if (mirror) ctx.scale(-1, 1);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(image as never, -width / 2, -height / 2, width, height);
@@ -107,41 +158,31 @@ export function renderSummonDesign(
     ctx.fillRect(0, 0, DESIGN.width, DESIGN.height);
   }
 
-  // 地点图标：放在上半部中间
-  if (record.location) {
+  // 分层绘制（作者规定）：
+  //   1 地形 → 2 左上/右上墙 → 3 地点 + 左右墙 → 4 左下/右下墙 → 5 地点特性
+  const drawLocation = () => {
+    if (!record.location) return;
     const loc = assets.get(locationAsset(record.location)) as { width: number; height: number } | undefined;
-    if (!loc) warnings.push(`缺少地点素材：${record.location}`);
-    else {
-      const h = HEX_SIZE.height * 0.34;
-      const w = (loc.width * h) / loc.height;
-      drawImageFit(ctx, loc, DESIGN.width / 2, DESIGN.height / 2 - HEX_SIZE.height * 0.22, w, h);
-    }
-  }
+    if (!loc) { warnings.push(`缺少地点素材：${record.location}`); return; }
+    const h = HEX_SIZE.height * 0.34;
+    const w = (loc.width * h) / loc.height;
+    drawImageFit(ctx, loc, DESIGN.width / 2, DESIGN.height / 2 - HEX_SIZE.height * 0.22, w, h);
+  };
 
-  // 6 条边
-  record.edges?.forEach((edge, index) => {
+  const drawEdge = (index: number) => {
+    const edge = record.edges?.[index];
     if (!edge) return;
     const mid = edgeMidpoint(index);
     const tangent = EDGE_ANGLES[index] + 90;
     if (edge.wall) {
-      const wall = assets.get(WALL_ASSET[edge.wall as keyof typeof WALL_ASSET]) as
-        | { width: number; height: number }
-        | undefined;
+      const rule = wallSprite(edge.wall, index);
+      const asset = rule?.asset ?? WALL_ASSET[edge.wall as keyof typeof WALL_ASSET];
+      const wall = assets.get(asset) as { width: number; height: number } | undefined;
       if (!wall) warnings.push(`缺少墙素材：${edge.wall}`);
       else {
-        const scale = (HEX_SIZE.width * 0.5) / Math.max(wall.width, wall.height);
-        const base = WALL_BASE_ANGLE[edge.wall] ?? 0;
-        // 墙压在边上、略微内缩
-        const inner = 0.94;
-        drawImageFit(
-          ctx,
-          wall,
-          DESIGN.width / 2 + (mid.x - DESIGN.width / 2) * inner,
-          DESIGN.height / 2 + (mid.y - DESIGN.height / 2) * inner,
-          wall.width * scale,
-          wall.height * scale,
-          tangent - base,
-        );
+        const scale = rule ? rule.scale : (EDGE_LEN / Math.max(wall.width, wall.height)) * 1.1;
+        const rotation = rule ? rule.rotation : tangent - (WALL_BASE_ANGLE[edge.wall] ?? 0);
+        drawImageTransform(ctx, wall, mid.x, mid.y, wall.width * scale, wall.height * scale, rotation, rule?.mirror ?? false);
       }
     }
     if (edge.marker) {
@@ -163,7 +204,15 @@ export function renderSummonDesign(
         );
       }
     }
-  });
+  };
+
+  drawEdge(5);
+  drawEdge(4);
+  drawLocation();
+  drawEdge(0);
+  drawEdge(3);
+  drawEdge(1);
+  drawEdge(2);
 
   // 地点特性
   const drawTrait = (asset: string, dx: number, dy: number, size: number) => {

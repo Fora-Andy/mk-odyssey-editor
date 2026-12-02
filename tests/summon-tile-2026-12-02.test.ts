@@ -4,9 +4,7 @@ import {
   SUMMON_HEX,
   SUMMON_MM,
   SUMMON_PAGE,
-  SUMMON_PREVIEW,
   SUMMON_PREVIEW_ROTATION_DEG,
-  SUMMON_PREVIEW_SCALE,
   SUMMON_TILE_CENTER,
   mmToPx,
 } from '../src/core/summon/template';
