@@ -494,3 +494,14 @@ input[type='range'] { accent-color: var(--gold); width: 100%; }
   .sidebar, .panel { border: 0; }
   .preview { width: min(70vw, 420px); }
 }
+
+/* 召唤板块预览：尖顶正向，深色底衬托 */
+.summon-preview {
+  display: block;
+  margin: 18px auto 8px;
+  max-width: 100%;
+  background: #14161a;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5));
+}

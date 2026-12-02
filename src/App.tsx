@@ -23,11 +23,12 @@ import { buildEnemyViewModel } from './types/enemy/adapter';
 import EnemyForm from './ui/EnemyForm';
 import ActionWorkspace from './ui/ActionWorkspace';
 import CardWorkspace from './ui/CardWorkspace';
+import SummonWorkspace from './ui/SummonWorkspace';
 import HomePage from './ui/HomePage';
 import { makeT, COLOR_LABEL as COLOR_LABEL_I18N, type Lang } from './ui/i18n';
 
-type Tab = 'home' | 'enemy' | 'action' | 'spell' | 'artifact' | 'unit' | 'settings';
-const TABS: Tab[] = ['home', 'enemy', 'action', 'spell', 'artifact', 'unit', 'settings'];
+type Tab = 'home' | 'enemy' | 'action' | 'spell' | 'artifact' | 'unit' | 'summon' | 'settings';
+const TABS: Tab[] = ['home', 'enemy', 'action', 'spell', 'artifact', 'unit', 'summon', 'settings'];
 
 const ALL_ASSETS = [
   ...Object.values(ICONS).map((icon) => icon.asset),
@@ -580,6 +581,9 @@ export default function App() {
           <button className={tab === 'unit' ? 'on' : ''} onClick={() => setTab('unit')}>
             {t('tab.unit')}
           </button>
+          <button className={tab === 'summon' ? 'on' : ''} onClick={() => setTab('summon')}>
+            {t('tab.summon')}
+          </button>
           <button className={tab === 'settings' ? 'on' : ''} onClick={() => setTab('settings')}>
             {t('tab.settings')}
           </button>
@@ -777,6 +781,8 @@ export default function App() {
       {tab === 'spell' && <CardWorkspace kind="spell" lang={lang} t={t} />}
       {tab === 'artifact' && <CardWorkspace kind="artifact" lang={lang} t={t} />}
       {tab === 'unit' && <CardWorkspace kind="unit" lang={lang} t={t} />}
+
+      {tab === 'summon' && <SummonWorkspace lang={lang} t={t} />}
 
       {tab === 'settings' && (
         <div className="placeholder settings">
