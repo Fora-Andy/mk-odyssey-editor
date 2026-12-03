@@ -229,10 +229,26 @@ export function renderSummonDesign(
       const scale = fit * (override.scale ?? 1);
       const w = metric.w * scale;
       const h = metric.h * scale;
-      // 让视觉重心落在中心
-      const x = CX + (override.dx ?? 0) - metric.cx * scale + w / 2;
-      const y = CY + (override.dy ?? 0) - metric.cy * scale + h / 2;
-      drawTransform(ctx, loc, x, y, w, h, override.rotate ?? 0);
+      const rotation = override.rotate ?? 0;
+      let x: number;
+      let y: number;
+      if (override.anchor && override.anchorTarget === 'topVertex') {
+        // drawTransform 绕图片中心旋转；反推图片中心，让旋转后的素材锚点精确落在正上顶点。
+        const rad = (rotation * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        const localX = (override.anchor.x - metric.w / 2) * scale;
+        const localY = (override.anchor.y - metric.h / 2) * scale;
+        const rotatedX = localX * cos - localY * sin;
+        const rotatedY = localX * sin + localY * cos;
+        x = CX + (override.dx ?? 0) - rotatedX;
+        y = CY - HEX_SIZE.height / 2 + (override.dy ?? 0) - rotatedY;
+      } else {
+        // 默认让视觉重心落在中心。
+        x = CX + (override.dx ?? 0) - metric.cx * scale + w / 2;
+        y = CY + (override.dy ?? 0) - metric.cy * scale + h / 2;
+      }
+      drawTransform(ctx, loc, x, y, w, h, rotation);
     }
   }
   drawEdge(0);

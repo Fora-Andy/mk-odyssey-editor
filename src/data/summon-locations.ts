@@ -54,12 +54,21 @@ export interface LocationOverride {
   scale?: number;
   /** 旋转角度（度，顺时针） */
   rotate?: number;
+  /** 素材内的定位点（像素）；设置后代替视觉重心定位 */
+  anchor?: { x: number; y: number };
+  /** 定位点要对齐的六边形顶点 */
+  anchorTarget?: 'topVertex';
 }
 
 /** 每个地点单独的摆放微调（默认空 = 视觉重心居中） */
 export const LOCATION_OVERRIDES: Record<string, LocationOverride> = {
-  // 瘴气：烟柱往左上，烟雾的拐角贴到上顶点，泉眼落在格子中间
-  '瘴气喷涌点': { dx: -18, dy: -26, scale: 0.9 },
+  // 瘴气：素材回正 30°，烟柱拐角贴正上顶点，泉眼自然落在格子中央。
+  '瘴气喷涌点': {
+    scale: 1.52,
+    rotate: 30,
+    anchor: { x: 120, y: 95 },
+    anchorTarget: 'topVertex',
+  },
 };
 
 export function locationMetric(id: string): LocationMetric | undefined {

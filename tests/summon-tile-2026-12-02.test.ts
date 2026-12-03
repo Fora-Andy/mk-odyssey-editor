@@ -10,6 +10,7 @@ import {
 } from '../src/core/summon/template';
 import { DESIGN, HEX_SIZE, renderSummonCut, renderSummonExport, renderSummonPreview } from '../src/core/summon/renderer';
 import type { SummonTileRecord } from '../src/core/summon/types';
+import { LOCATION_OVERRIDES } from '../src/data/summon-locations';
 
 const create = (w: number, h: number) => createCanvas(w, h);
 
@@ -91,6 +92,25 @@ describe('召唤板块：渲染', () => {
     const result = renderSummonCut(record, assets, create);
     expect(result.canvas.width).toBe(SUMMON_HEX.cutWidth);
     expect(result.canvas.height).toBe(SUMMON_HEX.cutHeight);
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('瘴气烟柱拐角锚定正上顶点，素材回正 30°', async () => {
+    const override = LOCATION_OVERRIDES['瘴气喷涌点'];
+    expect(override.anchorTarget).toBe('topVertex');
+    expect(override.anchor).toEqual({ x: 120, y: 95 });
+    expect(override.rotate).toBe(30);
+
+    const terrain = await loadImage('public/assets/summon/terrain/plain.png');
+    const location = await loadImage('public/assets/summon/locations/瘴气喷涌点.png');
+    const assets = {
+      get: (id: string) => {
+        if (id === 'summon/terrain/plain.png') return terrain;
+        if (id === 'summon/locations/瘴气喷涌点.png') return location;
+        return undefined;
+      },
+    };
+    const result = renderSummonPreview({ ...record, location: '瘴气喷涌点' }, assets, create);
     expect(result.warnings).toEqual([]);
   });
 });
