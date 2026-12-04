@@ -13,11 +13,14 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { defaultPrivateDir, readManifest, readPrivateJson } from './private-import.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const PORT = Number(process.argv[2] ?? 8080);
 const PREFIX = (process.argv[3] ?? '/').replace(/\/*$/, '/');
+/** 仓库外的个人数据（本地预览时自动提供给编辑器，线上部署没有这个目录） */
+const PRIVATE_DIR = defaultPrivateDir(ROOT);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -52,6 +55,25 @@ const server = http.createServer((req, res) => {
   }
   let rel = url.slice(PREFIX.length);
   if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+
+  // 仓库外的个人数据：只有本地预览提供，线上静态站点不存在这些路由
+  if (rel === 'import/manifest.json') {
+    const manifest = readManifest(PRIVATE_DIR);
+    if (manifest) {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(manifest));
+      return;
+    }
+  }
+  if (rel.startsWith('import/') && rel.endsWith('.json')) {
+    const body = readPrivateJson(PRIVATE_DIR, rel.slice('import/'.length));
+    if (body) {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(body);
+      return;
+    }
+  }
+
   const file = path.join(DIST, path.normalize(rel).replace(/^([/\\])+/, ''));
   if (!file.startsWith(DIST)) {
     res.writeHead(403).end('forbidden');

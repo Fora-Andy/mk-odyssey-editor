@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImageAssetStore } from '../core/assets';
 import { assetUrl } from '../core/assets';
 import { getAllArt, putArt } from '../core/art-db';
+import { PRIVATE_SEED_EVENT } from '../core/private-seed';
 import { loadWebFonts, setFontLang } from '../core/fonts';
 import { ACTION_SAMPLES } from '../data/actions';
 import { renderActionCard, renderActionExport } from '../core/action/renderer';
@@ -152,21 +153,27 @@ export default function ActionWorkspace({ lang, t }: Props) {
     setFontLang(lang);
   }, [lang]);
 
-  // 上传过 / 导入过的行动卡插画；载入完成后触发一次重绘（否则首帧没有插画）
+  // 上传过 / 导入过 / 本机个人数据自动装载的行动卡插画；载入完成后触发一次重绘
   useEffect(() => {
     let alive = true;
-    void getAllArt().then(async (entries) => {
-      if (!alive) return;
-      const loads: Promise<boolean>[] = [];
-      for (const [id, dataUrl] of Object.entries(entries)) {
-        if (id.startsWith(ART_PREFIX)) loads.push(store.loadDataUrl(id, dataUrl));
-      }
-      if (!loads.length) return;
-      await Promise.all(loads);
-      if (alive) setAssetNonce((n) => n + 1);
-    });
+    const loadArt = () => {
+      void getAllArt().then(async (entries) => {
+        if (!alive) return;
+        const loads: Promise<boolean>[] = [];
+        for (const [id, dataUrl] of Object.entries(entries)) {
+          if (id.startsWith(ART_PREFIX)) loads.push(store.loadDataUrl(id, dataUrl));
+        }
+        if (!loads.length) return;
+        await Promise.all(loads);
+        if (alive) setAssetNonce((n) => n + 1);
+      });
+    };
+    loadArt();
+    // 个人数据插画在页面渲染后才写入 IndexedDB，写完派发事件 → 这里补一次重绘
+    window.addEventListener(PRIVATE_SEED_EVENT, loadArt);
     return () => {
       alive = false;
+      window.removeEventListener(PRIVATE_SEED_EVENT, loadArt);
     };
   }, [store]);
 

@@ -26,6 +26,22 @@ export async function putArt(id: string, dataUrl: string): Promise<void> {
   db.close();
 }
 
+/** 批量写入（一次事务）；本机个人数据装载时用，62 张插画只开一次库 */
+export async function putArts(entries: Record<string, string>): Promise<number> {
+  const ids = Object.keys(entries);
+  if (!ids.length) return 0;
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    for (const id of ids) store.put(entries[id], id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+  return ids.length;
+}
+
 export async function getAllArt(): Promise<Record<string, string>> {
   const db = await openDb();
   const result = await new Promise<Record<string, string>>((resolve, reject) => {
