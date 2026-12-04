@@ -295,3 +295,47 @@ npm run build
 - 关键结果：示例三项同 **85%**、角度 `8°/36°/−20°`、中心 `(385.8,252.3)／(353.6,320.0)／(375.5,177.7)`；项间交叠 0.2%／2.8%／0，均为软阴影（0 个 ≥96 不透明度共同像素）；与固定安全区遮挡 4.9%。
 - **本节取代第一节的逐图标缩放、扇区二维搜索、118×118 内收、前两项锁定结论**；也取代第 19/20 节旧版的 `70%`/`3%`/贴弧描述。左侧攻击全组合、防御三角、遁逸和共享容量规则继续有效。
 - 最终结果：25 个测试文件／277 条测试通过；生产构建通过；真实界面 5 组、1 张 378 导出、`clean=true`、`runtimeStopped=true`。详见 `docs/施工报告_右侧能力统一尺度二期_2026-11-28.md`。
+## 21. 召唤板块（2026-12-02 起）
+
+```powershell
+node node_modules/vite-node/vite-node.mjs scripts/build-summon-terrains.mjs
+node node_modules/vite-node/vite-node.mjs scripts/build-summon-location-layout.mjs
+node node_modules/vite-node/vite-node.mjs scripts/build-summon-element-walls.mjs
+node node_modules/vite-node/vite-node.mjs scripts/build-summon-city-walls.mjs
+node node_modules/vite-node/vite-node.mjs scripts/build-summon-traits.mjs
+node node_modules/vite-node/vite-node.mjs scripts/preview-summon-terrains.mjs
+node node_modules/vite-node/vite-node.mjs scripts/preview-summon-locations.mjs
+node node_modules/vite-node/vite-node.mjs scripts/preview-summon-element-walls.mjs
+node node_modules/vite-node/vite-node.mjs scripts/preview-summon-city-walls.mjs
+node node_modules/vite-node/vite-node.mjs scripts/preview-summon-traits.mjs
+node node_modules/vite-node/vite-node.mjs scripts/preview-summon-edges.mjs
+node scripts/serve-dist.mjs 5199
+node scripts/ui-summon-locations-2026-12-03.mjs
+node scripts/ui-summon-element-walls-2026-12-04.mjs
+node scripts/ui-summon-city-walls-2026-12-04.mjs
+node scripts/ui-summon-traits-2026-12-04.mjs
+node scripts/ui-summon-edges-2026-12-04.mjs
+```
+
+- `build-summon-*.mjs` 只读作者 PSD：地形/地点/元素墙/城墙/特性各自输出素材与 `src/data/summon-*-layout.json`；地形来自 `image_已置入地形.psd` 的「地形」组（森林、湖是智能对象），其余来自 `image_已置入地形与地点.psd`；**不要**再跑地点提取脚本去读新版同名 PSD（该 PSD 已换成墙工作版本，不含「地点」组）。
+- 边规则（2026-12-04）：下方四条边只能放四种墙，上方两条边只能放蓝1/绿1/棕1；规则在 `src/core/summon/elements.ts` 与 `src/core/summon/edge-rules.ts`，渲染器与界面共用。`tests/summon-edges-2026-12-04.test.ts` 覆盖清洗、迁移与上边标记像素。
+- `dump-psd-layers.mjs`：通用 PSD 图层坐标导出（层级路径 / left / top / 宽高 / 中心 / 隐藏 / 是否有像素，可 `--json`、`--only 关键词`、`--pixels`）。接到新 PSD 时先跑它看图层摆在哪，再决定读哪一组；不要靠肉眼估坐标。
+- 召唤标记位置按**裁切线**计算（`renderer.ts` 的 `CUT_APOTHEM` / `MARKER_TRIM_MARGIN`）：整枚标记必须落在青色冲压线以内；不要改回「从边中点内收固定像素」，作者已因压线返工过一次。
+- `ui-summon-edges-2026-12-04.mjs` 是整套召唤板块 UI 的验收脚本：除边规则外，还会检查「没有 `<select>`、没有未包裹/白色原生字段」这项界面约束，改动召唤板块属性面板后必须重跑。
+- Chrome 使用独立 profile（放 `_analysis` 缓存目录），验收结束关闭 5199 / 9333 临时服务。
+
+## 22. 个人数据自动装载（2026-12-04）
+
+```powershell
+node node_modules/typescript/bin/tsc -b --force
+node node_modules/vite/bin/vite.js build
+node scripts/serve-dist.mjs 5199
+node scripts/ui-private-seed-2026-12-04.mjs
+```
+
+- 个人数据仍放在仓库外 `F:\dsh\MK\odyssey-private\import\`（`enemies-project.json` / `actions.json` / `spells.json` / `units.json` / `action-art.json`，当前 82 / 62 / 40 / 30 + 62 张插画）。
+- `scripts/private-import.mjs`：生成 manifest、只放行这 5 个文件名；`vite.config.ts` 的 `mk-private-import` 插件在 dev / preview 提供 `/import/manifest.json` 与 `/import/<文件>.json`；`scripts/serve-dist.mjs` 在本地预览 dist 时提供同样的路由。线上静态站点没有这些路由。
+- `src/core/private-seed.ts` + `src/main.tsx`：渲染前只补「没动过」的草稿（localStorage 为空、仍是内置示例或损坏），已有编辑不覆盖；覆盖前备份到 `<storageKey>:pre-seed-backup`。插画写 IndexedDB 后派发 `mk-art-updated`，行动卡工作台据此重绘。
+- `tests/private-seed-2026-12-04.test.ts`：判定逻辑（不覆盖已有草稿、形态校验）。
+- `scripts/ui-private-seed-2026-12-04.mjs`：真实浏览器三个场景（自动装载 82/62/40/30 + 62 插画；改名后刷新保留；拦截 `/import/*.json` 模拟线上 → 示例 5/2/9/2、插画 0）。证据在 `docs/00_冲压预览/2026-12-04_个人数据自动载入/`。
+- 注意：`npm run deploy` 会 build 本机 dist，但个人 JSON 不在 `public/`、不进 dist，不会被带上线；不要把它们复制进 `public/` 或 `src/data/`。

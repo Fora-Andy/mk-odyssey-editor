@@ -1,0 +1,73 @@
+{
+  "source": "F:/dsh/MK/mk民间扩展/奥德赛/物料/召唤六角格基底/image_已置入地形与地点.psd",
+  "cut": {
+    "width": 531,
+    "height": 609
+  },
+  "entries": [
+    {
+      "edge": 0,
+      "sourceLayer": "左右墙/城墙右",
+      "placement": {
+        "asset": "summon/walls/city/wall-right.png",
+        "x": 536,
+        "y": 357.5,
+        "width": 130,
+        "height": 321,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "左右墙/城墙右"
+      },
+      "meanRgbDiff": 1.8,
+      "maxAlphaDiff": 11
+    },
+    {
+      "edge": 1,
+      "sourceLayer": "下侧墙/城墙右",
+      "placement": {
+        "asset": "summon/walls/city/wall-lower-right.png",
+        "x": 421.5,
+        "y": 520.5,
+        "width": 313,
+        "height": 239,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "下侧墙/城墙右"
+      },
+      "meanRgbDiff": 1.608,
+      "maxAlphaDiff": 11
+    },
+    {
+      "edge": 2,
+      "sourceLayer": "下侧墙/城墙左",
+      "placement": {
+        "asset": "summon/walls/city/wall-lower-left.png",
+        "x": 188.5,
+        "y": 518,
+        "width": 295,
+        "height": 246,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "下侧墙/城墙左"
+      },
+      "meanRgbDiff": 1.896,
+      "maxAlphaDiff": 11
+    },
+    {
+      "edge": 3,
+      "sourceLayer": "左右墙/城墙左",
+      "placement": {
+        "asset": "summon/walls/city/wall-left.png",
+        "x": 93,
+        "y": 351.5,
+        "width": 130,
+        "height": 321,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "左右墙/城墙左"
+      },
+      "meanRgbDiff": 1.959,
+      "maxAlphaDiff": 11
+    }
+  ]
+}

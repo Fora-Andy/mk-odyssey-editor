@@ -1,0 +1,35 @@
+{
+  "source": "F:/dsh/MK/mk民间扩展/奥德赛/物料/召唤六角格基底/image_已置入地形与地点.psd",
+  "entries": [
+    {
+      "trait": "ambush",
+      "placement": {
+        "asset": "summon/traits-psd/ambush.png",
+        "x": 302.5,
+        "y": 577,
+        "width": 83,
+        "height": 84,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "能力/伏击"
+      },
+      "meanRgbDiff": 0.979,
+      "maxAlphaDiff": 8
+    },
+    {
+      "trait": "pursuit",
+      "placement": {
+        "asset": "summon/traits-psd/pursuit.png",
+        "x": 302.5,
+        "y": 565.5,
+        "width": 109,
+        "height": 127,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "能力/追击 icon"
+      },
+      "meanRgbDiff": 1.131,
+      "maxAlphaDiff": 9
+    }
+  ]
+}

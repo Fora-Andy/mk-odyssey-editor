@@ -1,0 +1,401 @@
+{
+  "source": "F:/dsh/MK/mk民间扩展/奥德赛/物料/召唤六角格基底/image_已置入地形与地点.psd",
+  "cutHex": {
+    "width": 531,
+    "height": 609
+  },
+  "entries": [
+    {
+      "id": "修道院",
+      "asset": "summon/locations-psd/修道院.png",
+      "placement": {
+        "x": 302,
+        "y": 311.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/修道院.png"
+      },
+      "meanRgbDiff": 1.42,
+      "maxAlphaDiff": 15,
+      "compared": 82986
+    },
+    {
+      "id": "地下城",
+      "asset": "summon/locations-psd/地下城.png",
+      "placement": {
+        "x": 303,
+        "y": 345.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/地下城.png"
+      },
+      "meanRgbDiff": 1.26,
+      "maxAlphaDiff": 12,
+      "compared": 56577
+    },
+    {
+      "id": "塔庙",
+      "asset": "summon/locations-psd/塔庙.png",
+      "placement": {
+        "x": 302,
+        "y": 361.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/塔庙.png"
+      },
+      "meanRgbDiff": 1.08,
+      "maxAlphaDiff": 11,
+      "compared": 79155
+    },
+    {
+      "id": "墓地",
+      "asset": "summon/locations-psd/墓地.png",
+      "placement": {
+        "x": 298.5,
+        "y": 338.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/墓地.png"
+      },
+      "meanRgbDiff": 0.2,
+      "maxAlphaDiff": 6,
+      "compared": 104822
+    },
+    {
+      "id": "墓穴",
+      "asset": "summon/locations-psd/墓穴.png",
+      "placement": {
+        "x": 303,
+        "y": 345,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/墓穴.png"
+      },
+      "meanRgbDiff": 1.37,
+      "maxAlphaDiff": 11,
+      "compared": 67992
+    },
+    {
+      "id": "巢穴",
+      "asset": "summon/locations-psd/巢穴.png",
+      "placement": {
+        "x": 314.5,
+        "y": 351.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/巢穴.png"
+      },
+      "meanRgbDiff": 0.96,
+      "maxAlphaDiff": 8,
+      "compared": 82697
+    },
+    {
+      "id": "智慧之书-刺杀",
+      "asset": "summon/locations-psd/智慧之书-刺杀.png",
+      "placement": {
+        "x": 302.5,
+        "y": 333,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/智慧之书-刺杀.png"
+      },
+      "meanRgbDiff": 0.45,
+      "maxAlphaDiff": 15,
+      "compared": 59407
+    },
+    {
+      "id": "智慧之书-剧毒",
+      "asset": "summon/locations-psd/智慧之书-剧毒.png",
+      "placement": {
+        "x": 301.5,
+        "y": 341,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/智慧之书-剧毒.png"
+      },
+      "meanRgbDiff": 0.5,
+      "maxAlphaDiff": 16,
+      "compared": 54381
+    },
+    {
+      "id": "智慧之书-残忍",
+      "asset": "summon/locations-psd/智慧之书-残忍.png",
+      "placement": {
+        "x": 301,
+        "y": 320,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/智慧之书-残忍.png"
+      },
+      "meanRgbDiff": 0.46,
+      "maxAlphaDiff": 15,
+      "compared": 62747
+    },
+    {
+      "id": "智慧之书-迅捷",
+      "asset": "summon/locations-psd/智慧之书-迅捷.png",
+      "placement": {
+        "x": 301.5,
+        "y": 326.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/智慧之书-迅捷.png"
+      },
+      "meanRgbDiff": 0.48,
+      "maxAlphaDiff": 14,
+      "compared": 58275
+    },
+    {
+      "id": "村庄",
+      "asset": "summon/locations-psd/村庄.png",
+      "placement": {
+        "x": 342,
+        "y": 362.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/村庄.png"
+      },
+      "meanRgbDiff": 0.88,
+      "maxAlphaDiff": 14,
+      "compared": 74319
+    },
+    {
+      "id": "法术塔",
+      "asset": "summon/locations-psd/法术塔.png",
+      "placement": {
+        "x": 302.5,
+        "y": 310.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/法术塔.png"
+      },
+      "meanRgbDiff": 1.5,
+      "maxAlphaDiff": 13,
+      "compared": 53367
+    },
+    {
+      "id": "法术要塞",
+      "asset": "summon/locations-psd/法术要塞.png",
+      "placement": {
+        "x": 302,
+        "y": 335.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/法术要塞.png"
+      },
+      "meanRgbDiff": 0.88,
+      "maxAlphaDiff": 14,
+      "compared": 58920
+    },
+    {
+      "id": "瘴气喷涌点",
+      "asset": "summon/locations-psd/瘴气喷涌点.png",
+      "placement": {
+        "x": 326.5,
+        "y": 271.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/瘴气喷涌点.png"
+      },
+      "meanRgbDiff": 0.28,
+      "maxAlphaDiff": 6,
+      "compared": 75454
+    },
+    {
+      "id": "矿山-白",
+      "asset": "summon/locations-psd/矿山-白.png",
+      "placement": {
+        "x": 302.5,
+        "y": 364,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/矿山-白.png"
+      },
+      "meanRgbDiff": 0.96,
+      "maxAlphaDiff": 11,
+      "compared": 61729
+    },
+    {
+      "id": "矿山-红",
+      "asset": "summon/locations-psd/矿山-红.png",
+      "placement": {
+        "x": 304.5,
+        "y": 363.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/矿山-红.png"
+      },
+      "meanRgbDiff": 0.99,
+      "maxAlphaDiff": 11,
+      "compared": 61883
+    },
+    {
+      "id": "矿山-绿",
+      "asset": "summon/locations-psd/矿山-绿.png",
+      "placement": {
+        "x": 302.5,
+        "y": 365,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/矿山-绿.png"
+      },
+      "meanRgbDiff": 1.02,
+      "maxAlphaDiff": 10,
+      "compared": 61958
+    },
+    {
+      "id": "矿山-蓝",
+      "asset": "summon/locations-psd/矿山-蓝.png",
+      "placement": {
+        "x": 304.5,
+        "y": 363,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/矿山-蓝.png"
+      },
+      "meanRgbDiff": 1.01,
+      "maxAlphaDiff": 10,
+      "compared": 62888
+    },
+    {
+      "id": "红白矿",
+      "asset": "summon/locations-psd/红白矿.png",
+      "placement": {
+        "x": 289,
+        "y": 343.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/红白矿.png"
+      },
+      "meanRgbDiff": 1.09,
+      "maxAlphaDiff": 16,
+      "compared": 93563
+    },
+    {
+      "id": "绿洲",
+      "asset": "summon/locations-psd/绿洲.png",
+      "placement": {
+        "x": 287.5,
+        "y": 347,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/绿洲.png"
+      },
+      "meanRgbDiff": 1.15,
+      "maxAlphaDiff": 19,
+      "compared": 69683
+    },
+    {
+      "id": "蓝绿矿",
+      "asset": "summon/locations-psd/蓝绿矿.png",
+      "placement": {
+        "x": 315.5,
+        "y": 345.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/蓝绿矿.png"
+      },
+      "meanRgbDiff": 1.06,
+      "maxAlphaDiff": 15,
+      "compared": 87190
+    },
+    {
+      "id": "要塞",
+      "asset": "summon/locations-psd/要塞.png",
+      "placement": {
+        "x": 302.5,
+        "y": 345.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/要塞.png"
+      },
+      "meanRgbDiff": 1.09,
+      "maxAlphaDiff": 10,
+      "compared": 95162
+    },
+    {
+      "id": "迷城",
+      "asset": "summon/locations-psd/迷城.png",
+      "placement": {
+        "x": 288.5,
+        "y": 330,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/迷城.png"
+      },
+      "meanRgbDiff": 1.53,
+      "maxAlphaDiff": 15,
+      "compared": 107514
+    },
+    {
+      "id": "迷宫",
+      "asset": "summon/locations-psd/迷宫.png",
+      "placement": {
+        "x": 307,
+        "y": 362,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/迷宫.png"
+      },
+      "meanRgbDiff": 1.49,
+      "maxAlphaDiff": 12,
+      "compared": 100464
+    },
+    {
+      "id": "遗迹",
+      "asset": "summon/locations-psd/遗迹.png",
+      "placement": {
+        "x": 302,
+        "y": 345,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/遗迹.png"
+      },
+      "meanRgbDiff": 1.67,
+      "maxAlphaDiff": 16,
+      "compared": 89394
+    },
+    {
+      "id": "金字塔",
+      "asset": "summon/locations-psd/金字塔.png",
+      "placement": {
+        "x": 315,
+        "y": 352,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/金字塔.png"
+      },
+      "meanRgbDiff": 0.97,
+      "maxAlphaDiff": 14,
+      "compared": 72695
+    },
+    {
+      "id": "难民营",
+      "asset": "summon/locations-psd/难民营.png",
+      "placement": {
+        "x": 288,
+        "y": 345,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/难民营.png"
+      },
+      "meanRgbDiff": 2.06,
+      "maxAlphaDiff": 13,
+      "compared": 78939
+    },
+    {
+      "id": "魔法林地",
+      "asset": "summon/locations-psd/魔法林地.png",
+      "placement": {
+        "x": 302.5,
+        "y": 345,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/魔法林地.png"
+      },
+      "meanRgbDiff": 1.22,
+      "maxAlphaDiff": 9,
+      "compared": 48628
+    }
+  ]
+}

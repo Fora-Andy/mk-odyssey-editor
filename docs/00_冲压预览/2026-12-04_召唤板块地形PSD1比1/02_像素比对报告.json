@@ -1,0 +1,127 @@
+{
+  "source": "F:/dsh/MK/mk民间扩展/奥德赛/物料/召唤六角格基底/image_已置入地形.psd",
+  "entries": [
+    {
+      "id": "plain",
+      "placement": {
+        "asset": "summon/terrain-psd/plain.png",
+        "x": 302.5,
+        "y": 345,
+        "width": 601,
+        "height": 692,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "地形（源PSD顺时针30°）/平原"
+      },
+      "meanRgbDiff": 0.537,
+      "maxAlphaDiff": 0
+    },
+    {
+      "id": "forest",
+      "placement": {
+        "asset": "summon/terrain-psd/forest.png",
+        "x": 302.5,
+        "y": 345,
+        "width": 601,
+        "height": 692,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "地形（源PSD顺时针30°）/森林",
+        "smartObject": true
+      },
+      "meanRgbDiff": 0.776,
+      "maxAlphaDiff": 0
+    },
+    {
+      "id": "hills",
+      "placement": {
+        "asset": "summon/terrain-psd/hills.png",
+        "x": 302,
+        "y": 345.5,
+        "width": 600,
+        "height": 691,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "地形（源PSD顺时针30°）/丘陵"
+      },
+      "meanRgbDiff": 0.589,
+      "maxAlphaDiff": 0
+    },
+    {
+      "id": "mountain",
+      "placement": {
+        "asset": "summon/terrain-psd/mountain.png",
+        "x": 302.5,
+        "y": 345,
+        "width": 599,
+        "height": 690,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "地形（源PSD顺时针30°）/山脉"
+      },
+      "meanRgbDiff": 0.599,
+      "maxAlphaDiff": 0
+    },
+    {
+      "id": "lake",
+      "placement": {
+        "asset": "summon/terrain-psd/lake.png",
+        "x": 302.5,
+        "y": 345,
+        "width": 601,
+        "height": 692,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "地形（源PSD顺时针30°）/湖",
+        "smartObject": true
+      },
+      "meanRgbDiff": 0.504,
+      "maxAlphaDiff": 0
+    },
+    {
+      "id": "desert",
+      "placement": {
+        "asset": "summon/terrain-psd/desert.png",
+        "x": 302.5,
+        "y": 345,
+        "width": 599,
+        "height": 690,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "地形（源PSD顺时针30°）/沙漠"
+      },
+      "meanRgbDiff": 0.283,
+      "maxAlphaDiff": 0
+    },
+    {
+      "id": "waste",
+      "placement": {
+        "asset": "summon/terrain-psd/waste.png",
+        "x": 302,
+        "y": 345.5,
+        "width": 598,
+        "height": 689,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "地形（源PSD顺时针30°）/废土"
+      },
+      "meanRgbDiff": 0.804,
+      "maxAlphaDiff": 0
+    },
+    {
+      "id": "swamp",
+      "placement": {
+        "asset": "summon/terrain-psd/swamp.png",
+        "x": 302.5,
+        "y": 345,
+        "width": 599,
+        "height": 690,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "地形（源PSD顺时针30°）/沼泽"
+      },
+      "meanRgbDiff": 0.959,
+      "maxAlphaDiff": 0
+    }
+  ]
+}

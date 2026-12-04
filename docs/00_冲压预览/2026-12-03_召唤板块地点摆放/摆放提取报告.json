@@ -1,0 +1,573 @@
+{
+  "source": "F:/dsh/MK/mk民间扩展/奥德赛/物料/召唤六角格基底/image_已置入地形与地点.psd",
+  "canvas": {
+    "width": 604,
+    "height": 690
+  },
+  "layerGroup": "地点",
+  "method": "PSD 图层原始像素直接导出；left/top 直接定位；scale=1；rotate=0",
+  "generatedAt": "2026-12-03T08:00:35.689Z",
+  "entries": [
+    {
+      "layerName": "魔法林地",
+      "assetId": "魔法林地",
+      "placement": {
+        "x": 302.5,
+        "y": 345,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/魔法林地.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 156,
+        "top": 221,
+        "right": 449,
+        "bottom": 469,
+        "width": 293,
+        "height": 248
+      }
+    },
+    {
+      "layerName": "要塞",
+      "assetId": "要塞",
+      "placement": {
+        "x": 302.5,
+        "y": 345.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/要塞.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 133,
+        "top": 137,
+        "right": 472,
+        "bottom": 554,
+        "width": 339,
+        "height": 417
+      }
+    },
+    {
+      "layerName": "迷城",
+      "assetId": "迷城",
+      "placement": {
+        "x": 288.5,
+        "y": 330,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/迷城.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 99,
+        "top": 123,
+        "right": 478,
+        "bottom": 537,
+        "width": 379,
+        "height": 414
+      }
+    },
+    {
+      "layerName": "迷宫",
+      "assetId": "迷宫",
+      "placement": {
+        "x": 307,
+        "y": 362,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/迷宫.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 104,
+        "top": 162,
+        "right": 510,
+        "bottom": 562,
+        "width": 406,
+        "height": 400
+      }
+    },
+    {
+      "layerName": "墓穴",
+      "assetId": "墓穴",
+      "placement": {
+        "x": 303,
+        "y": 345,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/墓穴.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 117,
+        "top": 177,
+        "right": 489,
+        "bottom": 513,
+        "width": 372,
+        "height": 336
+      }
+    },
+    {
+      "layerName": "地下城",
+      "assetId": "地下城",
+      "placement": {
+        "x": 303,
+        "y": 345.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/地下城.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 117,
+        "top": 164,
+        "right": 489,
+        "bottom": 527,
+        "width": 372,
+        "height": 363
+      }
+    },
+    {
+      "layerName": "塔庙",
+      "assetId": "塔庙",
+      "placement": {
+        "x": 302,
+        "y": 361.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/塔庙.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 87,
+        "top": 209,
+        "right": 517,
+        "bottom": 514,
+        "width": 430,
+        "height": 305
+      }
+    },
+    {
+      "layerName": "金字塔",
+      "assetId": "金字塔",
+      "placement": {
+        "x": 315,
+        "y": 352,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/金字塔.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 94,
+        "top": 187,
+        "right": 536,
+        "bottom": 517,
+        "width": 442,
+        "height": 330
+      }
+    },
+    {
+      "layerName": "绿洲",
+      "assetId": "绿洲",
+      "placement": {
+        "x": 287.5,
+        "y": 347,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/绿洲.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 81,
+        "top": 197,
+        "right": 494,
+        "bottom": 497,
+        "width": 413,
+        "height": 300
+      }
+    },
+    {
+      "layerName": "修道院",
+      "assetId": "修道院",
+      "placement": {
+        "x": 302,
+        "y": 311.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/修道院.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 103,
+        "top": 102,
+        "right": 501,
+        "bottom": 521,
+        "width": 398,
+        "height": 419
+      }
+    },
+    {
+      "layerName": "法术塔",
+      "assetId": "法术塔",
+      "placement": {
+        "x": 302.5,
+        "y": 310.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/法术塔.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 201,
+        "top": 87,
+        "right": 404,
+        "bottom": 534,
+        "width": 203,
+        "height": 447
+      }
+    },
+    {
+      "layerName": "遗迹",
+      "assetId": "遗迹",
+      "placement": {
+        "x": 302,
+        "y": 345,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/遗迹.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 87,
+        "top": 149,
+        "right": 517,
+        "bottom": 541,
+        "width": 430,
+        "height": 392
+      }
+    },
+    {
+      "layerName": "瘴气喷涌泉",
+      "assetId": "瘴气喷涌点",
+      "placement": {
+        "x": 326.5,
+        "y": 271.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/瘴气喷涌点.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 80,
+        "top": 3,
+        "right": 573,
+        "bottom": 540,
+        "width": 493,
+        "height": 537
+      }
+    },
+    {
+      "layerName": "巢穴",
+      "assetId": "巢穴",
+      "placement": {
+        "x": 314.5,
+        "y": 351.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/巢穴.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 157,
+        "top": 156,
+        "right": 472,
+        "bottom": 547,
+        "width": 315,
+        "height": 391
+      }
+    },
+    {
+      "layerName": "村庄",
+      "assetId": "村庄",
+      "placement": {
+        "x": 342,
+        "y": 362.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/村庄.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 125,
+        "top": 170,
+        "right": 559,
+        "bottom": 555,
+        "width": 434,
+        "height": 385
+      }
+    },
+    {
+      "layerName": "矿山-白",
+      "assetId": "矿山-白",
+      "placement": {
+        "x": 302.5,
+        "y": 364,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/矿山-白.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 116,
+        "top": 214,
+        "right": 489,
+        "bottom": 514,
+        "width": 373,
+        "height": 300
+      }
+    },
+    {
+      "layerName": "矿山-红",
+      "assetId": "矿山-红",
+      "placement": {
+        "x": 304.5,
+        "y": 363.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/矿山-红.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 119,
+        "top": 214,
+        "right": 490,
+        "bottom": 513,
+        "width": 371,
+        "height": 299
+      }
+    },
+    {
+      "layerName": "矿山-蓝",
+      "assetId": "矿山-蓝",
+      "placement": {
+        "x": 304.5,
+        "y": 363,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/矿山-蓝.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 115,
+        "top": 213,
+        "right": 494,
+        "bottom": 513,
+        "width": 379,
+        "height": 300
+      }
+    },
+    {
+      "layerName": "矿山-绿",
+      "assetId": "矿山-绿",
+      "placement": {
+        "x": 302.5,
+        "y": 365,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/矿山-绿.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 116,
+        "top": 215,
+        "right": 489,
+        "bottom": 515,
+        "width": 373,
+        "height": 300
+      }
+    },
+    {
+      "layerName": "蓝绿矿",
+      "assetId": "蓝绿矿",
+      "placement": {
+        "x": 315.5,
+        "y": 345.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/蓝绿矿.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 138,
+        "top": 132,
+        "right": 493,
+        "bottom": 559,
+        "width": 355,
+        "height": 427
+      }
+    },
+    {
+      "layerName": "红白矿",
+      "assetId": "红白矿",
+      "placement": {
+        "x": 289,
+        "y": 343.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/红白矿.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 92,
+        "top": 129,
+        "right": 486,
+        "bottom": 558,
+        "width": 394,
+        "height": 429
+      }
+    },
+    {
+      "layerName": "法术要塞",
+      "assetId": "法术要塞",
+      "placement": {
+        "x": 302,
+        "y": 335.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/法术要塞.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 180,
+        "top": 140,
+        "right": 424,
+        "bottom": 531,
+        "width": 244,
+        "height": 391
+      }
+    },
+    {
+      "layerName": "墓地",
+      "assetId": "墓地",
+      "placement": {
+        "x": 298.5,
+        "y": 338.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/墓地.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 95,
+        "top": 150,
+        "right": 502,
+        "bottom": 527,
+        "width": 407,
+        "height": 377
+      }
+    },
+    {
+      "layerName": "难民营",
+      "assetId": "难民营",
+      "placement": {
+        "x": 288,
+        "y": 345,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/难民营.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 61,
+        "top": 144,
+        "right": 515,
+        "bottom": 546,
+        "width": 454,
+        "height": 402
+      }
+    },
+    {
+      "layerName": "智慧之书-残忍",
+      "assetId": "智慧之书-残忍",
+      "placement": {
+        "x": 301,
+        "y": 320,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/智慧之书-残忍.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 188,
+        "top": 99,
+        "right": 414,
+        "bottom": 541,
+        "width": 226,
+        "height": 442
+      }
+    },
+    {
+      "layerName": "智慧之书-刺杀",
+      "assetId": "智慧之书-刺杀",
+      "placement": {
+        "x": 302.5,
+        "y": 333,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/智慧之书-刺杀.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 187,
+        "top": 121,
+        "right": 418,
+        "bottom": 545,
+        "width": 231,
+        "height": 424
+      }
+    },
+    {
+      "layerName": "智慧之书-剧毒",
+      "assetId": "智慧之书-剧毒",
+      "placement": {
+        "x": 301.5,
+        "y": 341,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/智慧之书-剧毒.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 187,
+        "top": 139,
+        "right": 416,
+        "bottom": 543,
+        "width": 229,
+        "height": 404
+      }
+    },
+    {
+      "layerName": "智慧之书-迅捷",
+      "assetId": "智慧之书-迅捷",
+      "placement": {
+        "x": 301.5,
+        "y": 326.5,
+        "scale": 1,
+        "rotate": 0,
+        "asset": "summon/locations-psd/智慧之书-迅捷.png"
+      },
+      "fromPsdLayer": true,
+      "layerBounds": {
+        "left": 188,
+        "top": 110,
+        "right": 415,
+        "bottom": 543,
+        "width": 227,
+        "height": 433
+      }
+    }
+  ],
+  "warnings": []
+}

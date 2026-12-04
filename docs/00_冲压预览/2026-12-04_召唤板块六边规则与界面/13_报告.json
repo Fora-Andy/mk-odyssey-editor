@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-12-04T13:21:27.241Z",
+  "cases": [
+    {
+      "key": "walls",
+      "label": "下方四边：城墙 / 冰 / 火 / 风",
+      "warnings": [],
+      "design": {
+        "width": 604,
+        "height": 690
+      },
+      "cut": {
+        "width": 531,
+        "height": 609
+      }
+    },
+    {
+      "key": "markers",
+      "label": "上方两边：左上蓝1 + 右上绿1",
+      "warnings": [],
+      "design": {
+        "width": 604,
+        "height": 690
+      },
+      "cut": {
+        "width": 531,
+        "height": 609
+      }
+    },
+    {
+      "key": "mixed",
+      "label": "组合：右边城墙 + 左上棕1",
+      "warnings": [],
+      "design": {
+        "width": 604,
+        "height": 690
+      },
+      "cut": {
+        "width": 531,
+        "height": 609
+      }
+    },
+    {
+      "key": "illegal",
+      "label": "违规组合：左上放墙、左下放标记（应警告）",
+      "warnings": [
+        "不支持的墙或边：ice / 4",
+        "不支持的召唤标记或边：green1 / 2"
+      ],
+      "design": {
+        "width": 604,
+        "height": 690
+      },
+      "cut": {
+        "width": 531,
+        "height": 609
+      }
+    }
+  ],
+  "pageExport": {
+    "width": 3665,
+    "height": 2527,
+    "warnings": []
+  }
+}

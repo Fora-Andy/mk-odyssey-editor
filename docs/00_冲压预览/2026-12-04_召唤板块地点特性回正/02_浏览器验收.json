@@ -1,0 +1,28 @@
+{
+  "traitRotation": 0,
+  "traitLayoutSource": "image_已置入地形与地点.psd / 能力",
+  "guideState": {
+    "checked": true
+  },
+  "results": [
+    {
+      "label": "伏击",
+      "hash": 981047788,
+      "width": 604,
+      "height": 690,
+      "cutGuidePixels": 1084,
+      "bleedGuidePixels": 2304
+    },
+    {
+      "label": "追击",
+      "hash": 1474391840,
+      "width": 604,
+      "height": 690,
+      "cutGuidePixels": 1084,
+      "bleedGuidePixels": 2304
+    }
+  ],
+  "uniqueFrames": 2,
+  "consoleErrors": [],
+  "failedRequests": []
+}

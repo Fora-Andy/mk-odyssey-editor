@@ -1,0 +1,14 @@
+[
+  {
+    "trait": "ambush",
+    "beforeRotation": 0,
+    "fixedRotation": 30,
+    "reference": "F:/dsh/MK/mk民间扩展/奥德赛/召唤板块/伏击示意图.png"
+  },
+  {
+    "trait": "pursuit",
+    "beforeRotation": 0,
+    "fixedRotation": 30,
+    "reference": "F:/dsh/MK/mk民间扩展/奥德赛/召唤板块/追击示意图.png"
+  }
+]

@@ -1,0 +1,117 @@
+{
+  "hotspotCount": 4,
+  "summaryCount": 4,
+  "menus": [
+    {
+      "edge": 0,
+      "edgeName": "右",
+      "labels": [
+        "清空",
+        "城墙",
+        "冰墙",
+        "火墙",
+        "风墙",
+        "绿 0",
+        "绿 1",
+        "棕 0",
+        "棕 1",
+        "蓝 0",
+        "蓝 1"
+      ]
+    },
+    {
+      "edge": 1,
+      "edgeName": "右下",
+      "labels": [
+        "清空",
+        "城墙",
+        "冰墙",
+        "火墙",
+        "风墙",
+        "绿 0",
+        "绿 1",
+        "棕 0",
+        "棕 1",
+        "蓝 0",
+        "蓝 1"
+      ]
+    },
+    {
+      "edge": 2,
+      "edgeName": "左下",
+      "labels": [
+        "清空",
+        "城墙",
+        "冰墙",
+        "火墙",
+        "风墙",
+        "绿 0",
+        "绿 1",
+        "棕 0",
+        "棕 1",
+        "蓝 0",
+        "蓝 1"
+      ]
+    },
+    {
+      "edge": 3,
+      "edgeName": "左",
+      "labels": [
+        "清空",
+        "城墙",
+        "冰墙",
+        "火墙",
+        "风墙",
+        "绿 0",
+        "绿 1",
+        "棕 0",
+        "棕 1",
+        "蓝 0",
+        "蓝 1"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "wall": "wall",
+      "wallLabel": "城墙",
+      "edge": 0,
+      "edgeName": "右",
+      "hash": 1130749980,
+      "width": 604,
+      "height": 690
+    },
+    {
+      "wall": "wall",
+      "wallLabel": "城墙",
+      "edge": 1,
+      "edgeName": "右下",
+      "hash": 755873602,
+      "width": 604,
+      "height": 690
+    },
+    {
+      "wall": "wall",
+      "wallLabel": "城墙",
+      "edge": 2,
+      "edgeName": "左下",
+      "hash": 704190012,
+      "width": 604,
+      "height": 690
+    },
+    {
+      "wall": "wall",
+      "wallLabel": "城墙",
+      "edge": 3,
+      "edgeName": "左",
+      "hash": 1731686541,
+      "width": 604,
+      "height": 690
+    }
+  ],
+  "uniqueFrames": 4,
+  "invalidLabels": [],
+  "missingOptions": [],
+  "consoleErrors": [],
+  "failedRequests": []
+}

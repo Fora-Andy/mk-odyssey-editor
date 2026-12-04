@@ -1,0 +1,213 @@
+{
+  "source": "F:/dsh/MK/mk民间扩展/奥德赛/物料/召唤六角格基底/image_已置入地形与地点.psd",
+  "cut": {
+    "width": 531,
+    "height": 609
+  },
+  "entries": [
+    {
+      "wall": "ice",
+      "edge": 0,
+      "sourceLayer": "左右墙/冰右",
+      "placement": {
+        "asset": "summon/walls/elemental/ice-right.png",
+        "x": 536.5,
+        "y": 356,
+        "width": 271,
+        "height": 282,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "左右墙/冰右"
+      },
+      "meanRgbDiff": 1.214,
+      "maxAlphaDiff": 11
+    },
+    {
+      "wall": "ice",
+      "edge": 1,
+      "sourceLayer": "下侧墙/冰右",
+      "placement": {
+        "asset": "summon/walls/elemental/ice-lower-right.png",
+        "x": 416.5,
+        "y": 505.5,
+        "width": 355,
+        "height": 337,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "下侧墙/冰右"
+      },
+      "meanRgbDiff": 1.055,
+      "maxAlphaDiff": 10
+    },
+    {
+      "wall": "ice",
+      "edge": 2,
+      "sourceLayer": "下侧墙/冰左",
+      "placement": {
+        "asset": "summon/walls/elemental/ice-lower-left.png",
+        "x": 146,
+        "y": 500.5,
+        "width": 368,
+        "height": 361,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "下侧墙/冰左"
+      },
+      "meanRgbDiff": 1.103,
+      "maxAlphaDiff": 11
+    },
+    {
+      "wall": "ice",
+      "edge": 3,
+      "sourceLayer": "左右墙/冰左",
+      "placement": {
+        "asset": "summon/walls/elemental/ice-left.png",
+        "x": 64.5,
+        "y": 356,
+        "width": 177,
+        "height": 298,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "左右墙/冰左"
+      },
+      "meanRgbDiff": 1.21,
+      "maxAlphaDiff": 10
+    },
+    {
+      "wall": "fire",
+      "edge": 0,
+      "sourceLayer": "左右墙/火右",
+      "placement": {
+        "asset": "summon/walls/elemental/fire-right.png",
+        "x": 513.5,
+        "y": 344,
+        "width": 209,
+        "height": 268,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "左右墙/火右"
+      },
+      "meanRgbDiff": 1.166,
+      "maxAlphaDiff": 12
+    },
+    {
+      "wall": "fire",
+      "edge": 1,
+      "sourceLayer": "下侧墙/火右",
+      "placement": {
+        "asset": "summon/walls/elemental/fire-lower-right.png",
+        "x": 424,
+        "y": 490,
+        "width": 388,
+        "height": 324,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "下侧墙/火右"
+      },
+      "meanRgbDiff": 1.133,
+      "maxAlphaDiff": 12
+    },
+    {
+      "wall": "fire",
+      "edge": 2,
+      "sourceLayer": "下侧墙/火左",
+      "placement": {
+        "asset": "summon/walls/elemental/fire-lower-left.png",
+        "x": 163,
+        "y": 494.5,
+        "width": 318,
+        "height": 341,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "下侧墙/火左"
+      },
+      "meanRgbDiff": 1.086,
+      "maxAlphaDiff": 12
+    },
+    {
+      "wall": "fire",
+      "edge": 3,
+      "sourceLayer": "左右墙/火左",
+      "placement": {
+        "asset": "summon/walls/elemental/fire-left.png",
+        "x": 95.5,
+        "y": 348.5,
+        "width": 225,
+        "height": 273,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "左右墙/火左"
+      },
+      "meanRgbDiff": 1.116,
+      "maxAlphaDiff": 12
+    },
+    {
+      "wall": "wind",
+      "edge": 0,
+      "sourceLayer": "左右墙/风右",
+      "placement": {
+        "asset": "summon/walls/elemental/wind-right.png",
+        "x": 494.5,
+        "y": 355,
+        "width": 209,
+        "height": 320,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "左右墙/风右"
+      },
+      "meanRgbDiff": 0.998,
+      "maxAlphaDiff": 10
+    },
+    {
+      "wall": "wind",
+      "edge": 1,
+      "sourceLayer": "下侧墙/风右",
+      "placement": {
+        "asset": "summon/walls/elemental/wind-lower-right.png",
+        "x": 406,
+        "y": 495.5,
+        "width": 406,
+        "height": 289,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "下侧墙/风右"
+      },
+      "meanRgbDiff": 0.906,
+      "maxAlphaDiff": 10
+    },
+    {
+      "wall": "wind",
+      "edge": 2,
+      "sourceLayer": "下侧墙/风左",
+      "placement": {
+        "asset": "summon/walls/elemental/wind-lower-left.png",
+        "x": 182,
+        "y": 489,
+        "width": 316,
+        "height": 304,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "下侧墙/风左"
+      },
+      "meanRgbDiff": 0.863,
+      "maxAlphaDiff": 10
+    },
+    {
+      "wall": "wind",
+      "edge": 3,
+      "sourceLayer": "左右墙/风左",
+      "placement": {
+        "asset": "summon/walls/elemental/wind-left.png",
+        "x": 99.5,
+        "y": 355.5,
+        "width": 189,
+        "height": 301,
+        "scale": 1,
+        "rotate": 0,
+        "sourceLayer": "左右墙/风左"
+      },
+      "meanRgbDiff": 0.901,
+      "maxAlphaDiff": 9
+    }
+  ]
+}

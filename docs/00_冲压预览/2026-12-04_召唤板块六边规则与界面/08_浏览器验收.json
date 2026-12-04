@@ -1,0 +1,297 @@
+{
+  "controls": {
+    "selects": 0,
+    "textFields": 6,
+    "unstyledFields": 0,
+    "whiteFields": 0,
+    "checkboxes": 1
+  },
+  "colors": {
+    "labels": [
+      "绿",
+      "棕",
+      "蓝"
+    ],
+    "swatches": [
+      "swatch green",
+      "swatch brown",
+      "swatch blue"
+    ],
+    "selected": [
+      "绿"
+    ],
+    "sidebarDots": [
+      "dot green",
+      "dot green",
+      "dot brown",
+      "dot brown"
+    ]
+  },
+  "hotspots": [
+    {
+      "cls": "edge-hotspot wall filled on",
+      "title": "右 · 城墙",
+      "edge": "wall"
+    },
+    {
+      "cls": "edge-hotspot wall empty",
+      "title": "右下 · 空",
+      "edge": "wall"
+    },
+    {
+      "cls": "edge-hotspot wall empty",
+      "title": "左下 · 空",
+      "edge": "wall"
+    },
+    {
+      "cls": "edge-hotspot wall empty",
+      "title": "左 · 空",
+      "edge": "wall"
+    },
+    {
+      "cls": "edge-hotspot summon empty",
+      "title": "左上 · 空",
+      "edge": "summon"
+    },
+    {
+      "cls": "edge-hotspot summon filled",
+      "title": "右上 · 绿1",
+      "edge": "summon"
+    }
+  ],
+  "optionAudit": [
+    {
+      "edge": 0,
+      "head": "右 墙 · 城墙／冰／火／风",
+      "options": [
+        "清空",
+        "城墙",
+        "冰墙",
+        "火墙",
+        "风墙"
+      ],
+      "active": 0,
+      "nodes": [
+        "右 · 城墙",
+        "右下 · 空",
+        "左下 · 空",
+        "左 · 空",
+        "左上 · 空",
+        "右上 · 绿1"
+      ]
+    },
+    {
+      "edge": 1,
+      "head": "右下 墙 · 城墙／冰／火／风",
+      "options": [
+        "清空",
+        "城墙",
+        "冰墙",
+        "火墙",
+        "风墙"
+      ],
+      "active": 1,
+      "nodes": [
+        "右 · 城墙",
+        "右下 · 空",
+        "左下 · 空",
+        "左 · 空",
+        "左上 · 空",
+        "右上 · 绿1"
+      ]
+    },
+    {
+      "edge": 2,
+      "head": "左下 墙 · 城墙／冰／火／风",
+      "options": [
+        "清空",
+        "城墙",
+        "冰墙",
+        "火墙",
+        "风墙"
+      ],
+      "active": 2,
+      "nodes": [
+        "右 · 城墙",
+        "右下 · 空",
+        "左下 · 空",
+        "左 · 空",
+        "左上 · 空",
+        "右上 · 绿1"
+      ]
+    },
+    {
+      "edge": 3,
+      "head": "左 墙 · 城墙／冰／火／风",
+      "options": [
+        "清空",
+        "城墙",
+        "冰墙",
+        "火墙",
+        "风墙"
+      ],
+      "active": 3,
+      "nodes": [
+        "右 · 城墙",
+        "右下 · 空",
+        "左下 · 空",
+        "左 · 空",
+        "左上 · 空",
+        "右上 · 绿1"
+      ]
+    },
+    {
+      "edge": 4,
+      "head": "左上 召唤标记 · 蓝1／绿1／棕1",
+      "options": [
+        "清空",
+        "蓝1",
+        "绿1",
+        "棕1"
+      ],
+      "active": 4,
+      "nodes": [
+        "右 · 城墙",
+        "右下 · 空",
+        "左下 · 空",
+        "左 · 空",
+        "左上 · 空",
+        "右上 · 绿1"
+      ]
+    },
+    {
+      "edge": 5,
+      "head": "右上 召唤标记 · 蓝1／绿1／棕1",
+      "options": [
+        "清空",
+        "蓝1",
+        "绿1",
+        "棕1"
+      ],
+      "active": 5,
+      "nodes": [
+        "右 · 城墙",
+        "右下 · 空",
+        "左下 · 空",
+        "左 · 空",
+        "左上 · 空",
+        "右上 · 绿1"
+      ]
+    }
+  ],
+  "wallEdgesCorrect": true,
+  "summonEdgesCorrect": true,
+  "picks": [
+    {
+      "edge": 0,
+      "label": "冰墙",
+      "before": 2109392425,
+      "after": 296732791,
+      "changed": true,
+      "title": "右 · 冰墙"
+    },
+    {
+      "edge": 1,
+      "label": "火墙",
+      "before": 296732791,
+      "after": 1439923582,
+      "changed": true,
+      "title": "右下 · 火墙"
+    },
+    {
+      "edge": 4,
+      "label": "蓝1",
+      "before": 1439923582,
+      "after": 745972650,
+      "changed": true,
+      "title": "左上 · 蓝1"
+    },
+    {
+      "edge": 5,
+      "label": "棕1",
+      "before": 745972650,
+      "after": 958031721,
+      "changed": true,
+      "title": "右上 · 棕1"
+    }
+  ],
+  "saved": {
+    "number": "1",
+    "edges": [
+      {
+        "wall": "ice"
+      },
+      {
+        "wall": "fire"
+      },
+      null,
+      null,
+      {
+        "marker": "blue1"
+      },
+      {
+        "marker": "brown1"
+      }
+    ]
+  },
+  "locationPicker": {
+    "cards": 29
+  },
+  "legacyMigration": {
+    "head": "右 墙 · 城墙／冰／火／风",
+    "options": [
+      "清空",
+      "城墙",
+      "冰墙",
+      "火墙",
+      "风墙"
+    ],
+    "active": 0,
+    "nodes": [
+      "右 · 空",
+      "右下 · 空",
+      "左下 · 空",
+      "左 · 空",
+      "左上 · 绿1",
+      "右上 · 空"
+    ]
+  },
+  "legacyColor": {
+    "chip": "棕",
+    "dots": [
+      "dot brown"
+    ]
+  },
+  "english": {
+    "hotspots": [
+      "Right · City wall",
+      "Lower-right · empty",
+      "Lower-left · empty",
+      "Left · empty",
+      "Upper-left · empty",
+      "Upper-right · Green 1"
+    ],
+    "summonOptions": [
+      "Empty",
+      "Blue 1",
+      "Green 1",
+      "Brown 1"
+    ],
+    "summonHead": "Upper-left Summon token · blue 1 / green 1 / brown 1",
+    "wallOptions": [
+      "Empty",
+      "City wall",
+      "Ice wall",
+      "Fire wall",
+      "Wind wall"
+    ]
+  },
+  "narrow": {
+    "panelWidth": 419,
+    "scrollWidth": 419,
+    "overflowX": 0,
+    "hotspots": 6
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}

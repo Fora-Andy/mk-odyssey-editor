@@ -1,0 +1,57 @@
+{
+  "manifestOk": true,
+  "seeded": {
+    "敌人": {
+      "count": 82,
+      "first": "01 鬼魂",
+      "last": "96 伽刚特尔"
+    },
+    "行动卡": {
+      "count": 62,
+      "first": "60 狂怒 1 级 · AAA",
+      "last": "137 敏捷 高级 · II"
+    },
+    "法术卡": {
+      "count": 40,
+      "first": "1 浸入绝地 双色法术 · 红白",
+      "last": "40 法术过载 神圣法术 · 无色"
+    },
+    "部队卡": {
+      "count": 30,
+      "first": "1 护林人 基本部队 · 1 级",
+      "last": "30 巫师 基本部队 · 3 级"
+    },
+    "art": 62,
+    "marker": true
+  },
+  "keptEdit": {
+    "expected": "【保留测试】鬼魂",
+    "first": "01 【保留测试】鬼魂",
+    "count": 82,
+    "kept": true
+  },
+  "samples": {
+    "敌人": {
+      "count": 5,
+      "first": "01 鬼魂",
+      "last": "89 菜鸟"
+    },
+    "行动卡": {
+      "count": 2,
+      "first": "A01 行进 无",
+      "last": "A02 决心 高级 · II"
+    },
+    "法术卡": {
+      "count": 9,
+      "first": "S01 火焰箭 黑夜法术 · 红",
+      "last": "S09 神圣审判 神圣法术 · 无色"
+    },
+    "部队卡": {
+      "count": 2,
+      "first": "U01 护林人 基本部队 · 1 级",
+      "last": "U02 黄金守卫 高级部队 · 2 级"
+    },
+    "art": 0
+  },
+  "consoleErrors": []
+}
