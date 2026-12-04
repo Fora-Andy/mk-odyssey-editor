@@ -1,0 +1,52 @@
+{
+  "$comment": "四边城墙智能对象的 PSD 合成像素原样导出。x/y 为图层中心；scale=1，rotate=0；禁止再使用旧城墙的旋转、镜像和缩放规则。",
+  "source": "image_已置入地形与地点.psd",
+  "canvas": {
+    "width": 604,
+    "height": 690,
+    "dpi": 300
+  },
+  "generatedAt": "2026-12-04T09:42:51.318Z",
+  "placements": {
+    "0": {
+      "asset": "summon/walls/city/wall-right.png",
+      "x": 536,
+      "y": 357.5,
+      "width": 130,
+      "height": 321,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "左右墙/城墙右"
+    },
+    "1": {
+      "asset": "summon/walls/city/wall-lower-right.png",
+      "x": 421.5,
+      "y": 520.5,
+      "width": 313,
+      "height": 239,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "下侧墙/城墙右"
+    },
+    "2": {
+      "asset": "summon/walls/city/wall-lower-left.png",
+      "x": 188.5,
+      "y": 518,
+      "width": 295,
+      "height": 246,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "下侧墙/城墙左"
+    },
+    "3": {
+      "asset": "summon/walls/city/wall-left.png",
+      "x": 93,
+      "y": 351.5,
+      "width": 130,
+      "height": 321,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "左右墙/城墙左"
+    }
+  }
+}

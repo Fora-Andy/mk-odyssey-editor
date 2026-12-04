@@ -2,20 +2,27 @@
  * 召唤板块渲染（组合式）。
  *
  * 设计画布 = 正向尖顶六边形（596×682）+ 4px 边距；**所有内容都裁在出血六边形内**。
- * 组成顺序（作者规定）：
- *   1 地形 → 2 左上/右上墙 → 3 地点 + 左右墙 → 4 左下/右下墙 → 5 地点特性（伏击 / 追击，二选一，正下方）
+ * 组成顺序：1 地形 → 2 上方两边的召唤标记 → 3 地点 + 左右墙 → 4 左下/右下墙 → 5 地点特性。
+ * 边规则：右、右下、左下、左四条边只放墙；左上、右上两条边只放蓝1/绿1/棕1 召唤标记。
  * 导出：把六边形区域转 +30° 变成模板的平顶六边形（682×596），居中放进模板页 3665×2527。
  */
 
 import type { SummonTileRecord } from './types';
 import { SUMMON_HEX, SUMMON_PAGE, SUMMON_PREVIEW_ROTATION_DEG } from './template';
-import { LOCATION_OVERRIDES, locationMetric } from '../../data/summon-locations';
+import { fallbackLocationScale, locationPlacement, locationPlacementAsset } from './location-layout';
 import {
   MARKER_ASSET,
   TERRAIN_ASSET,
   TRAIT_ASSET,
-  WALL_ASSET,
+  cityWallPlacement,
+  edgeKind,
+  elementWallPlacement,
+  isSummonMarkerId,
   locationAsset,
+  normalizeWallId,
+  terrainPlacement,
+  traitPlacement,
+  type MarkerId,
 } from './elements';
 
 export interface SummonAssetStore {
@@ -23,6 +30,19 @@ export interface SummonAssetStore {
 }
 
 type CreateCanvas = (w: number, h: number) => any;
+
+/**
+ * 召唤标记的摆放：宽度取六边形宽度的 10%，位置保证整枚标记落在**裁切（冲压）线内**。
+ *
+ * 作者 2026-12-04 反馈：上边两枚标记压在青色裁切线上，冲压时会被裁掉一半。
+ * 标记随边旋转后，沿边法线方向的半厚度正好等于缩放后图片高度的一半，
+ * 所以中心离六边形中心最远只能到「裁切边心距 − 半高 − 安全边」。
+ */
+export const MARKER_WIDTH_RATIO = 0.1;
+/** 裁切六边形（青色冲压线）的边心距：与 cutHexPoints 的竖向半径一致。 */
+export const CUT_APOTHEM = (SUMMON_HEX.cutWidth / 2) * (Math.sqrt(3) / 2);
+/** 标记边缘离裁切线至少留 8px ≈ 0.68mm，避免冲压误差把标记切掉。 */
+export const MARKER_TRIM_MARGIN = 8;
 
 /** 六边形（正向尖顶）尺寸 */
 export const HEX_SIZE = {
@@ -41,15 +61,26 @@ const CX = DESIGN.width / 2;
 const CY = DESIGN.height / 2;
 /** 对边距的一半（圆心到边的距离） */
 const APOTHEM = HEX_SIZE.width / 2;
-/** 六边形边长 */
-const EDGE_LEN = HEX_SIZE.width / Math.sqrt(3);
-
 /** 每条边的外法线角度（度，屏幕坐标：0=右，顺时针） */
 export const EDGE_ANGLES = [0, 60, 120, 180, 240, 300];
 
 /** 尖顶六边形的 6 个顶点（相对中心） */
 function hexPoints(): [number, number][] {
   const R = HEX_SIZE.height / 2;
+  const w = (R * Math.sqrt(3)) / 2;
+  return [
+    [CX, CY - R],
+    [CX + w, CY - R / 2],
+    [CX + w, CY + R / 2],
+    [CX, CY + R],
+    [CX - w, CY + R / 2],
+    [CX - w, CY - R / 2],
+  ];
+}
+
+/** 裁切参考线：与作者 PSD 基底一致的内圈尖顶六边形，只用于预览。 */
+function cutHexPoints(): [number, number][] {
+  const R = SUMMON_HEX.cutWidth / 2;
   const w = (R * Math.sqrt(3)) / 2;
   return [
     [CX, CY - R],
@@ -75,6 +106,31 @@ export function edgeMidpoint(edge: number): { x: number; y: number } {
   return { x: CX + Math.cos(rad) * APOTHEM, y: CY + Math.sin(rad) * APOTHEM };
 }
 
+/**
+ * 召唤标记的绘制参数（中心、尺寸、朝向），渲染与测试共用。
+ *
+ * 中心沿边的外法线方向放在「裁切边心距 − 半高 − 安全边」处：
+ * 标记按边角度旋转后，法线方向上的半厚度 = 图片高度的一半，
+ * 这样整枚标记（含抗锯齿边）都在青色裁切线以内。
+ */
+export function markerDrawRect(
+  edge: number,
+  width: number,
+  height: number,
+): { x: number; y: number; width: number; height: number; rotate: number } {
+  const rad = (EDGE_ANGLES[edge] * Math.PI) / 180;
+  const scale = (HEX_SIZE.width * MARKER_WIDTH_RATIO) / width;
+  const markerHeight = height * scale;
+  const distance = CUT_APOTHEM - markerHeight / 2 - MARKER_TRIM_MARGIN;
+  return {
+    x: CX + Math.cos(rad) * distance,
+    y: CY + Math.sin(rad) * distance,
+    width: width * scale,
+    height: markerHeight,
+    rotate: (EDGE_ANGLES[edge] + 90) % 360,
+  };
+}
+
 function drawTransform(
   ctx: CanvasRenderingContext2D,
   image: { width: number; height: number },
@@ -95,34 +151,6 @@ function drawTransform(
   ctx.restore();
 }
 
-/**
- * 城墙：左右用「城墙竖」，四个斜边用「城墙」。
- * 左下 / 右上同一张（不镜像），左上 / 右下镜像。
- * 返回素材、旋转、镜像和沿法线内缩量（保证墙整体落在出血线内）。
- */
-function wallRule(wallId: string, edge: number) {
-  const vertical = edge === 0 || edge === 3;
-  if (wallId === 'wall') {
-    const mirror = vertical ? edge === 0 : edge === 1 || edge === 4;
-    return vertical
-      ? {
-          asset: 'summon/walls/city_vert.png',
-          scale: 0.98,
-          rotation: mirror ? 90 + 54.7 : 90 - 54.7,
-          mirror,
-          inset: 96,
-        }
-      : {
-          asset: 'summon/walls/city_diag.png',
-          scale: 0.78,
-          rotation: edge === 2 || edge === 5 ? 87.7 : -87.7,
-          mirror,
-          inset: 100,
-        };
-  }
-  return undefined;
-}
-
 /** 画设计画布：地形 + 墙 + 地点 + 特性，全部裁在出血六边形内 */
 export function renderSummonDesign(
   record: SummonTileRecord,
@@ -136,66 +164,68 @@ export function renderSummonDesign(
   ctx.save();
   clipToHex(ctx);
 
-  // 1 地形：按六边形铺满（同一比例，不拉伸）
+  // 1 地形：作者 PSD「地形」组图层原样 1:1 摆放，只按出血六边形裁剪（禁止再次缩放/对齐）
   const terrainId = record.terrain ?? 'plain';
+  const terrainPlacementInfo = terrainPlacement(terrainId);
   const terrain = assets.get(TERRAIN_ASSET[terrainId as keyof typeof TERRAIN_ASSET] ?? TERRAIN_ASSET.plain) as
     | { width: number; height: number }
     | undefined;
   if (terrain) {
-    // cover：保证六边形完全铺满（宽高任一不足都会露出白边）
-    const scale = Math.max(HEX_SIZE.width / terrain.width, HEX_SIZE.height / terrain.height);
-    drawTransform(ctx, terrain, CX, CY, terrain.width * scale, terrain.height * scale);
+    if (terrainPlacementInfo) {
+      drawTransform(
+        ctx,
+        terrain,
+        terrainPlacementInfo.x,
+        terrainPlacementInfo.y,
+        terrain.width * (terrainPlacementInfo.scale ?? 1),
+        terrain.height * (terrainPlacementInfo.scale ?? 1),
+        terrainPlacementInfo.rotate ?? 0,
+      );
+    } else {
+      // 没有作者数据时才兜底 cover 贴合，保证六边形不露白边
+      warnings.push(`地形「${terrainId}」没有作者摆放数据，按覆盖贴合占位`);
+      const scale = Math.max(HEX_SIZE.width / terrain.width, HEX_SIZE.height / terrain.height);
+      drawTransform(ctx, terrain, CX, CY, terrain.width * scale, terrain.height * scale);
+    }
   } else {
     warnings.push('缺少地形素材');
     ctx.fillStyle = '#7d8f4a';
     ctx.fillRect(0, 0, DESIGN.width, DESIGN.height);
   }
 
-  // 2 左上 / 右上墙
+  // 2 上方两边：只放召唤标记（蓝1/绿1/棕1），画在地点与墙的下层。
   const drawEdge = (index: number) => {
     const edge = record.edges?.[index];
     if (!edge) return;
-    const mid = edgeMidpoint(index);
-    const rad = (EDGE_ANGLES[index] * Math.PI) / 180;
+    const kind = edgeKind(index);
     if (edge.wall) {
-      const rule = wallRule(edge.wall, index);
-      const asset = rule?.asset ?? WALL_ASSET[edge.wall as keyof typeof WALL_ASSET];
-      const wall = assets.get(asset) as { width: number; height: number } | undefined;
-      if (!wall) warnings.push(`缺少墙素材：${edge.wall}`);
-      else {
-        const scale = rule ? rule.scale : (EDGE_LEN / Math.max(wall.width, wall.height)) * 1.0;
-        const rotation = rule ? rule.rotation : EDGE_ANGLES[index] + 90;
-        const inset = rule?.inset ?? 90;
-        // 从边中点沿法线往里收，保证不超出血线
-        drawTransform(
-          ctx,
-          wall,
-          mid.x - Math.cos(rad) * inset,
-          mid.y - Math.sin(rad) * inset,
-          wall.width * scale,
-          wall.height * scale,
-          rotation,
-          rule?.mirror ?? false,
-        );
+      const wallId = normalizeWallId(edge.wall);
+      const placement = wallId
+        ? wallId === 'wall' ? cityWallPlacement(index) : elementWallPlacement(wallId, index)
+        : undefined;
+      if (!wallId || kind !== 'wall' || !placement) {
+        warnings.push(`不支持的墙或边：${edge.wall} / ${index}`);
+      } else {
+        const wall = assets.get(placement.asset) as { width: number; height: number } | undefined;
+        if (!wall) warnings.push(`缺少墙素材：${edge.wall}`);
+        else {
+          // 城墙和元素墙均使用作者 PSD 原图、原始尺寸与坐标，禁止再次缩放、旋转或镜像。
+          drawTransform(ctx, wall, placement.x, placement.y, wall.width, wall.height);
+        }
       }
     }
     if (edge.marker) {
-      const marker = assets.get(MARKER_ASSET[edge.marker as keyof typeof MARKER_ASSET]) as
-        | { width: number; height: number }
-        | undefined;
-      if (!marker) warnings.push(`缺少标记素材：${edge.marker}`);
-      else {
-        const scale = (HEX_SIZE.width * 0.1) / marker.width;
-        const inset = 48;
-        drawTransform(
-          ctx,
-          marker,
-          mid.x - Math.cos(rad) * inset,
-          mid.y - Math.sin(rad) * inset,
-          marker.width * scale,
-          marker.height * scale,
-          EDGE_ANGLES[index] + 90,
-        );
+      if (kind !== 'summon' || !isSummonMarkerId(edge.marker)) {
+        warnings.push(`不支持的召唤标记或边：${edge.marker} / ${index}`);
+      } else {
+        const marker = assets.get(MARKER_ASSET[edge.marker as MarkerId]) as
+          | { width: number; height: number }
+          | undefined;
+        if (!marker) warnings.push(`缺少标记素材：${edge.marker}`);
+        else {
+          const rect = markerDrawRect(index, marker.width, marker.height);
+          drawTransform(ctx, marker, rect.x, rect.y, rect.width, rect.height, rect.rotate);
+        }
       }
     }
   };
@@ -205,50 +235,25 @@ export function renderSummonDesign(
 
   // 3 地点 + 左右墙
   if (record.location) {
-    const loc = assets.get(locationAsset(record.location)) as { width: number; height: number } | undefined;
+    const placement = locationPlacement(record.location);
+    const assetPath = locationPlacementAsset(record.location, locationAsset(record.location));
+    const loc = assets.get(assetPath) as { width: number; height: number } | undefined;
     if (!loc) warnings.push(`缺少地点素材：${record.location}`);
     else {
-      // 每个地点单独定位：默认把「视觉重心」放在六边形正中；
-      // 内容尺寸按可见区域收进六边形（宽 62%、高 72% 上限），
-      // 需要逐格微调时在 LOCATION_OVERRIDES 里给 dx/dy/scale。
-      const metric = locationMetric(record.location) ?? {
-        w: loc.width,
-        h: loc.height,
-        bw: loc.width,
-        bh: loc.height,
-        cx: loc.width / 2,
-        cy: loc.height / 2,
-      };
-      const override = { ...(LOCATION_OVERRIDES[record.location] ?? {}), ...(record.locationOffset ?? {}) };
-      // 原版地形图是「裁切线以内」的画面，所以按裁切面积算大小（524/596 ≈ 0.879）
-      const CUT_RATIO = 524 / HEX_SIZE.width;
-      const fit = Math.min(
-        (HEX_SIZE.width * 0.47 * CUT_RATIO) / metric.bw,
-        (HEX_SIZE.height * 0.56 * CUT_RATIO) / metric.bh,
+      // 地点只认作者最终 PSD 的「地点」组：图层原图 1:1，x/y 直接取图层边界中心。
+      // 禁止换回物料 PNG 后重新适配或反推缩放；locationOffset 仅是单张记录的显式微调。
+      const offset = record.locationOffset ?? {};
+      if (!placement) warnings.push(`地点「${record.location}」没有作者摆放数据，按居中占位`);
+      const scale = (placement?.scale ?? fallbackLocationScale(loc, HEX_SIZE)) * (offset.scale ?? 1);
+      drawTransform(
+        ctx,
+        loc,
+        (placement?.x ?? CX) + (offset.dx ?? 0),
+        (placement?.y ?? CY) + (offset.dy ?? 0),
+        loc.width * scale,
+        loc.height * scale,
+        placement?.rotate ?? 0,
       );
-      const scale = fit * (override.scale ?? 1);
-      const w = metric.w * scale;
-      const h = metric.h * scale;
-      const rotation = override.rotate ?? 0;
-      let x: number;
-      let y: number;
-      if (override.anchor && override.anchorTarget === 'topVertex') {
-        // drawTransform 绕图片中心旋转；反推图片中心，让旋转后的素材锚点精确落在正上顶点。
-        const rad = (rotation * Math.PI) / 180;
-        const cos = Math.cos(rad);
-        const sin = Math.sin(rad);
-        const localX = (override.anchor.x - metric.w / 2) * scale;
-        const localY = (override.anchor.y - metric.h / 2) * scale;
-        const rotatedX = localX * cos - localY * sin;
-        const rotatedY = localX * sin + localY * cos;
-        x = CX + (override.dx ?? 0) - rotatedX;
-        y = CY - HEX_SIZE.height / 2 + (override.dy ?? 0) - rotatedY;
-      } else {
-        // 默认让视觉重心落在中心。
-        x = CX + (override.dx ?? 0) - metric.cx * scale + w / 2;
-        y = CY + (override.dy ?? 0) - metric.cy * scale + h / 2;
-      }
-      drawTransform(ctx, loc, x, y, w, h, rotation);
     }
   }
   drawEdge(0);
@@ -258,15 +263,14 @@ export function renderSummonDesign(
   drawEdge(1);
   drawEdge(2);
 
-  // 5 地点特性：伏击 / 追击 二选一，固定在正下方
+  // 5 地点特性：完整使用作者 PSD「能力」组的原始像素、尺寸和中心坐标，不做二次变换。
   const trait = record.traits?.ambush ? 'ambush' : record.traits?.pursuit ? 'pursuit' : null;
   if (trait) {
+    const placement = traitPlacement(trait);
     const img = assets.get(TRAIT_ASSET[trait]) as { width: number; height: number } | undefined;
     if (!img) warnings.push('缺少特性素材');
     else {
-      const h = HEX_SIZE.height * 0.11;
-      const w = (img.width * h) / img.height;
-      drawTransform(ctx, img, CX, CY + HEX_SIZE.height * 0.3, w, h);
+      drawTransform(ctx, img, placement.x, placement.y, img.width, img.height);
     }
   }
 
@@ -340,13 +344,18 @@ export function renderSummonPreview(
   if (options.drawGuides) {
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
     ctx.save();
-    ctx.beginPath();
-    hexPoints().forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.closePath();
-    ctx.strokeStyle = 'rgba(255, 0, 200, 0.9)';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([8, 6]);
-    ctx.stroke();
+    const strokeGuide = (points: [number, number][], color: string) => {
+      ctx.beginPath();
+      points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.closePath();
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    };
+    // 外圈品红 = 出血；内圈青色 = 裁切。仅预览可见，不进入导出。
+    strokeGuide(hexPoints(), 'rgba(255, 0, 200, 0.9)');
+    strokeGuide(cutHexPoints(), 'rgba(0, 229, 255, 0.95)');
     ctx.restore();
   }
   return { canvas, warnings };

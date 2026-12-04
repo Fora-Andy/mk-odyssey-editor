@@ -1,0 +1,95 @@
+{
+  "$comment": "地形直接采用作者 PSD「地形」组（image_已置入地形.psd）的完整图层像素、原始尺寸与中心坐标；禁止程序缩放、改位置或额外旋转。渲染时按出血六边形裁剪。",
+  "source": "image_已置入地形.psd",
+  "canvas": {
+    "width": 604,
+    "height": 690,
+    "dpi": 300
+  },
+  "group": "地形（源PSD顺时针30°）",
+  "generatedAt": "2026-12-04T13:17:28.639Z",
+  "terrains": {
+    "plain": {
+      "asset": "summon/terrain-psd/plain.png",
+      "x": 302.5,
+      "y": 345,
+      "width": 601,
+      "height": 692,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "地形（源PSD顺时针30°）/平原"
+    },
+    "forest": {
+      "asset": "summon/terrain-psd/forest.png",
+      "x": 302.5,
+      "y": 345,
+      "width": 601,
+      "height": 692,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "地形（源PSD顺时针30°）/森林",
+      "smartObject": true
+    },
+    "hills": {
+      "asset": "summon/terrain-psd/hills.png",
+      "x": 302,
+      "y": 345.5,
+      "width": 600,
+      "height": 691,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "地形（源PSD顺时针30°）/丘陵"
+    },
+    "mountain": {
+      "asset": "summon/terrain-psd/mountain.png",
+      "x": 302.5,
+      "y": 345,
+      "width": 599,
+      "height": 690,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "地形（源PSD顺时针30°）/山脉"
+    },
+    "lake": {
+      "asset": "summon/terrain-psd/lake.png",
+      "x": 302.5,
+      "y": 345,
+      "width": 601,
+      "height": 692,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "地形（源PSD顺时针30°）/湖",
+      "smartObject": true
+    },
+    "desert": {
+      "asset": "summon/terrain-psd/desert.png",
+      "x": 302.5,
+      "y": 345,
+      "width": 599,
+      "height": 690,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "地形（源PSD顺时针30°）/沙漠"
+    },
+    "waste": {
+      "asset": "summon/terrain-psd/waste.png",
+      "x": 302,
+      "y": 345.5,
+      "width": 598,
+      "height": 689,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "地形（源PSD顺时针30°）/废土"
+    },
+    "swamp": {
+      "asset": "summon/terrain-psd/swamp.png",
+      "x": 302.5,
+      "y": 345,
+      "width": 599,
+      "height": 690,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "地形（源PSD顺时针30°）/沼泽"
+    }
+  }
+}

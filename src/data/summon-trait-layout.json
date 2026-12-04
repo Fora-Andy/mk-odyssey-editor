@@ -1,0 +1,32 @@
+{
+  "$comment": "地点特性直接采用作者 PSD「能力」组的完整图层像素、原始尺寸与中心坐标；禁止程序缩放、改位置或额外旋转。",
+  "source": "image_已置入地形与地点.psd",
+  "canvas": {
+    "width": 604,
+    "height": 690,
+    "dpi": 300
+  },
+  "generatedAt": "2026-12-04T12:07:56.944Z",
+  "traits": {
+    "ambush": {
+      "asset": "summon/traits-psd/ambush.png",
+      "x": 302.5,
+      "y": 577,
+      "width": 83,
+      "height": 84,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "能力/伏击"
+    },
+    "pursuit": {
+      "asset": "summon/traits-psd/pursuit.png",
+      "x": 302.5,
+      "y": 565.5,
+      "width": 109,
+      "height": 127,
+      "scale": 1,
+      "rotate": 0,
+      "sourceLayer": "能力/追击 icon"
+    }
+  }
+}

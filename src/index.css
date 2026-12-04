@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --bg: #17181c;
   --panel: #212329;
   --panel-2: #272a31;
@@ -184,6 +184,7 @@ body { background: var(--bg); }
     var(--bg);
 }
 .stage-head { width: 100%; display: flex; align-items: baseline; gap: 10px; }
+.stage-head h2 { white-space: nowrap; }
 .stage-head .muted { font-size: 12px; }
 .canvas-wrap {
   padding: 10px;
@@ -495,49 +496,261 @@ input[type='range'] { accent-color: var(--gold); width: 100%; }
   .preview { width: min(70vw, 420px); }
 }
 
-/* 召唤板块预览：尖顶正向，深色底衬托 */
+
+/* ---------- 召唤板块工作台 ---------- */
+/* 预览：尖顶正向，深色底衬托 */
 .summon-preview {
   display: block;
-  margin: 18px auto 8px;
+  margin: 0 auto;
   max-width: 100%;
   background: #14161a;
   border: 1px solid var(--line);
   border-radius: 12px;
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5));
 }
-
-/* 召唤板块：预览舞台 + 六条边热区 */
-.summon-stage { position: relative; display: inline-block; margin: 12px auto 0; }
+.summon-stage { position: relative; display: inline-block; margin: 14px auto 0; }
 .summon-stage canvas.summon-preview { display: block; width: 560px; height: auto; border-radius: 10px; }
+.summon-hint { max-width: 560px; margin: 8px auto 2px; text-align: center; }
+
+/* 画布上六条边的编辑按钮 */
 .edge-layer { position: absolute; inset: 0; pointer-events: none; }
 .edge-hotspot {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 28px; height: 28px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
-  border: 1px dashed rgba(255, 255, 255, 0.55);
-  background: rgba(20, 22, 26, 0.55);
-  color: #d8d3c8;
-  font-size: 15px;
-  line-height: 1;
+  border: 1px solid rgba(215, 169, 75, 0.45);
+  background: rgba(20, 22, 26, 0.78);
+  color: var(--muted);
   cursor: pointer;
   pointer-events: auto;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s;
 }
-.edge-hotspot:hover, .edge-hotspot.open { background: #b4552d; border-color: #f0c08a; color: #fff; }
-.edge-hotspot.filled { border-style: solid; border-color: #7fd1a5; color: #9fe8bf; }
-.edge-menu {
+.edge-hotspot.summon { border-color: rgba(127, 178, 106, 0.5); }
+.edge-hotspot img { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65)); }
+.edge-hotspot:hover { border-color: var(--gold-2); color: var(--gold-2); background: rgba(47, 42, 33, 0.92); }
+.edge-hotspot.on {
+  border-color: var(--gold);
+  color: var(--gold-2);
+  background: rgba(47, 42, 33, 0.95);
+  box-shadow: 0 0 0 3px rgba(215, 169, 75, 0.22), 0 0 18px rgba(215, 169, 75, 0.3);
+}
+.edge-hotspot.filled { color: var(--gold-2); }
+.edge-hotspot.summon.filled { border-color: rgba(143, 191, 122, 0.85); }
+
+/* 右侧面板：颜色 / 地形 / 地点 / 特性 */
+.summon-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.summon-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
+.summon-chips .chip img { width: 18px; height: 18px; object-fit: contain; }
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  background: #888;
+}
+.swatch.blue { background: #2f6fa8; }
+.swatch.green { background: #6f9f5f; }
+.swatch.brown { background: #a3773f; }
+.swatch.purple { background: #8c6aa8; }
+.swatch.gray { background: #8a8f98; }
+.swatch.red { background: #b5524a; }
+.swatch.white { background: #e9e7e2; }
+
+.terrain-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+.terrain-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 3px 5px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.terrain-choice img {
+  width: 100%;
+  height: 52px;
+  object-fit: contain;
+  border-radius: 5px;
+  filter: saturate(0.92) brightness(0.95);
+}
+.terrain-choice:hover { border-color: var(--gold); color: var(--text); }
+.terrain-choice.on {
+  border-color: var(--gold);
+  background: #2f2a21;
+  color: var(--gold-2);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.terrain-choice.on img { filter: none; }
+
+.location-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+  padding: 2px 4px 2px 2px;
+}
+.location-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 2px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.15;
+  cursor: pointer;
+  min-height: 62px;
+}
+.location-choice img { width: 34px; height: 34px; object-fit: contain; }
+.location-choice span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.location-choice:hover { border-color: var(--gold); color: var(--text); }
+.location-choice.on {
+  border-color: var(--gold);
+  background: #2f2a21;
+  color: var(--gold-2);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.location-none { font-size: 22px; line-height: 34px; color: var(--muted); }
+.location-offset { margin-top: 10px; }
+
+/* 六条边：小六边形地图 + 选项卡片 */
+.edge-map-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 2px; }
+.edge-map {
+  position: relative;
+  flex: 0 0 auto;
+  width: 178px;
+  aspect-ratio: 604 / 690;
+}
+.edge-map-hex { position: absolute; inset: 0; width: 100%; height: 100%; }
+.edge-map-hex polygon {
+  fill: rgba(255, 255, 255, 0.035);
+  stroke: rgba(215, 169, 75, 0.32);
+  stroke-width: 3;
+  stroke-dasharray: 13 10;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.edge-node {
   position: absolute;
   transform: translate(-50%, -50%);
-  z-index: 30;
-  width: 320px;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
-  padding: 8px;
-  pointer-events: auto;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(215, 169, 75, 0.45);
+  background: rgba(20, 22, 26, 0.9);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, color 0.15s;
 }
-.edge-menu-head { font-size: 12px; color: var(--muted); padding: 2px 6px 6px; }
-.edge-menu-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-.edge-summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.edge-summary li { display: flex; justify-content: space-between; font-size: 13px; }
+.edge-node.summon { border-color: rgba(127, 178, 106, 0.5); }
+.edge-node img { width: 26px; height: 26px; object-fit: contain; }
+.edge-node:hover { border-color: var(--gold-2); color: var(--gold-2); }
+.edge-node.on {
+  border-color: var(--gold);
+  color: var(--gold-2);
+  background: #2f2a21;
+  box-shadow: 0 0 0 3px rgba(215, 169, 75, 0.2);
+}
+.edge-node.filled { color: var(--gold-2); }
+.edge-node.summon.filled { border-color: rgba(143, 191, 122, 0.85); }
+.edge-map-labels { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 11px; color: var(--muted); }
+.edge-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  border: 1px solid var(--gold);
+  background: rgba(215, 169, 75, 0.35);
+}
+.edge-key.summon { border-color: #8fbf7a; background: rgba(111, 159, 95, 0.35); }
+
+.edge-editor-head { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 6px; }
+.edge-editor-head b { font-size: 13px; color: var(--gold-2); letter-spacing: 0.04em; }
+.edge-editor-head .muted { font-size: 11px; }
+.edge-option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.edge-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+.edge-option img { width: 26px; height: 34px; object-fit: contain; flex: 0 0 auto; }
+.edge-option span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.edge-option:hover { border-color: var(--gold); }
+.edge-option.on {
+  border-color: var(--gold);
+  background: #2f2a21;
+  color: var(--gold-2);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.edge-option.clear { color: var(--muted); }
+.edge-option.clear.on { color: var(--gold-2); }
+.edge-option-glyph { width: 26px; text-align: center; font-size: 16px; line-height: 1; color: var(--muted); }
+
+/* 板块列表的颜色点补全（蓝色 / 白色） */
+.dot.blue { background: #3f7fb5; }
+.dot.white { background: #ded9cd; }
+
+/* 召唤板块：画布容器与空边文字 */
+.summon-canvas-wrap { padding: 8px; }
+.edge-node-label { font-size: 11px; line-height: 1; letter-spacing: 0.02em; color: inherit; }
+.summon-chips.color-chips .chip { padding: 4px 8px; font-size: 11px; gap: 5px; }
+.summon-chips.color-chips .chip .swatch { width: 10px; height: 10px; }
+
+/* 地点：当前选择行（默认收起，点「更换」再展开 28 个地点） */
+.location-current {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+.location-current img { width: 32px; height: 32px; object-fit: contain; }
+.location-current-name { flex: 1; font-size: 13px; color: var(--text); }
+.location-current-empty { flex: 1; font-size: 13px; color: var(--muted); }
+.location-current .mini { flex: 0 0 auto; }
+
+/* 召唤板块：画布放进通用画布框，透明圆角处露出棋盘格 */
+.summon-canvas-wrap .summon-preview {
+  border: 0;
+  background: transparent;
+  filter: none;
+  border-radius: 6px;
+}
