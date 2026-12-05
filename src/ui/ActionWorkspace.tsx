@@ -559,8 +559,8 @@ export default function ActionWorkspace({ lang, t }: Props) {
             {(draft.tier ?? 'basic') === 'advanced' && (
               <p className="hint">
                 {lang === 'en'
-                  ? 'Advanced action uses a program-drawn gold placeholder frame; the color set tints the central medallion.'
-                  : '高级行动当前使用程序绘制的金色占位框；颜色套用于中央徽章，待高级行动牌框素材到位后替换。'}
+                  ? 'Advanced actions use the same author frame as basic actions; the top-right shows the level II badge, matching the finished cards.'
+                  : '高级行动使用与基础行动相同的作者牌框；右上角显示等级 Ⅱ 角标（与作者成品卡一致）。'}
               </p>
             )}
           </fieldset>

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 行动卡牌框拆层 + 大图渐隐：
  * 渲染顺序是 底色 → 大图 → 下部 UI 文本框 → 文字，大图真正夹在中间；
  * 渐隐以标题牌中线（作者红线 y=604）为基准上下对称。
@@ -106,6 +106,28 @@ describe('行动卡牌框拆层', () => {
   });
 });
 
+describe('行动卡完整插画层（2026-12-05）', () => {
+  it('带 x/y/width/height 时按图层边界 1:1 摆放，不再铺满全卡', async () => {
+    const base = await assets(false);
+    const art = createCanvas(300, 200);
+    const actx = art.getContext('2d');
+    actx.fillStyle = '#20d040';
+    actx.fillRect(0, 0, 300, 200);
+    const store = { get: (p: string) => (p === 'layer-art' ? art : base.get(p)) };
+    const record = {
+      ...ACTION_SAMPLES[0],
+      art: { assetId: 'layer-art', x: 100, y: 60, width: 300, height: 200 },
+    };
+    const { canvas } = renderActionCard(record, store as never, create);
+
+    // 图层内：纯色插画
+    const inside = pixel(canvas, 250, 160);
+    expect(Math.abs(inside[0] - 0x20) + Math.abs(inside[1] - 0xd0) + Math.abs(inside[2] - 0x40)).toBeLessThan(12);
+    // 图层外：仍是牌框，不是插画色
+    const outside = pixel(canvas, 600, 160);
+    expect(difference(outside, inside)).toBeGreaterThan(60);
+  });
+});
 describe('行动卡大图羽化', () => {
   it('大图铺满全卡、位于文本框下层，渐隐以标题牌中线对称', async () => {
     const base = { ...ACTION_SAMPLES[0], art: { assetId: 'test-art', scale: 1 } };

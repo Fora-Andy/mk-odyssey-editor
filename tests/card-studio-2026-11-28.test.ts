@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import path from 'node:path';
 import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import {
@@ -189,7 +189,7 @@ describe('卡牌工作室：四类卡牌', () => {
     expect(readJpegDpiDataUrl(unit.dataUrl)).toBe(300);
   });
 
-  it('行动卡高级占位版：822×1122，不依赖牌框素材', () => {
+  it('行动卡高级版：与基础行动共用牌框版式（缺素材时仍满版）', () => {
     const advanced = ACTION_SAMPLES.find((sample) => sample.tier === 'advanced');
     expect(advanced).toBeDefined();
     const result = renderActionCard(advanced!, { get: () => undefined }, create);

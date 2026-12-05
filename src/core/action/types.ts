@@ -55,6 +55,11 @@ export interface ActionArt {
   offsetX?: number;
   offsetY?: number;
   scale?: number;
+  /** 2026-12-05：从作者 PSD 取出的完整插画层，按图层边界 1:1 摆放（缺省时退回旧的铺满裁切） */
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
 }
 
 export interface ActionIcon {

@@ -18,6 +18,10 @@ const artSchema = z.object({
   offsetX: z.number().optional(),
   offsetY: z.number().optional(),
   scale: z.number().positive().optional(),
+  x: z.number().optional(),
+  y: z.number().optional(),
+  width: z.number().positive().optional(),
+  height: z.number().positive().optional(),
 });
 
 const badgeSchema = z.discriminatedUnion('kind', [

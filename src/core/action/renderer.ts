@@ -1,13 +1,12 @@
-/** 基础行动卡渲染：牌框 + 插画 + 标题/效果文字 + 等级。 */
+﻿/** 基础行动卡渲染：牌框 + 插画 + 标题/效果文字 + 等级。 */
 
 import { canvasToJpegDataUrl } from '../export-jpeg';
-import { bodyFont, bodyScale, numeralFont, titleBoldStroke, titleFont, titleScale } from '../fonts';
+import { bodyFont, bodyScale, titleBoldStroke, titleFont, titleScale } from '../fonts';
 import type { ActionRecord } from './types';
 import {
   ACTION_ART_FADE,
   ACTION_BADGE_BOX,
   ACTION_BASIC,
-  ACTION_COLOR_HEX,
   ACTION_FRAME_ASSET,
   ACTION_FRAME_BACK_ASSET,
   ACTION_FRAME_PANEL_ASSET,
@@ -22,16 +21,8 @@ import {
   DEFAULT_ACTION_BADGE,
   actionBadgeAsset,
 } from './template';
-import { ADVANCED_ACTION_LAYOUT } from '../cards/template';
 import { drawTimingStack } from '../timing';
-import {
-  drawCenteredText,
-  drawCornerFlourish,
-  drawMedallion,
-  drawParchment,
-  drawPlaceholderArt,
-  strokeRoundRect,
-} from '../cards/draw';
+
 
 export interface ActionAssetStore {
   get(path: string): unknown;
@@ -61,16 +52,35 @@ function drawFadedActionArt(
   const layer = createCanvas(ACTION_SIZE.width, ACTION_SIZE.height);
   const lctx = layer.getContext('2d') as CanvasRenderingContext2D;
   const scale = record.art?.scale ?? 1;
-  const cover = Math.max(ACTION_SIZE.width / art.width, ACTION_SIZE.height / art.height) * scale;
-  const width = art.width * cover;
-  const height = art.height * cover;
-  lctx.drawImage(
-    art as never,
-    (ACTION_SIZE.width - width) / 2 + (record.art?.offsetX ?? 0),
-    (ACTION_SIZE.height - height) / 2 + (record.art?.offsetY ?? 0),
-    width,
-    height,
-  );
+  const offsetX = record.art?.offsetX ?? 0;
+  const offsetY = record.art?.offsetY ?? 0;
+  if (
+    typeof record.art?.x === 'number' &&
+    typeof record.art?.y === 'number' &&
+    typeof record.art?.width === 'number' &&
+    typeof record.art?.height === 'number'
+  ) {
+    // 2026-12-05：作者 PSD 的完整插画层，按图层边界 1:1 摆放（scale/offset 只作为相对微调）。
+    lctx.drawImage(
+      art as never,
+      record.art.x + offsetX,
+      record.art.y + offsetY,
+      record.art.width * scale,
+      record.art.height * scale,
+    );
+  } else {
+    // 旧数据：把裁切条铺满全卡（保留兼容）。
+    const cover = Math.max(ACTION_SIZE.width / art.width, ACTION_SIZE.height / art.height) * scale;
+    const width = art.width * cover;
+    const height = art.height * cover;
+    lctx.drawImage(
+      art as never,
+      (ACTION_SIZE.width - width) / 2 + offsetX,
+      (ACTION_SIZE.height - height) / 2 + offsetY,
+      width,
+      height,
+    );
+  }
 
   const mask = createCanvas(ACTION_SIZE.width, ACTION_SIZE.height);
   const mctx = mask.getContext('2d') as CanvasRenderingContext2D;
@@ -182,125 +192,9 @@ export function renderActionCard(
   createCanvas: (w: number, h: number) => any,
   options: { drawGuides?: boolean } = {},
 ): { canvas: any; warnings: string[] } {
-  if (record.tier === 'advanced') return renderAdvancedActionCard(record, assets, createCanvas, options);
+  // 2026-12-05：高级行动改用与成品卡相同的牌框版式（作者 124–137 就是同一套牌框 + Ⅱ 角标），
+  // 旧的程序绘制占位版不再使用。
   return renderBasicActionCard(record, assets, createCanvas, options);
-}
-
-/** 高级行动占位版：全幅插画 + 标题 + 两段效果 + 中央颜色徽章。 */
-function renderAdvancedActionCard(
-  record: ActionRecord,
-  assets: ActionAssetStore,
-  createCanvas: (w: number, h: number) => any,
-  options: { drawGuides?: boolean } = {},
-): { canvas: any; warnings: string[] } {
-  const warnings: string[] = [];
-  const canvas = createCanvas(ACTION_SIZE.width, ACTION_SIZE.height);
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
-  const L = ADVANCED_ACTION_LAYOUT;
-
-  const bg = ctx.createLinearGradient(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
-  bg.addColorStop(0, '#2b241b');
-  bg.addColorStop(0.55, '#221d17');
-  bg.addColorStop(1, '#17130f');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
-  strokeRoundRect(ctx, 10, 10, ACTION_SIZE.width - 20, ACTION_SIZE.height - 20, 24, '#b08a4e', 3);
-  strokeRoundRect(ctx, 18, 18, ACTION_SIZE.width - 36, ACTION_SIZE.height - 36, 18, 'rgba(255,255,255,0.16)', 1);
-  drawCornerFlourish(ctx, 28, 28, 62, '#e2c983');
-  drawCornerFlourish(ctx, ACTION_SIZE.width - 28, 28, 62, '#e2c983', true, false);
-  drawCornerFlourish(ctx, 28, ACTION_SIZE.height - 28, 62, '#e2c983', false, true);
-  drawCornerFlourish(ctx, ACTION_SIZE.width - 28, ACTION_SIZE.height - 28, 62, '#e2c983', true, true);
-
-  const artDrawn = drawFadedActionArt(ctx, record, assets, createCanvas, warnings);
-  if (!artDrawn) {
-    const { x, y, width, height, radius } = L.art;
-    drawPlaceholderArt(ctx, x, y, width, height, radius, ACTION_COLOR_HEX[record.colorSet].primary, '插画占位');
-  }
-
-  // 左上角时机
-  drawTimingStack(ctx, record.timings, L.icons, assets, warnings);
-
-  // 标题
-  drawParchment(ctx, L.title.x, L.title.y, L.title.width, L.title.height, 8);
-  drawCenteredText(
-    ctx,
-    record.title,
-    L.title.x + L.title.width / 2,
-    L.title.y + 6,
-    L.title.width - 50,
-    L.title.height - 10,
-    "'STSong', 'SimSun', serif",
-    '#2b2118',
-    40,
-    24,
-    '700',
-  );
-
-  // 效果文字
-  drawParchment(ctx, L.body.x, L.body.y, L.body.width, L.body.height, 10);
-  const bodyFont = "'Microsoft YaHei', 'SimHei', sans-serif";
-  drawCenteredText(
-    ctx,
-    record.basicText.trim() || '基础效果（占位）',
-    L.text1.x + L.text1.width / 2,
-    L.text1.y,
-    L.text1.width,
-    L.text1.height,
-    bodyFont,
-    record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
-    27,
-    18,
-  );
-  const color = ACTION_COLOR_HEX[record.colorSet];
-  if (color.secondary) {
-    drawMedallion(ctx, L.medallion.x - 26, L.medallion.y, 34, color.primary, '•');
-    drawMedallion(ctx, L.medallion.x + 26, L.medallion.y, 34, color.secondary, '•');
-  } else {
-    drawMedallion(ctx, L.medallion.x, L.medallion.y, L.medallion.radius, color.primary, '•');
-  }
-  drawCenteredText(
-    ctx,
-    record.powerText.trim() || '强化效果（占位）',
-    L.text2.x + L.text2.width / 2,
-    L.text2.y,
-    L.text2.width,
-    L.text2.height,
-    bodyFont,
-    record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
-    27,
-    18,
-  );
-
-  // 等级 + 编号
-  ctx.save();
-  ctx.font = `700 ${L.rank.size}px ${numeralFont()}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = 'rgba(40, 28, 10, 0.85)';
-  ctx.strokeText(record.rank, L.rank.x, L.rank.y);
-  ctx.fillStyle = '#f0d691';
-  ctx.fillText(record.rank, L.rank.x, L.rank.y);
-  ctx.restore();
-  ctx.save();
-  ctx.fillStyle = 'rgba(240, 226, 190, 0.7)';
-  ctx.font = '600 15px "Segoe UI", "Microsoft YaHei", sans-serif';
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(record.number, L.number.x, L.number.y);
-  ctx.restore();
-
-  if (options.drawGuides) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(220, 40, 40, 0.9)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([8, 6]);
-    ctx.strokeRect(ACTION_SAFE.x, ACTION_SAFE.y, ACTION_SAFE.width, ACTION_SAFE.height);
-    ctx.restore();
-  }
-
-  return { canvas, warnings };
 }
 
 function renderBasicActionCard(
