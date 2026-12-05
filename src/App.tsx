@@ -87,6 +87,30 @@ export default function App() {
   const [cardsOpen, setCardsOpen] = useState(false);
   const [cardsPinned, setCardsPinned] = useState(false);
   const cardsMenuRef = useRef<HTMLDivElement | null>(null);
+  /** 悬停收起延迟：按钮和下拉之间有 6px 空隙，鼠标穿过去时不要立刻收起 */
+  const cardsCloseTimer = useRef<number | null>(null);
+
+  const clearCardsClose = () => {
+    if (cardsCloseTimer.current !== null) {
+      window.clearTimeout(cardsCloseTimer.current);
+      cardsCloseTimer.current = null;
+    }
+  };
+
+  const scheduleCardsClose = () => {
+    clearCardsClose();
+    cardsCloseTimer.current = window.setTimeout(() => {
+      setCardsOpen(false);
+      cardsCloseTimer.current = null;
+    }, 180);
+  };
+
+  useEffect(
+    () => () => {
+      if (cardsCloseTimer.current !== null) window.clearTimeout(cardsCloseTimer.current);
+    },
+    [],
+  );
 
   // 功能牌下拉：点击页面其它位置或按 Esc 收起并取消固定
   useEffect(() => {
@@ -534,8 +558,11 @@ export default function App() {
                     <div
             className="tab-dropdown"
             ref={cardsMenuRef}
-            onMouseEnter={() => setCardsOpen(true)}
-            onMouseLeave={() => setCardsOpen(false)}
+            onMouseEnter={() => {
+              clearCardsClose();
+              setCardsOpen(true);
+            }}
+            onMouseLeave={scheduleCardsClose}
           >
             <button
               className={['action', 'spell', 'artifact'].includes(tab) ? 'on' : ''}
@@ -543,6 +570,7 @@ export default function App() {
               aria-expanded={cardsOpen || cardsPinned}
               onClick={() => {
                 // 只负责固定 / 取消固定下拉，不切页签
+                clearCardsClose();
                 if (cardsPinned) {
                   setCardsPinned(false);
                   setCardsOpen(false);
@@ -567,6 +595,7 @@ export default function App() {
                     role="menuitem"
                     className={tab === id ? 'on' : ''}
                     onClick={() => {
+                      clearCardsClose();
                       setTab(id);
                       setCardsOpen(false);
                       setCardsPinned(false);

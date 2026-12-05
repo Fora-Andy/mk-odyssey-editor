@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #17181c;
   --panel: #212329;
   --panel-2: #272a31;
@@ -97,6 +97,15 @@ body { background: var(--bg); }
 .tab-menu button:hover { background: rgba(255, 255, 255, 0.06); }
 .tab-menu button.on { border-color: var(--line); background: rgba(255, 255, 255, 0.08); }
 .tab-menu .tab-menu-hint { font-size: 11px; color: var(--muted); padding: 4px 10px 2px; }
+/* 悬停桥：下拉与按钮之间有 6px 空隙，鼠标穿过去时仍算悬停在菜单内 */
+.tab-menu::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
 .lang { margin-left: auto; display: flex; gap: 4px; align-items: center; }
 .lang button, .settings .row button {
   background: var(--panel-2);

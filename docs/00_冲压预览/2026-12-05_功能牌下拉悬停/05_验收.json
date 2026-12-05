@@ -1,0 +1,21 @@
+{
+  "geometry": {
+    "buttonBottom": 49.5,
+    "menuTop": 55.5,
+    "gap": 6
+  },
+  "result": {
+    "openedOnHover": true,
+    "closedDuringTravel": null,
+    "openInsideMenu": true,
+    "openOnItem": true,
+    "closedAfterLeave": true,
+    "pinnedOpen": true,
+    "staysPinned": true,
+    "closedByOutsideClick": true,
+    "tabSwitched": true,
+    "menuClosedAfterPick": true
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}
