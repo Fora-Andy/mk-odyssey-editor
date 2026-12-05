@@ -21,7 +21,7 @@ export default function HomePage({ lang, onStart }: { lang: Lang; onStart: () =>
             </>
           ) : (
             <>
-              An editor for “Odyssey,” a personal DIY expansion for Mage Knight. Create your own enemy tokens and cards — the same workflow also works for the original game. Export specs follow the template from the Taobao print shop “Zhengyinfang,” so you can design, export, and order physical tokens there.
+              An editor for “Odyssey,” a personal DIY expansion for Mage Knight. Create your own enemy tokens and cards — the same workflow also works for the original game. Export specs follow the template from the "makeplayingcards", so you can design, export, and order physical tokens there.
               <br />
               Share your designs!
             </>
