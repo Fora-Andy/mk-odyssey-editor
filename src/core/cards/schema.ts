@@ -1,4 +1,4 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 import { SPELL_COLORS } from './template';
 import type { SpellCategory, SpellColorChoice } from './types';
 
@@ -118,7 +118,18 @@ export const unitRecordSchema = z.object({
   tier: z.enum(['basic', 'advanced']),
   cost: z.number().int().min(0).max(20),
   level: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
-  defence: z.number().int().min(0).max(20),
+  defence: z.number().int().min(0).max(20).optional(),
+  /** 护甲 1–29（与敌人图标护甲一致；旧记录用 defence 兼容） */
+  armour: z.number().int().min(1).max(29).optional(),
+  art: z
+    .object({
+      assetId: z.string().min(1),
+      dataUrl: z.string().optional(),
+      offsetX: z.number().optional(),
+      offsetY: z.number().optional(),
+      scale: z.number().positive().optional(),
+    })
+    .optional(),
   bodyText: z.string(),
   notes: z.string().optional(),
   quantity: z.number().int().min(1).max(99).optional(),

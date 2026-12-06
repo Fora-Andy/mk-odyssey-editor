@@ -264,6 +264,29 @@ export function unitPsdLayerAssets(): string[] {
   ];
 }
 
+/** 护甲：作者 PSD 里 Armour 图层的可见区域（627,433 157×147）；数值用敌人图标的现成渲染图。 */
+export const UNIT_ARMOUR_BOX = { x: 627, y: 433, width: 157, height: 147 };
+/** 敌人护甲图（enemy/baked/armour/<值>.png）的图片尺寸与可见内边距。 */
+export const ENEMY_ARMOUR_IMAGE = { width: 106, height: 102, insetX: 5, insetY: 7, visibleWidth: 96, visibleHeight: 90 };
+
+export function enemyArmourAsset(value: number): string {
+  return `enemy/baked/armour/${value}.png`;
+}
+
+/** 把敌人护甲图按作者 Armour 图层的可见框缩放对齐（保持原生比例）。 */
+export function unitArmourDrawRect(): { x: number; y: number; width: number; height: number } {
+  const scale = UNIT_ARMOUR_BOX.height / ENEMY_ARMOUR_IMAGE.visibleHeight;
+  return {
+    x: UNIT_ARMOUR_BOX.x - ENEMY_ARMOUR_IMAGE.insetX * scale,
+    y: UNIT_ARMOUR_BOX.y - ENEMY_ARMOUR_IMAGE.insetY * scale,
+    width: ENEMY_ARMOUR_IMAGE.width * scale,
+    height: ENEMY_ARMOUR_IMAGE.height * scale,
+  };
+}
+
+/** 部队插画的渐隐带：以标题牌中心 610 为中线，584→636 淡出（与行动卡同一套做法）。 */
+export const UNIT_ART_FADE = { start: 584, end: 636, center: 610 };
+
 /** PSD 模式下的文字位置（按作者模板量取：标题牌 / 羊皮纸 / 费用徽章）。 */
 export const UNIT_PSD_LAYOUT = {
   title: { x: 183, y: 585, width: 480, height: 50 },

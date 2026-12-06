@@ -1,4 +1,4 @@
-/** 卡牌工作室（法术 / 神器 / 部队）的共享记录类型；行动卡见 core/action。 */
+﻿/** 卡牌工作室（法术 / 神器 / 部队）的共享记录类型；行动卡见 core/action。 */
 
 export type CardKind = 'spell' | 'artifact' | 'unit';
 export type CardTier = 'basic' | 'advanced';
@@ -66,6 +66,13 @@ export interface ArtifactRecord {
   quantity?: number;
 }
 
+export interface UnitArt {
+  assetId: string;
+  dataUrl?: string;
+  offsetX?: number;
+  offsetY?: number;
+  scale?: number;
+}
 export interface UnitRecord {
   schemaVersion: 1;
   id: string;
@@ -76,8 +83,12 @@ export interface UnitRecord {
   cost: number;
   /** 右上等级；部队有 1–5，使用与行动卡相同的等级角标素材。 */
   level: CardLevel;
-  /** 右侧盾牌数字；参考卡为 4。 */
-  defence: number;
+  /** 右侧盾牌数字（旧字段，兼容 2026-12-06 前的记录；新记录用 armour）。 */
+  defence?: number;
+  /** 护甲值 1–29：与敌人图标的护甲一致，渲染时用 enemy/baked/armour/<值>.png。 */
+  armour?: number;
+  /** 2026-12-06 部队插画：导入的图片 + 拖动/缩放偏移（渲染时铺满全卡并按渐隐线淡出）。 */
+  art?: UnitArt;
   bodyText: string;
   notes?: string;
   /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
