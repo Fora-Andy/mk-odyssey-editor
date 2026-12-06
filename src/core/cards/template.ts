@@ -234,6 +234,44 @@ export const ARTIFACT_LAYOUT = {
 
 /* ---------- 部队排版（竖版） ---------- */
 
+/**
+ * 2026-12-06 作者新部队 PSD（`新部队/新基础部队.psd`）导出的完整图层：
+ * 每张 PNG 都是 822×1122 整张画布，图层内容保持 PSD 里的相对坐标，
+ * 渲染时一律 drawImage(img, 0, 0)，不要再缩放/移位。
+ */
+export const UNIT_PSD_ASSET = {
+  background: { basic: 'unit/psd/base-bg.png', advanced: 'unit/psd/advanced-bg.png' },
+  frame: { basic: 'unit/psd/base-frame.png', advanced: 'unit/psd/advanced-frame.png' },
+  cost: { basic: 'unit/psd/cost-normal.png', advanced: 'unit/psd/cost-advanced.png' },
+  armour: 'unit/psd/armour.png',
+  level: {
+    1: 'unit/psd/level-1.png',
+    2: 'unit/psd/level-2.png',
+    3: 'unit/psd/level-3.png',
+    4: 'unit/psd/level-4.png',
+    5: 'unit/psd/level-5.png',
+  } as Record<CardLevel, string>,
+} as const;
+
+/** 部队卡 PSD 模式需要预加载的全部图层。 */
+export function unitPsdLayerAssets(): string[] {
+  return [
+    ...Object.values(UNIT_PSD_ASSET.background),
+    ...Object.values(UNIT_PSD_ASSET.frame),
+    ...Object.values(UNIT_PSD_ASSET.cost),
+    UNIT_PSD_ASSET.armour,
+    ...Object.values(UNIT_PSD_ASSET.level),
+  ];
+}
+
+/** PSD 模式下的文字位置（按作者模板量取：标题牌 / 羊皮纸 / 费用徽章）。 */
+export const UNIT_PSD_LAYOUT = {
+  title: { x: 183, y: 585, width: 480, height: 50 },
+  text: { x: 205, y: 660, width: 548, height: 380 },
+  cost: { x: 137, y: 135 },
+  number: { x: 760, y: 1082 },
+};
+
 export const UNIT_LAYOUT = {
   frame: { x: 10, y: 10, width: 802, height: 1102, radius: 24 },
   art: { x: 18, y: 18, width: 786, height: 512, radius: 14 },
