@@ -103,6 +103,13 @@ export const artifactRecordSchema = z
     }
   });
 
+const textHighlightSchema = z.object({
+  field: z.enum(['bodyText', 'basicText', 'powerText']),
+  paragraph: z.number().int().min(0),
+  start: z.number().int().min(0),
+  end: z.number().int().min(0),
+});
+
 export const unitRecordSchema = z.object({
   schemaVersion: z.literal(1),
   id: z.string().min(1),
@@ -115,6 +122,8 @@ export const unitRecordSchema = z.object({
   bodyText: z.string(),
   notes: z.string().optional(),
   quantity: z.number().int().min(1).max(99).optional(),
+  /** 2026-12-06 瘴气符文：文本高亮区间 */
+  highlights: z.array(textHighlightSchema).optional(),
 });
 
 export function validateSpellRecord(value: unknown) {

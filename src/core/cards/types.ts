@@ -82,4 +82,6 @@ export interface UnitRecord {
   notes?: string;
   /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
   quantity?: number;
+  /** 2026-12-06 瘴气符文：按段内字符区间记录的高亮框 */
+  highlights?: import('./highlight').TextHighlight[];
 }
