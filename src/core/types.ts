@@ -124,6 +124,10 @@ export interface EnemyRecord {
   attacks: AttackEntry[];
   /** 作用于全部攻击段的攻击能力（icon id） */
   attackAbilities: string[];
+  /** 残骸：位于上方的攻击（与常规 attacks 的结算时点不同） */
+  topAttacks?: AttackEntry[];
+  /** 残骸：位于上方的攻击能力 */
+  topAbilities?: string[];
   defence: DefenceSpec;
   rewards: RewardSpec;
   summons: SummonEntry[];

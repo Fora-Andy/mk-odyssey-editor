@@ -109,6 +109,8 @@ export const enemyRecordSchema = z.object({
   armour: armourSchema,
   attacks: z.array(attackSchema).default([]),
   attackAbilities: z.array(z.string()).default([]),
+  topAttacks: z.array(attackSchema).optional(),
+  topAbilities: z.array(z.string()).optional(),
   defence: defenceSchema,
   rewards: rewardsSchema,
   summons: z.array(summonSchema).default([]),

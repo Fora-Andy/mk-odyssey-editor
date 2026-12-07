@@ -14,7 +14,6 @@ import { ENEMY_TEMPLATE, columnLayout, type SlotBox } from './template';
 import {
   ESCAPE_MAIN_ANCHOR,
   ESCAPE_SECOND_ANCHOR,
-  RESIST_ANCHORS,
   type LayoutIssue,
 } from './layout';
 import { buildDefenceLayout, visibleTargetBox } from './defence-layout';
@@ -84,53 +83,12 @@ function buildWreckageViewModel(
   warnings: string[],
   layoutIssues: LayoutIssue[],
 ): AdapterResult {
-  const placements: Placement[] = [];
-  const armourBox: Box = ENEMY_TEMPLATE.slots['armour'] ?? { x: 166, y: 39, width: 123, height: 118 };
-  // 左侧主攻击位（普通敌人 attack.0 的位置）+ 左侧三角簇 + 护甲位
-  const leftMain: Box = { x: 35, y: 114, width: 145, height: 155 };
-  const leftCluster = RESIST_ANCHORS[3].map((box) => ({ ...box, x: DESIGN_SIZE - box.x - box.width }));
-  const rightBoxes = RESIST_ANCHORS[3];
-  const attackBoxes = record.attacks.length <= 1
-    ? [leftMain]
-    : record.attacks.length === 2
-      ? [leftMain, armourBox]
-      : [leftMain, leftCluster[0], armourBox];
-  record.attacks.slice(0, 3).forEach((attack, index) => {
-    const box = attackBoxes[index];
-    if (!box) return;
-    const iconId = attackIconId(attack);
-    if (!iconId) {
-      warnings.push(`无法识别的攻击：${attack.element}`);
-      return;
-    }
-    placements.push({
-      key: `attack.${index}`,
-      iconId,
-      x: box.x,
-      y: box.y,
-      width: box.width,
-      height: box.height,
-      value: attack.element === 'summon' ? undefined : String(attack.value),
-      z: 10,
-    });
-  });
-  record.attackAbilities.slice(0, 3).forEach((ability, index) => {
-    const box = rightBoxes[index];
-    if (!box) return;
-    if (!getIcon(ability)) {
-      warnings.push(`缺少图标定义：${ability}（残骸攻击能力 ${index}）`);
-      return;
-    }
-    placements.push({
-      key: `attackAbility.${index}`,
-      iconId: ability,
-      x: box.x,
-      y: box.y,
-      width: box.width,
-      height: box.height,
-      z: 9,
-    });
-  });
+  // 1) 常规布局（左右侧的攻击/攻击能力）：颜色换成绿色避免递归进入残骸分支
+  const base = buildEnemyViewModel({ ...record, color: 'green' });
+  const placements = base.vm.placements.filter(
+    (p) => !/^(armour|armour\.second|def\.\d+|resist\.\d+|renown|reward\.renown|reputation|sect|web|fakeCity)/.test(p.key),
+  );
+  // 2) 残骸名望：蓝旗，底部中央，1/0/-1
   placements.push({
     key: 'renown',
     iconId: 'reward.renown.wreckage',
@@ -141,28 +99,60 @@ function buildWreckageViewModel(
     value: String(record.rewards.renown ?? 0),
     z: 10,
   });
+  // 3) 上方攻击/攻击能力：独立字段，放在上方槽位（与常规左右侧分开）
+  const topAttackBoxes: Box[] = [
+    { x: 166, y: 39, width: 123, height: 118 },
+    { x: 116, y: 54, width: 77, height: 73 },
+    { x: 268, y: 54, width: 77, height: 73 },
+  ];
+  (record.topAttacks ?? []).slice(0, topAttackBoxes.length).forEach((attack, index) => {
+    const iconId = attackIconId(attack);
+    const box = topAttackBoxes[index];
+    if (!iconId || !box) return;
+    placements.push({
+      key: `topAttack.${index}`,
+      iconId,
+      x: box.x,
+      y: box.y,
+      width: box.width,
+      height: box.height,
+      value: attack.element === 'summon' ? undefined : String(attack.value ?? 0),
+      z: 11,
+    });
+  });
+  const topAbilityBoxes: Box[] = [
+    { x: 141, y: 84, width: 69, height: 63 },
+    { x: 251, y: 84, width: 69, height: 63 },
+    { x: 291, y: 87, width: 63, height: 62 },
+  ];
+  (record.topAbilities ?? []).slice(0, topAbilityBoxes.length).forEach((ability, index) => {
+    const box = topAbilityBoxes[index];
+    if (!box) return;
+    if (!getIcon(ability)) {
+      warnings.push(`缺少图标定义：${ability}（上方攻击能力 ${index}）`);
+      return;
+    }
+    placements.push({
+      key: `topAbility.${index}`,
+      iconId: ability,
+      x: box.x,
+      y: box.y,
+      width: box.width,
+      height: box.height,
+      z: 11,
+    });
+  });
   return {
     vm: {
-      size: DESIGN_SIZE,
-      backgroundColor: COLOR_HEX[record.color],
+      ...base.vm,
+      backgroundColor: COLOR_HEX.wreckage,
       backgroundAsset: 'enemy/wreckage/design.png',
-      baseAssetId: record.art?.assetId,
-      baseRect: { x: 0, y: 0, width: DESIGN_SIZE, height: DESIGN_SIZE },
-      baseTransform: record.art
-        ? {
-            offsetX: record.art.offsetX ?? 0,
-            offsetY: record.art.offsetY ?? 0,
-            scale: record.art.scale ?? 1,
-            feather: record.art.feather ?? 0,
-          }
-        : undefined,
-      placements,
+      placements: placements.sort((a, b) => a.z - b.z),
       layoutIssues,
     },
-    warnings,
+    warnings: [...base.warnings, ...warnings],
   };
 }
-
 export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
   const warnings: string[] = [];
   const layoutIssues: LayoutIssue[] = [];
