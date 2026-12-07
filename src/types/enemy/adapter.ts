@@ -103,22 +103,16 @@ function buildWreckageViewModel(
   // 3) 上方攻击/攻击能力（独立字段）：
   //    - 攻击能力全部在右侧，沿用原本右侧防御能力的 3 个位置（按数量自适应）；
   //    - 攻击数值放在中间和左边，尺寸尽量接近，按段数自适应。
-  const topAttacks = record.topAttacks ?? [];
-  // 位置取自作者 PSD（131–136）的实测：单段在中间，双段在左+中间，三段在左下+左上+中上
-  const topAttackBoxes: Box[] = topAttacks.length >= 3
+  const topAttacks = (record.topAttacks ?? []).slice(0, 2);
+  // 上方攻击只占上方空位（左上 + 中上），最多 2 段；左侧主位留给原本攻击
+  const topAttackBoxes: Box[] = topAttacks.length >= 2
     ? [
-        { x: 49, y: 187, width: 101, height: 123 },
         { x: 135, y: 60, width: 75, height: 91 },
         { x: 199, y: 42, width: 75, height: 91 },
       ]
-    : topAttacks.length === 2
-      ? [
-          { x: 44, y: 175, width: 105, height: 120 },
-          { x: 189, y: 48, width: 83, height: 88 },
-        ]
-      : [
-          { x: 189, y: 48, width: 83, height: 88 },
-        ];  topAttacks.slice(0, 3).forEach((attack, index) => {
+    : [
+        { x: 189, y: 48, width: 83, height: 88 },
+      ];  topAttacks.forEach((attack, index) => {
     const iconId = attackIconId(attack);
     const box = topAttackBoxes[index];
     if (!iconId || !box) return;

@@ -391,7 +391,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
               </button>
             </div>
           ))}
-          <button onClick={() => update((r) => { r.topAttacks = [...(r.topAttacks ?? []), { element: 'physical', value: 1, abilities: [] }]; })}>
+          <button onClick={() => update((r) => { if ((r.topAttacks ?? []).length >= 2) return; r.topAttacks = [...(r.topAttacks ?? []), { element: 'physical', value: 1, abilities: [] }]; })} disabled={(record.topAttacks ?? []).length >= 2}>
             {lang === 'en' ? '+ Add top attack' : '+ 添加上方攻击'}
           </button>
           <div className="subhead">{lang === 'en' ? 'Top attack abilities' : '上方攻击能力'}</div>
