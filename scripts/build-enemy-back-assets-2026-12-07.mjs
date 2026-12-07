@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 从作者的「背面总.psd」提取敌人 token 背面背景，并生成召唤攻击圆形图标 + 修改用 PSD（2026-12-07）。
  *
  * 作者要求：
@@ -39,6 +39,8 @@ const LAYERS = [
   { zh: '红', en: 'red', label: '红 Red' },
   { zh: '白', en: 'white', label: '白 White' },
   { zh: '绿蜘蛛', en: 'green-spider', label: '绿蜘蛛 Green spider' },
+  { zh: 'ChatGPT 图像 2026年12月7日 18_47_28-2', en: 'brown-spider', label: '棕蜘蛛 Brown spider' },
+  { zh: 'ChatGPT 图像 2026年12月7日 18_47_31-3', en: 'red-spider', label: '红蜘蛛 Red spider' },
   { zh: '残骸', en: 'wreckage', label: '残骸 Wreckage' },
 ];
 
