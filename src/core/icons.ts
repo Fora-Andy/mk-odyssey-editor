@@ -1,4 +1,4 @@
-/** 图标库：干净底图 +（可选）数字样式。
+﻿/** 图标库：干净底图 +（可选）数字样式。
  *
  * 数字样式统一以“卡面像素”为单位，并用 refWidth（校准时的放置宽度）换算：
  *   实际字号 = fontSize × 放置宽度 / refWidth
@@ -46,6 +46,8 @@ export interface IconDef {
   bakedValue?: string;
   /** 整枚图标的外发光（近似 PSD 父层图层样式） */
   glow?: { color: string; blur: number };
+  /** 相对 placement 框的绘制缩放（1 = 填满；用于个别图标大小校准） */
+  renderScale?: number;
 }
 
 /** 金色名望数字（13/89 等卡面的渐变） */
@@ -105,6 +107,7 @@ export const ICONS: Record<string, IconDef> = {
     id: 'attack.physical',
     label: '物理攻击',
     asset: 'enemy/icons/attack_physical_blank.png',
+    renderScale: 1.25,
     width: 76,
     height: 93,
     number: {
@@ -121,6 +124,7 @@ export const ICONS: Record<string, IconDef> = {
     id: 'attack.fire',
     label: '火焰攻击',
     asset: 'enemy/icons/attack_fire_blank.png',
+    renderScale: 1.25,
     width: 425,
     height: 438,
     glow: { color: 'rgba(255,255,255,0.85)', blur: 4 },
@@ -139,6 +143,7 @@ export const ICONS: Record<string, IconDef> = {
     id: 'attack.ice',
     label: '寒冰攻击',
     asset: 'enemy/icons/attack_ice_blank.png',
+    renderScale: 1.25,
     width: 425,
     height: 438,
     glow: { color: 'rgba(255,255,255,0.85)', blur: 4 },
@@ -157,6 +162,7 @@ export const ICONS: Record<string, IconDef> = {
     id: 'attack.poison',
     label: '瘴气攻击',
     asset: 'enemy/icons/attack_poison_base.png',
+    renderScale: 1.25,
     width: 743,
     height: 800,
     number: {
@@ -174,6 +180,7 @@ export const ICONS: Record<string, IconDef> = {
     id: 'attack.mental',
     label: '精神攻击',
     asset: 'enemy/icons/attack_mental.png',
+    renderScale: 1.25,
     width: 289,
     height: 286,
     number: {
@@ -240,6 +247,7 @@ export const ICONS: Record<string, IconDef> = {
     id: 'attack.coldfire',
     label: '冰火攻击',
     asset: 'enemy/icons/attack_coldfire.png',
+    renderScale: 1.25,
     width: 425,
     height: 438,
     number: {
@@ -369,6 +377,7 @@ export const ICONS: Record<string, IconDef> = {
     id: 'def.barrier',
     label: '屏障',
     asset: 'enemy/icons/def_barrier.png',
+    renderScale: 0.75,
     width: 178,
     height: 170,
   },
