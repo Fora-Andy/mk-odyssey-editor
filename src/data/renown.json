@@ -1,5 +1,6 @@
 {
  "values": {
+  "0": "enemy/renown/0.png",
   "1": "enemy/renown/1.png",
   "2": "enemy/renown/2.png",
   "3": "enemy/renown/3.png",
@@ -12,6 +13,7 @@
  },
  "height": 63,
  "widths": {
+  "0": 42,
   "1": 29,
   "2": 43,
   "3": 42,
