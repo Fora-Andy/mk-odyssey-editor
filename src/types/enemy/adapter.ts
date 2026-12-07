@@ -14,6 +14,7 @@ import { ENEMY_TEMPLATE, columnLayout, type SlotBox } from './template';
 import {
   ESCAPE_MAIN_ANCHOR,
   ESCAPE_SECOND_ANCHOR,
+  RESIST_ANCHORS,
   type LayoutIssue,
 } from './layout';
 import { buildDefenceLayout, visibleTargetBox } from './defence-layout';
@@ -99,13 +100,19 @@ function buildWreckageViewModel(
     value: String(record.rewards.renown ?? 0),
     z: 10,
   });
-  // 3) 上方攻击/攻击能力：独立字段，放在上方槽位（与常规左右侧分开）
-  const topAttackBoxes: Box[] = [
-    { x: 166, y: 39, width: 123, height: 118 },
-    { x: 116, y: 54, width: 77, height: 73 },
-    { x: 268, y: 54, width: 77, height: 73 },
-  ];
-  (record.topAttacks ?? []).slice(0, topAttackBoxes.length).forEach((attack, index) => {
+  // 3) 上方攻击/攻击能力（独立字段）：
+  //    - 攻击能力全部在右侧，沿用原本右侧防御能力的 3 个位置（按数量自适应）；
+  //    - 攻击数值放在中间和左边，尺寸尽量接近，按段数自适应。
+  const armourBoxSlot: Box = ENEMY_TEMPLATE.slots['armour'] ?? { x: 166, y: 39, width: 123, height: 118 };
+  const leftAttackBox: Box = { x: 35, y: 114, width: 145, height: 155 };
+  const topLeftBox: Box = { x: 116, y: 54, width: 77, height: 73 };
+  const topAttacks = record.topAttacks ?? [];
+  const topAttackBoxes: Box[] = topAttacks.length >= 3
+    ? [leftAttackBox, topLeftBox, armourBoxSlot]
+    : topAttacks.length === 2
+      ? [leftAttackBox, armourBoxSlot]
+      : [armourBoxSlot];
+  topAttacks.slice(0, 3).forEach((attack, index) => {
     const iconId = attackIconId(attack);
     const box = topAttackBoxes[index];
     if (!iconId || !box) return;
@@ -120,12 +127,9 @@ function buildWreckageViewModel(
       z: 11,
     });
   });
-  const topAbilityBoxes: Box[] = [
-    { x: 141, y: 84, width: 69, height: 63 },
-    { x: 251, y: 84, width: 69, height: 63 },
-    { x: 291, y: 87, width: 63, height: 62 },
-  ];
-  (record.topAbilities ?? []).slice(0, topAbilityBoxes.length).forEach((ability, index) => {
+  const topAbilities = (record.topAbilities ?? []).slice(0, 3);
+  const topAbilityBoxes = RESIST_ANCHORS[topAbilities.length] ?? RESIST_ANCHORS[3];
+  topAbilities.forEach((ability, index) => {
     const box = topAbilityBoxes[index];
     if (!box) return;
     if (!getIcon(ability)) {
@@ -139,10 +143,9 @@ function buildWreckageViewModel(
       y: box.y,
       width: box.width,
       height: box.height,
-      z: 11,
+      z: 12,
     });
-  });
-  return {
+  });  return {
     vm: {
       ...base.vm,
       backgroundColor: COLOR_HEX.wreckage,
