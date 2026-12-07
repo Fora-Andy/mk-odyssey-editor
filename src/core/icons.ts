@@ -584,6 +584,22 @@ export const ICONS: Record<string, IconDef> = {
       ]),
     ),
   ),
+  'reward.renown.wreckage': {
+    id: 'reward.renown.wreckage',
+    label: '残骸名望',
+    asset: 'enemy/wreckage/renown.png',
+    width: 101,
+    height: 99,
+    number: {
+      fontFamily: 'Arial Black',
+      fontSize: 52,
+      refWidth: 101,
+      gradient: GOLD,
+      offsetX: 0,
+      offsetY: 3,
+      shadow: { color: 'rgba(0,20,40,0.9)', blur: 2.5, dx: 0, dy: 3 },
+    },
+  },
   'reward.renown': {
     id: 'reward.renown',
     label: '名望',

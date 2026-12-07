@@ -26,7 +26,7 @@ const ATTACK_ABILITIES = [
 const RESISTANCES = ['resist.ice', 'resist.fire', 'resist.physical'];
 const ELEMENTS: AttackElement[] = ['physical', 'ice', 'fire', 'poison', 'mental', 'coldfire', 'summon', 'vokar'];
 const SUMMON_ATTACK_TYPES: SummonAttackType[] = ['contraption', 'green', 'brown', 'purple', 'gray', 'red', 'white'];
-const COLORS = ['green', 'brown', 'purple', 'gray', 'red'] as const;
+const COLORS = ['green', 'brown', 'purple', 'gray', 'red', 'wreckage'] as const;
 const SECTS = SECT_IDS;
 /** 召唤板块只有 6 种固定标记，不允许自由填数字 */
 const SUMMON_TOKENS = [
@@ -134,6 +134,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
   };
   const defenceCounts = defenceSelectionCounts(record.defence);
   const rightDefenceLimit = defenceRightLimit(record.armour.variant);
+  const isWreckage = record.color === 'wreckage';
   const rightRewardCount = [
     record.rewards.reputation != null && record.rewards.reputation !== 0,
     !!record.rewards.sect,
@@ -166,6 +167,10 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
                   r.color = e.target.value as EnemyRecord['color'];
                   // 只有红/棕/绿可以带蜘蛛网，其它颜色切过去就清掉
                   if (!['red', 'brown', 'green'].includes(r.color)) delete r.rewards.spiderWebs;
+                  // 残骸名望只有 1 / 0 / -1
+                  if (r.color === 'wreckage' && ![1, 0, -1].includes(r.rewards.renown ?? 0)) {
+                    r.rewards.renown = 0;
+                  }
                 })
               }
             >
@@ -187,6 +192,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
 
       <fieldset>
         <legend>{t('form.combat')}</legend>
+        {!isWreckage && (
         <div className="row">
           <Num
             label={t('form.armour')}
@@ -222,6 +228,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
             />
           )}
         </div>
+        )}
 
         <div className="subhead">{t('form.attacks')}</div>
         {record.attacks.map((attack, i) => (
@@ -347,6 +354,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
         />
       </fieldset>
 
+      {!isWreckage && (
       <fieldset>
         <legend>{t('form.defence')}</legend>
         <div className="row">
@@ -471,21 +479,41 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
         />
         <div className="hint">{t('form.defenceLimit')}</div>
       </fieldset>
+      )}
 
       <fieldset>
         <legend>{t('form.rewards')}</legend>
         <div className="row">
-          <Num
-            label={t('form.renown')}
-            value={record.rewards.renown}
-            min={1}
-            onChange={(v) =>
-              update((r) => {
-                r.rewards.renown = v == null || v < 1 ? 1 : v;
-                dropOverrides(r, /^renown$/);
-              })
-            }
-          />
+          {isWreckage ? (
+            <label className="field">
+              <span>{t('form.renown')}</span>
+              <select
+                value={String(record.rewards.renown ?? 0)}
+                onChange={(e) =>
+                  update((r) => {
+                    r.rewards.renown = Number(e.target.value);
+                    dropOverrides(r, /^renown$/);
+                  })
+                }
+              >
+                <option value="1">1</option>
+                <option value="0">0</option>
+                <option value="-1">-1</option>
+              </select>
+            </label>
+          ) : (
+            <Num
+              label={t('form.renown')}
+              value={record.rewards.renown}
+              min={1}
+              onChange={(v) =>
+                update((r) => {
+                  r.rewards.renown = v == null || v < 1 ? 1 : v;
+                  dropOverrides(r, /^renown$/);
+                })
+              }
+            />
+          )}
           <Num
             label={t('form.reputation')}
             value={record.rewards.reputation}
@@ -547,6 +575,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
         <div className="hint">{t('form.rewardLimit')}{lang === 'en' ? ' (' : '（'}{rightRewardCount}/2{lang === 'en' ? ')' : '）'}</div>
       </fieldset>
 
+      {!isWreckage && (
       <fieldset>
         <legend>{t('form.summons')}</legend>
         {record.summons.map((summon, i) => {
@@ -614,6 +643,7 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
         </button>
         {record.summons.length >= 2 && <div className="hint">{t('form.summonLimit')}</div>}
       </fieldset>
+      )}
 
       <fieldset>
         <legend>{t('form.notes')}</legend>

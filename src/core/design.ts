@@ -1,4 +1,4 @@
-/** 设计画布与颜色口径（施工单 §2.4 / §5.1） */
+﻿/** 设计画布与颜色口径（施工单 §2.4 / §5.1） */
 
 import type { EnemyColor } from './types';
 
@@ -12,6 +12,7 @@ export const COLOR_HEX: Record<EnemyColor, string> = {
   purple: '#72579E',
   gray: '#959998',
   red: '#AB5A4B',
+  wreckage: '#5B7F66',
 };
 
 export const COLOR_LABEL: Record<EnemyColor, string> = {
@@ -20,4 +21,5 @@ export const COLOR_LABEL: Record<EnemyColor, string> = {
   purple: '紫',
   gray: '灰',
   red: '红',
+  wreckage: '残骸',
 };

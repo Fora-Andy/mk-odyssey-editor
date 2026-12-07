@@ -244,6 +244,7 @@ export const COLOR_LABEL: Record<string, { zh: string; en: string }> = {
   purple: { zh: '紫', en: 'Purple' },
   gray: { zh: '灰', en: 'Gray' },
   red: { zh: '红', en: 'Red' },
+  wreckage: { zh: '残骸', en: 'Wreckage' },
   blue: { zh: '蓝', en: 'Blue' },
   white: { zh: '白', en: 'White' },
 };

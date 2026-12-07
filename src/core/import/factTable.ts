@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 旧表适配器：把《MK敌人数据_事实列_2026-11-17.csv》映射到 EnemyRecord。
  *
  * 原则（施工单 §6.2）：只映射明确列；认不出的语法标「需要人工整理」并保留原文，
@@ -6,7 +6,7 @@
  */
 
 import { getIcon } from '../icons';
-import type { AttackElement, AttackEntry, EnemyColor, EnemyRecord, PlacementOverride, SummonAttackType, SummonEntry } from '../types';
+import type { AttackElement, AttackEntry, EnemyColor, EnemyRecord, PlacementOverride, SummonAttackType, SummonColor, SummonEntry } from '../types';
 import { parseCsvTable } from './csv';
 import overridesJson from '../../data/overrides.json';
 
@@ -276,7 +276,7 @@ export function parseSummons(ctx: RowContext, raw: string): SummonEntry[] {
       issue(ctx, '召唤类型', token, '召唤标记不在 6 种白名单（绿/棕/蓝 × 0/1）');
       continue;
     }
-    for (let i = 0; i < times; i++) summons.push({ color, count });
+    for (let i = 0; i < times; i++) summons.push({ color: color as SummonColor, count });
   }
   return summons;
 }

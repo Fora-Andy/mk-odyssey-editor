@@ -1,4 +1,4 @@
-/** 把记录渲染成设计画布 / 冲压数据（浏览器与 Node 共用）。 */
+﻿/** 把记录渲染成设计画布 / 冲压数据（浏览器与 Node 共用）。 */
 
 import { DESIGN_SIZE, COLOR_HEX } from './design';
 import { buildEnemyViewModel } from '../types/enemy/adapter';
@@ -89,9 +89,17 @@ export function renderBleedPage(
     return { canvas, dataUrl: '', warnings: [...warnings, '无法获取 2D 上下文'], width, height };
   }
 
-  const background = COLOR_HEX[record.color] ?? COLOR_HEX.green;
-  ctx.fillStyle = background;
-  ctx.fillRect(0, 0, width, height);
+  // 残骸：出血页用共享渐变整页背景；其余颜色仍用底色填充
+  const pageImage = record.color === 'wreckage' ? assets.get('enemy/wreckage/page.png') : undefined;
+  if (pageImage) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(pageImage as never, 0, 0, width, height);
+  } else {
+    const background = COLOR_HEX[record.color] ?? COLOR_HEX.green;
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, width, height);
+  }
 
   ctx.save();
   ctx.beginPath();

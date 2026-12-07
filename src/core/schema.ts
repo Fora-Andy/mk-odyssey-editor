@@ -1,9 +1,9 @@
-/** 技术校验（施工单 §5.3）：只查结构、必填、枚举、范围，不做设计/平衡判断。 */
+﻿/** 技术校验（施工单 §5.3）：只查结构、必填、枚举、范围，不做设计/平衡判断。 */
 
 import { z } from 'zod';
 import type { EnemyRecord } from './types';
 
-export const enemyColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red']);
+export const enemyColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'wreckage']);
 export const summonColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'blue', 'white']);
 export const summonAttackTypeSchema = z.enum(['contraption', 'green', 'brown', 'purple', 'gray', 'red', 'white']);
 /** @deprecated 旧两字段模型；仅用于载入旧项目。 */

@@ -1,14 +1,14 @@
-/**
+﻿/**
  * 统一记录模型（敌人）——施工单 §5.1。
  * 所有字段区分“空值”与显式 0；缺省用 undefined，不用 0 代替。
  */
 
 import type { NumberStyle } from './icons';
 
-export type EnemyColor = 'green' | 'brown' | 'purple' | 'gray' | 'red';
+export type EnemyColor = 'green' | 'brown' | 'purple' | 'gray' | 'red' | 'wreckage';
 
 /** 召唤物颜色：敌人五色 + 蓝/白 */
-export type SummonColor = EnemyColor | 'blue' | 'white';
+export type SummonColor = Exclude<EnemyColor, 'wreckage'> | 'blue' | 'white';
 
 export type AttackElement = 'physical' | 'ice' | 'fire' | 'poison' | 'mental' | 'attribute' | 'coldfire' | 'summon' | 'vokar';
 
@@ -164,6 +164,8 @@ export interface EnemyViewModel {
   size: number;
   backgroundColor: string;
   baseAssetId?: string;
+  /** 残骸专用：设计区背景图（渐变），缺省用 backgroundColor 填充 */
+  backgroundAsset?: string;
   baseRect: { x: number; y: number; width: number; height: number };
   /** 底图变换（新敌人图片：拖拽/缩放/羽化） */
   baseTransform?: { offsetX: number; offsetY: number; scale: number; feather: number };

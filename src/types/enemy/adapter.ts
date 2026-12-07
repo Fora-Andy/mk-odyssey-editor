@@ -1,4 +1,4 @@
-/** 敌人记录 → 渲染视图模型（图标放置与数值）。 */
+﻿/** 敌人记录 → 渲染视图模型（图标放置与数值）。 */
 
 import { COLOR_HEX, DESIGN_SIZE } from '../../core/design';
 import { getIcon } from '../../core/icons';
@@ -14,6 +14,7 @@ import { ENEMY_TEMPLATE, columnLayout, type SlotBox } from './template';
 import {
   ESCAPE_MAIN_ANCHOR,
   ESCAPE_SECOND_ANCHOR,
+  RESIST_ANCHORS,
   type LayoutIssue,
 } from './layout';
 import { buildDefenceLayout, visibleTargetBox } from './defence-layout';
@@ -74,9 +75,100 @@ function summonFallbackBoxes(count: number): Box[] {
   }));
 }
 
+/**
+ * 残骸（wreckage）：没有护甲/防御；攻击占「护甲位 + 左侧 3 个防御位」，攻击能力占
+ * 「护甲右侧 3 个防御位」，名望在正下方中央（1/0/-1）。背景用共享渐变图。
+ */
+function buildWreckageViewModel(
+  record: EnemyRecord,
+  warnings: string[],
+  layoutIssues: LayoutIssue[],
+): AdapterResult {
+  const placements: Placement[] = [];
+  const armourBox: Box = ENEMY_TEMPLATE.slots['armour'] ?? { x: 166, y: 39, width: 123, height: 118 };
+  // 左侧主攻击位（普通敌人 attack.0 的位置）+ 左侧三角簇 + 护甲位
+  const leftMain: Box = { x: 35, y: 114, width: 145, height: 155 };
+  const leftCluster = RESIST_ANCHORS[3].map((box) => ({ ...box, x: DESIGN_SIZE - box.x - box.width }));
+  const rightBoxes = RESIST_ANCHORS[3];
+  const attackBoxes = record.attacks.length <= 1
+    ? [leftMain]
+    : record.attacks.length === 2
+      ? [leftMain, armourBox]
+      : [leftMain, leftCluster[0], armourBox];
+  record.attacks.slice(0, 3).forEach((attack, index) => {
+    const box = attackBoxes[index];
+    if (!box) return;
+    const iconId = attackIconId(attack);
+    if (!iconId) {
+      warnings.push(`无法识别的攻击：${attack.element}`);
+      return;
+    }
+    placements.push({
+      key: `attack.${index}`,
+      iconId,
+      x: box.x,
+      y: box.y,
+      width: box.width,
+      height: box.height,
+      value: attack.element === 'summon' ? undefined : String(attack.value),
+      z: 10,
+    });
+  });
+  record.attackAbilities.slice(0, 3).forEach((ability, index) => {
+    const box = rightBoxes[index];
+    if (!box) return;
+    if (!getIcon(ability)) {
+      warnings.push(`缺少图标定义：${ability}（残骸攻击能力 ${index}）`);
+      return;
+    }
+    placements.push({
+      key: `attackAbility.${index}`,
+      iconId: ability,
+      x: box.x,
+      y: box.y,
+      width: box.width,
+      height: box.height,
+      z: 9,
+    });
+  });
+  placements.push({
+    key: 'renown',
+    iconId: 'reward.renown.wreckage',
+    x: 180,
+    y: 327,
+    width: 101,
+    height: 99,
+    value: String(record.rewards.renown ?? 0),
+    z: 10,
+  });
+  return {
+    vm: {
+      size: DESIGN_SIZE,
+      backgroundColor: COLOR_HEX[record.color],
+      backgroundAsset: 'enemy/wreckage/design.png',
+      baseAssetId: record.art?.assetId,
+      baseRect: { x: 0, y: 0, width: DESIGN_SIZE, height: DESIGN_SIZE },
+      baseTransform: record.art
+        ? {
+            offsetX: record.art.offsetX ?? 0,
+            offsetY: record.art.offsetY ?? 0,
+            scale: record.art.scale ?? 1,
+            feather: record.art.feather ?? 0,
+          }
+        : undefined,
+      placements,
+      layoutIssues,
+    },
+    warnings,
+  };
+}
+
 export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
   const warnings: string[] = [];
   const layoutIssues: LayoutIssue[] = [];
+  if (record.color === 'wreckage') {
+    return buildWreckageViewModel(record, warnings, layoutIssues);
+  }
   const issueKeys = new Set<string>();
   const pushIssue = (issue: LayoutIssue) => {
     const key = `${issue.key}|${issue.combination}|${issue.reason}`;
