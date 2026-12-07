@@ -111,8 +111,8 @@ export const ICONS: Record<string, IconDef> = {
     height: 93,
     number: {
       fontFamily: 'Arial Black',
-      fontSize: 50,
-      refWidth: 127,
+      fontSize: 76.2,
+      refWidth: 101,
       color: '#141414',
       offsetX: 0,
       offsetY: -1.9,
@@ -247,7 +247,7 @@ export const ICONS: Record<string, IconDef> = {
     number: {
       fontFamily: 'Arial Black',
       fontSize: 50,
-      refWidth: 127,
+      refWidth: 101,
       color: '#141414',
       stroke: { color: '#ffffff', width: 1.5 },
       offsetX: 0,
