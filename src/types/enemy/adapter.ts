@@ -103,16 +103,22 @@ function buildWreckageViewModel(
   // 3) 上方攻击/攻击能力（独立字段）：
   //    - 攻击能力全部在右侧，沿用原本右侧防御能力的 3 个位置（按数量自适应）；
   //    - 攻击数值放在中间和左边，尺寸尽量接近，按段数自适应。
-  const armourBoxSlot: Box = ENEMY_TEMPLATE.slots['armour'] ?? { x: 166, y: 39, width: 123, height: 118 };
-  const leftAttackBox: Box = { x: 35, y: 114, width: 145, height: 155 };
-  const topLeftBox: Box = { x: 116, y: 54, width: 77, height: 73 };
   const topAttacks = record.topAttacks ?? [];
+  // 位置取自作者 PSD（131–136）的实测：单段在中间，双段在左+中间，三段在左下+左上+中上
   const topAttackBoxes: Box[] = topAttacks.length >= 3
-    ? [leftAttackBox, topLeftBox, armourBoxSlot]
+    ? [
+        { x: 49, y: 187, width: 101, height: 123 },
+        { x: 135, y: 60, width: 75, height: 91 },
+        { x: 199, y: 42, width: 75, height: 91 },
+      ]
     : topAttacks.length === 2
-      ? [leftAttackBox, armourBoxSlot]
-      : [armourBoxSlot];
-  topAttacks.slice(0, 3).forEach((attack, index) => {
+      ? [
+          { x: 44, y: 175, width: 105, height: 120 },
+          { x: 189, y: 48, width: 83, height: 88 },
+        ]
+      : [
+          { x: 189, y: 48, width: 83, height: 88 },
+        ];  topAttacks.slice(0, 3).forEach((attack, index) => {
     const iconId = attackIconId(attack);
     const box = topAttackBoxes[index];
     if (!iconId || !box) return;
