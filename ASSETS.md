@@ -18,6 +18,18 @@
 
 `public/assets/timings/` 中的战斗/治疗/影响力/移动力/特殊时机图标来自作者“时机”素材；同样不属于 MIT，仅用于行动/法术/神器时机勾选。
 
+`public/assets/enemy/icons/reputation_{minus3,minus2,minus1,plus1,plus2,plus3}.png` 来自作者 2026-12-08 重做、2026-12-09 再次更新的“声誉奖励惩罚”素材；同样不属于 MIT，仅用于敌人卡名望右侧的声誉 -3 ~ +3 图标。2026-12-09 的 `x2.png` / `+-.png` 是部队素材，不进入敌人图标。
+
+`public/assets/unit/psd/price/` 下的 28 张影响力价格数字，从作者 `新部队/新基础部队.psd` 的 `影响力价格` 组导出（2026-12-11 起含 Photoshop 浮雕/投影/外发光，按效果 alpha 边界裁剪）；同样不属于 MIT，仅用于部队卡费用 1–99。
+
+`public/assets/unit/psd/effect-divider.png` 从同一 PSD 的 `效果分割线` 图层导出（389×19）；不属于 MIT，仅用于分隔部队的 1–4 条效果。
+
+`public/assets/unit/psd/magic/{red,white,green,blue}.png` 从同一 PSD 的 `元素红/白/绿/蓝` 图层导出（86×85）；不属于 MIT，仅用于部队效果的魔力图标。
+
+`public/assets/unit/psd/status/{low-exclaim,high-exclaim,x2,plus-minus}.png` 从同一 PSD 的 `低级部队！/高级部队！/x2/+-` 图层导出；不属于 MIT，仅用于部队特殊标记。
+
+`public/assets/enemy/template-page.png` 从作者 `敌人/Template-Circle Tiles 1.26.psd` 的隐藏整页 `模板` 图层导出；`public/assets/cards/template-page.png` 从作者 `卡牌/卡牌模板.psd` 最上层 `Layer 1` 导出。两个模板原图仅用于分层 PSD 最上方的正片叠底参考层。
+
 - **这些素材不适用 MIT License**，本仓库不对其授予商业使用、单独转载或再分发许可。
 - 素材随仓库提供，只是为了 `git clone` 后能直接运行编辑器和测试；仅供个人、非商业的同人制作/学习使用。
 - 相关权利归原权利人所有。请勿将素材单独打包售卖、商用、二次上传到其他平台，或用于任何商业产品。

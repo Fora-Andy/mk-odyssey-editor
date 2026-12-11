@@ -1,4 +1,4 @@
-﻿/** 图标库：干净底图 +（可选）数字样式。
+/** 图标库：干净底图 +（可选）数字样式。
  *
  * 数字样式统一以“卡面像素”为单位，并用 refWidth（校准时的放置宽度）换算：
  *   实际字号 = fontSize × 放置宽度 / refWidth
@@ -97,7 +97,9 @@ export const ICONS: Record<string, IconDef> = {
       fontFamily: 'Arial Black',
       fontSize: 72.9,
       refWidth: 123,
-      color: '#ffffff',
+      // 2026-12-11：点燃红字改为 Photoshop 烘焙的红色字体贴图（0–29）；
+      // 这里只作为超出烘焙范围时的代码兜底，颜色与烘焙一致。
+      color: '#FB493B',
       offsetX: -0.6,
       offsetY: 3.0,
       shadow: { color: 'rgba(0,0,0,0.95)', blur: 2.6, dx: 0, dy: 3.5 },
@@ -639,24 +641,57 @@ export const ICONS: Record<string, IconDef> = {
     id: 'reward.reputation',
     label: '声誉 +2（图片）',
     asset: 'enemy/icons/reputation_plus2.png',
-    width: 94,
-    height: 96,
+    width: 75,
+    height: 77,
     bakedValue: '2',
   },
   'reward.reputation.1': {
     id: 'reward.reputation.1',
     label: '声誉 +1（图片）',
     asset: 'enemy/icons/reputation_plus1.png',
-    width: 95,
-    height: 97,
+    width: 75,
+    height: 77,
     bakedValue: '1',
+  },
+  'reward.reputation.2': {
+    id: 'reward.reputation.2',
+    label: '声誉 +2（图片）',
+    asset: 'enemy/icons/reputation_plus2.png',
+    width: 75,
+    height: 77,
+    bakedValue: '2',
+  },
+  'reward.reputation.3': {
+    id: 'reward.reputation.3',
+    label: '声誉 +3（图片）',
+    asset: 'enemy/icons/reputation_plus3.png',
+    width: 75,
+    height: 77,
+    bakedValue: '3',
   },
   'reward.reputation.-1': {
     id: 'reward.reputation.-1',
     label: '声誉 -1（图片）',
     asset: 'enemy/icons/reputation_minus1.png',
-    width: 95,
-    height: 97,
+    width: 75,
+    height: 82,
+    bakedValue: '-1',
+  },
+  'reward.reputation.-2': {
+    id: 'reward.reputation.-2',
+    label: '声誉 -2（图片）',
+    asset: 'enemy/icons/reputation_minus2.png',
+    width: 75,
+    height: 82,
+    bakedValue: '-2',
+  },
+  'reward.reputation.-3': {
+    id: 'reward.reputation.-3',
+    label: '声誉 -3（图片）',
+    asset: 'enemy/icons/reputation_minus3.png',
+    width: 75,
+    height: 82,
+    bakedValue: '-3',
   },
 };
 

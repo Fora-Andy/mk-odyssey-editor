@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-11",
+  "rule": "右侧 2 枚防御参考中心改为与左侧两枚镜像的切线倾斜：左上→右下，中心距约 39.5px，斜率约 0.63；1 枚/3 枚不变",
+  "before": {
+    "note": "2026-12-10 PSD 20 水平模板（手工放回后测得）",
+    "layoutIssues": [],
+    "defence": [
+      {
+        "key": "resist.0",
+        "iconId": "resist.ice",
+        "visibleCenter": {
+          "x": 283.5,
+          "y": 115
+        },
+        "visibleLongestSide": 62,
+        "circleGap": 36.64
+      },
+      {
+        "key": "resist.1",
+        "iconId": "resist.fire",
+        "visibleCenter": {
+          "x": 328.5,
+          "y": 116
+        },
+        "visibleLongestSide": 62,
+        "circleGap": 12.61
+      }
+    ],
+    "pair": {
+      "centerDistance": 45.01,
+      "slope": 0.022,
+      "overlapRatio": 0.151
+    }
+  },
+  "after": {
+    "layoutIssues": [],
+    "defence": [
+      {
+        "key": "resist.0",
+        "iconId": "resist.ice",
+        "visibleCenter": {
+          "x": 289,
+          "y": 101.5
+        },
+        "visibleLongestSide": 62,
+        "circleGap": 22.06
+      },
+      {
+        "key": "resist.1",
+        "iconId": "resist.fire",
+        "visibleCenter": {
+          "x": 322.5,
+          "y": 122.5
+        },
+        "visibleLongestSide": 62,
+        "circleGap": 21.46
+      }
+    ],
+    "pair": {
+      "centerDistance": 39.54,
+      "slope": 0.627,
+      "overlapRatio": 0.243
+    }
+  },
+  "leftReference": [
+    {
+      "key": "def.0",
+      "iconId": "def.greed",
+      "visibleCenter": {
+        "x": 172,
+        "y": 101.5
+      }
+    },
+    {
+      "key": "def.1",
+      "iconId": "def.selfDestruct",
+      "visibleCenter": {
+        "x": 138.5,
+        "y": 122.5
+      }
+    }
+  ]
+}

@@ -255,6 +255,7 @@ describe('2026-11-27 数字随图标移动', () => {
       name: '数字测试',
       armour: { value: 4, variant: 'none' },
       overrides: [{ key: 'armour', x, y, width: 123, height: 118 }],
+      layoutMode: 'manual',
     });
 
     const centroid = (canvas: any): Point => {

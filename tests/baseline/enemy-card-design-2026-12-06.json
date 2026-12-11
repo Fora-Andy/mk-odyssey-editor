@@ -1,0 +1,1196 @@
+{
+  "date": "2026-12-06",
+  "purpose": "敌人/卡牌分层 PSD 重构前的逐像素基线；把渲染器拆成共享 draw-ops 后必须完全一致。只有确认视觉变化是有意为之，才允许重跑 scripts/capture-enemy-card-baseline-2026-12-06.mjs 覆盖。",
+  "hash": "sha256（RGBA 字节，含 alpha）",
+  "enemies": [
+    {
+      "id": "enemy-01",
+      "number": "01",
+      "name": "鬼魂",
+      "record": {
+        "schemaVersion": 1,
+        "id": "enemy-01",
+        "number": "01",
+        "name": "鬼魂",
+        "kind": "enemy",
+        "color": "green",
+        "templateId": "enemy-v1",
+        "templateVersion": 1,
+        "quantity": 2,
+        "armour": {
+          "value": 4,
+          "variant": "none"
+        },
+        "attacks": [
+          {
+            "element": "physical",
+            "value": 2,
+            "abilities": []
+          }
+        ],
+        "attackAbilities": [
+          "ability.fast"
+        ],
+        "defence": {
+          "resistances": [
+            "ice",
+            "fire"
+          ],
+          "abilities": []
+        },
+        "rewards": {
+          "renown": 2
+        },
+        "summons": [
+          {
+            "color": "green",
+            "count": 0
+          }
+        ],
+        "art": {
+          "assetId": "enemy/base/01_ghost.png"
+        },
+        "overrides": [
+          {
+            "key": "armour",
+            "x": 169,
+            "y": 44,
+            "width": 123,
+            "height": 113
+          },
+          {
+            "key": "attack.0",
+            "x": 45,
+            "y": 173,
+            "width": 101,
+            "height": 123
+          },
+          {
+            "key": "resist.0",
+            "x": 248,
+            "y": 64,
+            "width": 82,
+            "height": 75
+          },
+          {
+            "key": "resist.1",
+            "x": 277,
+            "y": 79,
+            "width": 91,
+            "height": 87
+          },
+          {
+            "key": "renown",
+            "x": 169,
+            "y": 310,
+            "width": 119,
+            "height": 122
+          },
+          {
+            "key": "summon.0",
+            "x": 133,
+            "y": 330,
+            "width": 57,
+            "height": 49
+          }
+        ],
+        "output": {
+          "fileName": "01_鬼魂.png",
+          "enabled": true
+        },
+        "notes": "作者修订：护甲 4、名望 2；卡面六角=绿0召唤；迅捷=展翼飞鸟；双抗=冰/火。"
+      },
+      "renders": {
+        "design": {
+          "width": 461,
+          "height": 461,
+          "sha256": "7be59667cab509430a1f6b6381456bf1367ea18a737079b828f27417a854382d",
+          "warnings": []
+        },
+        "bleed": {
+          "width": 1791,
+          "height": 1199,
+          "sha256": "dcdb55bfa0976f4351266a5ff3b1e7c0727e689482a6b49f98ebb25e216d31f5",
+          "warnings": []
+        },
+        "punch": {
+          "width": 378,
+          "height": 378,
+          "sha256": "53667b8ee8e9c295adc19cce57289c9caccaaae14fda5b03477f9d5b6ef9b815",
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "enemy-13",
+      "number": "13",
+      "name": "双头骷髅兵",
+      "record": {
+        "schemaVersion": 1,
+        "id": "enemy-13",
+        "number": "13",
+        "name": "双头骷髅兵",
+        "kind": "enemy",
+        "color": "green",
+        "templateId": "enemy-v1",
+        "templateVersion": 1,
+        "armour": {
+          "value": 6,
+          "variant": "none"
+        },
+        "attacks": [
+          {
+            "element": "fire",
+            "value": 1,
+            "abilities": []
+          },
+          {
+            "element": "ice",
+            "value": 1,
+            "abilities": []
+          }
+        ],
+        "attackAbilities": [],
+        "defence": {
+          "resistances": [],
+          "fakeCityDefence": true,
+          "abilities": []
+        },
+        "rewards": {
+          "renown": 4
+        },
+        "summons": [
+          {
+            "color": "blue",
+            "count": 0
+          }
+        ],
+        "art": {
+          "assetId": "enemy/base/13.png"
+        },
+        "overrides": [
+          {
+            "key": "armour",
+            "x": 169,
+            "y": 44,
+            "width": 123,
+            "height": 113
+          },
+          {
+            "key": "attack.0",
+            "x": 33,
+            "y": 131,
+            "width": 127,
+            "height": 131
+          },
+          {
+            "key": "attack.1",
+            "x": 34,
+            "y": 212,
+            "width": 127,
+            "height": 131
+          },
+          {
+            "key": "fakeCity.noCity",
+            "x": 142,
+            "y": 71,
+            "width": 74,
+            "height": 74
+          },
+          {
+            "key": "renown",
+            "x": 169,
+            "y": 310,
+            "width": 119,
+            "height": 122
+          },
+          {
+            "key": "summon.0",
+            "x": 134,
+            "y": 330,
+            "width": 57,
+            "height": 49
+          }
+        ],
+        "slotIcons": {
+          "renown": "reward.renown.gold"
+        },
+        "output": {
+          "fileName": "13_双头骷髅兵.png",
+          "enabled": true
+        },
+        "notes": "事实表护甲 6；PSD 卡面数字为 5，待作者裁定。攻击自上而下=火焰1、寒冰1；红叉城墙=虚设城防。"
+      },
+      "renders": {
+        "design": {
+          "width": 461,
+          "height": 461,
+          "sha256": "ec938e1e0b851f35936e61d51ce5ac6c8262ea7e373ea213dcc4f4443fb71f0a",
+          "warnings": []
+        },
+        "bleed": {
+          "width": 1791,
+          "height": 1199,
+          "sha256": "7b6f03a56e90881f6423af242a30a8da36c1d116455fa7a02500904e18e214f9",
+          "warnings": []
+        },
+        "punch": {
+          "width": 378,
+          "height": 378,
+          "sha256": "25e780121fe6a8a86f51f37471ff6209b9c9d7c1b62dafc3226b354972703765",
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "enemy-18",
+      "number": "18",
+      "name": "恶饿鹅",
+      "record": {
+        "schemaVersion": 1,
+        "id": "enemy-18",
+        "number": "18",
+        "name": "恶饿鹅",
+        "kind": "enemy",
+        "color": "green",
+        "templateId": "enemy-v1",
+        "templateVersion": 1,
+        "armour": {
+          "value": 2,
+          "variant": "none"
+        },
+        "attacks": [
+          {
+            "element": "physical",
+            "value": 2,
+            "abilities": []
+          },
+          {
+            "element": "physical",
+            "value": 2,
+            "abilities": []
+          },
+          {
+            "element": "physical",
+            "value": 2,
+            "abilities": []
+          }
+        ],
+        "attackAbilities": [
+          "ability.brutal",
+          "ability.assassinate"
+        ],
+        "defence": {
+          "resistances": [],
+          "guard": 2,
+          "abilities": []
+        },
+        "rewards": {
+          "renown": 2,
+          "reputation": 2
+        },
+        "summons": [],
+        "art": {
+          "assetId": "enemy/base/18.png"
+        },
+        "overrides": [
+          {
+            "key": "armour",
+            "x": 169,
+            "y": 44,
+            "width": 123,
+            "height": 113
+          },
+          {
+            "key": "attack.0",
+            "x": 63,
+            "y": 113,
+            "width": 80,
+            "height": 98
+          },
+          {
+            "key": "attack.1",
+            "x": 40,
+            "y": 189,
+            "width": 80,
+            "height": 98
+          },
+          {
+            "key": "attack.2",
+            "x": 66,
+            "y": 265,
+            "width": 80,
+            "height": 98
+          },
+          {
+            "key": "def.0",
+            "x": 271,
+            "y": 101,
+            "width": 34,
+            "height": 44
+          },
+          {
+            "key": "renown",
+            "x": 169,
+            "y": 310,
+            "width": 119,
+            "height": 122
+          },
+          {
+            "key": "reputation",
+            "x": 268.5,
+            "y": 319,
+            "width": 71,
+            "height": 78
+          }
+        ],
+        "slotIcons": {
+          "renown": "reward.renown.gold"
+        },
+        "output": {
+          "fileName": "18_恶饿鹅.png",
+          "enabled": true
+        },
+        "notes": "作者裁定：promo 特例，全数值 2（甲2/攻2×3/名望2/守卫2/声誉+2），不补召唤。"
+      },
+      "renders": {
+        "design": {
+          "width": 461,
+          "height": 461,
+          "sha256": "8003c1e2981fcdb6bbd95a956d46f4aee7bdb8552b8deda7d86f0a60b64537d7",
+          "warnings": []
+        },
+        "bleed": {
+          "width": 1791,
+          "height": 1199,
+          "sha256": "28997d1351af254ed4c7ac079c27d3b7886f30a6ab2826d14cd80409d7a0c8a0",
+          "warnings": []
+        },
+        "punch": {
+          "width": 378,
+          "height": 378,
+          "sha256": "16299610597e7df38786f8b220f4c858006c6c8b8b76a6703c70502301143104",
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "enemy-50",
+      "number": "50",
+      "name": "圣水蜘蛛",
+      "record": {
+        "schemaVersion": 1,
+        "id": "enemy-50",
+        "number": "50",
+        "name": "圣水蜘蛛",
+        "kind": "enemy",
+        "color": "brown",
+        "templateId": "enemy-v1",
+        "templateVersion": 1,
+        "armour": {
+          "value": 6,
+          "variant": "escape",
+          "second": 12
+        },
+        "attacks": [
+          {
+            "element": "poison",
+            "value": 1,
+            "abilities": []
+          }
+        ],
+        "attackAbilities": [],
+        "defence": {
+          "resistances": [
+            "fire"
+          ],
+          "abilities": [
+            "def.resistant"
+          ]
+        },
+        "rewards": {
+          "renown": 3,
+          "sect": "sect.element",
+          "spiderWebs": 1
+        },
+        "summons": [],
+        "art": {
+          "assetId": "enemy/base/50.png"
+        },
+        "overrides": [
+          {
+            "key": "armour",
+            "x": 145,
+            "y": 44,
+            "width": 123,
+            "height": 113
+          },
+          {
+            "key": "armour.second",
+            "x": 224,
+            "y": 67,
+            "width": 84,
+            "height": 78,
+            "opacity": 0.6
+          },
+          {
+            "key": "attack.0",
+            "x": 35,
+            "y": 114,
+            "width": 145,
+            "height": 155
+          },
+          {
+            "key": "resist.0",
+            "x": 279,
+            "y": 81,
+            "width": 66,
+            "height": 64
+          },
+          {
+            "key": "def.0",
+            "x": 308,
+            "y": 84,
+            "width": 67,
+            "height": 67
+          },
+          {
+            "key": "renown",
+            "x": 169,
+            "y": 310,
+            "width": 119,
+            "height": 122
+          },
+          {
+            "key": "sect",
+            "x": 235,
+            "y": 293,
+            "width": 112,
+            "height": 112
+          },
+          {
+            "key": "web",
+            "x": 256,
+            "y": 345,
+            "width": 70,
+            "height": 69
+          }
+        ],
+        "decorations": [
+          {
+            "iconId": "def.contraption",
+            "x": 63,
+            "y": 263,
+            "width": 82,
+            "height": 84
+          },
+          {
+            "iconId": "wound",
+            "x": 55,
+            "y": 200,
+            "width": 38,
+            "height": 53
+          },
+          {
+            "iconId": "arrow",
+            "x": 38,
+            "y": 180,
+            "width": 36,
+            "height": 46
+          }
+        ],
+        "slotIcons": {
+          "renown": "reward.renown.gold"
+        },
+        "numberStyleOverrides": {
+          "armour": {
+            "fontSize": 64.4
+          },
+          "armour.second": {
+            "fontSize": 64.4
+          }
+        },
+        "output": {
+          "fileName": "50_圣水蜘蛛.png",
+          "enabled": true
+        },
+        "notes": "遁逸 6/12（第二枚盾 0.6 透明）；火抗 + 耐药性；瘴气攻击 1 目前为烘焙图标（含紫色 1）；控偶齿轮、创伤+箭头、元素宗派、蜘蛛网为装饰/复合图标。"
+      },
+      "renders": {
+        "design": {
+          "width": 461,
+          "height": 461,
+          "sha256": "9976b735756151993c671e8ded3da846b2786f2af8d5ce5f410bba6d1edd60ac",
+          "warnings": []
+        },
+        "bleed": {
+          "width": 1791,
+          "height": 1199,
+          "sha256": "74fd8a37e791020eabf7228bb78013926b7f7e7021c3fc29790a34aebc51c3bd",
+          "warnings": []
+        },
+        "punch": {
+          "width": 378,
+          "height": 378,
+          "sha256": "577d66f41a25612b8d0a625c4b5de6ea613b6cbee771f82a44952003a913eb07",
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "enemy-89",
+      "number": "89",
+      "name": "菜鸟",
+      "record": {
+        "schemaVersion": 1,
+        "id": "enemy-89",
+        "number": "89",
+        "name": "菜鸟",
+        "kind": "enemy",
+        "color": "gray",
+        "templateId": "enemy-v1",
+        "templateVersion": 1,
+        "armour": {
+          "value": 6,
+          "variant": "none"
+        },
+        "attacks": [
+          {
+            "element": "physical",
+            "value": 2,
+            "abilities": []
+          }
+        ],
+        "attackAbilities": [
+          "ability.timid"
+        ],
+        "defence": {
+          "resistances": [
+            "physical"
+          ],
+          "abilities": []
+        },
+        "rewards": {
+          "renown": 4
+        },
+        "summons": [],
+        "art": {
+          "assetId": "enemy/base/89.png"
+        },
+        "overrides": [
+          {
+            "key": "armour",
+            "x": 169,
+            "y": 40,
+            "width": 123,
+            "height": 113
+          },
+          {
+            "key": "attack.0",
+            "x": 40,
+            "y": 181,
+            "width": 101,
+            "height": 123
+          },
+          {
+            "key": "resist.0",
+            "x": 268,
+            "y": 71,
+            "width": 63,
+            "height": 62
+          },
+          {
+            "key": "renown",
+            "x": 169,
+            "y": 310,
+            "width": 119,
+            "height": 122
+          }
+        ],
+        "slotIcons": {
+          "renown": "reward.renown.gold"
+        },
+        "output": {
+          "fileName": "89_菜鸟.png",
+          "enabled": true
+        },
+        "notes": "作者定稿：甲 7→6、名望 5→4（事实表 6/4）；PSD 卡面护甲显示 4，待作者裁定。"
+      },
+      "renders": {
+        "design": {
+          "width": 461,
+          "height": 461,
+          "sha256": "a7ce7bb698c0fb13f0519358de7fabd694f111d913ed86c014da503d6a352378",
+          "warnings": []
+        },
+        "bleed": {
+          "width": 1791,
+          "height": 1199,
+          "sha256": "01aec6475632eec72de5fd281f6e9c4c03b927a3551c5351f08dd5b086c9582f",
+          "warnings": []
+        },
+        "punch": {
+          "width": 378,
+          "height": 378,
+          "sha256": "7729f6a23913e30429b0e57d8f88b068504e5c18995f4d6673cbc1ca7f110a2e",
+          "warnings": []
+        }
+      }
+    }
+  ],
+  "cards": {
+    "action": [
+      {
+        "id": "action-green-move",
+        "number": "A01",
+        "title": "行进",
+        "record": {
+          "schemaVersion": 1,
+          "id": "action-green-move",
+          "number": "A01",
+          "title": "行进",
+          "colorSet": "green",
+          "rank": "I",
+          "tier": "basic",
+          "badge": {
+            "kind": "none"
+          },
+          "timings": [
+            "movement"
+          ],
+          "basicText": "移动力2",
+          "powerText": "移动力4",
+          "notes": "示例：绿 I 行进"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "ded23bac734250fcdc3c615d32c3540209711201cf9acd899e8da1ffbac423a3",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "d73ece3e1852b9bcece922cd89447930f10c02b506ab894748795969e161ff84",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "action-blue-resolve",
+        "number": "A02",
+        "title": "决心",
+        "record": {
+          "schemaVersion": 1,
+          "id": "action-blue-resolve",
+          "number": "A02",
+          "title": "决心",
+          "colorSet": "blue",
+          "rank": "II",
+          "tier": "advanced",
+          "timings": [
+            "combat",
+            "heal"
+          ],
+          "basicText": "攻击2，格挡2，\n或者支付一点蓝色魔力以获得格挡5。",
+          "powerText": "治疗并重整你的1、2（魔力近乎枯竭时）\n或3（魔力完全枯竭时）级部队。",
+          "icons": [
+            {
+              "assetId": "action/icons/combat.png",
+              "x": 65,
+              "y": 69,
+              "width": 69,
+              "height": 68
+            },
+            {
+              "assetId": "action/icons/heal.png",
+              "x": 58,
+              "y": 165,
+              "width": 71,
+              "height": 92
+            },
+            {
+              "assetId": "action/icons/heavy.png",
+              "x": 550,
+              "y": 701,
+              "width": 35,
+              "height": 36
+            }
+          ],
+          "notes": "示例：蓝 II 决心"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "6c65e0566f3a31aeeba4185026e9888791f9daae141620d1a0634e14a81ecf69",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "28f922e20f99aeb61d38e6842fa2ad2f6c33cfbf5dc5057b48eefb4c78ce5c87",
+            "warnings": []
+          }
+        }
+      }
+    ],
+    "spell": [
+      {
+        "id": "spell-night-red",
+        "number": "S01",
+        "title": "火焰箭",
+        "record": {
+          "schemaVersion": 1,
+          "id": "spell-night-red",
+          "number": "S01",
+          "title": "火焰箭",
+          "category": "night",
+          "color": "red",
+          "timings": [
+            "combat"
+          ],
+          "powerTimings": [
+            "combat"
+          ],
+          "basicText": "火焰箭攻击4。",
+          "powerText": "若目标部队有护甲，改为攻击6。",
+          "notes": "黑夜·红 示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "4df8737a62444e4e9674fbfcb6714877327b47ca11fd7cc73fa908294b7e1251",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "40b10e2acfe3afc0873559576c0c80ada116b75e426ab38e059d8eb2e11c647d",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "spell-night-green",
+        "number": "S02",
+        "title": "复原",
+        "record": {
+          "schemaVersion": 1,
+          "id": "spell-night-green",
+          "number": "S02",
+          "title": "复原",
+          "category": "night",
+          "color": "green",
+          "timings": [
+            "heal"
+          ],
+          "powerTimings": [
+            "heal"
+          ],
+          "basicText": "治疗4。如果你处于森林中，改为治疗6。",
+          "powerText": "本回合你可以治疗你弃牌堆中的创伤卡牌。",
+          "notes": "黑夜·绿 示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "95928bb9713ff499d232323755997ed814b7d07fe6b45fed676fedd3f0e2b3c1",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "36a2fd5a2ee413b645e1106d9accd55bf7fdc33d23826ebfc53f4f4d2b52c153",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "spell-night-blue",
+        "number": "S03",
+        "title": "感官磨炼",
+        "record": {
+          "schemaVersion": 1,
+          "id": "spell-night-blue",
+          "number": "S03",
+          "title": "感官磨炼",
+          "category": "night",
+          "color": "blue",
+          "timings": [
+            "special"
+          ],
+          "powerTimings": [
+            "special"
+          ],
+          "basicText": "获得两个任意基础颜色的魔力标记。",
+          "powerText": "回合结束之前，你打出的每张非攻击卡牌获得+1补偿。",
+          "notes": "黑夜·蓝 示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "adfd0e5de027b8f605054c4f3e4cc4d8de05d11741e10443729f1ddfe4bfa575",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "405eb7fac6e5a5fc4409ed03c2784c70a465ed4d02d1dc36a1df39645b00dba0",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "spell-night-white",
+        "number": "S04",
+        "title": "盲视闪光",
+        "record": {
+          "schemaVersion": 1,
+          "id": "spell-night-white",
+          "number": "S04",
+          "title": "盲视闪光",
+          "category": "night",
+          "color": "white",
+          "timings": [
+            "combat"
+          ],
+          "powerTimings": [
+            "combat",
+            "special"
+          ],
+          "basicText": "使一个敌人的所有攻击降低4。",
+          "powerText": "对另一个敌人刺杀攻击4。",
+          "notes": "黑夜·白 示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "144090bbc9b844cd24af8197baa13034a168a79e838972f0d5f5828339e3e5b6",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "97d4dd5e3ace5de38a8e4964d3c11418d0f55a5009649a660a7721845e473d5f",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "spell-dual-red-white",
+        "number": "S05",
+        "title": "幻象杀手",
+        "record": {
+          "schemaVersion": 1,
+          "id": "spell-dual-red-white",
+          "number": "S05",
+          "title": "幻象杀手",
+          "category": "dual",
+          "color": "red-white",
+          "timings": [
+            "combat",
+            "movement"
+          ],
+          "powerTimings": [
+            "combat"
+          ],
+          "basicText": "寒冰刺杀攻击7。",
+          "powerText": "若你控制至少一个白色魔力标记，改为攻击9。",
+          "notes": "双色·红白 示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "cb0bfd545833fc608cb492ba05c5ce1e1efda1523e9bd202a7228cdf6685d45b",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "ad5e715806ff50decf7d8b434b348fc17ea6f543fd7580974ae504176dbf453b",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "spell-dual-red-green",
+        "number": "S06",
+        "title": "生命之息",
+        "record": {
+          "schemaVersion": 1,
+          "id": "spell-dual-red-green",
+          "number": "S06",
+          "title": "生命之息",
+          "category": "dual",
+          "color": "red-green",
+          "timings": [
+            "heal"
+          ],
+          "powerTimings": [
+            "heal"
+          ],
+          "basicText": "治疗一支部队的所有创伤。",
+          "powerText": "如果一支部队在你上个回合开始之后被消灭，你可以将其召回至原本所在的部队区域。",
+          "notes": "双色·红绿 示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "a916dda3a59717dcf67b0172d0add0b11265c96de412f9359d8582d334f8abe5",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "aae4c9732b045b717c4f37d2c7e4d1b55444616f543a29f7b49b08f67517460f",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "spell-dual-blue-white",
+        "number": "S07",
+        "title": "幽灵伪装",
+        "record": {
+          "schemaVersion": 1,
+          "id": "spell-dual-blue-white",
+          "number": "S07",
+          "title": "幽灵伪装",
+          "category": "dual",
+          "color": "blue-white",
+          "timings": [
+            "movement"
+          ],
+          "powerTimings": [
+            "movement"
+          ],
+          "basicText": "你只能在移动阶段打出本卡牌。",
+          "powerText": "本回合交锋时，无视声誉奖励或惩罚。",
+          "notes": "双色·蓝白 示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "de0233d833cb60cfc21811380239dde3ee2f87dfb660b6a21b3de6c65b13918e",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "fb1f2e6ddf615fa5e6978adf7c9fc879420d0395f8ed37881096ac8a8effe66c",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "spell-dual-blue-green",
+        "number": "S08",
+        "title": "牺牲",
+        "record": {
+          "schemaVersion": 1,
+          "id": "spell-dual-blue-green",
+          "number": "S08",
+          "title": "牺牲",
+          "category": "dual",
+          "color": "blue-green",
+          "timings": [
+            "special"
+          ],
+          "powerTimings": [
+            "special"
+          ],
+          "basicText": "选择绿色或白色，随后选择红色或蓝色。",
+          "powerText": "你物品栏中每一对（所选颜色各一）获得攻城攻击4或远程攻击6。",
+          "notes": "双色·蓝绿 示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "ed8b260b5fe8b8c1f22b6138c79e129e379b6a7ab56e5a917ac97ef083a1cfcb",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "9c85b2812dd3845f8d356112112a58385fab86c740eb0caa19fa6e8d69ac9dd3",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "spell-holy",
+        "number": "S09",
+        "title": "神圣审判",
+        "record": {
+          "schemaVersion": 1,
+          "id": "spell-holy",
+          "number": "S09",
+          "title": "神圣审判",
+          "category": "holy",
+          "timings": [
+            "special"
+          ],
+          "powerTimings": [
+            "special"
+          ],
+          "basicText": "对所有敌人造成2点神圣伤害。",
+          "powerText": "若你本回合没有打出其他卡牌，改为4点。",
+          "notes": "神圣·无色 示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "c541a2f9132cfde2d997143ed5b9f61691fe5b006ecb582196c8a8298c4c549c",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "24676f7c42ced1255dcd4405b3fed725d41508ef81dcca4aa76abb1537b647d2",
+            "warnings": []
+          }
+        }
+      }
+    ],
+    "artifact": [
+      {
+        "id": "artifact-banner",
+        "number": "R01",
+        "title": "荣誉旌旗",
+        "record": {
+          "schemaVersion": 1,
+          "id": "artifact-banner",
+          "number": "R01",
+          "title": "荣誉旌旗",
+          "timings": [
+            "heal",
+            "combat"
+          ],
+          "basicText": "将本卡牌分配给一支你控制的部队。\n被分配到的部队获得护甲+2，且他们的任何攻击或格挡+2。",
+          "powerText": "本回合中你控制的所有部队获得护甲+2，且他们的任何攻击或格挡+2。",
+          "notes": "神器示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "2b0ffbf181cc7115fd0ca7931c68ee29644bfdc830326c356648ee70138ce2d6",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "55ce404762be4757e34bbff744180a75062daf30ffd5e8eddd9082a2deea5762",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "artifact-cup",
+        "number": "R02",
+        "title": "黄金圣杯",
+        "record": {
+          "schemaVersion": 1,
+          "id": "artifact-cup",
+          "number": "R02",
+          "title": "黄金圣杯",
+          "timings": [
+            "heal"
+          ],
+          "basicText": "治疗3。\n本回合中你每花费一点本卡牌提供的治疗，名望+1。",
+          "powerText": "治疗6。\n本回合中每次治疗手牌中的一点创伤，抽取一张卡牌。",
+          "notes": "神器示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "381de604f5c2d346546f9ef9e87703dcfd3df781207e454a03b6f910364096d9",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "bd5871c0200b6cf43efe11d9b5fff71a4beaaa4941dad0f745d49ccac5d6b260",
+            "warnings": []
+          }
+        }
+      }
+    ],
+    "unit": [
+      {
+        "id": "unit-ranger",
+        "number": "U01",
+        "title": "护林人",
+        "record": {
+          "schemaVersion": 1,
+          "id": "unit-ranger",
+          "number": "U01",
+          "title": "护林人",
+          "tier": "basic",
+          "cost": 5,
+          "level": 1,
+          "defence": 4,
+          "bodyText": "移动力2。\n本回合中森林、丘陵和沼泽的移动费用降低1点，最低至0。\n\n格挡3。",
+          "notes": "基本部队示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "f2e97eaf42ef952e98b06962c3faf0be8809cf471bc50f37cc385d72da61b357",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "136c13162432d7ae42ecdcabf3da18f2d3c3af4d3897071825ef9b5e0ce506e3",
+            "warnings": []
+          }
+        }
+      },
+      {
+        "id": "unit-guardian",
+        "number": "U02",
+        "title": "黄金守卫",
+        "record": {
+          "schemaVersion": 1,
+          "id": "unit-guardian",
+          "number": "U02",
+          "title": "黄金守卫",
+          "tier": "advanced",
+          "cost": 6,
+          "level": 2,
+          "defence": 6,
+          "bodyText": "格挡5。\n相邻的友方部队获得格挡+1。\n\n重整：弃置一张创伤卡牌。",
+          "notes": "高级部队示例（文字为占位）"
+        },
+        "renders": {
+          "design": {
+            "width": 822,
+            "height": 1122,
+            "sha256": "5e42b6ccabadc1d7ad6fedd55d9e441605142941c2ac30ad362bd544a6a001e3",
+            "warnings": []
+          },
+          "trim": {
+            "width": 750,
+            "height": 1050,
+            "sha256": "4d9e8b03d5066781f83a66199f738abf5b5c1957db31688be73ee7608cf5fa2e",
+            "warnings": []
+          }
+        }
+      }
+    ]
+  }
+}

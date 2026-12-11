@@ -8,6 +8,8 @@ docs/**/*.png
 docs/**/*.jpg
 docs/**/*.jpeg
 docs/**/*.webp
+# 分层 PSD 验收样本（2026-12-05 起）同样只留本机，说明见对应目录的 说明.md
+docs/**/*.psd
 
 # 本地日志与缓存
 *.log

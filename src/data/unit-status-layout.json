@@ -1,0 +1,36 @@
+{
+  "cannot-recruit": {
+    "low": {
+      "asset": "unit/psd/status/low-exclaim.png",
+      "x": 200,
+      "y": 64,
+      "width": 37,
+      "height": 120
+    },
+    "high": {
+      "asset": "unit/psd/status/high-exclaim.png",
+      "x": 200,
+      "y": 64,
+      "width": 37,
+      "height": 120
+    },
+    "x": 200,
+    "y": 64,
+    "width": 37,
+    "height": 120
+  },
+  "x2": {
+    "asset": "unit/psd/status/x2.png",
+    "x": 157,
+    "y": 92,
+    "width": 99,
+    "height": 102
+  },
+  "plus-minus": {
+    "asset": "unit/psd/status/plus-minus.png",
+    "x": 157,
+    "y": 118,
+    "width": 99,
+    "height": 102
+  }
+}

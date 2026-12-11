@@ -1,0 +1,826 @@
+{
+  "generatedBy": "临时复核脚本（未入库，2026-12-11 复核）",
+  "date": "2026-12-11",
+  "reproduce": [
+    "cd F:\\dsh\\MK\\odyssey-editor",
+    "node_modules\\.bin\\vitest.cmd run tests\\enemy-right-cluster-2026-12-10.test.ts tests\\adapter.test.ts tests\\enemy-right-ability-final-audit-2026-11-28.test.ts"
+  ],
+  "constants": {
+    "RIGHT_DEFENCE_VISIBLE_SIZE": 62,
+    "RIGHT_DEFENCE_PAIR_OVERLAP": 0.45,
+    "RIGHT_DEFENCE_ABILITY_OVERLAP": 0.01,
+    "RIGHT_DEFENCE_OBSTACLE_OVERLAP": 0.01,
+    "RIGHT_DEFENCE_AREA": {
+      "left": 248,
+      "right": 370,
+      "top": 48,
+      "bottom": 172
+    }
+  },
+  "scenarios": [
+    {
+      "id": "def1",
+      "label": "1 枚防御（无能力）",
+      "resistances": [
+        "ice"
+      ],
+      "attackAbilities": [],
+      "defenceVisibleSize": 62,
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "box": {
+            "x": 255.9,
+            "y": 68.52,
+            "width": 66.43,
+            "height": 66.43
+          },
+          "visible": {
+            "width": 62,
+            "height": 56.89
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 289.63,
+            "y": 102.76
+          }
+        }
+      ],
+      "maxAbilityCoveredRatio": 0,
+      "abilityCoveredWithinLimit": true,
+      "layoutIssues": [],
+      "abilities": [],
+      "allAbilitiesIdenticalToNoDefenceControl": true
+    },
+    {
+      "id": "def2",
+      "label": "2 枚防御（无能力）",
+      "resistances": [
+        "ice",
+        "physical"
+      ],
+      "attackAbilities": [],
+      "defenceVisibleSize": 62,
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "box": {
+            "x": 249.77,
+            "y": 80.76,
+            "width": 66.43,
+            "height": 66.43
+          },
+          "visible": {
+            "width": 62,
+            "height": 56.89
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 283.5,
+            "y": 115
+          }
+        },
+        {
+          "key": "resist.1",
+          "iconId": "resist.physical",
+          "box": {
+            "x": 295.17,
+            "y": 82.5,
+            "width": 65,
+            "height": 65
+          },
+          "visible": {
+            "width": 62,
+            "height": 59.67
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 328.5,
+            "y": 116
+          }
+        }
+      ],
+      "pairOverlapRatio": 0.14,
+      "maxAbilityCoveredRatio": 0,
+      "abilityCoveredWithinLimit": true,
+      "layoutIssues": [],
+      "abilities": [],
+      "allAbilitiesIdenticalToNoDefenceControl": true
+    },
+    {
+      "id": "def3",
+      "label": "3 枚防御（无能力）",
+      "resistances": [
+        "ice",
+        "physical",
+        "fire"
+      ],
+      "attackAbilities": [],
+      "defenceVisibleSize": 62,
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "box": {
+            "x": 273.37,
+            "y": 59.45,
+            "width": 66.43,
+            "height": 66.43
+          },
+          "visible": {
+            "width": 62,
+            "height": 56.89
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 307.09,
+            "y": 93.68
+          }
+        },
+        {
+          "key": "resist.1",
+          "iconId": "resist.physical",
+          "box": {
+            "x": 252.99,
+            "y": 84.99,
+            "width": 65,
+            "height": 65
+          },
+          "visible": {
+            "width": 62,
+            "height": 59.67
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 286.32,
+            "y": 118.49
+          }
+        },
+        {
+          "key": "resist.2",
+          "iconId": "resist.fire",
+          "box": {
+            "x": 287.47,
+            "y": 84.92,
+            "width": 70.29,
+            "height": 70.29
+          },
+          "visible": {
+            "width": 62,
+            "height": 58.93
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 321.54,
+            "y": 119.45
+          }
+        }
+      ],
+      "maxAbilityCoveredRatio": 0,
+      "abilityCoveredWithinLimit": true,
+      "layoutIssues": [],
+      "abilities": [],
+      "allAbilitiesIdenticalToNoDefenceControl": true
+    },
+    {
+      "id": "def1-ability1",
+      "label": "1 防 + 1 能力",
+      "resistances": [
+        "ice"
+      ],
+      "attackAbilities": [
+        "ability.paralyse"
+      ],
+      "defenceVisibleSize": 62,
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "box": {
+            "x": 255.9,
+            "y": 68.52,
+            "width": 66.43,
+            "height": 66.43
+          },
+          "visible": {
+            "width": 62,
+            "height": 56.89
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 289.63,
+            "y": 102.76
+          }
+        }
+      ],
+      "maxAbilityCoveredRatio": 0,
+      "abilityCoveredWithinLimit": true,
+      "layoutIssues": [],
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.paralyse",
+          "box": {
+            "x": 324.72,
+            "y": 169.83,
+            "width": 95,
+            "height": 115
+          },
+          "visibleCenter": {
+            "x": 376.88,
+            "y": 230.5
+          },
+          "controlBox": {
+            "x": 324.72,
+            "y": 169.83,
+            "width": 95,
+            "height": 115
+          },
+          "identicalToNoDefenceControl": true
+        }
+      ],
+      "allAbilitiesIdenticalToNoDefenceControl": true
+    },
+    {
+      "id": "def2-ability1",
+      "label": "2 防 + 1 能力",
+      "resistances": [
+        "ice",
+        "physical"
+      ],
+      "attackAbilities": [
+        "ability.paralyse"
+      ],
+      "defenceVisibleSize": 62,
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "box": {
+            "x": 249.77,
+            "y": 80.76,
+            "width": 66.43,
+            "height": 66.43
+          },
+          "visible": {
+            "width": 62,
+            "height": 56.89
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 283.5,
+            "y": 115
+          }
+        },
+        {
+          "key": "resist.1",
+          "iconId": "resist.physical",
+          "box": {
+            "x": 295.17,
+            "y": 82.5,
+            "width": 65,
+            "height": 65
+          },
+          "visible": {
+            "width": 62,
+            "height": 59.67
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 328.5,
+            "y": 116
+          }
+        }
+      ],
+      "pairOverlapRatio": 0.14,
+      "maxAbilityCoveredRatio": 0,
+      "abilityCoveredWithinLimit": true,
+      "layoutIssues": [],
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.paralyse",
+          "box": {
+            "x": 324.72,
+            "y": 169.83,
+            "width": 95,
+            "height": 115
+          },
+          "visibleCenter": {
+            "x": 376.88,
+            "y": 230.5
+          },
+          "controlBox": {
+            "x": 324.72,
+            "y": 169.83,
+            "width": 95,
+            "height": 115
+          },
+          "identicalToNoDefenceControl": true
+        }
+      ],
+      "allAbilitiesIdenticalToNoDefenceControl": true
+    },
+    {
+      "id": "def3-ability1",
+      "label": "3 防 + 1 能力",
+      "resistances": [
+        "ice",
+        "physical",
+        "fire"
+      ],
+      "attackAbilities": [
+        "ability.paralyse"
+      ],
+      "defenceVisibleSize": 62,
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "box": {
+            "x": 273.37,
+            "y": 59.45,
+            "width": 66.43,
+            "height": 66.43
+          },
+          "visible": {
+            "width": 62,
+            "height": 56.89
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 307.09,
+            "y": 93.68
+          }
+        },
+        {
+          "key": "resist.1",
+          "iconId": "resist.physical",
+          "box": {
+            "x": 252.99,
+            "y": 84.99,
+            "width": 65,
+            "height": 65
+          },
+          "visible": {
+            "width": 62,
+            "height": 59.67
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 286.32,
+            "y": 118.49
+          }
+        },
+        {
+          "key": "resist.2",
+          "iconId": "resist.fire",
+          "box": {
+            "x": 287.47,
+            "y": 84.92,
+            "width": 70.29,
+            "height": 70.29
+          },
+          "visible": {
+            "width": 62,
+            "height": 58.93
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 321.54,
+            "y": 119.45
+          }
+        }
+      ],
+      "maxAbilityCoveredRatio": 0,
+      "abilityCoveredWithinLimit": true,
+      "layoutIssues": [],
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.paralyse",
+          "box": {
+            "x": 324.72,
+            "y": 169.83,
+            "width": 95,
+            "height": 115
+          },
+          "visibleCenter": {
+            "x": 376.88,
+            "y": 230.5
+          },
+          "controlBox": {
+            "x": 324.72,
+            "y": 169.83,
+            "width": 95,
+            "height": 115
+          },
+          "identicalToNoDefenceControl": true
+        }
+      ],
+      "allAbilitiesIdenticalToNoDefenceControl": true
+    },
+    {
+      "id": "def1-ability2",
+      "label": "1 防 + 2 能力",
+      "resistances": [
+        "ice"
+      ],
+      "attackAbilities": [
+        "ability.paralyse",
+        "ability.fast"
+      ],
+      "defenceVisibleSize": 62,
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "box": {
+            "x": 255.9,
+            "y": 68.52,
+            "width": 66.43,
+            "height": 66.43
+          },
+          "visible": {
+            "width": 62,
+            "height": 56.89
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 289.63,
+            "y": 102.76
+          }
+        }
+      ],
+      "maxAbilityCoveredRatio": 0,
+      "abilityCoveredWithinLimit": true,
+      "layoutIssues": [],
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.paralyse",
+          "box": {
+            "x": 336.14,
+            "y": 121.36,
+            "width": 80.75,
+            "height": 97.75
+          },
+          "visibleCenter": {
+            "x": 380.49,
+            "y": 172.93
+          },
+          "controlBox": {
+            "x": 336.14,
+            "y": 121.36,
+            "width": 80.75,
+            "height": 97.75
+          },
+          "identicalToNoDefenceControl": true
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.fast",
+          "box": {
+            "x": 336.17,
+            "y": 204.11,
+            "width": 85,
+            "height": 87.55
+          },
+          "visibleCenter": {
+            "x": 378.22,
+            "y": 248.64
+          },
+          "controlBox": {
+            "x": 336.17,
+            "y": 204.11,
+            "width": 85,
+            "height": 87.55
+          },
+          "identicalToNoDefenceControl": true
+        }
+      ],
+      "allAbilitiesIdenticalToNoDefenceControl": true
+    },
+    {
+      "id": "def2-ability2",
+      "label": "2 防 + 2 能力",
+      "resistances": [
+        "ice",
+        "physical"
+      ],
+      "attackAbilities": [
+        "ability.paralyse",
+        "ability.fast"
+      ],
+      "defenceVisibleSize": 62,
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "box": {
+            "x": 249.77,
+            "y": 80.76,
+            "width": 66.43,
+            "height": 66.43
+          },
+          "visible": {
+            "width": 62,
+            "height": 56.89
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 283.5,
+            "y": 115
+          }
+        },
+        {
+          "key": "resist.1",
+          "iconId": "resist.physical",
+          "box": {
+            "x": 295.17,
+            "y": 82.5,
+            "width": 65,
+            "height": 65
+          },
+          "visible": {
+            "width": 62,
+            "height": 59.67
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 328.5,
+            "y": 116
+          }
+        }
+      ],
+      "pairOverlapRatio": 0.14,
+      "maxAbilityCoveredRatio": 0,
+      "abilityCoveredWithinLimit": true,
+      "layoutIssues": [],
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.paralyse",
+          "box": {
+            "x": 336.14,
+            "y": 121.36,
+            "width": 80.75,
+            "height": 97.75
+          },
+          "visibleCenter": {
+            "x": 380.49,
+            "y": 172.93
+          },
+          "controlBox": {
+            "x": 336.14,
+            "y": 121.36,
+            "width": 80.75,
+            "height": 97.75
+          },
+          "identicalToNoDefenceControl": true
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.fast",
+          "box": {
+            "x": 336.17,
+            "y": 204.11,
+            "width": 85,
+            "height": 87.55
+          },
+          "visibleCenter": {
+            "x": 378.22,
+            "y": 248.64
+          },
+          "controlBox": {
+            "x": 336.17,
+            "y": 204.11,
+            "width": 85,
+            "height": 87.55
+          },
+          "identicalToNoDefenceControl": true
+        }
+      ],
+      "allAbilitiesIdenticalToNoDefenceControl": true
+    },
+    {
+      "id": "def3-ability2",
+      "label": "3 防 + 2 能力",
+      "resistances": [
+        "ice",
+        "physical",
+        "fire"
+      ],
+      "attackAbilities": [
+        "ability.paralyse",
+        "ability.fast"
+      ],
+      "defenceVisibleSize": 62,
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "box": {
+            "x": 273.37,
+            "y": 59.45,
+            "width": 66.43,
+            "height": 66.43
+          },
+          "visible": {
+            "width": 62,
+            "height": 56.89
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 307.09,
+            "y": 93.68
+          }
+        },
+        {
+          "key": "resist.1",
+          "iconId": "resist.physical",
+          "box": {
+            "x": 252.99,
+            "y": 84.99,
+            "width": 65,
+            "height": 65
+          },
+          "visible": {
+            "width": 62,
+            "height": 59.67
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 286.32,
+            "y": 118.49
+          }
+        },
+        {
+          "key": "resist.2",
+          "iconId": "resist.fire",
+          "box": {
+            "x": 287.47,
+            "y": 84.92,
+            "width": 70.29,
+            "height": 70.29
+          },
+          "visible": {
+            "width": 62,
+            "height": 58.93
+          },
+          "visibleLongestSide": 62,
+          "visibleCenter": {
+            "x": 321.54,
+            "y": 119.45
+          }
+        }
+      ],
+      "maxAbilityCoveredRatio": 0,
+      "abilityCoveredWithinLimit": true,
+      "layoutIssues": [],
+      "abilities": [
+        {
+          "key": "attackAbility.0",
+          "iconId": "ability.paralyse",
+          "box": {
+            "x": 336.14,
+            "y": 121.36,
+            "width": 80.75,
+            "height": 97.75
+          },
+          "visibleCenter": {
+            "x": 380.49,
+            "y": 172.93
+          },
+          "controlBox": {
+            "x": 336.14,
+            "y": 121.36,
+            "width": 80.75,
+            "height": 97.75
+          },
+          "identicalToNoDefenceControl": true
+        },
+        {
+          "key": "attackAbility.1",
+          "iconId": "ability.fast",
+          "box": {
+            "x": 336.17,
+            "y": 204.11,
+            "width": 85,
+            "height": 87.55
+          },
+          "visibleCenter": {
+            "x": 378.22,
+            "y": 248.64
+          },
+          "controlBox": {
+            "x": 336.17,
+            "y": 204.11,
+            "width": 85,
+            "height": 87.55
+          },
+          "identicalToNoDefenceControl": true
+        }
+      ],
+      "allAbilitiesIdenticalToNoDefenceControl": true
+    }
+  ],
+  "samples": [
+    {
+      "number": "01",
+      "name": "鬼魂",
+      "armourVariant": "none",
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.ice",
+          "box": {
+            "x": 249.77,
+            "y": 80.76,
+            "width": 66.43,
+            "height": 66.43
+          },
+          "visibleLongestSide": 62
+        },
+        {
+          "key": "resist.1",
+          "iconId": "resist.fire",
+          "box": {
+            "x": 294.43,
+            "y": 81.47,
+            "width": 70.29,
+            "height": 70.29
+          },
+          "visibleLongestSide": 62
+        }
+      ],
+      "layoutIssues": []
+    },
+    {
+      "number": "18",
+      "name": "恶饿鹅",
+      "armourVariant": "none",
+      "defence": [
+        {
+          "key": "def.0",
+          "iconId": "def.guard",
+          "box": {
+            "x": 258,
+            "y": 70.5,
+            "width": 62,
+            "height": 62
+          },
+          "visibleLongestSide": 62
+        }
+      ],
+      "layoutIssues": []
+    },
+    {
+      "number": "89",
+      "name": "菜鸟",
+      "armourVariant": "none",
+      "defence": [
+        {
+          "key": "resist.0",
+          "iconId": "resist.physical",
+          "box": {
+            "x": 256.65,
+            "y": 69.18,
+            "width": 65,
+            "height": 65
+          },
+          "visibleLongestSide": 62
+        }
+      ],
+      "layoutIssues": []
+    }
+  ],
+  "failureCase": {
+    "label": "合成：攻击能力可见形状覆盖防御参考中心，全部平移都避不开",
+    "clusterResult": "undefined",
+    "expectedIssue": {
+      "key": "defence.right",
+      "reason": "右侧防御簇在固定可见尺寸 62px 下无法同时满足安全圆、区域和攻击能力避让"
+    },
+    "fallbackStillFixedSize": true,
+    "fallback": [
+      {
+        "key": "resist.0",
+        "box": {
+          "x": 266.27,
+          "y": 75.76,
+          "width": 66.43,
+          "height": 66.43
+        },
+        "visibleLongestSide": 62
+      }
+    ],
+    "exportsBlockedBy": [
+      "App.tsx exportPng",
+      "core/batch.ts buildBatch",
+      "core/enemy-psd.ts buildEnemyPsd"
+    ]
+  }
+}

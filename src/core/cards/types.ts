@@ -1,4 +1,4 @@
-﻿/** 卡牌工作室（法术 / 神器 / 部队）的共享记录类型；行动卡见 core/action。 */
+/** 卡牌工作室（法术 / 神器 / 部队）的共享记录类型；行动卡见 core/action。 */
 
 export type CardKind = 'spell' | 'artifact' | 'unit';
 export type CardTier = 'basic' | 'advanced';
@@ -73,6 +73,9 @@ export interface UnitArt {
   offsetY?: number;
   scale?: number;
 }
+export type UnitMagicColor = 'red' | 'white' | 'green' | 'blue';
+export type UnitStatusMarker = 'cannot-recruit' | 'x2' | 'plus-minus';
+
 export interface UnitRecord {
   schemaVersion: 1;
   id: string;
@@ -90,6 +93,15 @@ export interface UnitRecord {
   /** 2026-12-06 部队插画：导入的图片 + 拖动/缩放偏移（渲染时铺满全卡并按渐隐线淡出）。 */
   art?: UnitArt;
   bodyText: string;
+  /**
+   * 2026-12-08：部队效果 1–4 条（按种类）。
+   * 新数据以此为准；旧数据只有 bodyText，载入时按空行拆分补 effects。
+   */
+  effects?: string[];
+  /** 2026-12-09：与 effects 平行，每个效果对应的魔力颜色；null/缺省=无。 */
+  effectMagic?: Array<UnitMagicColor | null>;
+  /** 2026-12-09：部队特殊标记；一次最多一个，低级/高级感叹号自动换色。 */
+  statusMarker?: UnitStatusMarker;
   notes?: string;
   /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
   quantity?: number;

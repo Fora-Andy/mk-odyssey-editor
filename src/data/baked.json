@@ -154,25 +154,5 @@
  "summon.hex.brown": {
   "0": "enemy/baked/summon.hex.brown/0.png",
   "1": "enemy/baked/summon.hex.brown/1.png"
- },
- "def.guard": {
-  "1": "enemy/baked/def.guard/1.png",
-  "2": "enemy/baked/def.guard/2.png",
-  "3": "enemy/baked/def.guard/3.png",
-  "4": "enemy/baked/def.guard/4.png",
-  "5": "enemy/baked/def.guard/5.png",
-  "6": "enemy/baked/def.guard/6.png",
-  "7": "enemy/baked/def.guard/7.png",
-  "8": "enemy/baked/def.guard/8.png",
-  "9": "enemy/baked/def.guard/9.png",
-  "-9": "enemy/baked/def.guard/-9.png",
-  "-8": "enemy/baked/def.guard/-8.png",
-  "-7": "enemy/baked/def.guard/-7.png",
-  "-6": "enemy/baked/def.guard/-6.png",
-  "-5": "enemy/baked/def.guard/-5.png",
-  "-4": "enemy/baked/def.guard/-4.png",
-  "-3": "enemy/baked/def.guard/-3.png",
-  "-2": "enemy/baked/def.guard/-2.png",
-  "-1": "enemy/baked/def.guard/-1.png"
  }
 }

@@ -1,0 +1,150 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "buttons": {
+    "zh": [
+      "导出版面 3665×2527",
+      "裁切对照",
+      "导出分层 PSD",
+      "批量 ZIP"
+    ],
+    "en": [
+      "Export page 3665×2527",
+      "Cut crop",
+      "Export layered PSD",
+      "Batch ZIP"
+    ]
+  },
+  "buttonPlacement": {
+    "afterCut": true,
+    "beforeBatch": true
+  },
+  "busy": {
+    "exportButtons": [
+      {
+        "label": "导出版面 3665×2527",
+        "disabled": true
+      },
+      {
+        "label": "裁切对照",
+        "disabled": true
+      },
+      {
+        "label": "导出分层 PSD",
+        "disabled": true
+      },
+      {
+        "label": "批量 ZIP",
+        "disabled": true
+      }
+    ],
+    "message": ""
+  },
+  "fullMessage": "已导出分层 PSD（10 个图层，3665×2527，300 DPI）",
+  "fullDownloads": [
+    {
+      "name": "8_全元素_layers_3665x2527.psd",
+      "size": 4925934
+    }
+  ],
+  "full": {
+    "file": "8_全元素_layers_3665x2527.psd",
+    "bytes": 4925934,
+    "width": 3665,
+    "height": 2527,
+    "colorMode": 3,
+    "bitsPerChannel": 8,
+    "resolution": {
+      "horizontalResolution": 300,
+      "horizontalResolutionUnit": "PPI",
+      "widthUnit": "Inches",
+      "verticalResolution": 300,
+      "verticalResolutionUnit": "PPI",
+      "heightUnit": "Inches"
+    },
+    "hasComposite": true,
+    "groups": [
+      "05 地点特性",
+      "04 下侧墙",
+      "03 地点与左右墙",
+      "02 召唤标记",
+      "01 地形"
+    ],
+    "layers": [
+      "00 模板原图",
+      "05 地点特性/追击",
+      "04 下侧墙/左下 · 火墙",
+      "04 下侧墙/右下 · 冰墙",
+      "03 地点与左右墙/左 · 风墙",
+      "03 地点与左右墙/右 · 城墙",
+      "03 地点与左右墙/地点 · 法术要塞",
+      "02 召唤标记/左上 · 蓝1",
+      "02 召唤标记/右上 · 棕1",
+      "01 地形/地形 · 森林"
+    ],
+    "layerCount": 10,
+    "templateLayer": {
+      "name": "00 模板原图",
+      "blendMode": "multiply",
+      "left": 0,
+      "top": 0,
+      "right": 3665,
+      "bottom": 2527
+    }
+  },
+  "legacyMessage": "已导出分层 PSD（2 个图层，3665×2527，300 DPI）",
+  "legacy": {
+    "file": "9_旧整图_layers_3665x2527.psd",
+    "bytes": 3788896,
+    "width": 3665,
+    "height": 2527,
+    "colorMode": 3,
+    "bitsPerChannel": 8,
+    "resolution": {
+      "horizontalResolution": 300,
+      "horizontalResolutionUnit": "PPI",
+      "widthUnit": "Inches",
+      "verticalResolution": 300,
+      "verticalResolutionUnit": "PPI",
+      "heightUnit": "Inches"
+    },
+    "hasComposite": true,
+    "groups": [],
+    "layers": [
+      "00 模板原图",
+      "旧版整图"
+    ],
+    "layerCount": 2,
+    "templateLayer": {
+      "name": "00 模板原图",
+      "blendMode": "multiply",
+      "left": 0,
+      "top": 0,
+      "right": 3665,
+      "bottom": 2527
+    }
+  },
+  "failureMessage": "PSD 导出失败：PSD 导出中止：地形「unknown-terrain」没有作者摆放数据，按覆盖贴合占位",
+  "failureNewDownloads": [],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "checks": {
+    "buttonPlacement": true,
+    "busyLocked": true,
+    "singleDownload": true,
+    "fullDoc": true,
+    "fullResolution": true,
+    "fullGroups": true,
+    "fullLayerCount": true,
+    "fullTemplateTop": true,
+    "fullComposite": true,
+    "legacyTemplateTop": true,
+    "legacyLayers": true,
+    "legacyNoGroups": true,
+    "failureNoDownload": true,
+    "failureMessage": true,
+    "englishLabel": true,
+    "fileName": true,
+    "noConsoleErrors": true,
+    "noFailedRequests": true
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "initial": {
+    "value": "",
+    "options": [
+      {
+        "value": "",
+        "text": "无"
+      },
+      {
+        "value": "-3",
+        "text": "-3"
+      },
+      {
+        "value": "-2",
+        "text": "-2"
+      },
+      {
+        "value": "-1",
+        "text": "-1"
+      },
+      {
+        "value": "1",
+        "text": "+1"
+      },
+      {
+        "value": "2",
+        "text": "+2"
+      },
+      {
+        "value": "3",
+        "text": "+3"
+      }
+    ],
+    "disabled": false
+  },
+  "positive": {
+    "value": "3",
+    "text": "+3"
+  },
+  "negative": {
+    "value": "-3",
+    "text": "-3"
+  },
+  "cleared": {
+    "value": ""
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}

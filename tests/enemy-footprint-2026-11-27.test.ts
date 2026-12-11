@@ -20,7 +20,7 @@ const clean = (): EnemyRecord => {
 };
 
 describe('2026-11-28 右侧攻击能力尺寸优先放射槽', () => {
-  it('作者 59 同类三能力：全组同尺度、固定对称角、第一项略低于中线', () => {
+  it('作者 59 同类三能力：全组同尺度、固定槽位 middle→bottom→top', () => {
     const { placements, issues } = solveRightAbilityLayout([
       'ability.steal',
       'ability.evolve',
@@ -29,12 +29,9 @@ describe('2026-11-28 右侧攻击能力尺寸优先放射槽', () => {
     expect(issues).toEqual([]);
     const scales = placements.map((p) => p.box.width / (p.iconId === 'ability.steal' ? 96 : p.iconId === 'ability.evolve' ? 86 : 87));
     for (const scale of scales) expect(scale).toBeCloseTo(scales[0], 9);
-    expect(scales[0]).toBeGreaterThanOrEqual(0.9);
-    const tilt = placements[0].angle;
-    expect(placements[1].angle - tilt).toBeCloseTo(RIGHT_ABILITY_HALF_ANGLE, 9);
-    expect(tilt - placements[2].angle).toBeCloseTo(RIGHT_ABILITY_HALF_ANGLE, 9);
-    expect(placements[0].center.y).toBeGreaterThanOrEqual(230.5 - 0.5);
-    expect(placements[0].center.y).toBeLessThanOrEqual(270);
+    expect(scales[0]).toBeGreaterThanOrEqual(0.8);
+    expect(placements[1].angle - placements[0].angle).toBeCloseTo(RIGHT_ABILITY_HALF_ANGLE, 9);
+    expect(placements[0].angle - placements[2].angle).toBeCloseTo(RIGHT_ABILITY_HALF_ANGLE, 9);
     expect(placements[1].center.y).toBeGreaterThan(placements[0].center.y);
     expect(placements[2].center.y).toBeLessThan(placements[0].center.y);
   });

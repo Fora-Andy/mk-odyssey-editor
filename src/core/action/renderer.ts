@@ -1,7 +1,9 @@
-﻿/** 基础行动卡渲染：牌框 + 插画 + 标题/效果文字 + 等级。 */
+/** 基础行动卡渲染：牌框 + 插画 + 标题/效果文字 + 等级。 */
 
 import { canvasToJpegDataUrl } from '../export-jpeg';
-import { bodyFont, bodyScale, titleBoldStroke, titleFont, titleScale } from '../fonts';
+import { bodyFont, bodyScale, getFontLang, titleBoldStroke, titleFont, titleScale } from '../fonts';
+import { psBodyFont, psTitleFont } from '../psd/text';
+import type { DrawOp, PsdTextSpec } from '../psd/layers';
 import type { ActionRecord } from './types';
 import {
   ACTION_ART_FADE,
@@ -22,7 +24,7 @@ import {
   actionBadgeAsset,
 } from './template';
 import { drawTimingStack } from '../timing';
-
+import { TIMING_ASSET } from '../cards/template';
 
 export interface ActionAssetStore {
   get(path: string): unknown;
@@ -186,18 +188,263 @@ function clearBakedLegacyBadge(
   ctx.drawImage(patch, dest.x, dest.y);
 }
 
-export function renderActionCard(
+const PAGE_FULL_BOX = { x: 0, y: 0, width: ACTION_SIZE.width, height: ACTION_SIZE.height };
+
+/**
+ * 行动卡的共享 draw-ops：牌框 / 插画 / 文本框 / 时机 / 角标 / 标题 / 两段效果 / 卡面图标。
+ * 数组顺序 = Canvas 从底到顶；普通渲染与分层 PSD 导出共用。
+ */
+export function actionCardOps(
   record: ActionRecord,
   assets: ActionAssetStore,
   createCanvas: (w: number, h: number) => any,
-  options: { drawGuides?: boolean } = {},
-): { canvas: any; warnings: string[] } {
-  // 2026-12-05：高级行动改用与成品卡相同的牌框版式（作者 124–137 就是同一套牌框 + Ⅱ 角标），
-  // 旧的程序绘制占位版不再使用。
-  return renderBasicActionCard(record, assets, createCanvas, options);
+): { ops: DrawOp[]; warnings: string[] } {
+  const warnings: string[] = [];
+  const ops: DrawOp[] = [];
+
+  const back = assets.get(ACTION_FRAME_BACK_ASSET[record.colorSet]);
+  const panel = assets.get(ACTION_FRAME_PANEL_ASSET[record.colorSet]) as
+    | { width: number; height: number }
+    | undefined;
+  const frame = assets.get(ACTION_FRAME_ASSET[record.colorSet]);
+  const base = back ?? frame;
+  if (base) {
+    ops.push({
+      key: 'frame',
+      name: '牌框',
+      group: '牌框与插画',
+      required: true,
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => {
+        ctx.drawImage(base as never, 0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+        if (hasBakedLegacyBadge(ctx)) clearBakedLegacyBadge(ctx, base, createCanvas);
+      },
+    });
+  } else {
+    warnings.push(`缺少牌框资产：${ACTION_FRAME_ASSET[record.colorSet]}`);
+    ops.push({
+      key: 'frame',
+      name: '牌框',
+      group: '牌框与插画',
+      required: true,
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => {
+        ctx.fillStyle = '#3f5d2f';
+        ctx.fillRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
+      },
+    });
+  }
+
+  // 插画：铺满全卡、以标题牌中心为中线向下羽化，然后由文本框压在它上面。
+  if (record.art?.assetId && assets.get(record.art.assetId)) {
+    ops.push({
+      key: 'art',
+      name: '插画',
+      group: '牌框与插画',
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => {
+        const artWarnings: string[] = [];
+        const artDrawn = drawFadedActionArt(ctx, record, assets, createCanvas, artWarnings);
+        if (artDrawn && !panel && frame) {
+          // 兜底：没有拆出文本框时，退回「下半部牌框整块重新盖回」，保证文字框不被大图盖住。
+          ctx.drawImage(
+            frame as never,
+            0,
+            ACTION_TEXT_BOX_TOP,
+            ACTION_SIZE.width,
+            ACTION_SIZE.height - ACTION_TEXT_BOX_TOP,
+            0,
+            ACTION_TEXT_BOX_TOP,
+            ACTION_SIZE.width,
+            ACTION_SIZE.height - ACTION_TEXT_BOX_TOP,
+          );
+        }
+      },
+    });
+    if (!panel && frame) warnings.push(`缺少文本框资产：${ACTION_FRAME_PANEL_ASSET[record.colorSet]}`);
+  } else if (record.art?.assetId) {
+    warnings.push(`缺少插画资产：${record.art.assetId}`);
+  }
+
+  // 下部 UI 文本框始终压在最上面（海报/文本/角标之前）。
+  if (panel) {
+    const offset = ACTION_PANEL_OFFSET[record.colorSet];
+    ops.push({
+      key: 'panel',
+      name: '文本框',
+      group: '牌框与插画',
+      box: { x: offset.x, y: offset.y, width: panel.width, height: panel.height },
+      draw: (ctx) => {
+        ctx.drawImage(panel as never, offset.x, offset.y, panel.width, panel.height);
+      },
+    });
+  }
+
+  // 左上角时机
+  const missingTimings = (record.timings ?? []).filter((timing) => !assets.get(TIMING_ASSET[timing]));
+  for (const timing of missingTimings) warnings.push(`缺少时机素材：${TIMING_ASSET[timing]}`);
+  if ((record.timings ?? []).length > 0) {
+    ops.push({
+      key: 'timings',
+      name: '时机',
+      group: '时机与角标',
+      box: { x: 0, y: 0, width: 240, height: 640 },
+      draw: (ctx) => drawTimingStack(ctx, record.timings, ACTION_TIMING, assets, []),
+    });
+  }
+
+  // 右上角标：无 / 角色 / 等级；只有角色/等级才绘制 PNG。
+  const badge = record.badge ?? DEFAULT_ACTION_BADGE;
+  if (badge.kind !== 'none') {
+    const badgeAsset = actionBadgeAsset(badge);
+    const badgeImage = badgeAsset ? assets.get(badgeAsset) : undefined;
+    if (badgeImage) {
+      ops.push({
+        key: 'badge',
+        name: '角标',
+        group: '时机与角标',
+        box: { x: ACTION_BADGE_BOX.x - 20, y: ACTION_BADGE_BOX.y - 20, width: ACTION_BADGE_BOX.width + 40, height: ACTION_BADGE_BOX.height + 40 },
+        draw: (ctx) => {
+          if (badge.kind === 'character') {
+            ctx.drawImage(
+              badgeImage as never,
+              ACTION_BADGE_BOX.x,
+              ACTION_BADGE_BOX.y,
+              ACTION_BADGE_BOX.width,
+              ACTION_BADGE_BOX.height,
+            );
+          } else {
+            const image = badgeImage as { width: number; height: number };
+            const height = Math.min(ACTION_BADGE_BOX.height, image.height);
+            const scale = height / image.height;
+            const width = image.width * scale;
+            ctx.drawImage(
+              badgeImage as never,
+              ACTION_BADGE_BOX.x + (ACTION_BADGE_BOX.width - width) / 2,
+              ACTION_BADGE_BOX.y + (ACTION_BADGE_BOX.height - height) / 2,
+              width,
+              height,
+            );
+          }
+        },
+      });
+    } else if (badgeAsset) {
+      warnings.push(`缺少行动角标：${badgeAsset}`);
+    }
+  }
+
+  // 标题（按标题栏宽度自动缩字，长标题不会顶出牌框）
+  const measureCtx = createCanvas(8, 8).getContext('2d') as CanvasRenderingContext2D;
+  const titleFamily = titleFont();
+  let titleSize = Math.round(ACTION_TEXT.title.size * titleScale());
+  for (; titleSize > ACTION_TEXT.titleMinSize; titleSize -= 1) {
+    measureCtx.font = `${titleSize}px ${titleFamily}`;
+    if (measureCtx.measureText(record.title).width <= ACTION_TEXT.titleMaxWidth) break;
+  }
+  const titleText: PsdTextSpec = {
+    content: record.title,
+    fontName: psTitleFont(),
+    fontSize: titleSize,
+    lineHeight: Math.round(titleSize * 1.2),
+    color: ACTION_TEXT.title.color,
+    align: 'center',
+    anchorX: ACTION_TITLE.x,
+    anchorY: ACTION_TITLE.y + titleSize * 0.36,
+    fauxBold: getFontLang() === 'zh',
+  };
+  ops.push({
+    key: 'title',
+    name: '标题',
+    group: '文字',
+    box: { x: ACTION_TITLE.x - 300, y: ACTION_TITLE.y - 60, width: 600, height: 120 },
+    text: titleText,
+    draw: (ctx) => {
+      ctx.save();
+      ctx.fillStyle = ACTION_TEXT.title.color;
+      ctx.strokeStyle = ACTION_TEXT.title.color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `${titleSize}px ${titleFamily}`;
+      ctx.fillText(record.title, ACTION_TITLE.x, ACTION_TITLE.y);
+      // STSong 没有粗体字重：用同色描边加粗（不换字体）
+      const titleBold = titleBoldStroke(titleSize);
+      if (titleBold > 0) {
+        ctx.lineWidth = titleBold;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(record.title, ACTION_TITLE.x, ACTION_TITLE.y);
+      }
+      ctx.restore();
+    },
+  });
+
+  // 基础效果 / 强力效果：英文默认字号放大到与中文视觉一致，超框才逐级缩小
+  for (const [key, name, text, center] of [
+    ['basic', '基础效果', record.basicText, ACTION_BASIC],
+    ['power', '强力效果', record.powerText, ACTION_POWER],
+  ] as const) {
+    if (!text.trim()) continue;
+    const family = bodyFont();
+    const lineFactor = ACTION_TEXT.body.lineHeight / ACTION_TEXT.body.size;
+    let size = Math.round(ACTION_TEXT.body.size * bodyScale());
+    let lineHeight = Math.round(size * lineFactor);
+    let lines: string[] = [];
+    for (; size >= 16; size -= 1) {
+      measureCtx.font = `${size}px ${family}`;
+      lines = wrapLines(measureCtx, text, ACTION_TEXT.maxWidth);
+      lineHeight = Math.round(size * lineFactor);
+      if (lines.length * lineHeight <= ACTION_TEXT.bodyMaxHeight) break;
+    }
+    const total = lines.length * lineHeight;
+    const textSpec: PsdTextSpec = {
+      content: lines.join('\n'),
+      fontName: psBodyFont(),
+      fontSize: size,
+      lineHeight,
+      color: ACTION_TEXT.body.color,
+      align: 'center',
+      anchorX: center.x,
+      anchorY: center.y - total / 2 + lineHeight / 2 + size * 0.36,
+    };
+    ops.push({
+      key,
+      name,
+      group: '文字',
+      box: { x: center.x - 300, y: center.y - 120, width: 600, height: 240 },
+      text: textSpec,
+      draw: (ctx) => {
+        ctx.save();
+        ctx.font = `${size}px ${family}`;
+        ctx.fillStyle = ACTION_TEXT.body.color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        drawCenteredLines(ctx, lines, center.x, center.y, lineHeight);
+        ctx.restore();
+      },
+    });
+  }
+
+  // 卡面小图标
+  for (const [index, icon] of (record.icons ?? []).entries()) {
+    const img = assets.get(icon.assetId);
+    if (!img) {
+      warnings.push(`缺少行动图标：${icon.assetId}`);
+      continue;
+    }
+    ops.push({
+      key: `icon.${index}`,
+      name: `卡面图标 ${index + 1}`,
+      group: '卡面图标',
+      box: { x: icon.x - 8, y: icon.y - 8, width: icon.width + 16, height: icon.height + 16 },
+      draw: (ctx) => {
+        ctx.drawImage(img as never, icon.x, icon.y, icon.width, icon.height);
+      },
+    });
+  }
+
+  return { ops, warnings };
 }
 
-function renderBasicActionCard(
+export function renderActionCard(
   record: ActionRecord,
   assets: ActionAssetStore,
   createCanvas: (w: number, h: number) => any,
@@ -207,145 +454,9 @@ function renderBasicActionCard(
   const canvas = createCanvas(ACTION_SIZE.width, ACTION_SIZE.height);
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
-
-  // 底色（不含文本框）；没有拆层素材时退回合并牌框。
-  const back = assets.get(ACTION_FRAME_BACK_ASSET[record.colorSet]);
-  const panel = assets.get(ACTION_FRAME_PANEL_ASSET[record.colorSet]) as
-    | { width: number; height: number }
-    | undefined;
-  const frame = assets.get(ACTION_FRAME_ASSET[record.colorSet]);
-  const base = back ?? frame;
-  if (base) {
-    ctx.drawImage(base as never, 0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
-    if (hasBakedLegacyBadge(ctx)) clearBakedLegacyBadge(ctx, base, createCanvas);
-  } else {
-    warnings.push(`缺少牌框资产：${ACTION_FRAME_ASSET[record.colorSet]}`);
-    ctx.fillStyle = '#3f5d2f';
-    ctx.fillRect(0, 0, ACTION_SIZE.width, ACTION_SIZE.height);
-  }
-
-  // 插画：铺满全卡、以标题牌中心为中线向下羽化，然后由文本框压在它上面。
-  if (record.art?.assetId) {
-    const artDrawn = drawFadedActionArt(ctx, record, assets, createCanvas, warnings);
-    if (artDrawn && !panel && frame) {
-      // 兜底：没有拆出文本框时，退回「下半部牌框整块重新盖回」，保证文字框不被大图盖住。
-      warnings.push(`缺少文本框资产：${ACTION_FRAME_PANEL_ASSET[record.colorSet]}`);
-      ctx.drawImage(
-        frame as never,
-        0,
-        ACTION_TEXT_BOX_TOP,
-        ACTION_SIZE.width,
-        ACTION_SIZE.height - ACTION_TEXT_BOX_TOP,
-        0,
-        ACTION_TEXT_BOX_TOP,
-        ACTION_SIZE.width,
-        ACTION_SIZE.height - ACTION_TEXT_BOX_TOP,
-      );
-    }
-  }
-
-  // 下部 UI 文本框始终压在最上面（海报/文本/角标之前）。
-  if (panel) {
-    const offset = ACTION_PANEL_OFFSET[record.colorSet];
-    ctx.drawImage(panel as never, offset.x, offset.y, panel.width, panel.height);
-  }
-
-  // 左上角时机
-  drawTimingStack(ctx, record.timings, ACTION_TIMING, assets, warnings);
-
-  // 右上角标：无 / 角色 / 等级；只有角色/等级才绘制 PNG。
-  const badge = record.badge ?? DEFAULT_ACTION_BADGE;
-  if (badge.kind !== 'none') {
-    const badgeAsset = actionBadgeAsset(badge);
-    const badgeImage = badgeAsset ? assets.get(badgeAsset) : undefined;
-    if (badgeImage) {
-      if (badge.kind === 'character') {
-        // 英雄盾徽源 512，统一落到 96×96 槽位；旧 AAA–DDD 同样是 96×96。
-        ctx.drawImage(
-          badgeImage as never,
-          ACTION_BADGE_BOX.x,
-          ACTION_BADGE_BOX.y,
-          ACTION_BADGE_BOX.width,
-          ACTION_BADGE_BOX.height,
-        );
-      } else {
-        // 官方等级图标是 I–V 宽高不一的罗马数字，按原生比例绘制，不能拉成 96×96。
-        const image = badgeImage as { width: number; height: number };
-        const height = Math.min(ACTION_BADGE_BOX.height, image.height);
-        const scale = height / image.height;
-        const width = image.width * scale;
-        ctx.drawImage(
-          badgeImage as never,
-          ACTION_BADGE_BOX.x + (ACTION_BADGE_BOX.width - width) / 2,
-          ACTION_BADGE_BOX.y + (ACTION_BADGE_BOX.height - height) / 2,
-          width,
-          height,
-        );
-      }
-    } else if (badgeAsset) {
-      warnings.push(`缺少行动角标：${badgeAsset}`);
-    }
-  }
-
-  // 标题（按标题栏宽度自动缩字，长标题不会顶出牌框）
-  ctx.save();
-  ctx.fillStyle = ACTION_TEXT.title.color;
-  ctx.strokeStyle = ACTION_TEXT.title.color;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const titleFamily = titleFont();
-  let titleSize = Math.round(ACTION_TEXT.title.size * titleScale());
-  const titleMaxWidth = ACTION_TEXT.titleMaxWidth;
-  for (; titleSize > ACTION_TEXT.titleMinSize; titleSize -= 1) {
-    ctx.font = `${titleSize}px ${titleFamily}`;
-    if (ctx.measureText(record.title).width <= titleMaxWidth) break;
-  }
-  ctx.font = `${titleSize}px ${titleFamily}`;
-  ctx.fillText(record.title, ACTION_TITLE.x, ACTION_TITLE.y);
-  // STSong 没有粗体字重：用同色描边加粗（不换字体）
-  const titleBold = titleBoldStroke(titleSize);
-  if (titleBold > 0) {
-    ctx.lineWidth = titleBold;
-    ctx.lineJoin = 'round';
-    ctx.strokeText(record.title, ACTION_TITLE.x, ACTION_TITLE.y);
-  }
-  ctx.restore();
-
-  // 基础效果 / 强力效果：英文默认字号放大到与中文视觉一致，超框才逐级缩小
-  for (const [text, center] of [
-    [record.basicText, ACTION_BASIC],
-    [record.powerText, ACTION_POWER],
-  ] as const) {
-    if (!text.trim()) continue;
-    ctx.save();
-    const family = bodyFont();
-    const lineFactor = ACTION_TEXT.body.lineHeight / ACTION_TEXT.body.size;
-    let size = Math.round(ACTION_TEXT.body.size * bodyScale());
-    let lineHeight = Math.round(size * lineFactor);
-    let lines: string[] = [];
-    for (; size >= 16; size -= 1) {
-      ctx.font = `${size}px ${family}`;
-      lines = wrapLines(ctx, text, ACTION_TEXT.maxWidth);
-      lineHeight = Math.round(size * lineFactor);
-      if (lines.length * lineHeight <= ACTION_TEXT.bodyMaxHeight) break;
-    }
-    ctx.font = `${size}px ${family}`;
-    ctx.fillStyle = ACTION_TEXT.body.color;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    drawCenteredLines(ctx, lines, center.x, center.y, lineHeight);
-    ctx.restore();
-  }
-
-  // 卡面小图标
-  for (const icon of record.icons ?? []) {
-    const img = assets.get(icon.assetId);
-    if (!img) {
-      warnings.push(`缺少行动图标：${icon.assetId}`);
-      continue;
-    }
-    ctx.drawImage(img as never, icon.x, icon.y, icon.width, icon.height);
-  }
+  const { ops, warnings: opWarnings } = actionCardOps(record, assets, createCanvas);
+  warnings.push(...opWarnings);
+  for (const op of ops) op.draw(ctx);
 
   if (options.drawGuides) {
     ctx.save();

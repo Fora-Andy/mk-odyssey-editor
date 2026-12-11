@@ -1,0 +1,282 @@
+{
+  "initial": {
+    "count": 4,
+    "values": [
+      "red",
+      "white",
+      "green",
+      "blue"
+    ],
+    "options": [
+      [
+        {
+          "value": "",
+          "text": "无",
+          "disabled": false
+        },
+        {
+          "value": "red",
+          "text": "红",
+          "disabled": false
+        },
+        {
+          "value": "white",
+          "text": "白",
+          "disabled": false
+        },
+        {
+          "value": "green",
+          "text": "绿",
+          "disabled": false
+        },
+        {
+          "value": "blue",
+          "text": "蓝",
+          "disabled": false
+        },
+        {
+          "value": "future",
+          "text": "后续功能（暂缺图）",
+          "disabled": true
+        }
+      ],
+      [
+        {
+          "value": "",
+          "text": "无",
+          "disabled": false
+        },
+        {
+          "value": "red",
+          "text": "红",
+          "disabled": false
+        },
+        {
+          "value": "white",
+          "text": "白",
+          "disabled": false
+        },
+        {
+          "value": "green",
+          "text": "绿",
+          "disabled": false
+        },
+        {
+          "value": "blue",
+          "text": "蓝",
+          "disabled": false
+        },
+        {
+          "value": "future",
+          "text": "后续功能（暂缺图）",
+          "disabled": true
+        }
+      ],
+      [
+        {
+          "value": "",
+          "text": "无",
+          "disabled": false
+        },
+        {
+          "value": "red",
+          "text": "红",
+          "disabled": false
+        },
+        {
+          "value": "white",
+          "text": "白",
+          "disabled": false
+        },
+        {
+          "value": "green",
+          "text": "绿",
+          "disabled": false
+        },
+        {
+          "value": "blue",
+          "text": "蓝",
+          "disabled": false
+        },
+        {
+          "value": "future",
+          "text": "后续功能（暂缺图）",
+          "disabled": true
+        }
+      ],
+      [
+        {
+          "value": "",
+          "text": "无",
+          "disabled": false
+        },
+        {
+          "value": "red",
+          "text": "红",
+          "disabled": false
+        },
+        {
+          "value": "white",
+          "text": "白",
+          "disabled": false
+        },
+        {
+          "value": "green",
+          "text": "绿",
+          "disabled": false
+        },
+        {
+          "value": "blue",
+          "text": "蓝",
+          "disabled": false
+        },
+        {
+          "value": "future",
+          "text": "后续功能（暂缺图）",
+          "disabled": true
+        }
+      ]
+    ]
+  },
+  "changed": {
+    "count": 4,
+    "values": [
+      "blue",
+      "white",
+      "green",
+      "blue"
+    ],
+    "options": [
+      [
+        {
+          "value": "",
+          "text": "无",
+          "disabled": false
+        },
+        {
+          "value": "red",
+          "text": "红",
+          "disabled": false
+        },
+        {
+          "value": "white",
+          "text": "白",
+          "disabled": false
+        },
+        {
+          "value": "green",
+          "text": "绿",
+          "disabled": false
+        },
+        {
+          "value": "blue",
+          "text": "蓝",
+          "disabled": false
+        },
+        {
+          "value": "future",
+          "text": "后续功能（暂缺图）",
+          "disabled": true
+        }
+      ],
+      [
+        {
+          "value": "",
+          "text": "无",
+          "disabled": false
+        },
+        {
+          "value": "red",
+          "text": "红",
+          "disabled": false
+        },
+        {
+          "value": "white",
+          "text": "白",
+          "disabled": false
+        },
+        {
+          "value": "green",
+          "text": "绿",
+          "disabled": false
+        },
+        {
+          "value": "blue",
+          "text": "蓝",
+          "disabled": false
+        },
+        {
+          "value": "future",
+          "text": "后续功能（暂缺图）",
+          "disabled": true
+        }
+      ],
+      [
+        {
+          "value": "",
+          "text": "无",
+          "disabled": false
+        },
+        {
+          "value": "red",
+          "text": "红",
+          "disabled": false
+        },
+        {
+          "value": "white",
+          "text": "白",
+          "disabled": false
+        },
+        {
+          "value": "green",
+          "text": "绿",
+          "disabled": false
+        },
+        {
+          "value": "blue",
+          "text": "蓝",
+          "disabled": false
+        },
+        {
+          "value": "future",
+          "text": "后续功能（暂缺图）",
+          "disabled": true
+        }
+      ],
+      [
+        {
+          "value": "",
+          "text": "无",
+          "disabled": false
+        },
+        {
+          "value": "red",
+          "text": "红",
+          "disabled": false
+        },
+        {
+          "value": "white",
+          "text": "白",
+          "disabled": false
+        },
+        {
+          "value": "green",
+          "text": "绿",
+          "disabled": false
+        },
+        {
+          "value": "blue",
+          "text": "蓝",
+          "disabled": false
+        },
+        {
+          "value": "future",
+          "text": "后续功能（暂缺图）",
+          "disabled": true
+        }
+      ]
+    ]
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}

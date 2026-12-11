@@ -44,6 +44,13 @@ import {
 import { migrateEdges } from '../core/summon/edge-rules';
 import { canvasToJpegDataUrl } from '../core/export-jpeg';
 import { locationPlacementAsset } from '../core/summon/location-layout';
+import {
+  SUMMON_PSD_MIME,
+  buildSummonPsd,
+  summonPsdFileName,
+  writeSummonPsd,
+} from '../core/summon/export-psd';
+import { PAGE, SUMMON_TEMPLATE_PAGE_ASSET } from '../core/summon/page';
 import { downloadBlob, downloadText } from '../core/batch';
 import JSZip from 'jszip';
 import type { Lang } from './i18n';
@@ -212,6 +219,8 @@ export default function SummonWorkspace({ lang }: Props) {
       ...LOCATION_IDS.map((id) => locationPlacementAsset(id, locationAsset(id))),
       ...Object.values(TRAIT_ASSET),
       ...Object.values(MARKER_ASSET),
+      // 分层 PSD 的「00 模板原图」层（模板.pdf 300 DPI 渲染）
+      SUMMON_TEMPLATE_PAGE_ASSET,
       ...records.map((r) => r.art?.assetId).filter((id): id is string => !!id && !id.startsWith('summon-art:')),
     ];
     void Promise.all([store.load(assets), loadWebFonts()]).then(() => {
@@ -329,6 +338,35 @@ export default function SummonWorkspace({ lang }: Props) {
       );
     } catch (error) {
       setMessage(`Export failed: ${(error as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportLayeredPsd = async () => {
+    setBusy(true);
+    try {
+      const createCanvas = (w: number, h: number) => {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        return c;
+      };
+      // 先校验并光栅化：缺素材 / 缺摆放数据时在这里就失败，不会下载空文件
+      const build = buildSummonPsd(draft, store, createCanvas);
+      // ag-psd 只在点击导出时加载，首屏包不受影响
+      const agPsd = await import('ag-psd');
+      const bytes = writeSummonPsd(build, agPsd);
+      downloadBlob(bytes, summonPsdFileName(draft), SUMMON_PSD_MIME);
+      setMessage(
+        lang === 'en'
+          ? `Exported layered PSD (${build.entries.length} layers, ${PAGE.width}×${PAGE.height}, 300 DPI)`
+          : `已导出分层 PSD（${build.entries.length} 个图层，${PAGE.width}×${PAGE.height}，300 DPI）`,
+      );
+    } catch (error) {
+      setMessage(
+        lang === 'en' ? `PSD export failed: ${(error as Error).message}` : `PSD 导出失败：${(error as Error).message}`,
+      );
     } finally {
       setBusy(false);
     }
@@ -509,6 +547,9 @@ export default function SummonWorkspace({ lang }: Props) {
           </button>
           <button disabled={busy} onClick={() => void exportTile('cut')}>
             {lang === 'en' ? 'Cut crop' : '裁切对照'}
+          </button>
+          <button disabled={busy} onClick={() => void exportLayeredPsd()}>
+            {lang === 'en' ? 'Export layered PSD' : '导出分层 PSD'}
           </button>
           <button disabled={busy} onClick={() => void exportBatch()}>
             {lang === 'en' ? 'Batch ZIP' : '批量 ZIP'}

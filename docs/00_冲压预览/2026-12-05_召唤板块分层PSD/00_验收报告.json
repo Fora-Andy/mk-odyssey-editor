@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-05",
+  "document": {
+    "width": 3665,
+    "height": 2527,
+    "dpi": 300,
+    "colorMode": "RGB",
+    "bitsPerChannel": 8
+  },
+  "page": {
+    "rotationDeg": 30,
+    "background": "transparent base layers; visible template page is opaque white because the template layer is visible",
+    "templateLayer": "00 模板原图",
+    "templateAsset": "summon/template-page.png",
+    "templateBlendMode": "multiply"
+  },
+  "tolerance": {
+    "compositeMeanRgbDiff": 1.5,
+    "compositeMaxAlphaDiff": 2,
+    "artworkMaxAlphaDiff": 40
+  },
+  "groups": [
+    "05 地点特性",
+    "04 下侧墙",
+    "03 地点与左右墙",
+    "02 召唤标记",
+    "01 地形"
+  ],
+  "samples": [
+    {
+      "label": "全元素组合",
+      "file": "docs/00_冲压预览/2026-12-05_召唤板块分层PSD/08_全元素_分层_3665x2527.psd",
+      "bytes": 5206274,
+      "psd": {
+        "width": 3665,
+        "height": 2527,
+        "colorMode": "RGB",
+        "bitsPerChannel": 8,
+        "resolution": {
+          "horizontalResolution": 300,
+          "horizontalResolutionUnit": "PPI",
+          "widthUnit": "Inches",
+          "verticalResolution": 300,
+          "verticalResolutionUnit": "PPI",
+          "heightUnit": "Inches"
+        },
+        "hasComposite": true,
+        "hasThumbnail": true,
+        "thumbnail": {
+          "width": 160,
+          "height": 110,
+          "corner": [
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-full",
+        "number": "8",
+        "title": "全元素",
+        "color": "blue",
+        "terrain": "forest",
+        "location": "法术要塞",
+        "edges": [
+          {
+            "wall": "wall"
+          },
+          {
+            "wall": "ice"
+          },
+          {
+            "wall": "fire"
+          },
+          {
+            "wall": "wind"
+          },
+          {
+            "marker": "blue1"
+          },
+          {
+            "marker": "brown1"
+          }
+        ],
+        "traits": {
+          "pursuit": true
+        }
+      },
+      "groups": [
+        "05 地点特性",
+        "04 下侧墙",
+        "03 地点与左右墙",
+        "02 召唤标记",
+        "01 地形"
+      ],
+      "layerCount": 10,
+      "storageOrder": [
+        "01 地形/地形 · 森林",
+        "02 召唤标记/右上 · 棕1",
+        "02 召唤标记/左上 · 蓝1",
+        "03 地点与左右墙/地点 · 法术要塞",
+        "03 地点与左右墙/右 · 城墙",
+        "03 地点与左右墙/左 · 风墙",
+        "04 下侧墙/右下 · 冰墙",
+        "04 下侧墙/左下 · 火墙",
+        "05 地点特性/追击",
+        "00 模板原图"
+      ],
+      "panelOrder": [
+        "00 模板原图",
+        "05 地点特性/追击",
+        "04 下侧墙/左下 · 火墙",
+        "04 下侧墙/右下 · 冰墙",
+        "03 地点与左右墙/左 · 风墙",
+        "03 地点与左右墙/右 · 城墙",
+        "03 地点与左右墙/地点 · 法术要塞",
+        "02 召唤标记/左上 · 蓝1",
+        "02 召唤标记/右上 · 棕1",
+        "01 地形/地形 · 森林"
+      ],
+      "layers": [
+        {
+          "group": null,
+          "name": "00 模板原图",
+          "left": 0,
+          "top": 0,
+          "right": 3665,
+          "bottom": 2527,
+          "width": 3665,
+          "height": 2527,
+          "blendMode": "multiply",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": null
+        },
+        {
+          "group": "05 地点特性",
+          "name": "追击",
+          "left": 1669,
+          "top": 1387,
+          "right": 1793,
+          "bottom": 1513,
+          "width": 124,
+          "height": 126,
+          "blendMode": "normal",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": 0
+        },
+        {
+          "group": "04 下侧墙",
+          "name": "左下 · 火墙",
+          "left": 1511,
+          "top": 1158,
+          "right": 1787,
+          "bottom": 1530,
+          "width": 276,
+          "height": 372,
+          "blendMode": "normal",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": 0
+        },
+        {
+          "group": "04 下侧墙",
+          "name": "右下 · 冰墙",
+          "left": 1632,
+          "top": 1303,
+          "right": 2069,
+          "bottom": 1559,
+          "width": 437,
+          "height": 256,
+          "blendMode": "normal",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": 0
+        },
+        {
+          "group": "03 地点与左右墙",
+          "name": "左 · 风墙",
+          "left": 1528,
+          "top": 1016,
+          "right": 1752,
+          "bottom": 1330,
+          "width": 224,
+          "height": 314,
+          "blendMode": "normal",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": 0
+        },
+        {
+          "group": "03 地点与左右墙",
+          "name": "右 · 城墙",
+          "left": 1917,
+          "top": 1239,
+          "right": 2121,
+          "bottom": 1534,
+          "width": 204,
+          "height": 295,
+          "blendMode": "normal",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": 0
+        },
+        {
+          "group": "03 地点与左右墙",
+          "name": "地点 · 法术要塞",
+          "left": 1680,
+          "top": 1088,
+          "right": 1970,
+          "bottom": 1436,
+          "width": 290,
+          "height": 348,
+          "blendMode": "normal",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": 0
+        },
+        {
+          "group": "02 召唤标记",
+          "name": "左上 · 蓝1",
+          "left": 1801,
+          "top": 1006,
+          "right": 1864,
+          "bottom": 1060,
+          "width": 63,
+          "height": 54,
+          "blendMode": "normal",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": 0
+        },
+        {
+          "group": "02 召唤标记",
+          "name": "右上 · 棕1",
+          "left": 2001,
+          "top": 1121,
+          "right": 2062,
+          "bottom": 1176,
+          "width": 61,
+          "height": 55,
+          "blendMode": "normal",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": 0
+        },
+        {
+          "group": "01 地形",
+          "name": "地形 · 森林",
+          "left": 1491,
+          "top": 967,
+          "right": 2174,
+          "bottom": 1560,
+          "width": 683,
+          "height": 593,
+          "blendMode": "normal",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": 0
+        }
+      ],
+      "diffs": {
+        "reverseComposite": {
+          "meanRgbDiff": 0.142,
+          "maxAlphaDiff": 0,
+          "visiblePixels": 9261455,
+          "exactMatchRatio": 0.957
+        },
+        "psdComposite": {
+          "meanRgbDiff": 0,
+          "maxAlphaDiff": 0,
+          "visiblePixels": 9261455,
+          "exactMatchRatio": 1
+        },
+        "artworkPage": {
+          "meanRgbDiff": 0.2448,
+          "maxAlphaDiff": 36,
+          "visiblePixels": 304278,
+          "exactMatchRatio": 0.7516
+        }
+      }
+    },
+    {
+      "label": "旧版整图",
+      "file": "docs/00_冲压预览/2026-12-05_召唤板块分层PSD/09_旧版整图_分层_3665x2527.psd",
+      "bytes": 4072683,
+      "psd": {
+        "width": 3665,
+        "height": 2527,
+        "colorMode": "RGB",
+        "bitsPerChannel": 8,
+        "resolution": {
+          "horizontalResolution": 300,
+          "horizontalResolutionUnit": "PPI",
+          "widthUnit": "Inches",
+          "verticalResolution": 300,
+          "verticalResolutionUnit": "PPI",
+          "heightUnit": "Inches"
+        },
+        "hasComposite": true,
+        "hasThumbnail": true,
+        "thumbnail": {
+          "width": 160,
+          "height": 110,
+          "corner": [
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-legacy",
+        "number": "9",
+        "title": "旧整图",
+        "color": "green",
+        "art": {
+          "assetId": "summon/tiles/1.png"
+        }
+      },
+      "groups": [],
+      "layerCount": 2,
+      "storageOrder": [
+        "旧版整图",
+        "00 模板原图"
+      ],
+      "panelOrder": [
+        "00 模板原图",
+        "旧版整图"
+      ],
+      "layers": [
+        {
+          "group": null,
+          "name": "00 模板原图",
+          "left": 0,
+          "top": 0,
+          "right": 3665,
+          "bottom": 2527,
+          "width": 3665,
+          "height": 2527,
+          "blendMode": "multiply",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": null
+        },
+        {
+          "group": null,
+          "name": "旧版整图",
+          "left": 1569,
+          "top": 967,
+          "right": 2096,
+          "bottom": 1560,
+          "width": 527,
+          "height": 593,
+          "blendMode": "normal",
+          "opacity": 1,
+          "hidden": false,
+          "alphaOutsideHex": 0
+        }
+      ],
+      "diffs": {
+        "reverseComposite": {
+          "meanRgbDiff": 0.1405,
+          "maxAlphaDiff": 0,
+          "visiblePixels": 9261455,
+          "exactMatchRatio": 0.965
+        },
+        "psdComposite": {
+          "meanRgbDiff": 0,
+          "maxAlphaDiff": 0,
+          "visiblePixels": 9261455,
+          "exactMatchRatio": 1
+        },
+        "artworkPage": {
+          "meanRgbDiff": 0.0145,
+          "maxAlphaDiff": 30,
+          "visiblePixels": 238501,
+          "exactMatchRatio": 0.998
+        }
+      }
+    }
+  ]
+}

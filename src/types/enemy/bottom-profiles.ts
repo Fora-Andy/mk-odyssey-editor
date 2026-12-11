@@ -34,7 +34,7 @@ export const SUMMON_PAIR_BOXES: Box[] = [
 
 /** 已登记组合的底部参考框（名望横幅 / 声誉 / 宗派 / 蛛网 / 召唤）。 */
 const RENOWN_BOX: Box = { x: 169, y: 310, width: 119, height: 122 };
-const REPUTATION_BOX: Box = { x: 249, y: 305, width: 94, height: 96 };
+const REPUTATION_BOX: Box = { x: 260.5, y: 314, width: 71, height: 78 };
 const SECT_BOX: Box = { x: 235, y: 293, width: 112, height: 112 };
 /** 03 PSD 宗派2 的 quad（比 SECT_BOX 高 8px） */
 const SECT_BOX_03: Box = { x: 234, y: 285, width: 112, height: 112 };

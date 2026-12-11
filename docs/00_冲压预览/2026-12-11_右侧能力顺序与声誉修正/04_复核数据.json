@@ -1,0 +1,255 @@
+{
+  "date": "2026-12-11",
+  "abilitySlots": {
+    "finalRule": "1 项 middle；2 项独立 middle+bottom；3 项 middle→bottom→top（2 项不套 3 项模板）",
+    "old20261210": {
+      "rule": "第 1 项 top、第 2 项 middle、第 3 项 bottom",
+      "two": [
+        {
+          "iconId": "ability.brutal",
+          "slot": "top",
+          "angle": -20,
+          "box": {
+            "x": 323.04278343395094,
+            "y": 127.57964642551927,
+            "width": 100.29999999999998,
+            "height": 100.29999999999998
+          },
+          "visibleCenter": {
+            "x": 375.49,
+            "y": 177.73
+          }
+        },
+        {
+          "iconId": "ability.assassinate",
+          "slot": "middle",
+          "angle": 8,
+          "box": {
+            "x": 346.9770314569384,
+            "y": 211.07069953237394,
+            "width": 73.94999999999999,
+            "height": 79.04999999999998
+          },
+          "visibleCenter": {
+            "x": 385.81,
+            "y": 252.33
+          }
+        }
+      ],
+      "three": [
+        {
+          "iconId": "ability.brutal",
+          "slot": "top",
+          "angle": -20,
+          "box": {
+            "x": 323.04278343395094,
+            "y": 127.57964642551927,
+            "width": 100.29999999999998,
+            "height": 100.29999999999998
+          },
+          "visibleCenter": {
+            "x": 375.49,
+            "y": 177.73
+          }
+        },
+        {
+          "iconId": "ability.assassinate",
+          "slot": "middle",
+          "angle": 8,
+          "box": {
+            "x": 346.9770314569384,
+            "y": 211.07069953237394,
+            "width": 73.94999999999999,
+            "height": 79.04999999999998
+          },
+          "visibleCenter": {
+            "x": 385.81,
+            "y": 252.33
+          }
+        },
+        {
+          "iconId": "ability.fast",
+          "slot": "bottom",
+          "angle": 36,
+          "box": {
+            "x": 311.57095594335334,
+            "y": 275.4225186470638,
+            "width": 84.99999999999999,
+            "height": 87.54999999999998
+          },
+          "visibleCenter": {
+            "x": 353.62,
+            "y": 319.95
+          }
+        }
+      ]
+    },
+    "previousVirtual": {
+      "rule": "2026-12-10/11 上午：2 项用虚拟第 3 项解 3 槽后取前两枚",
+      "two": [
+        {
+          "iconId": "ability.brutal",
+          "slot": "middle",
+          "angle": 4,
+          "box": {
+            "x": 337.47248450867977,
+            "y": 194.2316724121872,
+            "width": 94.39999999999998,
+            "height": 94.39999999999998
+          },
+          "visibleCenter": {
+            "x": 386.83,
+            "y": 241.43
+          }
+        },
+        {
+          "iconId": "ability.assassinate",
+          "slot": "bottom",
+          "angle": 32,
+          "box": {
+            "x": 336.0467190719954,
+            "y": 280.4598409867659,
+            "width": 69.59999999999998,
+            "height": 74.39999999999998
+          },
+          "visibleCenter": {
+            "x": 372.59,
+            "y": 319.29
+          }
+        }
+      ]
+    },
+    "final": {
+      "two": [
+        {
+          "iconId": "ability.brutal",
+          "slot": "middle",
+          "angle": 0,
+          "box": {
+            "x": 333.7097612343845,
+            "y": 180.35000000000002,
+            "width": 100.29999999999998,
+            "height": 100.29999999999998
+          },
+          "visibleCenter": {
+            "x": 386.15,
+            "y": 230.5
+          }
+        },
+        {
+          "iconId": "ability.assassinate",
+          "slot": "bottom",
+          "angle": 28,
+          "box": {
+            "x": 338.07845918195574,
+            "y": 267.09045215321225,
+            "width": 73.94999999999999,
+            "height": 79.04999999999998
+          },
+          "visibleCenter": {
+            "x": 376.91,
+            "y": 308.35
+          }
+        }
+      ],
+      "three": [
+        {
+          "iconId": "ability.brutal",
+          "slot": "middle",
+          "angle": 7,
+          "box": {
+            "x": 336.14193899041635,
+            "y": 202.33156436761217,
+            "width": 94.39999999999998,
+            "height": 94.39999999999998
+          },
+          "visibleCenter": {
+            "x": 385.5,
+            "y": 249.53
+          }
+        },
+        {
+          "iconId": "ability.assassinate",
+          "slot": "bottom",
+          "angle": 35,
+          "box": {
+            "x": 331.5215646385264,
+            "y": 287.9962878760341,
+            "width": 69.59999999999998,
+            "height": 74.39999999999998
+          },
+          "visibleCenter": {
+            "x": 368.07,
+            "y": 326.83
+          }
+        },
+        {
+          "iconId": "ability.fast",
+          "slot": "top",
+          "angle": -21,
+          "box": {
+            "x": 334.786956402478,
+            "y": 133.36755325209708,
+            "width": 79.99999999999999,
+            "height": 82.39999999999998
+          },
+          "visibleCenter": {
+            "x": 374.36,
+            "y": 175.28
+          }
+        }
+      ]
+    }
+  },
+  "reputation18": {
+    "trigger": "私人数据 enemies-project.json 里 18 的 reputation 覆盖仍是旧模板 94×96；直接选中时生效，改一次声誉下拉会 dropOverrides，所以看起来“又正常了”",
+    "before": {
+      "override": {
+        "key": "reputation",
+        "x": 257,
+        "y": 310,
+        "width": 94,
+        "height": 96
+      },
+      "box": {
+        "x": 257,
+        "y": 310,
+        "width": 94,
+        "height": 96
+      },
+      "visible": {
+        "width": 93.51,
+        "height": 93.51
+      },
+      "circleGap": -8.15,
+      "layoutIssues": [],
+      "warnings": [
+        "自动布局忽略 attackAbility.* 的显式坐标（需要旧卡坐标请在表单勾选手工布局）"
+      ]
+    },
+    "after": {
+      "override": {
+        "key": "reputation",
+        "x": 268.5,
+        "y": 319,
+        "width": 71,
+        "height": 78
+      },
+      "box": {
+        "x": 268.5,
+        "y": 319,
+        "width": 71,
+        "height": 78
+      },
+      "visible": {
+        "width": 71,
+        "height": 71
+      },
+      "circleGap": 4.2,
+      "layoutIssues": [],
+      "warnings": [
+        "自动布局忽略 attackAbility.* 的显式坐标（需要旧卡坐标请在表单勾选手工布局）"
+      ]
+    }
+  }
+}

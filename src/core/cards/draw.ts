@@ -165,6 +165,44 @@ export function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth:
   return lines;
 }
 
+/** 量出 `drawCenteredText` 最终会用的字号/断行/行高（不绘制）。 */
+export function measureCenteredText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxHeight: number,
+  fontFamily: string,
+  startSize = 32,
+  minSize = 20,
+  weight = '400',
+  lineHeightFactor = 1.38,
+): { size: number; lines: string[]; lineHeight: number; total: number; top: number } {
+  let size = startSize;
+  let lines: string[] = [];
+  let lineHeight = 0;
+  for (; size >= minSize; size -= 1) {
+    ctx.font = `${weight} ${size}px ${fontFamily}`;
+    lines = wrapLines(ctx, text, maxWidth);
+    lineHeight = Math.round(size * lineHeightFactor);
+    if (lines.length * lineHeight <= maxHeight) break;
+  }
+  const total = lines.length * lineHeight;
+  return { size, lines, lineHeight, total, top: Math.max(0, (maxHeight - total) / 2) };
+}
+
+/** 左对齐文本的断行（单位与 `drawLeftText` 相同）。 */
+export function measureLeftText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  fontFamily: string,
+  size: number,
+  weight = '400',
+): string[] {
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
+  return wrapLines(ctx, text, maxWidth);
+}
+
 /** 居中多行文本；返回使用的字号。 */
 export interface CenteredTextOptions {
   /** 白色外发光：先画一层浅色发光，再压深色字。 */

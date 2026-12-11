@@ -18,6 +18,7 @@ import {
   ACTION_HEROES,
   ACTION_HERO_LABEL,
   ACTION_COLOR_LABEL,
+  ACTION_FRAME_ASSET,
   ACTION_FRAME_BACK_ASSET,
   ACTION_FRAME_PANEL_ASSET,
   ACTION_ICON_ASSETS,
@@ -30,6 +31,9 @@ import {
   actionBadgeAsset,
   actionBadgeLabel,
 } from '../core/action/template';
+import { buildActionPsd, CARD_PSD_PAGE, CARD_TEMPLATE_PAGE_ASSET, cardPsdFileName, writeCardPsd } from '../core/cards/export-psd';
+import { PSD_MIME } from '../core/psd/layers';
+import { buildPsdZip } from '../core/psd/batch';
 import { TIMING_ASSET, TIMING_LIMIT } from '../core/cards/template';
 import type { ActionBadge, ActionColorSet, ActionRecord } from '../core/action/types';
 import { downloadBlob, downloadText } from '../core/batch';
@@ -135,6 +139,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       ACTION_FRAME_PANEL_ASSET[draft.colorSet],
       ...Object.values(TIMING_ASSET),
       ...ACTION_ICON_ASSETS,
+      CARD_TEMPLATE_PAGE_ASSET,
     ];
     if (badgeAssetKey) need.push(badgeAssetKey);
     need.push(CARD_BACK_ASSET);
@@ -388,6 +393,70 @@ export default function ActionWorkspace({ lang, t }: Props) {
     }
   };
 
+  const createDomCanvas = (w: number, h: number) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    return canvas;
+  };
+
+  const exportLayeredPsd = async () => {
+    setBusy(true);
+    try {
+      const agPsd = await import('ag-psd');
+      const build = buildActionPsd(draft, store, createDomCanvas);
+      downloadBlob(writeCardPsd(build, agPsd), cardPsdFileName(draft.number, draft.title), PSD_MIME);
+      setMessage(
+        lang === 'en'
+          ? `Exported layered PSD (${build.entries.length} layers, ${build.entries.filter((entry) => entry.text).length} editable text layers, 822×1122, 300 DPI)`
+          : `已导出分层 PSD（${build.entries.length} 个图层，其中 ${build.entries.filter((entry) => entry.text).length} 个可编辑文本层，822×1122，300 DPI）`,
+      );
+    } catch (e) {
+      setMessage(`PSD export failed: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportPsdBatch = async () => {
+    setBusy(true);
+    setMessage(lang === 'en' ? 'Exporting layered PSDs…' : '批量导出分层 PSD 中…');
+    try {
+      await store.load([
+        ...Object.values(ACTION_FRAME_ASSET),
+        ...Object.values(ACTION_FRAME_BACK_ASSET),
+        ...Object.values(ACTION_FRAME_PANEL_ASSET),
+        ...Object.values(TIMING_ASSET),
+        ...Object.values(ACTION_BADGE_ASSET).flatMap((group) => Object.values(group)),
+        CARD_TEMPLATE_PAGE_ASSET,
+      ]);
+      const agPsd = await import('ag-psd');
+      const result = await buildPsdZip({
+        kind: 'action',
+        page: CARD_PSD_PAGE,
+        records,
+        describe: (record) => ({ number: record.number, title: record.title }),
+        build: (record) => ({
+          fileName: cardPsdFileName(record.number, record.title),
+          bytes: writeCardPsd(buildActionPsd(record, store, createDomCanvas), agPsd),
+        }),
+        onProgress: (done, total, label) =>
+          setMessage(lang === 'en' ? `Layered PSD ${done}/${total} (${label})` : `分层 PSD ${done}/${total}（${label}）`),
+        yieldToUi: () => new Promise((resolve) => setTimeout(resolve, 0)),
+      });
+      downloadBlob(result.data, `odyssey-actions_psd_${CARD_PSD_PAGE.width}x${CARD_PSD_PAGE.height}.zip`);
+      setMessage(
+        lang === 'en'
+          ? `Exported ${result.files.length} layered PSDs (${result.skipped.length} skipped)${result.skipped[0] ? `; first reason: ${result.skipped[0].reason}` : ''}`
+          : `已导出 ${result.files.length} 个分层 PSD（跳过 ${result.skipped.length} 个）${result.skipped[0] ? `；首个原因：${result.skipped[0].reason}` : ''}`,
+      );
+    } catch (e) {
+      setMessage(`PSD batch export failed: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const exportProject = () => {
     downloadText(JSON.stringify(records, null, 2), 'odyssey-actions-project.json', 'application/json');
   };
@@ -484,6 +553,12 @@ export default function ActionWorkspace({ lang, t }: Props) {
           </button>
           <button disabled={!ready} onClick={() => exportCard('bleed')}>
             {lang === 'en' ? 'Export bleed 822×1122' : '导出出血 822×1122'}
+          </button>
+          <button disabled={!ready || busy} onClick={() => void exportLayeredPsd()}>
+            {lang === 'en' ? 'Export layered PSD' : '导出分层 PSD'}
+          </button>
+          <button disabled={!ready || busy} onClick={() => void exportPsdBatch()}>
+            {lang === 'en' ? 'Batch layered PSD' : '批量分层 PSD'}
           </button>
           <label className="check">
             <input type="checkbox" checked={showGuides} onChange={(e) => setShowGuides(e.target.checked)} />

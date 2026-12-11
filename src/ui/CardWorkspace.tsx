@@ -1,14 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ImageAssetStore } from '../core/assets';
+import type { PointerEvent as ReactPointerEvent } from 'react';
+import type { WheelEvent as ReactWheelEvent } from 'react';
+import { ImageAssetStore, assetUrl } from '../core/assets';
+import { getAllArt, putArt } from '../core/art-db';
 import { downloadText, downloadBlob } from '../core/batch';
 import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from '../core/export-pair';
 import { canvasToJpegDataUrl } from '../core/export-jpeg';
-import { loadWebFonts, setFontLang } from '../core/fonts';
+import { bodyFont, bodyScale, loadWebFonts, setFontLang } from '../core/fonts';
 import { renderArtifactCard, renderCardTrim, renderSpellCard, renderUnitCard } from '../core/cards/renderer';
+import { buildCardPsd, CARD_PSD_PAGE, CARD_TEMPLATE_PAGE_ASSET, cardPsdFileName, writeCardPsd } from '../core/cards/export-psd';
+import { PSD_MIME } from '../core/psd/layers';
+import { buildPsdZip } from '../core/psd/batch';
 import { ARTIFACT_SAMPLES, SPELL_SAMPLES, UNIT_SAMPLES } from '../core/cards/samples';
 import {
   CARD_LEVELS,
   LEVEL_BADGE_ASSET,
+  MAX_UNIT_EFFECTS,
   PORTRAIT_SIZE,
   PORTRAIT_TRIM,
   SPELL_CATEGORY_LABEL,
@@ -18,11 +25,24 @@ import {
   SPELL_TRIM,
   TIMING_ASSET,
   TIMING_LIMIT,
+  UNIT_EFFECT_DIVIDER,
   UNIT_LEVEL_LABEL,
+  UNIT_MAGIC_COLORS,
+  UNIT_MAGIC_LABEL,
+  UNIT_MAGIC_TEXT_LEFT,
+  UNIT_MAGIC_TEXT_WIDTH,
+  UNIT_PSD_ASSET,
+  UNIT_PSD_LAYOUT,
+  UNIT_STATUS_LABEL,
+  UNIT_STATUS_MARKERS,
   UNIT_TIER_LABEL,
   normalizeSpellTimings,
+  unitPsdLayerAssets,
   spellColorLabel,
 } from '../core/cards/template';
+import { layoutUnitEffects, splitUnitEffects, splitUnitEffectsForUi, unitEffectEntries } from '../core/cards/unit-effects';
+import { HIGHLIGHT_STYLE, selectionRange } from '../core/cards/highlight';
+import { INLINE_ICONS, richTextRects } from '../core/cards/inline-icons';
 import TimingPicker from './TimingPicker';
 import type {
   ArtifactRecord,
@@ -31,7 +51,9 @@ import type {
   SpellColorChoice,
   SpellRecord,
   TimingIcon,
+  UnitMagicColor,
   UnitRecord,
+  UnitStatusMarker,
 } from '../core/cards/types';
 import type { Lang } from './i18n';
 
@@ -112,6 +134,24 @@ function normalizeRecord(kind: CardKind, record: AnyCard): AnyCard {
     return artifact;
   }
   const unit = record as UnitRecord & { rank?: string };
+  // 2026-12-08：影响力价格支持 1–99；旧记录 0/越界在这里归一化。
+  unit.cost = Math.max(1, Math.min(99, Math.round(Number(unit.cost) || 1)));
+  // 2026-12-08：部队效果 1–4 条；旧 bodyText 按空行拆成 effects，之后 effects 为准。
+  if (!Array.isArray(unit.effects) || unit.effects.length === 0) {
+    const parsed = splitUnitEffects(unit.bodyText);
+    unit.effects = parsed.length > 0 ? parsed : [''];
+  }
+  unit.effects = unit.effects.slice(0, MAX_UNIT_EFFECTS);
+  unit.bodyText = unit.effects.filter((effect) => effect.trim()).join('\n\n');
+  // 2026-12-09：魔力颜色与 effects 平行；非法/缺省 = null（无）
+  const magicSource = Array.isArray(unit.effectMagic) ? unit.effectMagic : [];
+  unit.effectMagic = unit.effects.map((_, index) => {
+    const color = magicSource[index];
+    return UNIT_MAGIC_COLORS.includes(color as UnitMagicColor) ? (color as UnitMagicColor) : null;
+  });
+  if (unit.statusMarker && !UNIT_STATUS_MARKERS.includes(unit.statusMarker)) {
+    delete unit.statusMarker;
+  }
   if (unit.level == null) {
     return { ...unit, level: unit.rank === 'II' ? 2 : 1 } as UnitRecord;
   }
@@ -176,8 +216,10 @@ function newRecord(kind: CardKind, index: number, lang: Lang): AnyCard {
     tier: 'basic',
     cost: 1,
     level: 1,
-    defence: 1,
+    armour: 1,
     bodyText: '',
+    effects: [''],
+    effectMagic: [null],
   };
 }
 
@@ -206,10 +248,15 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const [draft, setDraft] = useState<AnyCard>(() => clone(preferredRecord(records)));
   const [message, setMessage] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
   const assetStore = useMemo(() => new ImageAssetStore(), []);
   const [assetsReady, setAssetsReady] = useState(false);
+  const [unitArtNonce, setUnitArtNonce] = useState(0);
   const previewRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const unitArtRef = useRef<HTMLInputElement>(null);
+  const unitEffectRefs = useRef<Array<HTMLTextAreaElement | null>>([]);
+  const [activeEffect, setActiveEffect] = useState(0);
 
   useEffect(() => {
     setFontLang(lang);
@@ -219,10 +266,17 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     let alive = true;
     const timingAssets = Object.values(TIMING_ASSET);
     const assets = kind === 'unit'
-      ? [...Object.values(LEVEL_BADGE_ASSET), CARD_BACK_ASSET]
+      ? [
+          ...Object.values(LEVEL_BADGE_ASSET),
+          ...unitPsdLayerAssets(),
+          ...Array.from({ length: 29 }, (_, index) => `enemy/baked/armour/${index + 1}.png`),
+          ...INLINE_ICONS.map((icon) => icon.asset),
+          CARD_BACK_ASSET,
+          CARD_TEMPLATE_PAGE_ASSET,
+        ]
       : kind === 'spell'
-        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...timingAssets, CARD_BACK_ASSET]
-        : [...timingAssets, CARD_BACK_ASSET];
+        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
+        : [...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET];
     if (!assets.length) {
       void loadWebFonts().then(() => {
         if (alive) setAssetsReady(true);
@@ -273,6 +327,72 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     }
   }, [kind, records]);
 
+  // 2026-12-06 瘴气符文：预览图拖选文本 → 段内字符区间高亮（按段记录，换行自动拆框）
+  const [selection, setSelection] = useState<{ paragraph: number; start: number; end: number } | null>(null);
+  const dragRef = useRef<{ paragraph: number; anchor: number; focus: number } | null>(null);
+  const measureCtx = useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    return document.createElement('canvas').getContext('2d');
+  }, []);
+
+  const unitBodyEntries = () => unitEffectEntries(draft as UnitRecord);
+  const unitBodyParagraphs = () => unitBodyEntries().map((entry) => entry.text);
+  const measureBodyText = (value: string, fontSize: number) => {
+    if (!measureCtx) return value.length * fontSize * 0.92;
+    measureCtx.font = `400 ${fontSize}px ${bodyFont()}`;
+    return measureCtx.measureText(value).width;
+  };
+  const unitBodyLayout = () => {
+    const entries = unitBodyEntries();
+    return layoutUnitEffects(
+      entries.map((entry) => entry.text),
+      {
+        width: (index) => (entries[index]?.magic ? UNIT_MAGIC_TEXT_WIDTH : UNIT_PSD_LAYOUT.text.width),
+        left: (index) => (entries[index]?.magic ? UNIT_MAGIC_TEXT_LEFT : UNIT_PSD_LAYOUT.text.x),
+        top: UNIT_PSD_LAYOUT.text.y,
+        maxHeight: UNIT_PSD_LAYOUT.text.height,
+        startSize: Math.round(26 * bodyScale()),
+        startLineHeight: Math.round(35 * bodyScale()),
+        dividerHeight: UNIT_EFFECT_DIVIDER.height,
+        measure: measureBodyText,
+      },
+    );
+  };
+  const unitSelectionRects = () => {
+    if (!selection) return [];
+    const layout = unitBodyLayout();
+    const effect = layout.effects[selection.paragraph];
+    if (!effect) return [];
+    return richTextRects(effect.layout, selection.start, selection.end, {
+      left: effect.left,
+      top: effect.top,
+      lineHeight: layout.lineHeight,
+      fontSize: layout.fontSize,
+      padX: HIGHLIGHT_STYLE.padX,
+    });
+  };
+  const unitHitTest = (x: number, y: number) => {
+    const layout = unitBodyLayout();
+    for (let index = 0; index < layout.effects.length; index += 1) {
+      const effect = layout.effects[index];
+      if (y < effect.top - 4 || y > effect.top + effect.height + 4) continue;
+      const lineIndex = Math.max(0, Math.min(effect.layout.lines.length - 1, Math.floor((y - effect.top) / layout.lineHeight)));
+      const line = effect.layout.lines[lineIndex];
+      let indexAt = line ? line.end : 0;
+      if (line) {
+        for (const item of line.items) {
+          if (x < item.x + item.width / 2) {
+            indexAt = item.start;
+            break;
+          }
+        }
+      }
+      return { paragraph: index, index: indexAt };
+    }
+    return null;
+  };
+  const unitPsdReady =
+    kind === 'unit' && Boolean(assetStore.get(UNIT_PSD_ASSET.background[(draft as UnitRecord).tier]));
   useEffect(() => {
     if (!previewRef.current) return;
     if (!assetsReady) return;
@@ -282,8 +402,16 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     const rendered = config.render(draft, createCanvas);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(rendered.canvas, 0, 0);
+    // 拖选中的临时选区（提交后由渲染器画成瘴气符文框）
+    if (kind === 'unit' && selection) {
+      const rects = unitSelectionRects();
+      ctx.save();
+      ctx.fillStyle = 'rgba(72, 128, 216, 0.30)';
+      for (const rect of rects) ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+      ctx.restore();
+    }
     setWarnings(rendered.warnings);
-  }, [config, draft, kind, assetsReady, lang]);
+  }, [config, draft, kind, assetsReady, lang, selection, unitArtNonce]);
 
   const update = (mutate: (record: AnyCard) => void) => {
     setDraft((previous) => {
@@ -294,6 +422,180 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     setMessage('');
   };
 
+  // 部队插画存在 IndexedDB（unit-art:*），进部队页时载入到 assetStore
+  useEffect(() => {
+    if (kind !== 'unit') return undefined;
+    let alive = true;
+    void getAllArt().then(async (entries) => {
+      const loads: Promise<boolean>[] = [];
+      for (const [id, dataUrl] of Object.entries(entries)) {
+        if (id.startsWith('unit-art:')) loads.push(assetStore.loadDataUrl(id, dataUrl));
+      }
+      if (!alive || !loads.length) return;
+      await Promise.all(loads);
+      if (alive) setUnitArtNonce((n) => n + 1);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [kind, assetStore]);
+
+  const currentUnitEffects = () => {
+    const unit = draft as UnitRecord;
+    return unit.effects && unit.effects.length > 0
+      ? [...unit.effects]
+      : splitUnitEffectsForUi(unit.bodyText);
+  };
+  const currentUnitMagic = () => {
+    const unit = draft as UnitRecord;
+    const effects = currentUnitEffects();
+    return effects.map((_, index) => unit.effectMagic?.[index] ?? null);
+  };
+  const setUnitEffects = (effects: string[], magic: Array<UnitMagicColor | null> = currentUnitMagic()) => {
+    const next = effects.slice(0, MAX_UNIT_EFFECTS);
+    const nextMagic = next.map((_, index) => magic[index] ?? null);
+    update((record) => {
+      const unit = record as UnitRecord;
+      unit.effects = next;
+      unit.effectMagic = nextMagic;
+      unit.bodyText = next.filter((effect) => effect.trim()).join('\n\n');
+    });
+  };
+
+  const setUnitEffectMagic = (index: number, color: UnitMagicColor | null) => {
+    const magic = currentUnitMagic();
+    magic[index] = color;
+    setUnitEffects(currentUnitEffects(), magic);
+  };
+
+  const insertInlineIcon = (id: string) => {
+    const effects = currentUnitEffects();
+    const effectIndex = Math.min(activeEffect, effects.length - 1);
+    const textarea = unitEffectRefs.current[effectIndex] ?? null;
+    const current = effects[effectIndex] ?? '';
+    const token = `{${id}}`;
+    const start = textarea?.selectionStart ?? current.length;
+    const end = textarea?.selectionEnd ?? start;
+    effects[effectIndex] = current.slice(0, start) + token + current.slice(end);
+    setUnitEffects(effects);
+    requestAnimationFrame(() => {
+      if (!textarea) return;
+      textarea.focus();
+      const position = start + token.length;
+      textarea.setSelectionRange(position, position);
+    });
+  };
+
+  const importUnitArt = (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      setMessage(lang === 'en' ? 'Not an image file' : '不是图片文件');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result ?? '');
+      const img = new Image();
+      img.onload = () => {
+        const key = `unit-art:${unitDraft.id}:${Date.now()}`;
+        assetStore.put(key, img);
+        void putArt(key, dataUrl);
+        update((r) => {
+          (r as UnitRecord).art = { assetId: key, offsetX: 0, offsetY: 0, scale: 1 };
+        });
+        setMessage(lang === 'en' ? 'Art imported — drag in the preview to position' : '插画已导入，可在预览里拖动定位');
+      };
+      img.onerror = () => setMessage(lang === 'en' ? 'Image decode failed' : '图片解码失败');
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const toPreviewDesignPoint = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const canvas = event.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * canvas.width,
+      y: ((event.clientY - rect.top) / rect.height) * canvas.height,
+    };
+  };
+  const unitArtDragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
+  const onPreviewPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (kind !== 'unit' || event.button !== 0) return;
+    const unit = draft as UnitRecord;
+    if (unit.art && !event.shiftKey) {
+      const { x, y } = toPreviewDesignPoint(event);
+      unitArtDragRef.current = { sx: x, sy: y, ox: unit.art.offsetX ?? 0, oy: unit.art.offsetY ?? 0 };
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
+    if (!unitPsdReady || !event.shiftKey) return;
+    const { x, y } = toPreviewDesignPoint(event);
+    const hit = unitHitTest(x, y);
+    if (!hit) return;
+    dragRef.current = { paragraph: hit.paragraph, anchor: hit.index, focus: hit.index };
+    setSelection(null);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  };
+  const onPreviewPointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const artDrag = unitArtDragRef.current;
+    if (artDrag) {
+      const { x, y } = toPreviewDesignPoint(event);
+      update((record) => {
+        const unit = record as UnitRecord;
+        if (!unit.art) return;
+        unit.art.offsetX = Math.round(artDrag.ox + x - artDrag.sx);
+        unit.art.offsetY = Math.round(artDrag.oy + y - artDrag.sy);
+      });
+      return;
+    }
+    const drag = dragRef.current;
+    if (!drag) return;
+    const { x, y } = toPreviewDesignPoint(event);
+    const hit = unitHitTest(x, y);
+    if (!hit || hit.paragraph !== drag.paragraph) return;
+    drag.focus = hit.index;
+    const range = selectionRange(drag.anchor, hit.index);
+    setSelection({ paragraph: drag.paragraph, start: range.start, end: range.end });
+  };
+  const onPreviewPointerUp = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (unitArtDragRef.current) {
+      unitArtDragRef.current = null;
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+      return;
+    }
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (!drag) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const range = selectionRange(drag.anchor, drag.focus);
+    setSelection(null);
+    if (range.end > range.start) {
+      update((record) => {
+        const unit = record as UnitRecord;
+        unit.highlights = [
+          ...(unit.highlights ?? []),
+          { field: 'bodyText', paragraph: drag.paragraph, start: range.start, end: range.end },
+        ];
+      });
+    }
+  };
+  const onPreviewWheel = (event: ReactWheelEvent<HTMLCanvasElement>) => {
+    if (kind !== 'unit') return;
+    const unit = draft as UnitRecord;
+    if (!unit.art) return;
+    event.preventDefault();
+    const factor = event.deltaY < 0 ? 1.05 : 1 / 1.05;
+    update((record) => {
+      const target = record as UnitRecord;
+      if (!target.art) return;
+      target.art.scale = Math.min(5, Math.max(0.2, (target.art.scale ?? 1) * factor));
+    });
+  };
   const select = (id: string) => {
     const found = records.find((record) => record.id === id);
     if (!found) return;
@@ -314,6 +616,37 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     setDraft(clone(next));
     setMessage('');
   };
+
+  const updateUnitEffect = (index: number, value: string) => {
+    const effects = currentUnitEffects();
+    effects[index] = value;
+    setUnitEffects(effects);
+  };
+
+  const addUnitEffect = () => {
+    const effects = currentUnitEffects();
+    if (effects.length >= MAX_UNIT_EFFECTS) return;
+    const magic = currentUnitMagic();
+    effects.push('');
+    magic.push(null);
+    setUnitEffects(effects, magic);
+    const next = effects.length - 1;
+    setActiveEffect(next);
+    requestAnimationFrame(() => unitEffectRefs.current[next]?.focus());
+  };
+
+  const removeUnitEffect = (index: number) => {
+    const effects = currentUnitEffects();
+    if (effects.length <= 1) return;
+    const magic = currentUnitMagic();
+    effects.splice(index, 1);
+    magic.splice(index, 1);
+    setUnitEffects(effects, magic);
+    setActiveEffect((current) => Math.max(0, Math.min(current, effects.length - 1)));
+  };
+
+  const unitEffectsForUi = currentUnitEffects();
+  const unitMagicForUi = currentUnitMagic();
 
   const exportCard = async (mode: 'trim' | 'bleed') => {
     const face =
@@ -339,6 +672,61 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     ]);
     downloadBlob(zip.data, `${draft.number}_${draft.title}_${mode}_jpg.zip`);
     setMessage(lang === 'en' ? `Exported ${mode} jpg (${size.width}px)` : `已导出${mode === 'trim' ? '成品' : '出血'}（${size.width}px，JPG 正反面）`);
+  };
+
+  const exportLayeredPsd = async () => {
+    setBusy(true);
+    try {
+      const agPsd = await import('ag-psd');
+      const build = buildCardPsd(kind, draft, assetStore, createCanvas);
+      downloadBlob(writeCardPsd(build, agPsd), cardPsdFileName(draft.number, draft.title), PSD_MIME);
+      setMessage(
+        lang === 'en'
+          ? `Exported layered PSD (${build.entries.length} layers, ${build.entries.filter((entry) => entry.text).length} editable text layers, 822×1122, 300 DPI)`
+          : `已导出分层 PSD（${build.entries.length} 个图层，其中 ${build.entries.filter((entry) => entry.text).length} 个可编辑文本层，822×1122，300 DPI）`,
+      );
+    } catch (e) {
+      setMessage(`PSD export failed: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportPsdBatch = async () => {
+    setBusy(true);
+    setMessage(lang === 'en' ? 'Exporting layered PSDs…' : '批量导出分层 PSD 中…');
+    try {
+      await assetStore.load([
+        ...Object.values(TIMING_ASSET),
+        ...Object.values(SPELL_BACKGROUND_ASSET),
+        ...Object.values(LEVEL_BADGE_ASSET),
+        CARD_TEMPLATE_PAGE_ASSET,
+      ]);
+      const agPsd = await import('ag-psd');
+      const result = await buildPsdZip({
+        kind,
+        page: CARD_PSD_PAGE,
+        records,
+        describe: (record) => ({ number: record.number, title: record.title }),
+        build: (record) => ({
+          fileName: cardPsdFileName(record.number, record.title),
+          bytes: writeCardPsd(buildCardPsd(kind, record, assetStore, createCanvas), agPsd),
+        }),
+        onProgress: (done, total, label) =>
+          setMessage(lang === 'en' ? `Layered PSD ${done}/${total} (${label})` : `分层 PSD ${done}/${total}（${label}）`),
+        yieldToUi: () => new Promise((resolve) => setTimeout(resolve, 0)),
+      });
+      downloadBlob(result.data, `odyssey-${kind}_psd_${CARD_PSD_PAGE.width}x${CARD_PSD_PAGE.height}.zip`);
+      setMessage(
+        lang === 'en'
+          ? `Exported ${result.files.length} layered PSDs (${result.skipped.length} skipped)${result.skipped[0] ? `; first reason: ${result.skipped[0].reason}` : ''}`
+          : `已导出 ${result.files.length} 个分层 PSD（跳过 ${result.skipped.length} 个）${result.skipped[0] ? `；首个原因：${result.skipped[0].reason}` : ''}`,
+      );
+    } catch (e) {
+      setMessage(`PSD batch export failed: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const exportProject = () => {
@@ -444,6 +832,11 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             width={config.size.width}
             height={config.size.height}
             className="preview"
+            onPointerDown={onPreviewPointerDown}
+            onPointerMove={onPreviewPointerMove}
+            onPointerUp={onPreviewPointerUp}
+            onPointerCancel={onPreviewPointerUp}
+            onWheel={onPreviewWheel}
           />
         </div>
         <div className="stage-controls">
@@ -452,6 +845,12 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
           </button>
           <button onClick={() => exportCard('bleed')}>
             {lang === 'en' ? `Export bleed ${config.size.width}×${config.size.height}` : `导出出血 ${config.size.width}×${config.size.height}`}
+          </button>
+          <button disabled={!assetsReady || busy} onClick={() => void exportLayeredPsd()}>
+            {lang === 'en' ? 'Export layered PSD' : '导出分层 PSD'}
+          </button>
+          <button disabled={!assetsReady || busy} onClick={() => void exportPsdBatch()}>
+            {lang === 'en' ? 'Batch layered PSD' : '批量分层 PSD'}
           </button>
           <span className="spacer" />
           <span className="muted">{message}</span>
@@ -646,10 +1045,10 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                     <span>{lang === 'en' ? 'Cost' : '费用'}</span>
                     <input
                       type="number"
-                      min={0}
-                      max={20}
+                      min={1}
+                      max={99}
                       value={unitDraft.cost}
-                      onChange={(e) => update((r) => ((r as UnitRecord).cost = Math.max(0, Math.min(20, Number(e.target.value) || 0))))}
+                      onChange={(e) => update((r) => ((r as UnitRecord).cost = Math.max(1, Math.min(99, Number(e.target.value) || 1))))}
                     />
                   </label>
                   <label className="field">
@@ -668,25 +1067,181 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                     </select>
                   </label>
                   <label className="field">
-                    <span>{lang === 'en' ? 'Defence' : '防御'}</span>
+                    <span>{lang === 'en' ? 'Armour' : '护甲'}</span>
                     <input
                       type="number"
-                      min={0}
-                      max={20}
-                      value={unitDraft.defence}
-                      onChange={(e) => update((r) => ((r as UnitRecord).defence = Math.max(0, Math.min(20, Number(e.target.value) || 0))))}
+                      min={1}
+                      max={29}
+                      value={unitDraft.armour ?? unitDraft.defence ?? 1}
+                      onChange={(e) => update((r) => ((r as UnitRecord).armour = Math.max(1, Math.min(29, Number(e.target.value) || 1))))}
                     />
+                  </label>
+                  <label className="field">
+                    <span>{lang === 'en' ? 'Special marker' : '特殊标记'}</span>
+                    <select
+                      value={unitDraft.statusMarker ?? ''}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        update((record) => {
+                          const unit = record as UnitRecord;
+                          if (value) unit.statusMarker = value as UnitStatusMarker;
+                          else delete unit.statusMarker;
+                        });
+                      }}
+                    >
+                      <option value="">{lang === 'en' ? 'None' : '无'}</option>
+                      {UNIT_STATUS_MARKERS.map((marker) => (
+                        <option key={marker} value={marker}>
+                          {UNIT_STATUS_LABEL[marker][lang]}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                 </div>
                 <p className="hint">
                   {lang === 'en'
-                    ? 'Basic units use the silver placeholder frame; advanced units use gold. Blank line separates the two effect paragraphs.'
-                    : '基本部队用银色占位框，高级部队用金色占位框；正文空行分隔两段效果。'}
+                    ? 'Basic units load the silver PSD layers, advanced the gold ones; armour 1–29 uses the enemy-token armour images. Units have 1–4 effects; the author divider separates adjacent effects and text shrinks when needed.'
+                    : '基本部队载入作者银色 PSD 图层，高级部队载入金色图层；护甲 1–29 使用敌人图标的护甲渲染图。部队效果 1–4 条，自动用作者「效果分割线」隔开；文本过高时自动缩小。'}
                 </p>
-                <label className="field">
-                  <span>{lang === 'en' ? 'Unit text' : '部队效果'}</span>
-                  <textarea rows={6} value={unitDraft.bodyText} onChange={(e) => update((r) => ((r as UnitRecord).bodyText = e.target.value))} />
-                </label>
+                <div className="row" style={{ flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                  <span className="hint" style={{ flexBasis: '100%' }}>
+                    {lang === 'en'
+                      ? 'Artwork: import an image, drag it in the preview to move, scroll to zoom; it fades out at the title-plate centre. Shift+drag selects text for the miasma-rune box.'
+                      : '插画：导入后可在预览里拖动、滚轮缩放；插画在标题牌中线往下淡出（与行动卡同一套渐隐线）。Shift+拖动选文字可加「瘴气符文」框。'}
+                  </span>
+                  <button onClick={() => unitArtRef.current?.click()}>{lang === 'en' ? 'Import art' : '导入图片'}</button>
+                  {unitDraft.art ? (
+                    <button
+                      onClick={() =>
+                        update((record) => {
+                          delete (record as UnitRecord).art;
+                        })
+                      }
+                    >
+                      {lang === 'en' ? 'Remove art' : '移除插画'}
+                    </button>
+                  ) : null}
+                  <input
+                    ref={unitArtRef}
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) importUnitArt(file);
+                      e.target.value = '';
+                    }}
+                  />
+                </div>
+                <div className="field">
+                  <span>{lang === 'en' ? 'Unit effects' : '部队效果'}（1–{MAX_UNIT_EFFECTS}）</span>
+                  {unitEffectsForUi.map((effect, index) => (
+                    <div key={index} className="row" style={{ alignItems: 'flex-start', gap: 6, marginTop: 6 }}>
+                      <span className="hint" style={{ width: 44, paddingTop: 6 }}>
+                        {lang === 'en' ? `#${index + 1}` : `效果 ${index + 1}`}
+                      </span>
+                      <textarea
+                        ref={(element) => {
+                          unitEffectRefs.current[index] = element;
+                        }}
+                        rows={3}
+                        value={effect}
+                        onFocus={() => setActiveEffect(index)}
+                        onChange={(e) => updateUnitEffect(index, e.target.value)}
+                        style={{ flex: 1 }}
+                      />
+                      <label className="field" style={{ width: 92, gap: 2 }}>
+                        <span className="hint">{lang === 'en' ? 'Magic' : '魔力'}</span>
+                        <select
+                          value={unitMagicForUi[index] ?? ''}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setUnitEffectMagic(index, value ? (value as UnitMagicColor) : null);
+                          }}
+                        >
+                          <option value="">{lang === 'en' ? 'None' : '无'}</option>
+                          {UNIT_MAGIC_COLORS.map((color) => (
+                            <option key={color} value={color}>
+                              {UNIT_MAGIC_LABEL[color][lang]}
+                            </option>
+                          ))}
+                          <option value="future" disabled>
+                            {lang === 'en' ? 'Future (art pending)' : '后续功能（暂缺图）'}
+                          </option>
+                        </select>
+                      </label>
+                      <button
+                        className="mini"
+                        disabled={unitEffectsForUi.length <= 1}
+                        onClick={() => removeUnitEffect(index)}
+                        title={lang === 'en' ? 'Remove effect' : '移除此效果'}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                  <div className="row" style={{ marginTop: 6 }}>
+                    <button
+                      className="mini"
+                      disabled={unitEffectsForUi.length >= MAX_UNIT_EFFECTS}
+                      onClick={addUnitEffect}
+                    >
+                      {lang === 'en' ? '+ Add effect' : '+ 添加效果'}
+                    </button>
+                    <span className="hint">
+                      {lang === 'en'
+                        ? 'Up to 4 effects; each effect is separated by the author divider.'
+                        : '最多 4 条；相邻效果之间自动画作者的效果分割线。'}
+                    </span>
+                  </div>
+                </div>
+                <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>
+                  <span className="hint" style={{ flexBasis: '100%' }}>
+                    {lang === 'en'
+                      ? 'Inline icons: click to insert at the caret; they sit inside the text and wrap with it.'
+                      : '行内图标：点击插入到光标处；图标参与断行，会跟着文字一起排。'}
+                  </span>
+                  {INLINE_ICONS.map((icon) => (
+                    <button
+                      key={icon.id}
+                      className="mini"
+                      title={`${icon.zh} {${icon.id}}`}
+                      onClick={() => insertInlineIcon(icon.id)}
+                      style={{ padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                    >
+                      <img src={assetUrl(icon.asset)} alt={icon.zh} style={{ height: 16 }} />
+                      {icon.zh}
+                    </button>
+                  ))}
+                </div>
+                <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                  <span className="hint" style={{ flexBasis: '100%' }}>
+                    {lang === 'en'
+                      ? 'Shift+drag across the text in the preview to add a miasma-rune highlight box (stored as a paragraph/character range, so it re-flows with the text).'
+                      : 'Shift+在预览图上拖选文字即可添加「瘴气符文」高亮框（按段内字符记录，文字换行会自动拆框）。'}
+                  </span>
+                  {(unitDraft.highlights ?? []).map((highlight, index) => {
+                    const paragraph = unitBodyParagraphs()[highlight.paragraph] ?? '';
+                    const excerpt = paragraph.slice(highlight.start, highlight.end);
+                    return (
+                      <span key={`${highlight.paragraph}-${highlight.start}-${highlight.end}-${index}`} className="chip">
+                        {excerpt || `#${index + 1}`}
+                        <button
+                          className="mini"
+                          style={{ marginLeft: 6 }}
+                          onClick={() =>
+                            update((record) => {
+                              const unit = record as UnitRecord;
+                              unit.highlights = (unit.highlights ?? []).filter((_, itemIndex) => itemIndex !== index);
+                            })
+                          }
+                        >
+                          ×
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
               </>
             )}
           </fieldset>
@@ -707,7 +1262,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
               {kind === 'unit' && (
                 lang === 'en'
                   ? 'Zones: artwork, cost circle, rank, vertical banner, defence shield, title plaque, body, number.'
-                  : '分区：插画、费用圆、等级、左竖幅、右盾防御、标题牌、正文、右下编号。'
+                  : '分区：作者新部队 PSD 的背景 / 牌框 / 费用徽章 / 护甲 / 等级图层，编辑器在上面绘制标题、正文、费用数字与编号。'
               )}
             </p>
             <p className="hint">

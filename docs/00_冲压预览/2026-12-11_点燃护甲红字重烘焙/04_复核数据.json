@@ -1,0 +1,195 @@
+{
+  "date": "2026-12-11",
+  "method": "Photoshop 打开 tmp/embedded/*_Armour.psd，只改文字层颜色为 #FB493B；保留 Arial Black、1 位 62.67 / 2 位 47、80% 不透明度与投影样式，导出 106×102 PNG",
+  "sourcePsd": {
+    "oneDigit": "tmp/embedded/cd97267b8b1b86ac_Armour.psd",
+    "twoDigit": "tmp/embedded/a757faf68cdb096a_Armour.psd"
+  },
+  "comparison": {
+    "2": {
+      "oldFill": {
+        "width": 106,
+        "height": 102,
+        "lightNeutral": 19,
+        "pureWhite": 0,
+        "red": 1102
+      },
+      "newBake": {
+        "width": 106,
+        "height": 102,
+        "lightNeutral": 1,
+        "pureWhite": 0,
+        "red": 1129
+      }
+    },
+    "21": {
+      "oldFill": {
+        "width": 106,
+        "height": 102,
+        "lightNeutral": 15,
+        "pureWhite": 0,
+        "red": 1009
+      },
+      "newBake": {
+        "width": 106,
+        "height": 102,
+        "lightNeutral": 1,
+        "pureWhite": 0,
+        "red": 1052
+      }
+    }
+  },
+  "alignmentVsWhite": [
+    {
+      "value": 0,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 1,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 2,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 3,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 4,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 5,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 6,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 7,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 8,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 9,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 10,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 11,
+      "dx": 0.5,
+      "dy": 0
+    },
+    {
+      "value": 12,
+      "dx": 1,
+      "dy": 0
+    },
+    {
+      "value": 13,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 14,
+      "dx": 0.5,
+      "dy": 0
+    },
+    {
+      "value": 15,
+      "dx": 0.5,
+      "dy": 0
+    },
+    {
+      "value": 16,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 17,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 18,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 19,
+      "dx": -0.5,
+      "dy": 0
+    },
+    {
+      "value": 20,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "value": 21,
+      "dx": -0.5,
+      "dy": -1
+    },
+    {
+      "value": 22,
+      "dx": 0.5,
+      "dy": 0
+    },
+    {
+      "value": 23,
+      "dx": -0.5,
+      "dy": 0
+    },
+    {
+      "value": 24,
+      "dx": 1,
+      "dy": -0.5
+    },
+    {
+      "value": 25,
+      "dx": -0.5,
+      "dy": 0
+    },
+    {
+      "value": 26,
+      "dx": -0.5,
+      "dy": 0
+    },
+    {
+      "value": 27,
+      "dx": 0.5,
+      "dy": 0
+    },
+    {
+      "value": 28,
+      "dx": -0.5,
+      "dy": 0
+    },
+    {
+      "value": 29,
+      "dx": 0,
+      "dy": 0
+    }
+  ],
+  "note": "lightNeutral = 近白/浅灰像素数（旧“整块填红”会在笔画边缘留下这类噪点）；dx/dy = 红色数字包围盒中心 − 白色烘焙包围盒中心，目标 0"
+}

@@ -32,18 +32,32 @@ import {
 import type { LayoutIssue } from './layout';
 
 export type RightAbilitySlot = 'middle' | 'bottom' | 'top';
+/**
+ * 能力图标按“选择顺序”固定槽位，从 2026-12-11 起恢复作者原规则：
+ * 第 1 项在 middle（中）、第 2 项在 bottom（中偏下）、第 3 项在 top（中偏上）。
+ *
+ * 2 项单独按 middle/bottom 两槽求解（按 2 项空间放大），不再套 3 项模板；
+ * 3 项按 middle/bottom/top 三槽求解。2026-12-10 曾把顺序改成 top→middle→bottom、
+ * 并用“虚拟第 3 项”让 2 项复用 3 项尺度，实测 2 项图标偏小、中间偏下，已撤销。
+ */
 export const RIGHT_ABILITY_SLOT_ORDER: RightAbilitySlot[] = ['middle', 'bottom', 'top'];
 
 /** 第 2／3 项相对第一项的对称夹角（作者：“两个 ± 且绝对值相同”）。 */
 export const RIGHT_ABILITY_HALF_ANGLE = 28;
-/** 第一项的默认倾斜角：略低于水平中线，给顶部防御和底部奖励之间留出更大空间。 */
+/** 三个槽的角度基准：top/middle/bottom = tilt-28 / tilt / tilt+28。 */
 export const RIGHT_ABILITY_TILT_DEFAULT = 8;
 /** 兼容导出：默认倾斜下的三槽角度（0=右、正=下、负=上）。 */
 export const RIGHT_ABILITY_ANGLES: Record<RightAbilitySlot, number> = {
+  top: RIGHT_ABILITY_TILT_DEFAULT - RIGHT_ABILITY_HALF_ANGLE,
   middle: RIGHT_ABILITY_TILT_DEFAULT,
   bottom: RIGHT_ABILITY_TILT_DEFAULT + RIGHT_ABILITY_HALF_ANGLE,
-  top: RIGHT_ABILITY_TILT_DEFAULT - RIGHT_ABILITY_HALF_ANGLE,
 };
+
+export function rightAbilityAngle(slot: RightAbilitySlot, tilt: number): number {
+  if (slot === 'top') return tilt - RIGHT_ABILITY_HALF_ANGLE;
+  if (slot === 'bottom') return tilt + RIGHT_ABILITY_HALF_ANGLE;
+  return tilt;
+}
 
 export const MIDDLE_AXIS_TOLERANCE = 0.5;
 /** 1／2／3 项的参考整体缩放；实际值由每个图标序列的安全区搜索决定。 */
@@ -142,10 +156,10 @@ const SAFE_ZONE_BOXES: { key: string; iconId: string; box: Box }[] = [
   // 底部：名望／声誉／派系／蛛网／双召唤（声誉同时保留模板槽和已登记组合槽，
   // 负声誉模板槽 (257,310) 比 (249,305) 更低更右，是更坏情况）
   { key: 'renown', iconId: 'reward.renown', box: { x: 169, y: 310, width: 119, height: 122 } },
-  { key: 'reputation.template', iconId: 'reward.reputation.-1', box: { x: 257, y: 310, width: 94, height: 96 } },
-  { key: 'reputation.+1', iconId: 'reward.reputation.1', box: { x: 249, y: 305, width: 94, height: 96 } },
-  { key: 'reputation.-1', iconId: 'reward.reputation.-1', box: { x: 249, y: 305, width: 94, height: 96 } },
-  { key: 'reputation.+1.template', iconId: 'reward.reputation.1', box: { x: 257, y: 310, width: 94, height: 96 } },
+  { key: 'reputation.template', iconId: 'reward.reputation.-1', box: { x: 268.8737, y: 318.9053, width: 70.2526, height: 77.1894 } },
+  { key: 'reputation.+1', iconId: 'reward.reputation.1', box: { x: 259.8842, y: 315.8842, width: 73.221, height: 74.2105 } },
+  { key: 'reputation.-1', iconId: 'reward.reputation.-1', box: { x: 260.8737, y: 313.9053, width: 70.2526, height: 77.1894 } },
+  { key: 'reputation.+1.template', iconId: 'reward.reputation.1', box: { x: 267.8842, y: 320.8842, width: 73.221, height: 74.2105 } },
   { key: 'sect', iconId: 'sect.element', box: { x: 234, y: 285, width: 112, height: 112 } },
   { key: 'web', iconId: 'web', box: { x: 256, y: 345, width: 70, height: 69 } },
   { key: 'summon.0', iconId: 'summon.token.green.0', box: { x: 135, y: 309, width: 57, height: 49 } },
@@ -227,6 +241,7 @@ export function auditRightAbilityFrames(
       });
     }
   }
+  // 2026-12-11：恢复作者顺序——第 1 项 middle、第 2 项 bottom（下）、第 3 项 top（上）。
   const bottom = shapes.get(1);
   const top = shapes.get(2);
   if (middle && bottom && !(bottom.center.y > middle.center.y)) {
@@ -314,6 +329,8 @@ interface StandardSolution {
   occlusion: number;
 }
 
+/** 2 项与 3 项各自独立求解；2 项只占 middle/bottom 两槽，不套 3 项尺度。 */
+
 /** 固定安全区 + 对称角搜索：取最大整体尺度，再取遮挡最小、倾斜最接近默认值的一组。 */
 function solveStandardGroup(icons: string[]): StandardSolution | undefined {
   const count = icons.length;
@@ -334,9 +351,7 @@ function solveStandardGroup(icons: string[]): StandardSolution | undefined {
   for (let scale = 1; scale >= RIGHT_ABILITY_MIN_SCALE - 1e-9; scale -= SCALE_STEP) {
     let best: StandardSolution | undefined;
     for (let tilt = TILT_MIN; tilt <= TILT_MAX; tilt += 1) {
-      const angles = count === 3
-        ? [tilt, tilt + RIGHT_ABILITY_HALF_ANGLE, tilt - RIGHT_ABILITY_HALF_ANGLE]
-        : [tilt, tilt + RIGHT_ABILITY_HALF_ANGLE];
+      const angles = slots.map((slot) => rightAbilityAngle(slot, tilt));
       const placements = icons.map((iconId, index) => makeBasePlacement(
         iconId,
         index,
@@ -385,11 +400,9 @@ function bestEffortGroup(icons: string[]): RightAbilityLayout {
   let bestViolation = Infinity;
   for (let scale = 1; scale >= RIGHT_ABILITY_MIN_SCALE - 1e-9; scale -= 0.02) {
     for (let tilt = TILT_MIN; tilt <= TILT_MAX; tilt += 2) {
-      const angles = icons.length === 3
-        ? [tilt, tilt + RIGHT_ABILITY_HALF_ANGLE, tilt - RIGHT_ABILITY_HALF_ANGLE]
-        : [tilt, tilt + RIGHT_ABILITY_HALF_ANGLE];
-      const slots: RightAbilitySlot[] = RIGHT_ABILITY_SLOT_ORDER.slice(0, icons.length);
-      const placements = icons.map((iconId, index) => makeBasePlacement(iconId, index, slots[index], scale, angles[index], 'fallback'));
+      const slots: RightAbilitySlot[] = RIGHT_ABILITY_SLOT_ORDER.slice(0, Math.min(3, icons.length));
+      const angles = slots.map((slot) => rightAbilityAngle(slot, tilt));
+      const placements = icons.slice(0, 3).map((iconId, index) => makeBasePlacement(iconId, index, slots[index], scale, angles[index], 'fallback'));
       if (placements.some((placement) => !placement)) continue;
       const list = placements as RightAbilityPlacement[];
       const shapes = list.map((placement) => visibleBoundsOf(placement.iconId, placement.box)!);

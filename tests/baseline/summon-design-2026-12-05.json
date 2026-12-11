@@ -1,0 +1,305 @@
+{
+  "date": "2026-12-05",
+  "purpose": "召唤板块在设计画布 604×690 上的逐像素基线；提取共享图层清单前后必须完全一致。只有确认视觉变化是有意为之，才允许重跑 scripts/capture-summon-psd-baseline-2026-12-05.mjs 覆盖。",
+  "canvas": {
+    "width": 604,
+    "height": 690
+  },
+  "hash": "sha256（RGBA 字节，含 alpha）",
+  "samples": [
+    {
+      "name": "terrain-plain",
+      "label": "仅地形（平原）",
+      "renderer": "design",
+      "canvas": {
+        "width": 604,
+        "height": 690
+      },
+      "warnings": [],
+      "sha256": "ce9a1b5ba41654cf68c98294f966719b3116661a8e39dfcf4bd10c3e8f8172be",
+      "png": "tests/output/summon-psd-2026-12-05/baseline/terrain-plain.png",
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-terrain",
+        "number": "1",
+        "title": "仅地形",
+        "color": "green",
+        "terrain": "plain",
+        "edges": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "traits": {}
+      }
+    },
+    {
+      "name": "terrain-forest",
+      "label": "仅地形（森林·智能对象）",
+      "renderer": "design",
+      "canvas": {
+        "width": 604,
+        "height": 690
+      },
+      "warnings": [],
+      "sha256": "5438a40a904575ee93a43c681fe7183a68ac302dc272f67c2a59d3a23553af03",
+      "png": "tests/output/summon-psd-2026-12-05/baseline/terrain-forest.png",
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-forest",
+        "number": "2",
+        "title": "森林",
+        "color": "green",
+        "terrain": "forest",
+        "edges": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "traits": {}
+      }
+    },
+    {
+      "name": "location",
+      "label": "地形 + 地点（魔法林地）",
+      "renderer": "design",
+      "canvas": {
+        "width": 604,
+        "height": 690
+      },
+      "warnings": [],
+      "sha256": "72e95ad3150c2e809c486be3c69555309b618ce3a711428bb71259939056f73e",
+      "png": "tests/output/summon-psd-2026-12-05/baseline/location.png",
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-location",
+        "number": "3",
+        "title": "地点",
+        "color": "green",
+        "terrain": "plain",
+        "location": "魔法林地",
+        "edges": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "traits": {}
+      }
+    },
+    {
+      "name": "four-walls",
+      "label": "四边四种墙",
+      "renderer": "design",
+      "canvas": {
+        "width": 604,
+        "height": 690
+      },
+      "warnings": [],
+      "sha256": "eef1f4b6bbb4cad853aedb56f70b85a76e535caad67c30212271c22edf44274f",
+      "png": "tests/output/summon-psd-2026-12-05/baseline/four-walls.png",
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-walls",
+        "number": "4",
+        "title": "四墙",
+        "color": "brown",
+        "terrain": "hills",
+        "edges": [
+          {
+            "wall": "wall"
+          },
+          {
+            "wall": "ice"
+          },
+          {
+            "wall": "fire"
+          },
+          {
+            "wall": "wind"
+          },
+          null,
+          null
+        ],
+        "traits": {}
+      }
+    },
+    {
+      "name": "two-markers",
+      "label": "上方两枚召唤标记",
+      "renderer": "design",
+      "canvas": {
+        "width": 604,
+        "height": 690
+      },
+      "warnings": [],
+      "sha256": "884604b4e8141cd13074846425327f229a3424552874d34cda4d6bc34b1b0db1",
+      "png": "tests/output/summon-psd-2026-12-05/baseline/two-markers.png",
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-markers",
+        "number": "5",
+        "title": "双标记",
+        "color": "blue",
+        "terrain": "lake",
+        "edges": [
+          null,
+          null,
+          null,
+          null,
+          {
+            "marker": "blue1"
+          },
+          {
+            "marker": "green1"
+          }
+        ],
+        "traits": {}
+      }
+    },
+    {
+      "name": "trait-ambush",
+      "label": "地点 + 伏击",
+      "renderer": "design",
+      "canvas": {
+        "width": 604,
+        "height": 690
+      },
+      "warnings": [],
+      "sha256": "b8226d4c4ffe307d8a8c197b6fa9b08a4347201d6b6ddb0d63d7bbb8adb23e65",
+      "png": "tests/output/summon-psd-2026-12-05/baseline/trait-ambush.png",
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-ambush",
+        "number": "6",
+        "title": "伏击",
+        "color": "brown",
+        "terrain": "waste",
+        "location": "金字塔",
+        "edges": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "traits": {
+          "ambush": true
+        }
+      }
+    },
+    {
+      "name": "location-offset",
+      "label": "地点微调（dx/dy/scale）",
+      "renderer": "design",
+      "canvas": {
+        "width": 604,
+        "height": 690
+      },
+      "warnings": [],
+      "sha256": "5786f249c36bda15eee5dd3109feb98b4c84220b9cc18856a0cc077cc3d793ba",
+      "png": "tests/output/summon-psd-2026-12-05/baseline/location-offset.png",
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-offset",
+        "number": "7",
+        "title": "微调",
+        "color": "green",
+        "terrain": "plain",
+        "location": "修道院",
+        "locationOffset": {
+          "dx": -12.5,
+          "dy": 7.25,
+          "scale": 1.08
+        },
+        "edges": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "traits": {}
+      }
+    },
+    {
+      "name": "full-combo",
+      "label": "全元素组合",
+      "renderer": "design",
+      "canvas": {
+        "width": 604,
+        "height": 690
+      },
+      "warnings": [],
+      "sha256": "a04933547f2008e2e1ea8bee09f335c0ab1e51be1f4b32429eda7c39fbd664ec",
+      "png": "tests/output/summon-psd-2026-12-05/baseline/full-combo.png",
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-full",
+        "number": "8",
+        "title": "全元素",
+        "color": "blue",
+        "terrain": "forest",
+        "location": "法术要塞",
+        "edges": [
+          {
+            "wall": "wall"
+          },
+          {
+            "wall": "ice"
+          },
+          {
+            "wall": "fire"
+          },
+          {
+            "wall": "wind"
+          },
+          {
+            "marker": "blue1"
+          },
+          {
+            "marker": "brown1"
+          }
+        ],
+        "traits": {
+          "pursuit": true
+        }
+      }
+    },
+    {
+      "name": "legacy-art",
+      "label": "旧版整图",
+      "renderer": "preview",
+      "canvas": {
+        "width": 604,
+        "height": 690
+      },
+      "warnings": [],
+      "sha256": "14eee654ab31214d888987c8bd5ab0b4652f3e5bb38f6535f3622e485fc0ed7d",
+      "png": "tests/output/summon-psd-2026-12-05/baseline/legacy-art.png",
+      "record": {
+        "schemaVersion": 1,
+        "id": "summon-psd-legacy",
+        "number": "9",
+        "title": "旧整图",
+        "color": "green",
+        "art": {
+          "assetId": "summon/tiles/1.png",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1
+        }
+      }
+    }
+  ]
+}

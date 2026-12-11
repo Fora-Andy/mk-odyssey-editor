@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-09",
+  "cases": [
+    {
+      "key": "x2",
+      "marker": "x2",
+      "tier": "basic",
+      "warnings": [],
+      "op": {
+        "name": "x2",
+        "box": {
+          "x": 153,
+          "y": 88,
+          "width": 107,
+          "height": 110
+        }
+      }
+    },
+    {
+      "key": "plus-minus",
+      "marker": "plus-minus",
+      "tier": "basic",
+      "warnings": [],
+      "op": {
+        "name": "+-",
+        "box": {
+          "x": 153,
+          "y": 114,
+          "width": 107,
+          "height": 110
+        }
+      }
+    },
+    {
+      "key": "cannot-basic",
+      "marker": "cannot-recruit",
+      "tier": "basic",
+      "warnings": [],
+      "op": {
+        "name": "无法特殊招募",
+        "box": {
+          "x": 196,
+          "y": 60,
+          "width": 45,
+          "height": 128
+        }
+      }
+    },
+    {
+      "key": "cannot-advanced",
+      "marker": "cannot-recruit",
+      "tier": "advanced",
+      "warnings": [],
+      "op": {
+        "name": "无法特殊招募",
+        "box": {
+          "x": 196,
+          "y": 60,
+          "width": 45,
+          "height": 128
+        }
+      }
+    }
+  ]
+}

@@ -28,7 +28,7 @@ export const GHOST: EnemyRecord = {
   summons: [{ color: 'green', count: 0 }],
   art: { assetId: 'enemy/base/01_ghost.png' },
   overrides: [
-    { key: 'armour', x: 166, y: 39, width: 123, height: 118 },
+    { key: 'armour', x: 169, y: 44, width: 123, height: 113 },
     { key: 'attack.0', x: 45, y: 173, width: 101, height: 123 },
     { key: 'resist.0', x: 248, y: 64, width: 82, height: 75 },
     { key: 'resist.1', x: 277, y: 79, width: 91, height: 87 },
@@ -59,7 +59,7 @@ export const SKELETON_TWINS: EnemyRecord = {
   summons: [{ color: 'blue', count: 0 }],
   art: { assetId: 'enemy/base/13.png' },
   overrides: [
-    { key: 'armour', x: 166, y: 39, width: 123, height: 118 },
+    { key: 'armour', x: 169, y: 44, width: 123, height: 113 },
     { key: 'attack.0', x: 33, y: 131, width: 127, height: 131 },
     { key: 'attack.1', x: 34, y: 212, width: 127, height: 131 },
     { key: 'fakeCity.noCity', x: 142, y: 71, width: 74, height: 74 },
@@ -92,17 +92,17 @@ export const HUNGRY_GOOSE: EnemyRecord = {
   summons: [],
   art: { assetId: 'enemy/base/18.png' },
   overrides: [
-    { key: 'armour', x: 166, y: 39, width: 123, height: 118 },
+    { key: 'armour', x: 169, y: 44, width: 123, height: 113 },
     { key: 'attack.0', x: 63, y: 113, width: 80, height: 98 },
     { key: 'attack.1', x: 40, y: 189, width: 80, height: 98 },
     { key: 'attack.2', x: 66, y: 265, width: 80, height: 98 },
     { key: 'def.0', x: 271, y: 101, width: 34, height: 44 },
     { key: 'renown', x: 169, y: 310, width: 119, height: 122 },
-    { key: 'reputation', x: 257, y: 310, width: 94, height: 96 },
+    { key: 'reputation', x: 268.5, y: 319, width: 71, height: 78 },
   ],
   slotIcons: { renown: 'reward.renown.gold' },
   output: { fileName: '18_恶饿鹅.png', enabled: true },
-  notes: '作者裁定：promo 特例，全数值 2（甲2/攻2×3/名望2/守卫2/声誉+2），不补召唤。声誉图标暂为烘焙 +2。',
+  notes: '作者裁定：promo 特例，全数值 2（甲2/攻2×3/名望2/守卫2/声誉+2），不补召唤。',
 };
 
 export const NEWBIE: EnemyRecord = {
@@ -122,7 +122,7 @@ export const NEWBIE: EnemyRecord = {
   summons: [],
   art: { assetId: 'enemy/base/89.png' },
   overrides: [
-    { key: 'armour', x: 169, y: 35, width: 123, height: 118 },
+    { key: 'armour', x: 169, y: 40, width: 123, height: 113 },
     { key: 'attack.0', x: 40, y: 181, width: 101, height: 123 },
     { key: 'resist.0', x: 268, y: 71, width: 63, height: 62 },
     { key: 'renown', x: 169, y: 310, width: 119, height: 122 },
@@ -149,8 +149,8 @@ export const HOLY_WATER_SPIDER: EnemyRecord = {
   summons: [],
   art: { assetId: 'enemy/base/50.png' },
   overrides: [
-    { key: 'armour', x: 145, y: 39, width: 123, height: 118 },
-    { key: 'armour.second', x: 224, y: 64, width: 84, height: 81, opacity: 0.6 },
+    { key: 'armour', x: 145, y: 44, width: 123, height: 113 },
+    { key: 'armour.second', x: 224, y: 67, width: 84, height: 78, opacity: 0.6 },
     { key: 'attack.0', x: 35, y: 114, width: 145, height: 155 },
     { key: 'resist.0', x: 279, y: 81, width: 66, height: 64 },
     { key: 'def.0', x: 308, y: 84, width: 67, height: 67 },

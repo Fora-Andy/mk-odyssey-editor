@@ -1,0 +1,43 @@
+{
+  "initial": {
+    "min": "1",
+    "max": "99",
+    "value": "1",
+    "hasCanvas": true
+  },
+  "samples": [
+    {
+      "cost": 1,
+      "value": "1",
+      "ink": 427
+    },
+    {
+      "cost": 9,
+      "value": "9",
+      "ink": 749
+    },
+    {
+      "cost": 10,
+      "value": "10",
+      "ink": 701
+    },
+    {
+      "cost": 12,
+      "value": "12",
+      "ink": 784
+    },
+    {
+      "cost": 40,
+      "value": "40",
+      "ink": 880
+    },
+    {
+      "cost": 99,
+      "value": "99",
+      "ink": 936
+    }
+  ],
+  "warningText": false,
+  "consoleErrors": [],
+  "failedRequests": []
+}

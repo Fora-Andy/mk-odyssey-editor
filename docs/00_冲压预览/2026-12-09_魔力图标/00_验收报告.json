@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-09",
+  "warnings": [],
+  "layout": {
+    "x": 145,
+    "y": 909,
+    "width": 86,
+    "height": 85
+  },
+  "magic": [
+    {
+      "key": "magic.0",
+      "name": "魔力 红（效果 1）",
+      "box": {
+        "x": 141,
+        "y": 661,
+        "width": 94,
+        "height": 93
+      }
+    },
+    {
+      "key": "magic.1",
+      "name": "魔力 白（效果 2）",
+      "box": {
+        "x": 141,
+        "y": 756,
+        "width": 94,
+        "height": 93
+      }
+    },
+    {
+      "key": "magic.2",
+      "name": "魔力 绿（效果 3）",
+      "box": {
+        "x": 141,
+        "y": 851,
+        "width": 94,
+        "height": 93
+      }
+    },
+    {
+      "key": "magic.3",
+      "name": "魔力 蓝（效果 4）",
+      "box": {
+        "x": 141,
+        "y": 946,
+        "width": 94,
+        "height": 93
+      }
+    }
+  ]
+}

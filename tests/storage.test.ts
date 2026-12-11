@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { circleGapOfBounds, visibleBoundsOf } from '../src/core/geometry';
 import { parseProject, serializeProject } from '../src/core/storage';
 import { GHOST } from '../src/data/enemies';
+import { buildEnemyViewModel } from '../src/types/enemy/adapter';
 
 describe('项目文件', () => {
   it('序列化后可原样解析', () => {
@@ -98,6 +100,72 @@ describe('项目文件', () => {
       expect(parsed.project.records[0].overrides).toEqual([
         { key: 'fakeCity.noCity', x: 142, y: 71, width: 74, height: 74 },
       ]);
+    }
+  });
+
+  it('旧 94×96 声誉覆盖载入时按原中心收成 71×78', () => {
+    const legacy = {
+      ...GHOST,
+      rewards: { ...GHOST.rewards, reputation: 2 },
+      overrides: [
+        { key: 'renown', x: 169, y: 310, width: 119, height: 122 },
+        { key: 'reputation', x: 257, y: 310, width: 94, height: 96 },
+      ],
+    };
+    const parsed = parseProject(JSON.stringify({ version: 1, records: [legacy] }));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.project.records[0].overrides).toEqual([
+        { key: 'renown', x: 169, y: 310, width: 119, height: 122 },
+        { key: 'reputation', x: 268.5, y: 319, width: 71, height: 78 },
+      ]);
+    }
+  });
+
+  it('已经是 71×78 的声誉覆盖保持原样', () => {
+    const current = {
+      ...GHOST,
+      rewards: { ...GHOST.rewards, reputation: 2 },
+      overrides: [{ key: 'reputation', x: 268.5, y: 319, width: 71, height: 78 }],
+    };
+    const parsed = parseProject(JSON.stringify({ version: 1, records: [current] }));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.project.records[0].overrides).toEqual([
+        { key: 'reputation', x: 268.5, y: 319, width: 71, height: 78 },
+      ]);
+    }
+  });
+
+  it('旧 94×96 声誉覆盖经迁移后渲染不再越过裁切线', () => {
+    const legacy = {
+      ...GHOST,
+      rewards: { ...GHOST.rewards, reputation: 2 },
+      overrides: [{ key: 'reputation', x: 257, y: 310, width: 94, height: 96 }],
+    };
+    const parsed = parseProject(JSON.stringify({ version: 1, records: [legacy] }));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const { vm } = buildEnemyViewModel(parsed.project.records[0]);
+    const reputation = vm.placements.find((placement) => placement.key === 'reputation')!;
+    const bounds = visibleBoundsOf(reputation.iconId, reputation)!;
+    expect(Math.max(bounds.rect.width, bounds.rect.height)).toBeLessThanOrEqual(78 + 1e-6);
+    expect(circleGapOfBounds(bounds)).toBeGreaterThan(0);
+  });
+
+  it('旧 UI 写入的 resist.* 抗性还原为 ice/fire/physical 并去重', () => {
+    const legacy = {
+      ...GHOST,
+      defence: {
+        resistances: ['resist.ice', 'ice', 'fire', 'resist.physical', 'resist.fire'],
+        fakeCityDefence: false,
+        abilities: [],
+      },
+    };
+    const parsed = parseProject(JSON.stringify({ version: 1, records: [legacy] }));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.project.records[0].defence.resistances).toEqual(['ice', 'fire', 'physical']);
     }
   });
 });

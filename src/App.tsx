@@ -5,6 +5,9 @@ import { ICONS } from './core/icons';
 import { BLEED_DIAMETER_PX, CUT_DIAMETER_PX, DEFAULT_DPI } from './core/punch';
 import { DESIGN_SIZE } from './core/design';
 import { renderDesign, renderPunch, renderBleedPage, domCanvasFactory } from './core/render-canvas';
+import { buildEnemyPsd, writeEnemyPsd, enemyPsdFileName, ENEMY_PSD_PAGE, ENEMY_TEMPLATE_PAGE_ASSET } from './core/enemy-psd';
+import { PSD_MIME } from './core/psd/layers';
+import { buildPsdZip } from './core/psd/batch';
 import { buildBatch, downloadBlob, downloadText } from './core/batch';
 import { backDataUrl, buildFrontBackZip } from './core/export-pair';
 import { drawEnemyBackCanvas, enemyBackAsset } from './core/enemy-back';
@@ -33,6 +36,9 @@ const TABS: Tab[] = ['home', 'enemy', 'action', 'spell', 'artifact', 'unit', 'su
 const ALL_ASSETS = [
   ...Object.values(ICONS).map((icon) => icon.asset),
   ...allRenownAssets(),
+  ENEMY_TEMPLATE_PAGE_ASSET,
+  'enemy/wreckage/page.png',
+  'enemy/wreckage/design.png',
   // 敌人插画（enemy/base/* ~13MB）、烘焙贴图、敌人背面都按需加载，见下面的 record-assets effect / 导出流程。
 ];
 
@@ -463,6 +469,70 @@ export default function App() {
     }
   };
 
+  const exportPsdBatch = async () => {
+    setBusy(true);
+    setMessage(lang === 'en' ? 'Exporting layered PSDs…' : '批量导出分层 PSD 中…');
+    try {
+      const needed: string[] = [];
+      for (const record of records) {
+        if (record.art?.assetId) needed.push(record.art.assetId);
+        try {
+          const { vm } = buildEnemyViewModel(record);
+          for (const placement of vm.placements) {
+            const baked = getBakedAsset(placement.iconId, placement.value);
+            if (baked) needed.push(baked);
+          }
+        } catch {
+          /* 记录异常时由单条 PSD 导出给出具体原因 */
+        }
+      }
+      await store.load(needed);
+      const agPsd = await import('ag-psd');
+      const result = await buildPsdZip({
+        kind: 'enemy',
+        page: ENEMY_PSD_PAGE,
+        records,
+        describe: (record) => ({ number: record.number, title: record.name }),
+        build: (record) => {
+          const build = buildEnemyPsd(record, store, domCanvasFactory);
+          return { fileName: enemyPsdFileName(record), bytes: writeEnemyPsd(build, agPsd) };
+        },
+        onProgress: (done, total, label) =>
+          setMessage(lang === 'en' ? `Layered PSD ${done}/${total} (${label})` : `分层 PSD ${done}/${total}（${label}）`),
+        yieldToUi: () => new Promise((resolve) => setTimeout(resolve, 0)),
+      });
+      downloadBlob(result.data, `odyssey-enemies_psd_${ENEMY_PSD_PAGE.width}x${ENEMY_PSD_PAGE.height}.zip`);
+      setMessage(
+        lang === 'en'
+          ? `Exported ${result.files.length} layered PSDs (${result.skipped.length} skipped)${result.skipped[0] ? `; first reason: ${result.skipped[0].reason}` : ''}`
+          : `已导出 ${result.files.length} 个分层 PSD（跳过 ${result.skipped.length} 个）${result.skipped[0] ? `；首个原因：${result.skipped[0].reason}` : ''}`,
+      );
+    } catch (e) {
+      setMessage(`PSD batch export failed: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportLayeredPsd = async () => {
+    setBusy(true);
+    try {
+      const agPsd = await import('ag-psd');
+      const build = buildEnemyPsd(draft, store, domCanvasFactory);
+      const bytes = writeEnemyPsd(build, agPsd);
+      downloadBlob(bytes, enemyPsdFileName(draft), PSD_MIME);
+      setMessage(
+        lang === 'en'
+          ? `Exported layered PSD (${build.entries.length} layers, ${ENEMY_PSD_PAGE.width}×${ENEMY_PSD_PAGE.height}, 300 DPI)`
+          : `已导出分层 PSD（${build.entries.length} 个图层，${ENEMY_PSD_PAGE.width}×${ENEMY_PSD_PAGE.height}，300 DPI）`,
+      );
+    } catch (e) {
+      setMessage(`PSD export failed: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const saveProject = () => {
     downloadText(serializeProject(records), 'odyssey-enemies-project.json');
     setMessage(t('msg.exported'));
@@ -750,6 +820,12 @@ export default function App() {
               </button>
               <button disabled={busy || !ready} onClick={() => void exportBatch('bleed')}>
                 {t('preview.batch')} ({t('preview.bleed')})
+              </button>
+              <button disabled={busy || !ready} onClick={() => void exportLayeredPsd()}>
+                {lang === 'en' ? 'Export layered PSD' : '导出分层 PSD'}
+              </button>
+              <button disabled={busy || !ready} onClick={() => void exportPsdBatch()}>
+                {lang === 'en' ? 'Batch layered PSD' : '批量分层 PSD'}
               </button>
             </div>
             {message && <p className="message">{message}</p>}

@@ -1,0 +1,104 @@
+{
+  "initial": {
+    "value": "x2",
+    "options": [
+      {
+        "value": "",
+        "text": "无",
+        "disabled": false
+      },
+      {
+        "value": "cannot-recruit",
+        "text": "无法特殊招募",
+        "disabled": false
+      },
+      {
+        "value": "x2",
+        "text": "x2",
+        "disabled": false
+      },
+      {
+        "value": "plus-minus",
+        "text": "+-",
+        "disabled": false
+      }
+    ]
+  },
+  "basic": {
+    "value": "cannot-recruit",
+    "options": [
+      {
+        "value": "",
+        "text": "无",
+        "disabled": false
+      },
+      {
+        "value": "cannot-recruit",
+        "text": "无法特殊招募",
+        "disabled": false
+      },
+      {
+        "value": "x2",
+        "text": "x2",
+        "disabled": false
+      },
+      {
+        "value": "plus-minus",
+        "text": "+-",
+        "disabled": false
+      }
+    ]
+  },
+  "plus": {
+    "value": "plus-minus",
+    "options": [
+      {
+        "value": "",
+        "text": "无",
+        "disabled": false
+      },
+      {
+        "value": "cannot-recruit",
+        "text": "无法特殊招募",
+        "disabled": false
+      },
+      {
+        "value": "x2",
+        "text": "x2",
+        "disabled": false
+      },
+      {
+        "value": "plus-minus",
+        "text": "+-",
+        "disabled": false
+      }
+    ]
+  },
+  "advanced": {
+    "value": "cannot-recruit",
+    "options": [
+      {
+        "value": "",
+        "text": "无",
+        "disabled": false
+      },
+      {
+        "value": "cannot-recruit",
+        "text": "无法特殊招募",
+        "disabled": false
+      },
+      {
+        "value": "x2",
+        "text": "x2",
+        "disabled": false
+      },
+      {
+        "value": "plus-minus",
+        "text": "+-",
+        "disabled": false
+      }
+    ]
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}

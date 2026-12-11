@@ -49,7 +49,7 @@ export const ENEMY_TEMPLATE: EnemyTemplateDef = {
     'attackAbility.2': { x: 325, y: 228, width: 85, height: 117 },
 
     renown: { x: 169, y: 310, width: 119, height: 122 },
-    reputation: { x: 257, y: 310, width: 94, height: 96 },
+    reputation: { x: 268.5, y: 319, width: 71, height: 78 },
     infamy: { x: 133, y: 330, width: 57, height: 49 },
     sect: { x: 235, y: 293, width: 112, height: 112 },
     web: { x: 256, y: 345, width: 70, height: 69 },

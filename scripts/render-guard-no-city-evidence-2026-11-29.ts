@@ -1,5 +1,8 @@
 /**
- * 2026-11-29 新守卫烘焙 + 无城防证据。
+ * 2026-11-29 新守卫 + 无城防证据。
+ *
+ * 2026-12-10：错误的旧守卫烘焙图（黄边盾 + 灰渐变数字）已删除，守卫改回
+ * `def_guard.png` + 代码数字；本脚本不再生成“18 个烘焙守卫”那张图。
  *
  * 用法：npx vite-node scripts/render-guard-no-city-evidence-2026-11-29.ts
  */
@@ -37,32 +40,7 @@ for (const id of ids) {
 const store: AssetStore = { get: (id) => assets.get(id) as never };
 const factory = (w: number, h: number) => createCanvas(w, h);
 
-// 18 个烘焙守卫
-{
-  const values = [...Array.from({ length: 9 }, (_, i) => -(i + 1)), ...Array.from({ length: 9 }, (_, i) => i + 1)]
-    .sort((a, b) => a - b);
-  const cellW = 150;
-  const cellH = 170;
-  const canvas = createCanvas(6 * cellW + 40, 4 * cellH + 50);
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#17181c'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#e9e7e2'; ctx.font = '700 22px "Microsoft YaHei"';
-  ctx.fillText('新守卫烘焙：1–9 / -1…-9（负数用点燃红 #FB493B，无 0）', 24, 34);
-  values.forEach((value, index) => {
-    const x = 24 + (index % 6) * cellW;
-    const y = 58 + Math.floor(index / 6) * cellH;
-    const img = assets.get(`enemy/baked/def.guard/${value}.png`) as any;
-    ctx.drawImage(img, x, y, 104, 124);
-    ctx.fillStyle = value < 0 ? '#ff6b5e' : '#f2e8cf';
-    ctx.font = '600 14px "Microsoft YaHei"';
-    ctx.fillText(`守卫 ${value}`, x, y + 146);
-  });
-  ctx.fillStyle = '#9aa0aa'; ctx.font = '13px "Microsoft YaHei"';
-  ctx.fillText('0 = 不存在该能力，不占位、不显示任何内容。', 24, canvas.height - 16);
-  fs.writeFileSync(path.join(OUT, '守卫烘焙_1到9_负1到负9.png'), canvas.toBuffer('image/png'));
-}
-
-// 0 / 正 / 负 卡面对照
+// 0 / 正 / 负 卡面对照（守卫数字为代码绘制；负数点燃红）
 {
   const values = [0, 1, 2, 5, 9, -1, -2, -5, -9];
   const cell = 310;
@@ -130,7 +108,8 @@ fs.writeFileSync(
   path.join(OUT, '验证.json'),
   JSON.stringify(
     {
-      bakedValues: fs.readdirSync(path.join(ROOT, 'public/assets/enemy/baked/def.guard')).sort(),
+      bakedValues: [],
+      bakedGuardRemoved: true,
       guard0: { placements: guard0.placements.length },
       guardNeg: { placements: guardNeg.placements.map((p) => ({ key: p.key, iconId: p.iconId, value: p.value })) },
       fakeCity: { placements: fakeCity.placements.map((p) => ({ key: p.key, iconId: p.iconId })) },

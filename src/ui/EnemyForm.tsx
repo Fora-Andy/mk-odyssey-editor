@@ -1,6 +1,13 @@
-﻿import { ICONS, SECT_IDS } from '../core/icons';
+import { ICONS, SECT_IDS } from '../core/icons';
+import { formatReputation, normalizeReputation, REPUTATION_VALUES } from '../core/reputation';
+import { normalizeResistances } from '../core/resistance';
 import type { EnemyRecord, AttackElement, SummonAttackType, SummonColor } from '../core/types';
 import { COLOR_LABEL, ELEMENT_LABEL, ICON_LABEL_EN, SUMMON_ATTACK_TYPE_LABEL, iconLabel, type Lang } from './i18n';
+import {
+  ATTACK_ABILITY_LIMIT,
+  ATTACK_ABILITY_OPTIONS,
+  attackAbilityLimitReached,
+} from './attack-ability-limit';
 import {
   defenceRightLimit,
   defenceSelectionCounts,
@@ -8,22 +15,9 @@ import {
   RIGHT_DEFENCE_ABILITIES,
 } from '../types/enemy/defence-layout';
 
-const ATTACK_ABILITIES = [
-  'ability.fast',
-  'ability.assassinate',
-  'ability.brutal',
-  'ability.timid',
-  'ability.steal',
-  'ability.evolve',
-  'ability.heavy',
-  'ability.vampire',
-  'ability.paralyse',
-  'ability.incite',
-  'ability.poison',
-  'def.barrier',
-];
+const ATTACK_ABILITIES = ATTACK_ABILITY_OPTIONS;
 
-const RESISTANCES = ['resist.ice', 'resist.fire', 'resist.physical'];
+const RESISTANCES = ['ice', 'fire', 'physical'];
 const ELEMENTS: AttackElement[] = ['physical', 'ice', 'fire', 'poison', 'mental', 'coldfire', 'summon', 'vokar'];
 const SUMMON_ATTACK_TYPES: SummonAttackType[] = ['contraption', 'green', 'brown', 'purple', 'gray', 'red', 'white'];
 const COLORS = ['green', 'brown', 'purple', 'gray', 'red', 'wreckage'] as const;
@@ -92,17 +86,22 @@ function Chips({
   lang,
   onToggle,
   limitReached = false,
+  limitTitle,
+  iconIdOf,
 }: {
   ids: readonly string[];
   selected: string[];
   lang: Lang;
   onToggle: (id: string) => void;
   limitReached?: boolean;
+  limitTitle?: string;
+  /** 记录字段值与图标 id 不同名时（如抗性 ice → resist.ice）做映射。 */
+  iconIdOf?: (id: string) => string;
 }) {
   return (
     <div className="chips">
       {ids.map((id) => {
-        const icon = ICONS[id];
+        const icon = ICONS[iconIdOf ? iconIdOf(id) : id];
         if (!icon) return null;
         const active = selected.includes(id);
         const disabled = !active && limitReached;
@@ -113,7 +112,7 @@ function Chips({
             className={`chip ${active ? 'on' : ''}`}
             disabled={disabled}
             onClick={() => onToggle(id)}
-            title={disabled ? `${id}（本侧三角槽位已满）` : id}
+            title={disabled ? (limitTitle ?? `${id}（本侧三角槽位已满）`) : id}
           >
             {lang === 'en' ? ICON_LABEL_EN[id] ?? icon.label : icon.label}
           </button>
@@ -135,8 +134,10 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
   const defenceCounts = defenceSelectionCounts(record.defence);
   const rightDefenceLimit = defenceRightLimit(record.armour.variant);
   const isWreckage = record.color === 'wreckage';
+  const attackLimitReached = attackAbilityLimitReached(record);
+  const reputationValue = normalizeReputation(record.rewards.reputation);
   const rightRewardCount = [
-    record.rewards.reputation != null && record.rewards.reputation !== 0,
+    reputationValue != null,
     !!record.rewards.sect,
     !!record.rewards.spiderWebs,
   ].filter(Boolean).length;
@@ -339,19 +340,30 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
             ...record.defence.abilities.filter((id) => id === 'def.barrier'),
           ]}
           lang={lang}
+          limitReached={attackLimitReached}
+          limitTitle={lang === 'en' ? 'Attack abilities: up to 3' : '攻击能力最多 3 项'}
           onToggle={(id) =>
             update((r) => {
               if (id === 'def.barrier') {
                 const active = r.attackAbilities.includes(id) || r.defence.abilities.includes(id);
+                if (!active && attackLimitReached) return;
                 r.attackAbilities = r.attackAbilities.filter((x) => x !== id);
                 r.defence.abilities = r.defence.abilities.filter((x) => x !== id);
                 if (!active) r.attackAbilities.push(id);
                 dropOverrides(r, /^def\./);
-              } else r.attackAbilities = toggle(r.attackAbilities, id);
+              } else {
+                if (!r.attackAbilities.includes(id) && attackLimitReached) return;
+                r.attackAbilities = toggle(r.attackAbilities, id);
+              }
               dropOverrides(r, /^attackAbility\./);
             })
           }
         />
+        {attackLimitReached && (
+          <div className="hint">
+            {lang === 'en' ? `Attack abilities: up to ${ATTACK_ABILITY_LIMIT}` : `攻击能力最多 ${ATTACK_ABILITY_LIMIT} 项`}
+          </div>
+        )}
       </fieldset>
 
       {isWreckage && (
@@ -396,21 +408,34 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
           </button>
           <div className="subhead">{lang === 'en' ? 'Top attack abilities' : '上方攻击能力'}</div>
           <div className="row" style={{ flexWrap: 'wrap' }}>
-            {ATTACK_ABILITIES.map((id) => (
-              <label key={id} className="check">
-                <input
-                  type="checkbox"
-                  checked={(record.topAbilities ?? []).includes(id)}
-                  onChange={(e) => update((r) => {
-                    const list = new Set(r.topAbilities ?? []);
-                    if (e.target.checked) list.add(id); else list.delete(id);
-                    r.topAbilities = [...list];
-                  })}
-                />
-                {iconLabel(ICONS[id], lang)}
-              </label>
-            ))}
+            {ATTACK_ABILITIES.map((id) => {
+              const checked = (record.topAbilities ?? []).includes(id);
+              const disabled = !checked && (record.topAbilities ?? []).length >= ATTACK_ABILITY_LIMIT;
+              return (
+                <label key={id} className="check">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={disabled}
+                    onChange={(e) => update((r) => {
+                      const list = new Set(r.topAbilities ?? []);
+                      if (e.target.checked) {
+                        if (list.size >= ATTACK_ABILITY_LIMIT) return;
+                        list.add(id);
+                      } else list.delete(id);
+                      r.topAbilities = [...list];
+                    })}
+                  />
+                  {iconLabel(ICONS[id], lang)}
+                </label>
+              );
+            })}
           </div>
+          {(record.topAbilities ?? []).length >= ATTACK_ABILITY_LIMIT && (
+            <div className="hint">
+              {lang === 'en' ? `Top attack abilities: up to ${ATTACK_ABILITY_LIMIT}` : `上方攻击能力最多 ${ATTACK_ABILITY_LIMIT} 项`}
+            </div>
+          )}
         </fieldset>
       )}
 
@@ -490,14 +515,17 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
         <div className="subhead">{t('form.resistances')}{lang === 'en' ? ' (right ' : '（右侧 '}{defenceCounts.right}/{rightDefenceLimit}{lang === 'en' ? ')' : '）'}</div>
         <Chips
           ids={RESISTANCES}
-          selected={record.defence.resistances}
+          selected={normalizeResistances(record.defence.resistances)}
           lang={lang}
+          iconIdOf={(id) => `resist.${id}`}
           limitReached={defenceCounts.right >= rightDefenceLimit}
           onToggle={(id) =>
             update((r) => {
-              if (!r.defence.resistances.includes(id)
+              if (!normalizeResistances(r.defence.resistances).includes(id)
                 && defenceSelectionCounts(r.defence).right >= rightDefenceLimit) return;
-              r.defence.resistances = toggle(r.defence.resistances, id);
+              r.defence.resistances = normalizeResistances(
+                toggle(normalizeResistances(r.defence.resistances), id),
+              );
               dropOverrides(r, /^(def\.|resist\.)/);
             })
           }
@@ -574,18 +602,28 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
               }
             />
           )}
-          <Num
-            label={t('form.reputation')}
-            value={record.rewards.reputation}
-            disabled={!record.rewards.reputation && rightRewardCount >= 2}
-            title={t('form.rewardLimit')}
-            onChange={(v) =>
-              update((r) => {
-                r.rewards.reputation = v;
-                dropOverrides(r, /^(reputation|sect|web)$/);
-              })
-            }
-          />
+          <label className="field" title={t('form.rewardLimit')}>
+            <span>{t('form.reputation')}</span>
+            <select
+              value={reputationValue ?? ''}
+              disabled={reputationValue == null && rightRewardCount >= 2}
+              onChange={(e) => {
+                const next = e.target.value === '' ? undefined : (Number(e.target.value) as 1 | 2 | 3 | -1 | -2 | -3);
+                update((r) => {
+                  if (next == null) delete r.rewards.reputation;
+                  else r.rewards.reputation = next;
+                  dropOverrides(r, /^(reputation|sect|web)$/);
+                });
+              }}
+            >
+              <option value="">{t('form.reputationNone')}</option>
+              {REPUTATION_VALUES.map((value) => (
+                <option key={value} value={value}>
+                  {formatReputation(value)}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="check">
             <input
               type="checkbox"

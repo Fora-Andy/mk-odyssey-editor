@@ -179,7 +179,7 @@ describe('2026-11-27 续修：混合攻击主动解叠', () => {
   });
 });
 
-describe('2026-11-28 作者新规则：第一项在中线附近、第二/三项对称 ±角', () => {
+describe('2026-12-11 能力槽：按选择顺序 middle / bottom / top', () => {
   const CASES: string[][] = [
     ['ability.fast'],
     ['ability.fast', 'ability.brutal'],
@@ -191,22 +191,24 @@ describe('2026-11-28 作者新规则：第一项在中线附近、第二/三项�
   ];
 
   for (const icons of CASES) {
-    it(`${icons.join('+')}：第一项中线附近、上下对称且完整在圆内`, () => {
+    it(`${icons.join('+')}：上/中/下固定槽位、完整在圆内`, () => {
       const { placements, issues } = solveRightAbilityLayout(icons);
       expect(issues).toEqual([]);
-      const middle = placements[0];
-      expect(middle.slot).toBe('middle');
       if (icons.length === 1) {
-        expect(middle.angle).toBe(0);
-        expect(Math.abs(middle.center.y - 230.5)).toBeLessThanOrEqual(0.5);
+        expect(placements[0].slot).toBe('middle');
+        expect(placements[0].angle).toBe(0);
+        expect(Math.abs(placements[0].center.y - 230.5)).toBeLessThanOrEqual(0.5);
       } else {
-        // 作者允许第一项“中间偏下一点”；第 2/3 项相对第一项 ±28°。
-        expect(middle.angle).toBeGreaterThanOrEqual(0);
-        expect(middle.angle).toBeLessThanOrEqual(22);
-        expect(middle.center.y).toBeGreaterThanOrEqual(230.5 - 0.5);
-        expect(middle.center.y).toBeLessThanOrEqual(280);
-        expect(placements[1].angle - middle.angle).toBeCloseTo(28, 6);
-        if (placements.length > 2) expect(middle.angle - placements[2].angle).toBeCloseTo(28, 6);
+        // 2026-12-11：第 1 项固定 middle，第 2 项 bottom，第 3 项 top；相邻各差 28°。
+        expect(placements[0].slot).toBe('middle');
+        expect(placements[1].slot).toBe('bottom');
+        expect(placements[1].angle - placements[0].angle).toBeCloseTo(28, 6);
+        if (placements.length > 2) {
+          expect(placements[2].slot).toBe('top');
+          expect(placements[0].angle - placements[2].angle).toBeCloseTo(28, 6);
+        }
+        expect(placements[1].center.y).toBeGreaterThan(placements[0].center.y);
+        if (placements.length > 2) expect(placements[2].center.y).toBeLessThan(placements[0].center.y);
       }
 
       // 完整轮廓在裁切圆内并贴安全圆。
@@ -225,7 +227,7 @@ describe('2026-11-28 作者新规则：第一项在中线附近、第二/三项�
     });
   }
 
-  it('65 单偷窃＋屏障：两项都走攻击能力槽，第一项在中线附近且不再误报跨区冲突', () => {
+  it('65 单偷窃＋屏障：两项都走攻击能力槽，第 1 项在中、屏障在下', () => {
     const { overrides, slotIcons, decorations, ...rest } = GHOST;
     const record: EnemyRecord = {
       ...rest,
@@ -240,9 +242,9 @@ describe('2026-11-28 作者新规则：第一项在中线附近、第二/三项�
     const steal = vm.placements.find((p) => p.key === 'attackAbility.0');
     expect(steal).toBeDefined();
     const stealBounds = visibleBoundsOf(steal!.iconId, steal!)!;
-    // 作者新规则：两项时第一项允许略低于中线（0…22°），但不得跑到上方。
-    expect(stealBounds.center.y).toBeGreaterThanOrEqual(230.5 - 0.5);
-    expect(stealBounds.center.y).toBeLessThanOrEqual(280);
+    // 两项：第 1 项（偷窃）在 middle，第 2 项（屏障）在 bottom。
+    const barrier = vm.placements.find((p) => p.key === 'attackAbility.1')!;
+    expect(stealBounds.center.y).toBeLessThan(visibleBoundsOf(barrier.iconId, barrier)!.center.y);
     // 屏障已从顶部防御迁入攻击能力，不能再把同一组件的旧位置当成冲突。
     const abilities = vm.placements.filter((p) => /^attackAbility\.\d+$/.test(p.key));
     expect(abilities.map((p) => p.iconId)).toEqual(['ability.steal', 'def.barrier']);

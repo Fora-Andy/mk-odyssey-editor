@@ -148,7 +148,7 @@ describe('2026-11-27 防御三角簇与共享容量', () => {
     const second = vm.placements.find((p) => p.key === 'armour.second')!;
     const resist = vm.placements.find((p) => p.key === 'resist.0')!;
     const resistant = vm.placements.find((p) => p.key === 'def.0')!;
-    expect([second.x, second.y, second.width, second.height]).toEqual([224, 64, 84, 81]);
+    expect([second.x, second.y, second.width, second.height]).toEqual([224, 67, 84, 78]);
     expect([resist.x, resist.y, resist.width, resist.height]).toEqual([279, 81, 66, 64]);
     expect([resistant.x, resistant.y, resistant.width, resistant.height]).toEqual([308, 84, 67, 67]);
   });

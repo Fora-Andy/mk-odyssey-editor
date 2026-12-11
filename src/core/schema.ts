@@ -1,7 +1,8 @@
-﻿/** 技术校验（施工单 §5.3）：只查结构、必填、枚举、范围，不做设计/平衡判断。 */
+/** 技术校验（施工单 §5.3）：只查结构、必填、枚举、范围，不做设计/平衡判断。 */
 
 import { z } from 'zod';
 import type { EnemyRecord } from './types';
+import { normalizeRecordReputation } from './reputation';
 
 export const enemyColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'wreckage']);
 export const summonColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'blue', 'white']);
@@ -67,7 +68,13 @@ const defenceSchema = z.object({
 
 const rewardsSchema = z.object({
   renown: z.number().int().optional(),
-  reputation: z.number().int().optional(),
+  reputation: z
+    .number()
+    .int()
+    .min(-3)
+    .max(3)
+    .refine((value) => value !== 0, { message: '声誉没有 0，只能是 -3 / -2 / -1 / +1 / +2 / +3' })
+    .optional(),
   infamy: z.number().int().optional(),
   sect: z.string().optional(),
   spiderWebs: z.number().int().min(0).optional(),
@@ -141,7 +148,7 @@ export interface ValidationIssue {
 }
 
 export function validateEnemyRecord(input: unknown): { ok: true; value: EnemyRecord } | { ok: false; issues: ValidationIssue[] } {
-  const parsed = enemyRecordSchema.safeParse(input);
+  const parsed = enemyRecordSchema.safeParse(normalizeRecordReputation(input));
   if (parsed.success) {
     return { ok: true, value: parsed.data as EnemyRecord };
   }

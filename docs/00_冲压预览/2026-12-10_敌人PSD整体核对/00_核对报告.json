@@ -1,0 +1,80 @@
+{
+  "records": 82,
+  "psdMatched": 82,
+  "armour": {
+    "normal": 66,
+    "centered": 66,
+    "normalBad": [],
+    "escape": 16,
+    "escapeMatched": 16,
+    "escapeBad": []
+  },
+  "resist": {
+    "records": 25,
+    "matched": 25,
+    "bad": []
+  },
+  "attack": {
+    "psdWithLayers": 43,
+    "comparable": 25,
+    "matched": 23,
+    "bad": [
+      {
+        "id": "enemy-46",
+        "name": "尸菇",
+        "attackOverrides": [
+          {
+            "key": "attack.0",
+            "x": 50,
+            "y": 97,
+            "width": 145,
+            "height": 155
+          },
+          {
+            "key": "attack.1",
+            "x": 50,
+            "y": 211,
+            "width": 145,
+            "height": 155
+          }
+        ],
+        "attackLayers": [
+          {
+            "x": 359,
+            "y": 175,
+            "width": 62,
+            "height": 97
+          },
+          {
+            "x": 74,
+            "y": 276,
+            "width": 40,
+            "height": 61
+          }
+        ]
+      },
+      {
+        "id": "enemy-76",
+        "name": "生化怪人",
+        "attackOverrides": [
+          {
+            "key": "attack.0",
+            "x": 12,
+            "y": 163,
+            "width": 172,
+            "height": 178
+          }
+        ],
+        "attackLayers": [
+          {
+            "x": 314,
+            "y": 270,
+            "width": 62,
+            "height": 97
+          }
+        ]
+      }
+    ]
+  },
+  "unresolved": []
+}

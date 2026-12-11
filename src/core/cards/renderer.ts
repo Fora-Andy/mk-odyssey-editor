@@ -14,6 +14,23 @@ import {
   TIMING_LIMIT,
   TIMING_VISIBLE_BOX,
   UNIT_LAYOUT,
+  UNIT_ARMOUR_BOX,
+  UNIT_ART_FADE,
+  UNIT_PSD_ASSET,
+  UNIT_PSD_LAYOUT,
+  UNIT_PRICE_LAYOUT,
+  UNIT_EFFECT_DIVIDER,
+  UNIT_MAGIC_LABEL,
+  UNIT_MAGIC_LAYOUT,
+  UNIT_MAGIC_TEXT_LEFT,
+  UNIT_MAGIC_TEXT_WIDTH,
+  UNIT_STATUS_LABEL,
+  unitMagicAsset,
+  unitPriceAsset,
+  unitStatusLayer,
+  enemyArmourAsset,
+  unitArmourDrawRect,
+  PORTRAIT_SIZE,
   UNIT_TIER_FRAME,
   levelBadgeAsset,
   normalizeSpellTimings,
@@ -28,11 +45,18 @@ import {
   drawMedallion,
   drawParchment,
   drawPlaceholderArt,
+  measureCenteredText,
+  measureLeftText,
   shieldPath,
   shade,
   readableOn,
   strokeRoundRect,
 } from './draw';
+import { psBodyFont, psCardNumberFont, psNumeralFont, psTitleFont } from '../psd/text';
+import { layoutUnitEffects, unitEffectEntries } from './unit-effects';
+import { drawHighlightRect, HIGHLIGHT_STYLE } from './highlight';
+import { richTextRects } from './inline-icons';
+import type { DrawOp, PsdTextSpec } from '../psd/layers';
 import type { ArtifactRecord, CardKind, SpellRecord, TimingIcon, UnitRecord } from './types';
 import { spellColorParts } from './template';
 
@@ -199,31 +223,68 @@ function drawSpellTimingColumn(
   }
 }
 
-/** 法术卡：作者竖版 822×1122 模板；双色/神圣有背景板，黑夜为程序底。 */
-export function renderSpellCard(
+const PAGE_FULL_BOX = { x: 0, y: 0, width: 822, height: 1122 };
+
+function paddedBox(box: { x: number; y: number; width: number; height: number }, pad = 16) {
+  return { x: box.x - pad, y: box.y - pad, width: box.width + pad * 2, height: box.height + pad * 2 };
+}
+
+/* ---------- 法术 ---------- */
+
+/** 法术卡的共享 draw-ops：背景 / 两列时机 / 标题与正文 / 编号。数组顺序 = Canvas 从底到顶。 */
+export function spellCardOps(
   record: SpellRecord,
   createCanvas: CanvasFactory,
   assets?: CardAssetStore,
-): CardRenderResult {
+): { ops: DrawOp[]; warnings: string[] } {
   const warnings: string[] = [];
-  const canvas = createCanvas(SPELL_SIZE.width, SPELL_SIZE.height);
-  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-  ctx.clearRect(0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
+  const ops: DrawOp[] = [];
 
   const backgroundAsset = spellBackgroundAsset(record.category, record.color);
   const background = backgroundAsset ? assets?.get(backgroundAsset) : undefined;
   if (background) {
-    ctx.drawImage(background as never, 0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
+    ops.push({
+      key: 'background',
+      name: '背景',
+      group: '背景',
+      required: true,
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => {
+        ctx.drawImage(background as never, 0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
+      },
+    });
   } else {
     if (backgroundAsset) warnings.push(`法术背景板未加载：${backgroundAsset}`);
-    drawNightSpellBackground(ctx, record);
+    ops.push({
+      key: 'background',
+      name: '背景',
+      group: '背景',
+      required: true,
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => drawNightSpellBackground(ctx, record),
+    });
   }
 
   // 基本效果、强力效果各自最多 2 个时机，各自排成一列（自上而下）。
   const { basic: basicTimings, power: powerTimings } = normalizeSpellTimings(record);
   const timingStore = assets ?? { get: () => undefined };
-  drawSpellTimingColumn(ctx, basicTimings, SPELL_LAYOUT.timing1.x, SPELL_LAYOUT.timing1.y, timingStore, warnings);
-  drawSpellTimingColumn(ctx, powerTimings, SPELL_LAYOUT.timing2.x, SPELL_LAYOUT.timing2.y, timingStore, warnings);
+  for (const [key, name, timings, anchor] of [
+    ['timing1', '基本时机', basicTimings, SPELL_LAYOUT.timing1],
+    ['timing2', '强力时机', powerTimings, SPELL_LAYOUT.timing2],
+  ] as const) {
+    for (const timing of timings) {
+      if (!timingStore.get(TIMING_ASSET[timing])) warnings.push(`缺少时机素材：${TIMING_ASSET[timing]}`);
+    }
+    if (timings.length > 0) {
+      ops.push({
+        key,
+        name,
+        group: '时机',
+        box: { x: anchor.x - 12, y: anchor.y - 12, width: 140, height: 250 },
+        draw: (ctx) => drawSpellTimingColumn(ctx, timings, anchor.x, anchor.y, timingStore, []),
+      });
+    }
+  }
 
   const glow = { color: 'rgba(255, 250, 235, 0.92)', blur: 4 };
   const bodyTextOptions = { glow, clip: true, lineHeight: 1.43 };
@@ -246,74 +307,231 @@ export function renderSpellCard(
     ? (powerText.trim() ? lightText : 'rgba(235, 225, 205, 0.45)')
     : (powerText.trim() ? '#1f1710' : 'rgba(57, 43, 27, 0.5)');
 
-  drawCenteredText(
-    ctx,
+  const measureCtx = createCanvas(8, 8).getContext('2d') as CanvasRenderingContext2D;
+  const title1Layout = measureCenteredText(
+    measureCtx,
     basicTitle,
-    SPELL_LAYOUT.title1.x + SPELL_LAYOUT.title1.width / 2,
-    SPELL_LAYOUT.title1.y,
     SPELL_LAYOUT.title1.width - 18,
     SPELL_LAYOUT.title1.height,
     titleFamily,
-    basicTitleColor,
     Math.round(42 * titleScale()),
     22,
     getFontLang() === 'zh' ? '400' : '700',
-    { glow, clip: true, boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
   );
-  drawCenteredText(
-    ctx,
-    basicText.trim() || '基本效果（占位）',
-    SPELL_LAYOUT.text1.x + SPELL_LAYOUT.text1.width / 2,
-    SPELL_LAYOUT.text1.y,
-    SPELL_LAYOUT.text1.width,
-    SPELL_LAYOUT.text1.height,
-    bodyFamily,
-    basicTextColor,
-    Math.round(29 * bodyScale()),
-    16,
-    '700',
-    bodyTextOptions,
-  );
-  drawCenteredText(
-    ctx,
+  const title2Layout = measureCenteredText(
+    measureCtx,
     powerTitle,
-    SPELL_LAYOUT.title2.x + SPELL_LAYOUT.title2.width / 2,
-    SPELL_LAYOUT.title2.y,
     SPELL_LAYOUT.title2.width - 18,
     SPELL_LAYOUT.title2.height,
     titleFamily,
-    powerTitleColor,
     Math.round(42 * titleScale()),
     22,
     getFontLang() === 'zh' ? '400' : '700',
-    { glow: powerTitleGlow, clip: true, boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
   );
-  drawCenteredText(
-    ctx,
-    powerText.trim() || '强力效果（占位）',
-    SPELL_LAYOUT.text2.x + SPELL_LAYOUT.text2.width / 2,
-    SPELL_LAYOUT.text2.y,
-    SPELL_LAYOUT.text2.width,
-    SPELL_LAYOUT.text2.height,
+  const text1Layout = measureCenteredText(
+    measureCtx,
+    basicText.trim() || '基本效果（占位）',
+    SPELL_LAYOUT.text1.width,
+    SPELL_LAYOUT.text1.height,
     bodyFamily,
-    powerTextColor,
     Math.round(29 * bodyScale()),
     16,
     '700',
-    { ...bodyTextOptions, glow: isHoly ? darkGlow : glow },
+    1.43,
   );
+  const text2Layout = measureCenteredText(
+    measureCtx,
+    powerText.trim() || '强力效果（占位）',
+    SPELL_LAYOUT.text2.width,
+    SPELL_LAYOUT.text2.height,
+    bodyFamily,
+    Math.round(29 * bodyScale()),
+    16,
+    '700',
+    1.43,
+  );
+  const title1Text: PsdTextSpec = {
+    content: title1Layout.lines.join('\n'),
+    fontName: psTitleFont(),
+    fontSize: title1Layout.size,
+    lineHeight: title1Layout.lineHeight,
+    color: basicTitleColor,
+    align: 'center',
+    anchorX: SPELL_LAYOUT.title1.x + SPELL_LAYOUT.title1.width / 2,
+    anchorY: SPELL_LAYOUT.title1.y + title1Layout.top + title1Layout.lineHeight / 2 + title1Layout.size * 0.36,
+    fauxBold: getFontLang() === 'zh',
+  };
+  const title2Text: PsdTextSpec = {
+    content: title2Layout.lines.join('\n'),
+    fontName: psTitleFont(),
+    fontSize: title2Layout.size,
+    lineHeight: title2Layout.lineHeight,
+    color: powerTitleColor,
+    align: 'center',
+    anchorX: SPELL_LAYOUT.title2.x + SPELL_LAYOUT.title2.width / 2,
+    anchorY: SPELL_LAYOUT.title2.y + title2Layout.top + title2Layout.lineHeight / 2 + title2Layout.size * 0.36,
+    fauxBold: getFontLang() === 'zh',
+  };
+  const text1Text: PsdTextSpec = {
+    content: text1Layout.lines.join('\n'),
+    fontName: psBodyFont(),
+    fontSize: text1Layout.size,
+    lineHeight: text1Layout.lineHeight,
+    color: basicTextColor,
+    align: 'center',
+    anchorX: SPELL_LAYOUT.text1.x + SPELL_LAYOUT.text1.width / 2,
+    anchorY: SPELL_LAYOUT.text1.y + text1Layout.top + text1Layout.lineHeight / 2 + text1Layout.size * 0.36,
+  };
+  const text2Text: PsdTextSpec = {
+    content: text2Layout.lines.join('\n'),
+    fontName: psBodyFont(),
+    fontSize: text2Layout.size,
+    lineHeight: text2Layout.lineHeight,
+    color: powerTextColor,
+    align: 'center',
+    anchorX: SPELL_LAYOUT.text2.x + SPELL_LAYOUT.text2.width / 2,
+    anchorY: SPELL_LAYOUT.text2.y + text2Layout.top + text2Layout.lineHeight / 2 + text2Layout.size * 0.36,
+  };
+
+  ops.push({
+    key: 'title1',
+    name: '基本标题',
+    group: '文字',
+    box: paddedBox(SPELL_LAYOUT.title1, 24),
+    text: title1Text,
+    draw: (ctx) => {
+      drawCenteredText(
+        ctx,
+        basicTitle,
+        SPELL_LAYOUT.title1.x + SPELL_LAYOUT.title1.width / 2,
+        SPELL_LAYOUT.title1.y,
+        SPELL_LAYOUT.title1.width - 18,
+        SPELL_LAYOUT.title1.height,
+        titleFamily,
+        basicTitleColor,
+        Math.round(42 * titleScale()),
+        22,
+        getFontLang() === 'zh' ? '400' : '700',
+        { glow, clip: true, boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
+      );
+    },
+  });
+
+  ops.push({
+    key: 'text1',
+    name: '基本效果',
+    group: '文字',
+    box: paddedBox(SPELL_LAYOUT.text1, 24),
+    text: text1Text,
+    draw: (ctx) => {
+      drawCenteredText(
+        ctx,
+        basicText.trim() || '基本效果（占位）',
+        SPELL_LAYOUT.text1.x + SPELL_LAYOUT.text1.width / 2,
+        SPELL_LAYOUT.text1.y,
+        SPELL_LAYOUT.text1.width,
+        SPELL_LAYOUT.text1.height,
+        bodyFamily,
+        basicTextColor,
+        Math.round(29 * bodyScale()),
+        16,
+        '700',
+        bodyTextOptions,
+      );
+    },
+  });
+
+  ops.push({
+    key: 'title2',
+    name: '强力标题',
+    group: '文字',
+    box: paddedBox(SPELL_LAYOUT.title2, 24),
+    text: title2Text,
+    draw: (ctx) => {
+      drawCenteredText(
+        ctx,
+        powerTitle,
+        SPELL_LAYOUT.title2.x + SPELL_LAYOUT.title2.width / 2,
+        SPELL_LAYOUT.title2.y,
+        SPELL_LAYOUT.title2.width - 18,
+        SPELL_LAYOUT.title2.height,
+        titleFamily,
+        powerTitleColor,
+        Math.round(42 * titleScale()),
+        22,
+        getFontLang() === 'zh' ? '400' : '700',
+        { glow: powerTitleGlow, clip: true, boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
+      );
+    },
+  });
+
+  ops.push({
+    key: 'text2',
+    name: '强力效果',
+    group: '文字',
+    box: paddedBox(SPELL_LAYOUT.text2, 24),
+    text: text2Text,
+    draw: (ctx) => {
+      drawCenteredText(
+        ctx,
+        powerText.trim() || '强力效果（占位）',
+        SPELL_LAYOUT.text2.x + SPELL_LAYOUT.text2.width / 2,
+        SPELL_LAYOUT.text2.y,
+        SPELL_LAYOUT.text2.width,
+        SPELL_LAYOUT.text2.height,
+        bodyFamily,
+        powerTextColor,
+        Math.round(29 * bodyScale()),
+        16,
+        '700',
+        { ...bodyTextOptions, glow: isHoly ? darkGlow : glow },
+      );
+    },
+  });
 
   // 右下编号
-  ctx.save();
-  ctx.fillStyle = 'rgba(248, 238, 212, 0.78)';
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-  ctx.shadowBlur = 3;
-  ctx.font = '600 15px "Segoe UI", "Microsoft YaHei", sans-serif';
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(record.number, SPELL_LAYOUT.number.x, SPELL_LAYOUT.number.y);
-  ctx.restore();
+  ops.push({
+    key: 'number',
+    name: '编号',
+    group: '编号',
+    box: { x: SPELL_LAYOUT.number.x - 100, y: SPELL_LAYOUT.number.y - 24, width: 110, height: 48 },
+    text: {
+      content: record.number,
+      fontName: psCardNumberFont(),
+      fontSize: 15,
+      lineHeight: 20,
+      color: 'rgba(248, 238, 212, 0.78)',
+      align: 'right',
+      anchorX: SPELL_LAYOUT.number.x,
+      anchorY: SPELL_LAYOUT.number.y + 15 * 0.36,
+    },
+    draw: (ctx) => {
+      ctx.save();
+      ctx.fillStyle = 'rgba(248, 238, 212, 0.78)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      ctx.shadowBlur = 3;
+      ctx.font = '600 15px "Segoe UI", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(record.number, SPELL_LAYOUT.number.x, SPELL_LAYOUT.number.y);
+      ctx.restore();
+    },
+  });
 
+  return { ops, warnings };
+}
+
+/** 法术卡：作者竖版 822×1122 模板；双色/神圣有背景板，黑夜为程序底。 */
+export function renderSpellCard(
+  record: SpellRecord,
+  createCanvas: CanvasFactory,
+  assets?: CardAssetStore,
+): CardRenderResult {
+  const { ops, warnings } = spellCardOps(record, createCanvas, assets);
+  const canvas = createCanvas(SPELL_SIZE.width, SPELL_SIZE.height);
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  ctx.clearRect(0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
+  for (const op of ops) op.draw(ctx);
   return { canvas, warnings };
 }
 
@@ -328,81 +546,265 @@ function drawArtifactTimings(
   drawTimingStack(ctx, record.timings, ARTIFACT_LAYOUT.icons, assets ?? { get: () => undefined }, warnings);
 }
 
+/** 神器卡的共享 draw-ops：牌框 / 插画 / 时机 / 标题 / 正文 / 编号。 */
+export function artifactCardOps(
+  record: ArtifactRecord,
+  createCanvas: CanvasFactory,
+  assets?: CardAssetStore,
+): { ops: DrawOp[]; warnings: string[] } {
+  const warnings: string[] = [];
+  const ops: DrawOp[] = [];
+
+  ops.push({
+    key: 'frame',
+    name: '牌框',
+    group: '牌框',
+    required: true,
+    box: PAGE_FULL_BOX,
+    draw: (ctx) => drawFrame(ctx, 822, 1122, '#251f19', '#b08b4e', '#e2c983'),
+  });
+
+  ops.push({
+    key: 'art',
+    name: '插画占位',
+    group: '插画',
+    box: paddedBox(ARTIFACT_LAYOUT.art, 4),
+    draw: (ctx) =>
+      drawPlaceholderArt(
+        ctx,
+        ARTIFACT_LAYOUT.art.x,
+        ARTIFACT_LAYOUT.art.y,
+        ARTIFACT_LAYOUT.art.width,
+        ARTIFACT_LAYOUT.art.height,
+        ARTIFACT_LAYOUT.art.radius,
+        '#6b5133',
+        '神器插画占位',
+      ),
+  });
+
+  for (const timing of record.timings) {
+    if (!assets?.get(TIMING_ASSET[timing])) warnings.push(`缺少时机素材：${TIMING_ASSET[timing]}`);
+  }
+  if (record.timings.length > 0) {
+    ops.push({
+      key: 'timings',
+      name: '时机',
+      group: '时机',
+      box: { x: ARTIFACT_LAYOUT.icons.x - 12, y: ARTIFACT_LAYOUT.icons.y - 12, width: 130, height: 560 },
+      draw: (ctx) => drawArtifactTimings(ctx, record, assets, []),
+    });
+  }
+
+  const measureCtx = createCanvas(8, 8).getContext('2d') as CanvasRenderingContext2D;
+  const titleLayout = measureCenteredText(
+    measureCtx,
+    record.title,
+    ARTIFACT_LAYOUT.title.width - 50,
+    ARTIFACT_LAYOUT.title.height - 10,
+    titleFont(),
+    Math.round(40 * titleScale()),
+    24,
+    getFontLang() === 'zh' ? '400' : '700',
+  );
+  const artifactTitleText: PsdTextSpec = {
+    content: titleLayout.lines.join('\n'),
+    fontName: psTitleFont(),
+    fontSize: titleLayout.size,
+    lineHeight: titleLayout.lineHeight,
+    color: '#2b2118',
+    align: 'center',
+    anchorX: ARTIFACT_LAYOUT.title.x + ARTIFACT_LAYOUT.title.width / 2,
+    anchorY:
+      ARTIFACT_LAYOUT.title.y + 6 + titleLayout.top + titleLayout.lineHeight / 2 + titleLayout.size * 0.36,
+    fauxBold: getFontLang() === 'zh',
+  };
+  const basicText = record.basicText.trim() || '基础效果（占位）';
+  const powerText = record.powerText.trim() || '强化效果（占位）';
+  const text1Layout = measureCenteredText(
+    measureCtx,
+    basicText,
+    ARTIFACT_LAYOUT.text1.width,
+    ARTIFACT_LAYOUT.text1.height,
+    bodyFont(),
+    Math.round(26 * bodyScale()),
+    18,
+    '400',
+  );
+  const text2Layout = measureCenteredText(
+    measureCtx,
+    powerText,
+    ARTIFACT_LAYOUT.text2.width,
+    ARTIFACT_LAYOUT.text2.height,
+    bodyFont(),
+    Math.round(26 * bodyScale()),
+    18,
+    '400',
+  );
+  const artifactText1: PsdTextSpec = {
+    content: text1Layout.lines.join('\n'),
+    fontName: psBodyFont(),
+    fontSize: text1Layout.size,
+    lineHeight: text1Layout.lineHeight,
+    color: record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
+    align: 'center',
+    anchorX: ARTIFACT_LAYOUT.text1.x + ARTIFACT_LAYOUT.text1.width / 2,
+    anchorY: ARTIFACT_LAYOUT.text1.y + text1Layout.top + text1Layout.lineHeight / 2 + text1Layout.size * 0.36,
+  };
+  const artifactText2: PsdTextSpec = {
+    content: text2Layout.lines.join('\n'),
+    fontName: psBodyFont(),
+    fontSize: text2Layout.size,
+    lineHeight: text2Layout.lineHeight,
+    color: record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
+    align: 'center',
+    anchorX: ARTIFACT_LAYOUT.text2.x + ARTIFACT_LAYOUT.text2.width / 2,
+    anchorY: ARTIFACT_LAYOUT.text2.y + text2Layout.top + text2Layout.lineHeight / 2 + text2Layout.size * 0.36,
+  };
+
+  ops.push({
+    key: 'title-parchment',
+    name: '标题底',
+    group: '标题',
+    box: paddedBox(ARTIFACT_LAYOUT.title, 4),
+    draw: (ctx) =>
+      drawParchment(
+        ctx,
+        ARTIFACT_LAYOUT.title.x,
+        ARTIFACT_LAYOUT.title.y,
+        ARTIFACT_LAYOUT.title.width,
+        ARTIFACT_LAYOUT.title.height,
+        8,
+      ),
+  });
+  ops.push({
+    key: 'title',
+    name: '标题',
+    group: '标题',
+    box: paddedBox(ARTIFACT_LAYOUT.title, 30),
+    text: artifactTitleText,
+    draw: (ctx) => {
+      drawCenteredText(
+        ctx,
+        record.title,
+        ARTIFACT_LAYOUT.title.x + ARTIFACT_LAYOUT.title.width / 2,
+        ARTIFACT_LAYOUT.title.y + 6,
+        ARTIFACT_LAYOUT.title.width - 50,
+        ARTIFACT_LAYOUT.title.height - 10,
+        titleFont(),
+        '#2b2118',
+        Math.round(40 * titleScale()),
+        24,
+        getFontLang() === 'zh' ? '400' : '700',
+        { boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
+      );
+    },
+  });
+
+  ops.push({
+    key: 'body-parchment',
+    name: '正文底',
+    group: '正文',
+    box: paddedBox(ARTIFACT_LAYOUT.body, 4),
+    draw: (ctx) =>
+      drawParchment(
+        ctx,
+        ARTIFACT_LAYOUT.body.x,
+        ARTIFACT_LAYOUT.body.y,
+        ARTIFACT_LAYOUT.body.width,
+        ARTIFACT_LAYOUT.body.height,
+        10,
+      ),
+  });
+  ops.push({
+    key: 'text1',
+    name: '基础效果',
+    group: '正文',
+    box: paddedBox(ARTIFACT_LAYOUT.text1, 20),
+    text: artifactText1,
+    draw: (ctx) => {
+      drawCenteredText(
+        ctx,
+        record.basicText.trim() || '基础效果（占位）',
+        ARTIFACT_LAYOUT.text1.x + ARTIFACT_LAYOUT.text1.width / 2,
+        ARTIFACT_LAYOUT.text1.y,
+        ARTIFACT_LAYOUT.text1.width,
+        ARTIFACT_LAYOUT.text1.height,
+        bodyFont(),
+        record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
+        Math.round(26 * bodyScale()),
+        18,
+      );
+    },
+  });
+  ops.push({
+    key: 'divider',
+    name: '分隔线',
+    group: '正文',
+    box: { x: ARTIFACT_LAYOUT.divider.x - 4, y: ARTIFACT_LAYOUT.divider.y - 12, width: ARTIFACT_LAYOUT.divider.width + 8, height: 24 },
+    draw: (ctx) => drawDivider(ctx, ARTIFACT_LAYOUT.divider.x, ARTIFACT_LAYOUT.divider.y, ARTIFACT_LAYOUT.divider.width),
+  });
+  ops.push({
+    key: 'text2',
+    name: '强化效果',
+    group: '正文',
+    box: paddedBox(ARTIFACT_LAYOUT.text2, 20),
+    text: artifactText2,
+    draw: (ctx) => {
+      drawCenteredText(
+        ctx,
+        record.powerText.trim() || '强化效果（占位）',
+        ARTIFACT_LAYOUT.text2.x + ARTIFACT_LAYOUT.text2.width / 2,
+        ARTIFACT_LAYOUT.text2.y,
+        ARTIFACT_LAYOUT.text2.width,
+        ARTIFACT_LAYOUT.text2.height,
+        bodyFont(),
+        record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
+        Math.round(26 * bodyScale()),
+        18,
+      );
+    },
+  });
+
+  ops.push({
+    key: 'number',
+    name: '编号',
+    group: '编号',
+    box: { x: ARTIFACT_LAYOUT.number.x - 100, y: ARTIFACT_LAYOUT.number.y - 24, width: 110, height: 48 },
+    text: {
+      content: record.number,
+      fontName: psCardNumberFont(),
+      fontSize: 16,
+      lineHeight: 21,
+      color: 'rgba(240, 226, 190, 0.7)',
+      align: 'right',
+      anchorX: ARTIFACT_LAYOUT.number.x,
+      anchorY: ARTIFACT_LAYOUT.number.y + 16 * 0.36,
+    },
+    draw: (ctx) => {
+      ctx.save();
+      ctx.fillStyle = 'rgba(240, 226, 190, 0.7)';
+      ctx.font = '600 16px "Segoe UI", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(record.number, ARTIFACT_LAYOUT.number.x, ARTIFACT_LAYOUT.number.y);
+      ctx.restore();
+    },
+  });
+
+  return { ops, warnings };
+}
+
 /** 神器卡：竖版 822×1122，全幅插画 + 标题 + 两段效果。 */
 export function renderArtifactCard(
   record: ArtifactRecord,
   createCanvas: CanvasFactory,
   assets?: CardAssetStore,
 ): CardRenderResult {
-  const warnings: string[] = [];
+  const { ops, warnings } = artifactCardOps(record, createCanvas, assets);
   const canvas = createCanvas(822, 1122);
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
   ctx.clearRect(0, 0, 822, 1122);
-  drawFrame(ctx, 822, 1122, '#251f19', '#b08b4e', '#e2c983');
-
-  drawPlaceholderArt(
-    ctx,
-    ARTIFACT_LAYOUT.art.x,
-    ARTIFACT_LAYOUT.art.y,
-    ARTIFACT_LAYOUT.art.width,
-    ARTIFACT_LAYOUT.art.height,
-    ARTIFACT_LAYOUT.art.radius,
-    '#6b5133',
-    '神器插画占位',
-  );
-  drawArtifactTimings(ctx, record, assets, warnings);
-
-  drawParchment(ctx, ARTIFACT_LAYOUT.title.x, ARTIFACT_LAYOUT.title.y, ARTIFACT_LAYOUT.title.width, ARTIFACT_LAYOUT.title.height, 8);
-  drawCenteredText(
-    ctx,
-    record.title,
-    ARTIFACT_LAYOUT.title.x + ARTIFACT_LAYOUT.title.width / 2,
-    ARTIFACT_LAYOUT.title.y + 6,
-    ARTIFACT_LAYOUT.title.width - 50,
-    ARTIFACT_LAYOUT.title.height - 10,
-    titleFont(),
-    '#2b2118',
-    Math.round(40 * titleScale()),
-    24,
-    getFontLang() === 'zh' ? '400' : '700',
-    { boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
-  );
-
-  drawParchment(ctx, ARTIFACT_LAYOUT.body.x, ARTIFACT_LAYOUT.body.y, ARTIFACT_LAYOUT.body.width, ARTIFACT_LAYOUT.body.height, 10);
-  drawCenteredText(
-    ctx,
-    record.basicText.trim() || '基础效果（占位）',
-    ARTIFACT_LAYOUT.text1.x + ARTIFACT_LAYOUT.text1.width / 2,
-    ARTIFACT_LAYOUT.text1.y,
-    ARTIFACT_LAYOUT.text1.width,
-    ARTIFACT_LAYOUT.text1.height,
-    bodyFont(),
-    record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
-    Math.round(26 * bodyScale()),
-    18,
-  );
-  drawDivider(ctx, ARTIFACT_LAYOUT.divider.x, ARTIFACT_LAYOUT.divider.y, ARTIFACT_LAYOUT.divider.width);
-  drawCenteredText(
-    ctx,
-    record.powerText.trim() || '强化效果（占位）',
-    ARTIFACT_LAYOUT.text2.x + ARTIFACT_LAYOUT.text2.width / 2,
-    ARTIFACT_LAYOUT.text2.y,
-    ARTIFACT_LAYOUT.text2.width,
-    ARTIFACT_LAYOUT.text2.height,
-    bodyFont(),
-    record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
-    Math.round(26 * bodyScale()),
-    18,
-  );
-
-  ctx.save();
-  ctx.fillStyle = 'rgba(240, 226, 190, 0.7)';
-  ctx.font = '600 16px "Segoe UI", "Microsoft YaHei", sans-serif';
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(record.number, ARTIFACT_LAYOUT.number.x, ARTIFACT_LAYOUT.number.y);
-  ctx.restore();
-
+  for (const op of ops) op.draw(ctx);
   return { canvas, warnings };
 }
 
@@ -445,7 +847,7 @@ function drawUnitBanner(ctx: CanvasRenderingContext2D, metal: string): void {
   ctx.restore();
 }
 
-function drawUnitDefence(ctx: CanvasRenderingContext2D, value: number, metal: string): void {
+function drawUnitDefenceShield(ctx: CanvasRenderingContext2D, metal: string): void {
   const { x, y, radius } = UNIT_LAYOUT.defence;
   ctx.save();
   shieldPath(ctx, x, y, radius * 1.45, radius * 1.85);
@@ -457,6 +859,12 @@ function drawUnitDefence(ctx: CanvasRenderingContext2D, value: number, metal: st
   ctx.strokeStyle = 'rgba(30,24,18,0.8)';
   ctx.lineWidth = 3;
   ctx.stroke();
+  ctx.restore();
+}
+
+function drawUnitDefenceNumber(ctx: CanvasRenderingContext2D, value: number, metal: string): void {
+  const { x, y, radius } = UNIT_LAYOUT.defence;
+  ctx.save();
   ctx.fillStyle = readableOn(metal);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -465,164 +873,796 @@ function drawUnitDefence(ctx: CanvasRenderingContext2D, value: number, metal: st
   ctx.restore();
 }
 
-/** 部队卡：竖版 822×1122；基本银 / 高级金；等级角标使用官方 I–V 素材。 */
-export function renderUnitCard(
+/**
+ * 部队插画：铺满全卡，按作者标题牌中线（UNIT_ART_FADE）向下淡出；
+ * 之后由 PSD 牌框的羊皮纸盖住下半部，和行动卡同一套渐隐做法。
+ */
+function drawFadedUnitArt(
+  ctx: CanvasRenderingContext2D,
+  record: UnitRecord,
+  assets: CardAssetStore | undefined,
+  createCanvas: CanvasFactory,
+  warnings: string[],
+): boolean {
+  const art = assets?.get(record.art?.assetId ?? '') as { width: number; height: number } | undefined;
+  if (!art || !art.width || !art.height) {
+    if (record.art?.assetId) warnings.push(`缺少插画资产：${record.art.assetId}`);
+    return false;
+  }
+  const scale = record.art?.scale ?? 1;
+  const offsetX = record.art?.offsetX ?? 0;
+  const offsetY = record.art?.offsetY ?? 0;
+  const cover = Math.max(PORTRAIT_SIZE.width / art.width, PORTRAIT_SIZE.height / art.height) * scale;
+  const width = art.width * cover;
+  const height = art.height * cover;
+  const layer = createCanvas(PORTRAIT_SIZE.width, PORTRAIT_SIZE.height);
+  const lctx = layer.getContext('2d') as CanvasRenderingContext2D;
+  lctx.drawImage(
+    art as never,
+    (PORTRAIT_SIZE.width - width) / 2 + offsetX,
+    (PORTRAIT_SIZE.height - height) / 2 + offsetY,
+    width,
+    height,
+  );
+  const mask = createCanvas(PORTRAIT_SIZE.width, PORTRAIT_SIZE.height);
+  const mctx = mask.getContext('2d') as CanvasRenderingContext2D;
+  const { start, end } = UNIT_ART_FADE;
+  mctx.fillStyle = '#000';
+  mctx.fillRect(0, 0, PORTRAIT_SIZE.width, start);
+  const gradient = mctx.createLinearGradient(0, start, 0, end);
+  gradient.addColorStop(0, 'rgba(0,0,0,1)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  mctx.fillStyle = gradient;
+  mctx.fillRect(0, start, PORTRAIT_SIZE.width, end - start);
+  lctx.globalCompositeOperation = 'destination-in';
+  lctx.drawImage(mask as never, 0, 0);
+  lctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(layer, 0, 0);
+  return true;
+}
+/**
+ * 作者 `影响力价格` 组：1–9 用 `single` 居中大数字；10–99 用 `tens` + `units`。
+ * 每个数字按 PSD 图层 left/top 原样绘制，不做缩放或重新居中。
+ */
+function unitPricePaths(cost: number): string[] {
+  if (!Number.isInteger(cost) || cost < 1 || cost > 99) return [];
+  if (cost < 10) return [unitPriceAsset('single', cost)];
+  return [unitPriceAsset('tens', Math.floor(cost / 10)), unitPriceAsset('units', cost % 10)];
+}
+
+function drawUnitPrice(
+  ctx: CanvasRenderingContext2D,
+  cost: number,
+  get: (path: string) => { width: number; height: number } | undefined,
+): boolean {
+  const paths = unitPricePaths(cost);
+  if (paths.length === 0) return false;
+  const drawPart = (part: 'single' | 'tens' | 'units', digit: number): boolean => {
+    const rect = UNIT_PRICE_LAYOUT[part][String(digit)];
+    const image = get(unitPriceAsset(part, digit));
+    if (!rect || !image) return false;
+    ctx.drawImage(image as never, rect.x, rect.y, rect.width, rect.height);
+    return true;
+  };
+  if (cost < 10) return drawPart('single', cost);
+  return drawPart('tens', Math.floor(cost / 10)) && drawPart('units', cost % 10);
+}
+
+/**
+ * 2026-12-06：作者新部队 PSD（`新部队/新基础部队.psd`）的完整图层版式。
+ * 背景 / 牌框 / 费用 / 护甲 / 等级五层都是 822×1122 整张画布，按 PSD 坐标 1:1 叠放；
+ * 文字（标题、正文、编号）由编辑器动态绘制，费用数字用作者 2026-12-08 新增的
+ * `影响力价格` 组（1–9 单数字 / 10–99 十位+个位）叠加在费用徽章的人头上。
+ */
+function unitPsdCardOps(
   record: UnitRecord,
   createCanvas: CanvasFactory,
   assets?: CardAssetStore,
-): CardRenderResult {
+): { ops: DrawOp[]; warnings: string[] } {
   const warnings: string[] = [];
-  const canvas = createCanvas(822, 1122);
-  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-  ctx.clearRect(0, 0, 822, 1122);
+  const ops: DrawOp[] = [];
+  const get = (path: string) => assets?.get(path) as { width: number; height: number } | undefined;
+  const measureCanvas = createCanvas(8, 8);
+  const measureCtx = measureCanvas.getContext('2d') as CanvasRenderingContext2D;
+
+  const background = UNIT_PSD_ASSET.background[record.tier];
+  const frameAsset = UNIT_PSD_ASSET.frame[record.tier];
+  ops.push({
+    key: 'psd-bg',
+    name: '部队背景（PSD）',
+    group: '牌框',
+    required: true,
+    box: PAGE_FULL_BOX,
+    draw: (ctx) => {
+      const image = get(background);
+      if (!image) {
+        warnings.push(`缺少部队图层：${background}`);
+        return;
+      }
+      ctx.drawImage(image as never, 0, 0);
+    },
+  });
+  if (record.art?.assetId) {
+    ops.push({
+      key: 'art',
+      name: '插画',
+      group: '插画',
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => {
+        if (!drawFadedUnitArt(ctx, record, assets, createCanvas, warnings)) {
+          warnings.push(`缺少插画资产：${record.art?.assetId}`);
+        }
+      },
+    });
+  }
+  ops.push({
+    key: 'psd-frame',
+    name: '部队牌框（PSD）',
+    group: '牌框',
+    required: true,
+    box: PAGE_FULL_BOX,
+    draw: (ctx) => {
+      for (const path of [frameAsset, UNIT_PSD_ASSET.cost[record.tier], UNIT_PSD_ASSET.level[record.level]]) {
+        const image = get(path);
+        if (!image) {
+          warnings.push(`缺少部队图层：${path}`);
+          continue;
+        }
+        ctx.drawImage(image as never, 0, 0);
+      }
+    },
+  });
+  const armourValue = record.armour ?? record.defence ?? 0;
+  ops.push({
+    key: 'armour',
+    name: '护甲',
+    group: '护甲',
+    box: {
+      x: UNIT_ARMOUR_BOX.x - 30,
+      y: UNIT_ARMOUR_BOX.y - 30,
+      width: UNIT_ARMOUR_BOX.width + 60,
+      height: UNIT_ARMOUR_BOX.height + 60,
+    },
+    draw: (ctx) => {
+      const armourRect = unitArmourDrawRect();
+      const enemyArmour = armourValue >= 1 && armourValue <= 29 ? get(enemyArmourAsset(armourValue)) : undefined;
+      if (enemyArmour) {
+        ctx.drawImage(enemyArmour as never, armourRect.x, armourRect.y, armourRect.width, armourRect.height);
+        return;
+      }
+      const psdArmour = get(UNIT_PSD_ASSET.armour);
+      if (psdArmour) {
+        ctx.drawImage(psdArmour as never, 0, 0);
+        return;
+      }
+      warnings.push(`缺少护甲图：${armourValue}`);
+    },
+  });
+
+  const cost = UNIT_PSD_LAYOUT.cost;
+  const pricePaths = unitPricePaths(record.cost);
+  const priceMissing = pricePaths.filter((path) => !get(path));
+  const usePrice = pricePaths.length > 0 && priceMissing.length === 0;
+  if (!usePrice) {
+    if (pricePaths.length === 0) warnings.push(`费用 ${record.cost} 不在 1–99 的影响力价格范围`);
+    else warnings.push(`缺少影响力价格素材：${priceMissing.join('、')}`);
+  }
+  ops.push({
+    key: 'cost',
+    name: '费用',
+    group: '费用与等级',
+    box: { x: 60, y: 70, width: 100, height: 110 },
+    draw: (ctx) => {
+      if (usePrice && drawUnitPrice(ctx, record.cost, get)) return;
+      // 素材缺失 / 非法费用时才回退到代码文字，保证仍能看到数值
+      ctx.save();
+      ctx.fillStyle = '#f4efe2';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 52px ${numeralFont()}`;
+      ctx.fillText(String(record.cost), cost.x, cost.y + 2);
+      ctx.restore();
+    },
+  });
+
+  if (record.statusMarker) {
+    const marker = record.statusMarker;
+    const layer = unitStatusLayer(marker, record.tier);
+    const image = get(layer.asset);
+    if (!image) {
+      warnings.push(`缺少部队特殊标记素材：${layer.asset}`);
+    } else {
+      ops.push({
+        key: 'status-marker',
+        name: UNIT_STATUS_LABEL[marker].zh,
+        group: '费用与等级',
+        box: { x: layer.x - 4, y: layer.y - 4, width: layer.width + 8, height: layer.height + 8 },
+        draw: (ctx) => {
+          ctx.drawImage(image as never, layer.x, layer.y, layer.width, layer.height);
+        },
+      });
+    }
+  }
+
+  const title = UNIT_PSD_LAYOUT.title;
+  ops.push({
+    key: 'title',
+    name: '标题',
+    group: '标题',
+    box: { x: title.x + 10, y: title.y + 4, width: title.width - 20, height: title.height - 8 },
+    text: {
+      content: record.title,
+      fontName: psTitleFont(),
+      fontSize: 34,
+      lineHeight: 40,
+      color: '#2b2118',
+      align: 'center',
+      anchorX: title.x + title.width / 2,
+      anchorY: title.y + title.height / 2 + 34 * 0.36,
+      fauxBold: getFontLang() === 'zh',
+    },
+    draw: (ctx) => {
+      drawCenteredText(
+        ctx,
+        record.title,
+        title.x + title.width / 2,
+        title.y,
+        title.width - 20,
+        title.height - 8,
+        titleFont(),
+        '#2b2118',
+        Math.round(34 * titleScale()),
+        22,
+        getFontLang() === 'zh' ? '400' : '700',
+        { boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
+      );
+    },
+  });
+
+  const text = UNIT_PSD_LAYOUT.text;
+  const effectEntries = unitEffectEntries(record);
+  const effects = effectEntries.map((entry) => entry.text);
+  const bodyLayout = layoutUnitEffects(effects.length > 0 ? effects : ['部队能力文字（占位）'], {
+    width: (index) => (effectEntries[index]?.magic ? UNIT_MAGIC_TEXT_WIDTH : text.width),
+    left: (index) => (effectEntries[index]?.magic ? UNIT_MAGIC_TEXT_LEFT : text.x),
+    top: text.y,
+    maxHeight: text.height,
+    startSize: Math.round(26 * bodyScale()),
+    startLineHeight: Math.round(35 * bodyScale()),
+    dividerHeight: UNIT_EFFECT_DIVIDER.height,
+    measure: (value, size) => {
+      measureCtx.font = `400 ${size}px ${bodyFont()}`;
+      return measureCtx.measureText(value).width;
+    },
+  });
+  const bodyContent = bodyLayout.effects.map((effect) => effect.text).join('\n\n');
+  const dividerMissing = bodyLayout.dividers.length > 0 && !get(UNIT_EFFECT_DIVIDER.asset);
+  if (dividerMissing) warnings.push(`缺少效果分割线素材：${UNIT_EFFECT_DIVIDER.asset}`);
+  ops.push({
+    key: 'body',
+    name: '正文',
+    group: '正文',
+    box: { x: text.x - 10, y: text.y - 10, width: text.width + 20, height: text.height + 40 },
+    text: {
+      content: bodyContent,
+      fontName: psBodyFont(),
+      fontSize: bodyLayout.fontSize,
+      lineHeight: bodyLayout.lineHeight,
+      color: '#2a2119',
+      align: 'left',
+      anchorX: text.x,
+      anchorY: bodyLayout.effects[0].top + bodyLayout.lineHeight / 2 + bodyLayout.fontSize * 0.36,
+    },
+    draw: (ctx) => {
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const highlights = (record.highlights ?? []).filter((highlight) => highlight.field === 'bodyText');
+      bodyLayout.effects.forEach((effect, paragraphIndex) => {
+        const size = bodyLayout.fontSize;
+        const lineHeight = bodyLayout.lineHeight;
+        ctx.font = `400 ${size}px ${bodyFont()}`;
+        ctx.fillStyle = '#2a2119';
+        for (const highlight of highlights) {
+          if (highlight.paragraph !== paragraphIndex) continue;
+          const rects = richTextRects(effect.layout, highlight.start, highlight.end, {
+            left: effect.left,
+            top: effect.top,
+            lineHeight,
+            fontSize: size,
+            padX: HIGHLIGHT_STYLE.padX,
+          });
+          for (const rect of rects) {
+            if (rect.width > 0) drawHighlightRect(ctx, rect);
+          }
+        }
+        effect.layout.lines.forEach((line, lineIndex) => {
+          const lineTop = effect.top + lineIndex * lineHeight;
+          for (const item of line.items) {
+            if (item.kind === 'text') {
+              ctx.fillText(item.text, effect.left + item.x, lineTop + lineHeight / 2);
+              continue;
+            }
+            if (!item.icon) continue;
+            const image = get(item.icon.asset);
+            if (!image) {
+              warnings.push(`缺少行内图标：${item.icon.asset}`);
+              continue;
+            }
+            ctx.drawImage(
+              image as never,
+              effect.left + item.x,
+              lineTop + (lineHeight - effect.layout.iconHeight) / 2,
+              item.width,
+              effect.layout.iconHeight,
+            );
+          }
+        });
+      });
+      ctx.restore();
+    },
+  });
+  if (bodyLayout.dividers.length > 0) {
+    const divider = get(UNIT_EFFECT_DIVIDER.asset);
+    if (divider) {
+      bodyLayout.dividers.forEach((position, index) => {
+        ops.push({
+          key: `effect-divider.${index}`,
+          name: `效果分割线 ${index + 1}`,
+          group: '正文',
+          box: {
+            x: UNIT_EFFECT_DIVIDER.x - 4,
+            y: position.y - 4,
+            width: UNIT_EFFECT_DIVIDER.width + 8,
+            height: UNIT_EFFECT_DIVIDER.height + 8,
+          },
+          draw: (ctx) => {
+            ctx.drawImage(
+              divider as never,
+              UNIT_EFFECT_DIVIDER.x,
+              position.y,
+              UNIT_EFFECT_DIVIDER.width,
+              UNIT_EFFECT_DIVIDER.height,
+            );
+          },
+        });
+      });
+    }
+  }
+
+  // 2026-12-09：每条效果的魔力图标；x 固定，y 取该效果文字块的正中心
+  effectEntries.forEach((entry, index) => {
+    if (!entry.magic) return;
+    const effect = bodyLayout.effects[index];
+    if (!effect) return;
+    const image = get(unitMagicAsset(entry.magic));
+    if (!image) {
+      warnings.push(`缺少魔力素材：${unitMagicAsset(entry.magic)}`);
+      return;
+    }
+    const y = effect.regionTop + effect.regionHeight / 2 - UNIT_MAGIC_LAYOUT.height / 2;
+    ops.push({
+      key: `magic.${index}`,
+      name: `魔力 ${UNIT_MAGIC_LABEL[entry.magic].zh}（效果 ${index + 1}）`,
+      group: '正文',
+      box: {
+        x: UNIT_MAGIC_LAYOUT.x - 4,
+        y: y - 4,
+        width: UNIT_MAGIC_LAYOUT.width + 8,
+        height: UNIT_MAGIC_LAYOUT.height + 8,
+      },
+      draw: (ctx) => {
+        ctx.drawImage(
+          image as never,
+          UNIT_MAGIC_LAYOUT.x,
+          y,
+          UNIT_MAGIC_LAYOUT.width,
+          UNIT_MAGIC_LAYOUT.height,
+        );
+      },
+    });
+  });
+
+  const number = UNIT_PSD_LAYOUT.number;
+  ops.push({
+    key: 'number',
+    name: '编号',
+    group: '编号',
+    box: { x: number.x - 100, y: number.y - 24, width: 110, height: 48 },
+    text: {
+      content: record.number,
+      fontName: psCardNumberFont(),
+      fontSize: 16,
+      lineHeight: 21,
+      color: 'rgba(240, 226, 190, 0.7)',
+      align: 'right',
+      anchorX: number.x,
+      anchorY: number.y + 16 * 0.36,
+    },
+    draw: (ctx) => {
+      ctx.save();
+      ctx.fillStyle = 'rgba(240, 226, 190, 0.7)';
+      ctx.font = '600 16px "Segoe UI", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(record.number, number.x, number.y);
+      ctx.restore();
+    },
+  });
+
+  return { ops, warnings };
+}
+
+/** 部队卡的共享 draw-ops：牌框 / 插画 / 费用与等级 / 横幅与防御 / 标题 / 正文 / 编号。 */
+export function unitCardOps(
+  record: UnitRecord,
+  createCanvas: CanvasFactory,
+  assets?: CardAssetStore,
+): { ops: DrawOp[]; warnings: string[] } {
+  // 作者新部队 PSD 的图层就位后走 PSD 版式；缺素材时退回程序绘制，保证旧测试/离线可用。
+  if (assets?.get(UNIT_PSD_ASSET.background[record.tier]) && assets?.get(UNIT_PSD_ASSET.frame[record.tier])) {
+    return unitPsdCardOps(record, createCanvas, assets);
+  }
+  const warnings: string[] = [];
+  const ops: DrawOp[] = [];
   const frame = UNIT_TIER_FRAME[record.tier];
-  drawFrame(
-    ctx,
-    822,
-    1122,
-    record.tier === 'advanced' ? '#2a2218' : '#23262b',
-    frame.edge,
-    frame.metal,
-  );
 
-  drawPlaceholderArt(
-    ctx,
-    UNIT_LAYOUT.art.x,
-    UNIT_LAYOUT.art.y,
-    UNIT_LAYOUT.art.width,
-    UNIT_LAYOUT.art.height,
-    UNIT_LAYOUT.art.radius,
-    record.tier === 'advanced' ? '#6d5626' : '#445064',
-    record.tier === 'advanced' ? '高级部队插画占位' : '基本部队插画占位',
-  );
+  ops.push({
+    key: 'frame',
+    name: '牌框',
+    group: '牌框',
+    required: true,
+    box: PAGE_FULL_BOX,
+    draw: (ctx) =>
+      drawFrame(
+        ctx,
+        822,
+        1122,
+        record.tier === 'advanced' ? '#2a2218' : '#23262b',
+        frame.edge,
+        frame.metal,
+      ),
+  });
 
-  // 费用圆
+  ops.push({
+    key: 'art',
+    name: '插画占位',
+    group: '插画',
+    box: paddedBox(UNIT_LAYOUT.art, 4),
+    draw: (ctx) =>
+      drawPlaceholderArt(
+        ctx,
+        UNIT_LAYOUT.art.x,
+        UNIT_LAYOUT.art.y,
+        UNIT_LAYOUT.art.width,
+        UNIT_LAYOUT.art.height,
+        UNIT_LAYOUT.art.radius,
+        record.tier === 'advanced' ? '#6d5626' : '#445064',
+        record.tier === 'advanced' ? '高级部队插画占位' : '基本部队插画占位',
+      ),
+  });
+
+  // 费用圆（圆底与数字拆层，数字是可编辑文本层）
   const cost = UNIT_LAYOUT.cost;
-  ctx.save();
-  const costGradient = ctx.createRadialGradient(cost.x - 16, cost.y - 16, 8, cost.x, cost.y, cost.radius);
-  costGradient.addColorStop(0, '#3b3a36');
-  costGradient.addColorStop(1, '#141312');
-  ctx.fillStyle = costGradient;
-  ctx.beginPath();
-  ctx.arc(cost.x, cost.y, cost.radius, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = frame.metal;
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.arc(cost.x, cost.y, cost.radius, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cost.x, cost.y, cost.radius - 9, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = '#f4efe2';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `700 58px ${numeralFont()}`;
-  ctx.fillText(String(record.cost), cost.x, cost.y + 3);
-  ctx.restore();
+  ops.push({
+    key: 'cost-circle',
+    name: '费用底',
+    group: '费用与等级',
+    box: { x: cost.x - cost.radius - 12, y: cost.y - cost.radius - 12, width: cost.radius * 2 + 24, height: cost.radius * 2 + 24 },
+    draw: (ctx) => {
+      ctx.save();
+      const costGradient = ctx.createRadialGradient(cost.x - 16, cost.y - 16, 8, cost.x, cost.y, cost.radius);
+      costGradient.addColorStop(0, '#3b3a36');
+      costGradient.addColorStop(1, '#141312');
+      ctx.fillStyle = costGradient;
+      ctx.beginPath();
+      ctx.arc(cost.x, cost.y, cost.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = frame.metal;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cost.x, cost.y, cost.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cost.x, cost.y, cost.radius - 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    },
+  });
+  ops.push({
+    key: 'cost',
+    name: '费用',
+    group: '费用与等级',
+    box: { x: cost.x - 70, y: cost.y - 50, width: 140, height: 100 },
+    text: {
+      content: String(record.cost),
+      fontName: psNumeralFont(),
+      fontSize: 58,
+      lineHeight: 70,
+      color: '#f4efe2',
+      align: 'center',
+      anchorX: cost.x,
+      anchorY: cost.y + 3 + 58 * 0.36,
+      fauxBold: true,
+    },
+    draw: (ctx) => {
+      ctx.save();
+      ctx.fillStyle = '#f4efe2';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 58px ${numeralFont()}`;
+      ctx.fillText(String(record.cost), cost.x, cost.y + 3);
+      ctx.restore();
+    },
+  });
 
   // 等级：使用作者官方 I–V 角标，按原生比例绘制，不拉伸成方形
   const levelAsset = levelBadgeAsset(record.level);
   const levelImage = assets?.get(levelAsset) as { width: number; height: number } | undefined;
   if (levelImage && levelImage.width > 0 && levelImage.height > 0) {
-    const scale = UNIT_LAYOUT.level.height / levelImage.height;
-    const w = levelImage.width * scale;
-    const h = levelImage.height * scale;
-    ctx.drawImage(
-      levelImage as never,
-      UNIT_LAYOUT.level.x - w / 2,
-      UNIT_LAYOUT.level.y - h / 2,
-      w,
-      h,
-    );
+    ops.push({
+      key: 'level',
+      name: '等级',
+      group: '费用与等级',
+      box: {
+        x: UNIT_LAYOUT.level.x - UNIT_LAYOUT.level.maxWidth / 2 - 10,
+        y: UNIT_LAYOUT.level.y - UNIT_LAYOUT.level.height / 2 - 10,
+        width: UNIT_LAYOUT.level.maxWidth + 20,
+        height: UNIT_LAYOUT.level.height + 20,
+      },
+      draw: (ctx) => {
+        const scale = UNIT_LAYOUT.level.height / levelImage.height;
+        const w = levelImage.width * scale;
+        const h = levelImage.height * scale;
+        ctx.drawImage(
+          levelImage as never,
+          UNIT_LAYOUT.level.x - w / 2,
+          UNIT_LAYOUT.level.y - h / 2,
+          w,
+          h,
+        );
+      },
+    });
   } else {
     warnings.push(`缺少部队等级角标：${levelAsset}`);
   }
 
-  drawUnitBanner(ctx, frame.metal);
-  drawUnitDefence(ctx, record.defence, frame.metal);
+  ops.push({
+    key: 'banner',
+    name: '横幅',
+    group: '横幅与防御',
+    box: paddedBox(UNIT_LAYOUT.banner, 4),
+    draw: (ctx) => drawUnitBanner(ctx, frame.metal),
+  });
+  ops.push({
+    key: 'defence-shield',
+    name: '防御盾',
+    group: '横幅与防御',
+    box: { x: UNIT_LAYOUT.defence.x - 90, y: UNIT_LAYOUT.defence.y - 100, width: 180, height: 200 },
+    draw: (ctx) => drawUnitDefenceShield(ctx, frame.metal),
+  });
+  ops.push({
+    key: 'defence',
+    name: '防御',
+    group: '横幅与防御',
+    box: { x: UNIT_LAYOUT.defence.x - 70, y: UNIT_LAYOUT.defence.y - 50, width: 140, height: 100 },
+    text: {
+      content: String(record.armour ?? record.defence ?? 0),
+      fontName: psNumeralFont(),
+      fontSize: Math.round(UNIT_LAYOUT.defence.radius * 0.95),
+      lineHeight: 56,
+      color: readableOn(frame.metal),
+      align: 'center',
+      anchorX: UNIT_LAYOUT.defence.x,
+      anchorY: UNIT_LAYOUT.defence.y + 2 + Math.round(UNIT_LAYOUT.defence.radius * 0.95) * 0.36,
+      fauxBold: true,
+    },
+    draw: (ctx) => drawUnitDefenceNumber(ctx, record.armour ?? record.defence ?? 0, frame.metal),
+  });
 
   // 标题
-  drawParchment(ctx, UNIT_LAYOUT.title.x, UNIT_LAYOUT.title.y, UNIT_LAYOUT.title.width, UNIT_LAYOUT.title.height, 8);
-  strokeRoundRect(ctx, UNIT_LAYOUT.title.x, UNIT_LAYOUT.title.y, UNIT_LAYOUT.title.width, UNIT_LAYOUT.title.height, 8, frame.edge, 2);
-  drawCenteredText(
-    ctx,
+  const unitMeasure = createCanvas(8, 8).getContext('2d') as CanvasRenderingContext2D;
+  const unitTitleLayout = measureCenteredText(
+    unitMeasure,
     record.title,
-    UNIT_LAYOUT.title.x + UNIT_LAYOUT.title.width / 2,
-    UNIT_LAYOUT.title.y + 6,
     UNIT_LAYOUT.title.width - 40,
     UNIT_LAYOUT.title.height - 10,
     titleFont(),
-    '#2b2118',
     Math.round(38 * titleScale()),
     22,
     getFontLang() === 'zh' ? '400' : '700',
-    { boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
   );
+  const unitTitleText: PsdTextSpec = {
+    content: unitTitleLayout.lines.join('\n'),
+    fontName: psTitleFont(),
+    fontSize: unitTitleLayout.size,
+    lineHeight: unitTitleLayout.lineHeight,
+    color: '#2b2118',
+    align: 'center',
+    anchorX: UNIT_LAYOUT.title.x + UNIT_LAYOUT.title.width / 2,
+    anchorY:
+      UNIT_LAYOUT.title.y + 6 + unitTitleLayout.top + unitTitleLayout.lineHeight / 2 + unitTitleLayout.size * 0.36,
+    fauxBold: getFontLang() === 'zh',
+  };
+  ops.push({
+    key: 'title-parchment',
+    name: '标题底',
+    group: '标题',
+    box: paddedBox(UNIT_LAYOUT.title, 4),
+    draw: (ctx) => {
+      drawParchment(ctx, UNIT_LAYOUT.title.x, UNIT_LAYOUT.title.y, UNIT_LAYOUT.title.width, UNIT_LAYOUT.title.height, 8);
+      strokeRoundRect(ctx, UNIT_LAYOUT.title.x, UNIT_LAYOUT.title.y, UNIT_LAYOUT.title.width, UNIT_LAYOUT.title.height, 8, frame.edge, 2);
+    },
+  });
+  ops.push({
+    key: 'title',
+    name: '标题',
+    group: '标题',
+    box: paddedBox(UNIT_LAYOUT.title, 30),
+    text: unitTitleText,
+    draw: (ctx) => {
+      drawCenteredText(
+        ctx,
+        record.title,
+        UNIT_LAYOUT.title.x + UNIT_LAYOUT.title.width / 2,
+        UNIT_LAYOUT.title.y + 6,
+        UNIT_LAYOUT.title.width - 40,
+        UNIT_LAYOUT.title.height - 10,
+        titleFont(),
+        '#2b2118',
+        Math.round(38 * titleScale()),
+        22,
+        getFontLang() === 'zh' ? '400' : '700',
+        { boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
+      );
+    },
+  });
 
   // 正文
-  drawParchment(ctx, UNIT_LAYOUT.body.x, UNIT_LAYOUT.body.y, UNIT_LAYOUT.body.width, UNIT_LAYOUT.body.height, 10);
+  ops.push({
+    key: 'body-parchment',
+    name: '正文底',
+    group: '正文',
+    box: paddedBox(UNIT_LAYOUT.body, 4),
+    draw: (ctx) =>
+      drawParchment(ctx, UNIT_LAYOUT.body.x, UNIT_LAYOUT.body.y, UNIT_LAYOUT.body.width, UNIT_LAYOUT.body.height, 10),
+  });
   const paragraphs = record.bodyText
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
-  const left = UNIT_LAYOUT.text.x;
-  const width = UNIT_LAYOUT.text.width;
-  const top = UNIT_LAYOUT.text.y;
-  const bottom = top + UNIT_LAYOUT.text.height;
-  ctx.save();
-  ctx.fillStyle = 'rgba(120, 88, 42, 0.85)';
-  ctx.font = '22px "Microsoft YaHei", "SimHei", sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('◆', left - 28, top + 22);
-  ctx.restore();
-  let y = drawLeftText(
-    ctx,
+  const unitBodySize = Math.round(26 * bodyScale());
+  const unitBodyLineHeight = Math.round(35 * bodyScale());
+  const unitBodyContent =
+    (paragraphs.length > 0 ? paragraphs : ['部队能力文字（占位）']).map((p) => `◆ ${p}`).join('\n\n');
+  const unitBodyText: PsdTextSpec = {
+    content: unitBodyContent,
+    fontName: psBodyFont(),
+    fontSize: unitBodySize,
+    lineHeight: unitBodyLineHeight,
+    color: '#2a2119',
+    align: 'left',
+    anchorX: UNIT_LAYOUT.text.x - 28,
+    anchorY: UNIT_LAYOUT.text.y + unitBodyLineHeight / 2 + unitBodySize * 0.36,
+  };
+  const firstParagraphLines = measureLeftText(
+    unitMeasure,
     paragraphs[0] ?? '部队能力文字（占位）',
-    left,
-    top,
-    width,
+    UNIT_LAYOUT.text.width,
     bodyFont(),
-    '#2a2119',
-    Math.round(26 * bodyScale()),
-    Math.round(35 * bodyScale()),
+    unitBodySize,
   );
-  if (paragraphs.length > 1) {
-    drawDivider(ctx, left + 20, Math.max(y + 28, 846), width - 40);
-    let bottomY = Math.max(y + 56, 878);
-    ctx.save();
-    ctx.fillStyle = 'rgba(120, 88, 42, 0.85)';
-    ctx.font = '22px "Microsoft YaHei", "SimHei", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('◆', left - 28, bottomY + 22);
-    ctx.restore();
-    for (const paragraph of paragraphs.slice(1)) {
-      bottomY = drawLeftText(
+  const firstParagraphEndY =
+    UNIT_LAYOUT.text.y + firstParagraphLines.length * unitBodyLineHeight + unitBodyLineHeight / 2;
+  const unitDividerY = Math.max(firstParagraphEndY + 28, 846);
+  ops.push({
+    key: 'body',
+    name: '正文',
+    group: '正文',
+    box: { x: UNIT_LAYOUT.text.x - 50, y: UNIT_LAYOUT.text.y - 20, width: UNIT_LAYOUT.text.width + 70, height: UNIT_LAYOUT.text.height + 50 },
+    text: unitBodyText,
+    draw: (ctx) => {
+      const left = UNIT_LAYOUT.text.x;
+      const width = UNIT_LAYOUT.text.width;
+      const top = UNIT_LAYOUT.text.y;
+      const bottom = top + UNIT_LAYOUT.text.height;
+      ctx.save();
+      ctx.fillStyle = 'rgba(120, 88, 42, 0.85)';
+      ctx.font = '22px "Microsoft YaHei", "SimHei", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('◆', left - 28, top + 22);
+      ctx.restore();
+      let y = drawLeftText(
         ctx,
-        paragraph,
+        paragraphs[0] ?? '部队能力文字（占位）',
         left,
-        bottomY,
+        top,
         width,
         bodyFont(),
         '#2a2119',
         Math.round(26 * bodyScale()),
         Math.round(35 * bodyScale()),
       );
-      if (bottomY > bottom + 34) break;
-    }
-  }
-  ctx.save();
-  ctx.fillStyle = 'rgba(240, 226, 190, 0.7)';
-  ctx.font = '600 16px "Segoe UI", "Microsoft YaHei", sans-serif';
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(record.number, UNIT_LAYOUT.number.x, UNIT_LAYOUT.number.y);
-  ctx.restore();
+      if (paragraphs.length > 1) {
+        let bottomY = Math.max(y + 56, 878);
+        ctx.save();
+        ctx.fillStyle = 'rgba(120, 88, 42, 0.85)';
+        ctx.font = '22px "Microsoft YaHei", "SimHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('◆', left - 28, bottomY + 22);
+        ctx.restore();
+        for (const paragraph of paragraphs.slice(1)) {
+          bottomY = drawLeftText(
+            ctx,
+            paragraph,
+            left,
+            bottomY,
+            width,
+            bodyFont(),
+            '#2a2119',
+            Math.round(26 * bodyScale()),
+            Math.round(35 * bodyScale()),
+          );
+          if (bottomY > bottom + 34) break;
+        }
+      }
+    },
+  });
 
+  if (paragraphs.length > 1) {
+    ops.push({
+      key: 'body-divider',
+      name: '正文分隔线',
+      group: '正文',
+      box: { x: UNIT_LAYOUT.text.x - 4, y: unitDividerY - 12, width: UNIT_LAYOUT.text.width + 8, height: 24 },
+      draw: (ctx) => drawDivider(ctx, UNIT_LAYOUT.text.x + 20, unitDividerY, UNIT_LAYOUT.text.width - 40),
+    });
+  }
+
+  ops.push({
+    key: 'number',
+    name: '编号',
+    group: '编号',
+    box: { x: UNIT_LAYOUT.number.x - 100, y: UNIT_LAYOUT.number.y - 24, width: 110, height: 48 },
+    text: {
+      content: record.number,
+      fontName: psCardNumberFont(),
+      fontSize: 16,
+      lineHeight: 21,
+      color: 'rgba(240, 226, 190, 0.7)',
+      align: 'right',
+      anchorX: UNIT_LAYOUT.number.x,
+      anchorY: UNIT_LAYOUT.number.y + 16 * 0.36,
+    },
+    draw: (ctx) => {
+      ctx.save();
+      ctx.fillStyle = 'rgba(240, 226, 190, 0.7)';
+      ctx.font = '600 16px "Segoe UI", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(record.number, UNIT_LAYOUT.number.x, UNIT_LAYOUT.number.y);
+      ctx.restore();
+    },
+  });
+
+  return { ops, warnings };
+}
+
+/** 部队卡：竖版 822×1122；基本银 / 高级金；等级角标使用官方 I–V 素材。 */
+export function renderUnitCard(
+  record: UnitRecord,
+  createCanvas: CanvasFactory,
+  assets?: CardAssetStore,
+): CardRenderResult {
+  const { ops, warnings } = unitCardOps(record, createCanvas, assets);
+  const canvas = createCanvas(822, 1122);
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  ctx.clearRect(0, 0, 822, 1122);
+  for (const op of ops) op.draw(ctx);
   return { canvas, warnings };
 }
 

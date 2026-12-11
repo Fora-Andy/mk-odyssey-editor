@@ -76,10 +76,9 @@ function expectFinalReadable(vm: ReturnType<typeof buildEnemyViewModel>['vm'], e
     expect(Math.abs(shapes[0].center.y - 230.5)).toBeLessThanOrEqual(0.5);
     expect(scales[0]).toBeCloseTo(1, 9);
   } else {
-    // 第一项允许略低于中线；第 2 项在下、第 3 项在上。
-    expect(shapes[0].center.y).toBeGreaterThanOrEqual(230.5 - 0.5);
-    expect(shapes[0].center.y).toBeLessThanOrEqual(280);
-    if (expectedCount > 1) expect(shapes[1].center.y).toBeGreaterThan(shapes[0].center.y);
+    // 2026-12-11：固定槽位按选择顺序 middle → bottom → top；
+    // 2 项时第 1 项在中、第 2 项在下，加第 3 项只追加在上方，前两项位置/尺寸不变。
+    expect(shapes[1].center.y).toBeGreaterThan(shapes[0].center.y);
     if (expectedCount > 2) expect(shapes[2].center.y).toBeLessThan(shapes[0].center.y);
   }
   for (const shape of shapes) {
@@ -92,6 +91,7 @@ function expectFinalReadable(vm: ReturnType<typeof buildEnemyViewModel>['vm'], e
         .toBeLessThanOrEqual(ABILITY_PAIR_OVERLAP + 1e-9);
     }
   }
+  // 2026-12-11：防御固定 62px，按真实形状避让攻击能力；本轮所有已登记组合都应无问题。
   expect(vm.layoutIssues ?? []).toHaveLength(0);
   return abilities;
 }
@@ -103,12 +103,11 @@ describe('2026-11-28 右侧能力最终 VM：作者同状态', () => {
     expect(abilities.map((p) => p.iconId)).toEqual(AUTHOR_SEQUENCE);
     const scales = abilities.map((p) => p.width / ABILITY_REFERENCE[p.iconId].width);
     expect(scales[0]).toBeGreaterThanOrEqual(0.8);
-    // 第一项略低于中线，三项角度对称。
+    // 2026-12-11：选择顺序 middle → bottom → top，三项角度 8°/36°/−20°。
     const solver = solveRightAbilityLayout(AUTHOR_SEQUENCE);
     expect(solver.placements.map((p) => p.mode)).toEqual(['standard', 'standard', 'standard']);
-    const tilt = solver.placements[0].angle;
-    expect(solver.placements[1].angle - tilt).toBeCloseTo(28, 9);
-    expect(tilt - solver.placements[2].angle).toBeCloseTo(28, 9);
+    expect(solver.placements[1].angle - solver.placements[0].angle).toBeCloseTo(28, 9);
+    expect(solver.placements[0].angle - solver.placements[2].angle).toBeCloseTo(28, 9);
     expect(abilities[0].y).toBeGreaterThanOrEqual(0);
     // 残暴与刺杀/迅捷都不允许明显主体交叠。
     for (let i = 0; i < abilities.length; i += 1) {
@@ -186,7 +185,7 @@ describe('2026-11-28 右侧能力最终 VM：overrides 自动／手工边界', (
     expectFinalReadable(vm, 3);
   });
 
-  it('手工模式保留旧坐标，但按最终框终审并报告中线偏移与重叠', () => {
+  it('手工模式保留旧坐标，但按最终框终审并报告重叠', () => {
     const { vm, warnings } = buildEnemyViewModel(record({
       overrides: legacy,
       layoutMode: 'manual',
@@ -194,7 +193,6 @@ describe('2026-11-28 右侧能力最终 VM：overrides 自动／手工边界', (
     const abilities = abilitiesOf(vm);
     expect(box(abilities[0])).toEqual({ x: 311, y: 237, width: 100, height: 103 });
     const reasons = (vm.layoutIssues ?? []).map((issue) => issue.reason);
-    expect(reasons.some((reason) => reason.includes('第一项偏离水平中线'))).toBe(true);
     expect(reasons.some((reason) => reason.includes('重叠过多'))).toBe(true);
     expect(warnings.some((w) => w.includes('手工布局'))).toBe(true);
   });

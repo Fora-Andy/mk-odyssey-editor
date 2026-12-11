@@ -1,4 +1,4 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 import { SPELL_COLORS } from './template';
 import type { SpellCategory, SpellColorChoice } from './types';
 
@@ -116,7 +116,7 @@ export const unitRecordSchema = z.object({
   number: z.string().min(1),
   title: z.string().min(1),
   tier: z.enum(['basic', 'advanced']),
-  cost: z.number().int().min(0).max(20),
+  cost: z.number().int().min(1).max(99),
   level: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
   defence: z.number().int().min(0).max(20).optional(),
   /** 护甲 1–29（与敌人图标护甲一致；旧记录用 defence 兼容） */
@@ -131,6 +131,12 @@ export const unitRecordSchema = z.object({
     })
     .optional(),
   bodyText: z.string(),
+  effects: z.array(z.string()).min(1).max(4).optional(),
+  effectMagic: z
+    .array(z.union([z.enum(['red', 'white', 'green', 'blue']), z.null()]))
+    .max(4)
+    .optional(),
+  statusMarker: z.enum(['cannot-recruit', 'x2', 'plus-minus']).optional(),
   notes: z.string().optional(),
   quantity: z.number().int().min(1).max(99).optional(),
   /** 2026-12-06 瘴气符文：文本高亮区间 */

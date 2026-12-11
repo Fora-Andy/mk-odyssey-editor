@@ -17,6 +17,7 @@ import {
   type Box,
 } from '../../core/geometry';
 import type { EnemyRecord } from '../../core/types';
+import { normalizeResistances } from '../../core/resistance';
 import { RESIST_ANCHORS, type LayoutIssue } from './layout';
 
 interface ProtectedNumberBoxes {
@@ -198,7 +199,7 @@ export function defenceSelectionCounts(defence: EnemyRecord['defence']): {
   const city = defence.cityDefence != null || !!defence.fakeCityDefence ? 1 : 0;
   return {
     left: city + defence.abilities.filter(isLeftAbility).length,
-    right: defence.resistances.length
+    right: normalizeResistances(defence.resistances).length
       + (defence.guard != null && defence.guard !== 0 ? 1 : 0)
       + defence.abilities.filter(isRightAbility).length,
   };
@@ -217,12 +218,13 @@ export function buildDefenceLayout(
   const rightLimit = defenceRightLimit(options.armourVariant ?? 'none');
   const left = defence.abilities.filter(isLeftAbility);
   const rightAbilities = defence.abilities.filter(isRightAbility);
+  const resistances = normalizeResistances(defence.resistances);
   const leftCount = defenceSelectionCounts(defence).left;
   const rightCount = defenceSelectionCounts(defence).right;
 
   // 固定类别顺序，避免分别存储的字段导致同一份记录每次排版顺序不稳定。
   const right: RightItem[] = [
-    ...defence.resistances.map((resistance, index) => ({
+    ...resistances.map((resistance, index) => ({
       key: `resist.${index}`,
       iconId: RESIST_ICON[resistance] ?? resistance,
       resistance: true,

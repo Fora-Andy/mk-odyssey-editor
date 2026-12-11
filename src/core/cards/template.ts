@@ -8,7 +8,13 @@ import type {
   SpellColor,
   SpellColorChoice,
   TimingIcon,
+  UnitMagicColor,
+  UnitStatusMarker,
 } from './types';
+import unitPriceLayout from '../../data/unit-price-layout.json';
+import unitEffectDivider from '../../data/unit-effect-divider.json';
+import unitMagicLayout from '../../data/unit-magic-layout.json';
+import unitStatusLayout from '../../data/unit-status-layout.json';
 
 /* ---------- 画布与成品裁切 ---------- */
 
@@ -234,6 +240,100 @@ export const ARTIFACT_LAYOUT = {
 
 /* ---------- 部队排版（竖版） ---------- */
 
+export type UnitPricePart = 'single' | 'tens' | 'units';
+export interface UnitPriceRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export const UNIT_PRICE_LAYOUT = unitPriceLayout as Record<UnitPricePart, Record<string, UnitPriceRect>>;
+
+/** 作者 2026-12-08「效果分割线」：横坐标/宽度固定，纵坐标由效果文本自适应。 */
+export const UNIT_EFFECT_DIVIDER = unitEffectDivider as {
+  asset: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+export const MAX_UNIT_EFFECTS = 4;
+
+/** 2026-12-09 作者 PSD「魔力」图层：红 / 白 / 绿 / 蓝。 */
+export const UNIT_MAGIC_COLORS = ['red', 'white', 'green', 'blue'] as const satisfies readonly UnitMagicColor[];
+export const UNIT_MAGIC_LABEL: Record<UnitMagicColor, { zh: string; en: string }> = {
+  red: { zh: '红', en: 'Red' },
+  white: { zh: '白', en: 'White' },
+  green: { zh: '绿', en: 'Green' },
+  blue: { zh: '蓝', en: 'Blue' },
+};
+export const UNIT_MAGIC_LAYOUT = unitMagicLayout as {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+export function unitMagicAsset(color: UnitMagicColor): string {
+  return `unit/psd/magic/${color}.png`;
+}
+export function unitMagicAssets(): string[] {
+  return UNIT_MAGIC_COLORS.map((color) => unitMagicAsset(color));
+}
+
+/** 2026-12-09 部队特殊标记：无法特殊招募（低/高两色）/ x2 / +-。 */
+interface UnitStatusLayer {
+  asset: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export const UNIT_STATUS_LAYOUT = unitStatusLayout as {
+  'cannot-recruit': { low: UnitStatusLayer; high: UnitStatusLayer; x: number; y: number; width: number; height: number };
+  x2: UnitStatusLayer;
+  'plus-minus': UnitStatusLayer;
+};
+export const UNIT_STATUS_MARKERS = ['cannot-recruit', 'x2', 'plus-minus'] as const satisfies readonly UnitStatusMarker[];
+export const UNIT_STATUS_LABEL: Record<UnitStatusMarker, { zh: string; en: string }> = {
+  'cannot-recruit': { zh: '无法特殊招募', en: 'Cannot special recruit' },
+  x2: { zh: 'x2', en: 'x2' },
+  'plus-minus': { zh: '+-', en: '+-' },
+};
+export function unitStatusAsset(marker: UnitStatusMarker, tier: CardTier): string {
+  if (marker === 'cannot-recruit') {
+    return UNIT_STATUS_LAYOUT['cannot-recruit'][tier === 'advanced' ? 'high' : 'low'].asset;
+  }
+  return UNIT_STATUS_LAYOUT[marker].asset;
+}
+export function unitStatusLayer(marker: UnitStatusMarker, tier: CardTier): UnitStatusLayer {
+  if (marker === 'cannot-recruit') {
+    return UNIT_STATUS_LAYOUT['cannot-recruit'][tier === 'advanced' ? 'high' : 'low'];
+  }
+  return UNIT_STATUS_LAYOUT[marker];
+}
+export function unitStatusAssets(): string[] {
+  return [
+    UNIT_STATUS_LAYOUT['cannot-recruit'].low.asset,
+    UNIT_STATUS_LAYOUT['cannot-recruit'].high.asset,
+    UNIT_STATUS_LAYOUT.x2.asset,
+    UNIT_STATUS_LAYOUT['plus-minus'].asset,
+  ];
+}
+
+export function unitPriceAsset(part: UnitPricePart, digit: number): string {
+  return `unit/psd/price/${part}-${digit}.png`;
+}
+
+export function unitPriceAssets(): string[] {
+  const files: string[] = [];
+  for (const part of ['single', 'tens', 'units'] as const) {
+    for (const digit of Object.keys(UNIT_PRICE_LAYOUT[part])) {
+      files.push(unitPriceAsset(part, Number(digit)));
+    }
+  }
+  return files;
+}
+
 /**
  * 2026-12-06 作者新部队 PSD（`新部队/新基础部队.psd`）导出的完整图层：
  * 每张 PNG 都是 822×1122 整张画布，图层内容保持 PSD 里的相对坐标，
@@ -261,6 +361,10 @@ export function unitPsdLayerAssets(): string[] {
     ...Object.values(UNIT_PSD_ASSET.cost),
     UNIT_PSD_ASSET.armour,
     ...Object.values(UNIT_PSD_ASSET.level),
+    ...unitPriceAssets(),
+    UNIT_EFFECT_DIVIDER.asset,
+    ...unitMagicAssets(),
+    ...unitStatusAssets(),
   ];
 }
 
@@ -294,6 +398,11 @@ export const UNIT_PSD_LAYOUT = {
   cost: { x: 137, y: 135 },
   number: { x: 760, y: 1082 },
 };
+
+/** 带魔力图标的效果文字列：从图标右侧 8px 开始，右侧边界与普通正文相同。 */
+export const UNIT_MAGIC_TEXT_LEFT = UNIT_MAGIC_LAYOUT.x + UNIT_MAGIC_LAYOUT.width + 8;
+export const UNIT_MAGIC_TEXT_WIDTH =
+  UNIT_PSD_LAYOUT.text.x + UNIT_PSD_LAYOUT.text.width - UNIT_MAGIC_TEXT_LEFT;
 
 export const UNIT_LAYOUT = {
   frame: { x: 10, y: 10, width: 802, height: 1102, radius: 24 },

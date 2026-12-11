@@ -18,6 +18,7 @@
     "deploy:dry": "npm run build && npx netlify-cli@latest deploy --dir=dist --site 9c2f871c-45ae-4ea4-bbef-1cf070fc1d6b"
   },
   "dependencies": {
+    "ag-psd": "^34.2.3",
     "jszip": "^3.10.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -30,7 +31,6 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
-    "ag-psd": "^34.2.3",
     "typescript": "^5.6.3",
     "vite": "^5.4.11",
     "vitest": "^2.1.8"

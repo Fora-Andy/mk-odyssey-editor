@@ -2,6 +2,8 @@
 
 import { z } from 'zod';
 import { enemyRecordSchema, validateEnemyCollection } from './schema';
+import { normalizeRecordReputation, normalizeReputation } from './reputation';
+import { normalizeResistances } from './resistance';
 import type { EnemyRecord } from './types';
 
 export const PROJECT_VERSION = 1;
@@ -10,11 +12,32 @@ export const STORAGE_KEY = 'mk-odyssey-card-generator/project-v1';
 /** 2026-11-29 起从攻击能力中删除的误录入项。 */
 export const DEPRECATED_ATTACK_ABILITIES = new Set(['ability.heal', 'ability.chase']);
 
+/**
+ * 2026-12-08 声誉图标统一为 71×78 槽位；更早的逐卡覆盖是 94×96。
+ * 旧存档里这类尺寸覆盖会让 +N 图标按 94×96 放大、越过裁切线
+ * （18 恶饿鹅在“直接选中”时最明显；改一次声誉下拉会删掉覆盖，所以看起来像是恢复了）。
+ * 载入时按原中心换算成 71×78，既保留位置，又不会把旧尺寸带进新画面。
+ */
+const REPUTATION_BOX = { width: 71, height: 78 };
+
 /** 载入旧项目/存档时清掉已废弃的攻击能力，并把守卫 0 归一为“没有守卫”。 */
 export function migrateEnemyRecord(record: EnemyRecord): EnemyRecord {
   const abilities = record.attackAbilities ?? [];
   const cleaned = abilities.filter((id) => !DEPRECATED_ATTACK_ABILITIES.has(id));
   const guardZero = record.defence.guard === 0;
+  const resistances = normalizeResistances(record.defence.resistances);
+  const resistancesChanged = resistances.length !== record.defence.resistances.length
+    || resistances.some((id, index) => id !== record.defence.resistances[index]);
+  const reputation = normalizeReputation(record.rewards.reputation);
+  const reputationChanged = reputation !== record.rewards.reputation;
+  const rewards = reputationChanged
+    ? (() => {
+        const next = { ...record.rewards };
+        if (reputation == null) delete next.reputation;
+        else next.reputation = reputation;
+        return next;
+      })()
+    : record.rewards;
   const oldWall = record.overrides?.find((o) => o.key === 'fakeCity.wall');
   const oldCross = record.overrides?.find((o) => o.key === 'fakeCity.cross');
   // 旧召唤攻击是“颜色 + 类型”两字段；新模型只有一个 summonType。
@@ -54,12 +77,35 @@ export function migrateEnemyRecord(record: EnemyRecord): EnemyRecord {
       },
     ];
   }
-  if (cleaned.length === abilities.length && !guardZero && !oldWall && !oldCross && !needsSummonMigration) return record;
+  const staleReputation = overrides?.some((o) => o.key === 'reputation'
+    && o.width != null && o.height != null
+    && (o.width !== REPUTATION_BOX.width || o.height !== REPUTATION_BOX.height));
+  if (staleReputation && overrides) {
+    overrides = overrides.map((o) => {
+      if (o.key !== 'reputation' || o.width == null || o.height == null) return o;
+      if (o.width === REPUTATION_BOX.width && o.height === REPUTATION_BOX.height) return o;
+      return {
+        ...o,
+        x: o.x == null ? o.x : Math.round((o.x + o.width / 2 - REPUTATION_BOX.width / 2) * 100) / 100,
+        y: o.y == null ? o.y : Math.round((o.y + o.height / 2 - REPUTATION_BOX.height / 2) * 100) / 100,
+        width: REPUTATION_BOX.width,
+        height: REPUTATION_BOX.height,
+      };
+    });
+  }
+  if (cleaned.length === abilities.length && !guardZero && !oldWall && !oldCross && !needsSummonMigration && !reputationChanged && !resistancesChanged && !staleReputation) return record;
   return {
     ...record,
     attacks,
     attackAbilities: cleaned,
-    defence: guardZero ? { ...record.defence, guard: undefined } : record.defence,
+    rewards,
+    defence: guardZero || resistancesChanged
+      ? {
+          ...record.defence,
+          guard: guardZero ? undefined : record.defence.guard,
+          resistances,
+        }
+      : record.defence,
     overrides,
   };
 }
@@ -91,7 +137,13 @@ export function parseProject(json: string): ParseProjectResult {
     savedAt: z.string().optional(),
     records: z.array(enemyRecordSchema).min(1),
   });
-  const parsed = fileSchema.safeParse(raw);
+  const rawRecords = raw && typeof raw === 'object' && !Array.isArray(raw)
+    ? (raw as { records?: unknown }).records
+    : undefined;
+  const normalizedRaw = raw && typeof raw === 'object' && !Array.isArray(raw) && Array.isArray(rawRecords)
+    ? { ...(raw as Record<string, unknown>), records: rawRecords.map(normalizeRecordReputation) }
+    : raw;
+  const parsed = fileSchema.safeParse(normalizedRaw);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
     return { ok: false, error: `项目结构不合法：${first.path.join('.')} ${first.message}` };

@@ -43,7 +43,7 @@ describe('敌人适配器', () => {
   it('overrides 覆盖既有卡位置', () => {
     const { vm } = buildEnemyViewModel(GHOST);
     const armour = vm.placements.find((p) => p.key === 'armour');
-    expect(armour).toMatchObject({ x: 166, y: 39, width: 123, height: 118 });
+    expect(armour).toMatchObject({ x: 169, y: 44, width: 123, height: 113 });
   });
 
   it('遁逸缺第二值会给出警告', () => {
@@ -64,16 +64,20 @@ describe('敌人适配器', () => {
     expect(warnings.some((w) => w.includes('未知攻击元素'))).toBe(true);
   });
 
-  it('三抗保留 65 三角几何，仅为安全圆和数字保护整体平移', () => {
+  it('三抗保留 65 三角可见中心，只统一主体尺寸', () => {
     const { overrides, slotIcons, decorations, ...rest } = GHOST;
     const record = { ...rest, defence: { resistances: ['fire', 'ice', 'physical'], abilities: [] } };
     const { vm } = buildEnemyViewModel(record);
     const resists = vm.placements.filter((p) => p.key.startsWith('resist.'));
-    const dy = resists[0].y - 56;
-    expect(resists.map((p) => Math.round(p.x + p.width / 2))).toEqual([307, 286, 323]);
-    expect(dy).toBeGreaterThanOrEqual(0);
-    expect(resists.map((p) => p.y)).toEqual([56 + dy, 86 + dy, 89 + dy]);
-    expect(resists.map((p) => [p.width, p.height])).toEqual([[77, 73], [69, 63], [63, 62]]);
+    const shapes = resists.map((p) => visibleBoundsOf(p.iconId, p)!);
+    // 2026-12-10：三防区域只统一主体尺寸，作者三角的可见中心保持（允许安全圆整体平移 ≤2.5px）。
+    const expected = [[306, 90], [286, 117], [323, 119]];
+    shapes.forEach((shape, index) => {
+      expect(Math.abs(shape.center.x - expected[index][0])).toBeLessThanOrEqual(2.5);
+      expect(Math.abs(shape.center.y - expected[index][1])).toBeLessThanOrEqual(2.5);
+    });
+    expect(shapes.map((shape) => Math.round(Math.max(shape.rect.width, shape.rect.height))))
+      .toEqual([62, 62, 62]);
     resists.forEach((p) => expect(insideSafeCircle(p)).toBe(true));
   });
 
@@ -107,7 +111,19 @@ describe('敌人适配器', () => {
     expect(vm.placements.filter((p) => p.key.startsWith('attack.')).length).toBe(4);
     expect(warnings.some((w) => w.includes('未标定'))).toBe(false);
   });
-  it('59 三项能力按新顺序：第 1 项中、第 2 项下、第 3 项上', () => {
+  it('普通护甲严格水平居中，只有遁逸允许偏置', () => {
+    for (const record of [GHOST, SKELETON_TWINS, HUNGRY_GOOSE, NEWBIE]) {
+      const { vm } = buildEnemyViewModel(record);
+      const armour = vm.placements.find((p) => p.key === 'armour')!;
+      expect(armour.x + armour.width / 2).toBeCloseTo(230.5, 6);
+    }
+    const { vm } = buildEnemyViewModel(HOLY_WATER_SPIDER);
+    const escape = vm.placements.find((p) => p.key === 'armour')!;
+    expect(escape.x).toBe(145);
+    expect(escape.x + escape.width / 2).toBeLessThan(230.5);
+  });
+
+  it('59 三项能力按固定顺序：第 1 项中、第 2 项下、第 3 项上', () => {
     const { overrides, slotIcons, decorations, ...rest } = GHOST;
     const record = {
       ...rest,
@@ -133,7 +149,7 @@ describe('敌人适配器', () => {
       'ability.steal',
       'ability.evolve',
     ]);
-    // 输入顺序 = 中、下、上
+    // 输入顺序 = 中、下、上（2026-12-11 恢复作者顺序）
     expect(visibleCenterY(abilities[0])).toBeLessThan(visibleCenterY(abilities[1]));
     expect(visibleCenterY(abilities[2])).toBeLessThan(visibleCenterY(abilities[0]));
     expect(vm.layoutIssues ?? []).toHaveLength(0);
@@ -198,8 +214,8 @@ describe('敌人适配器', () => {
     expect(warnings).toEqual([]);
     const main = vm.placements.find((p) => p.key === 'armour');
     const second = vm.placements.find((p) => p.key === 'armour.second');
-    expect([main?.x, main?.y, main?.width, main?.height]).toEqual([145, 39, 123, 118]);
-    expect([second?.x, second?.y, second?.width, second?.height]).toEqual([224, 64, 84, 81]);
+    expect([main?.x, main?.y, main?.width, main?.height]).toEqual([145, 44, 123, 113]);
+    expect([second?.x, second?.y, second?.width, second?.height]).toEqual([224, 67, 84, 78]);
     expect(second?.opacity).toBe(0.6);
   });
 
@@ -235,7 +251,7 @@ describe('敌人适配器', () => {
     const { overrides, slotIcons, decorations, ...rest } = GHOST;
     const record = {
       ...rest,
-      defence: { resistances: ['ice', 'fire', 'physical', 'ice'], abilities: [] },
+      defence: { resistances: ['ice', 'fire', 'physical', 'arcane'], abilities: [] },
     };
     const { vm } = buildEnemyViewModel(record);
     expect(vm.placements.filter((p) => /^resist\.\d+$/.test(p.key)).length).toBe(3);
@@ -299,7 +315,7 @@ describe('敌人适配器', () => {
     expect(vm.layoutIssues ?? []).toHaveLength(0);
   });
 
-  it('18 双能力按新顺序：残暴在中、刺杀在下', () => {
+  it('双能力按固定顺序：第 1 项中、第 2 项下；2 防固定 62px，能力不动', () => {
     const { overrides, slotIcons, decorations, ...rest } = GHOST;
     const record = {
       ...rest,
@@ -312,11 +328,17 @@ describe('敌人适配器', () => {
     };
     const { vm, warnings } = buildEnemyViewModel(record);
     expect(warnings).toEqual([]);
+    expect(vm.layoutIssues ?? []).toEqual([]);
     const abilities = vm.placements.filter((p) => p.key.startsWith('attackAbility.'));
     expect(abilities.map((p) => p.iconId)).toEqual(['ability.brutal', 'ability.assassinate']);
-    // 第 1 项在中、第 2 项在下
+    // 第 1 项在中、第 2 项在下（中在上、下槽更靠下）
     expect(visibleCenterY(abilities[0])).toBeLessThan(visibleCenterY(abilities[1]));
     for (const p of abilities) expect(insideSafeCircle(p)).toBe(true);
+    const defence = vm.placements.filter((p) => p.key.startsWith('resist.'));
+    for (const p of defence) {
+      const shape = visibleBoundsOf(p.iconId, p)!;
+      expect(Math.round(Math.max(shape.rect.width, shape.rect.height))).toBe(62);
+    }
   });
 
   it('未登记双能力按中/下顺序求解', () => {
@@ -464,10 +486,13 @@ describe('黄金样本适配', () => {
     expect(keys['renown'].iconId).toBe('reward.renown.gold');
   });
 
-  it('声誉没有对应图片时告警（+1/+2/+3 有图）', () => {
+  it('声誉越界值夹到 +3，使用新的 +3 图标且不再告警', () => {
     const record = { ...HUNGRY_GOOSE, rewards: { ...HUNGRY_GOOSE.rewards, reputation: 4 } };
-    const { warnings } = buildEnemyViewModel(record);
-    expect(warnings.some((w) => w.includes('已烘焙为 2'))).toBe(true);
+    const { vm, warnings } = buildEnemyViewModel(record);
+    const rep = vm.placements.find((p) => p.key === 'reputation');
+    expect(rep?.iconId).toBe('reward.reputation.3');
+    expect(rep?.value).toBe('3');
+    expect(warnings.some((w) => w.includes('已烘焙为 2'))).toBe(false);
   });
 
   it('89 菜鸟：物抗 + 胆小 + 金色名望', () => {
@@ -529,8 +554,8 @@ describe('2026-11-27 三区域返修：右侧能力与双召唤', () => {
       const abilities = vm.placements.filter((p) => p.key.startsWith('attackAbility.'));
       expect(abilities.map((p) => p.iconId), icons.join('+')).toEqual(icons);
       const ys = abilities.map(visibleCenterY);
-      expect(ys[0]).toBeGreaterThan(ys[2]); // 中 > 上
-      expect(ys[1]).toBeGreaterThan(ys[0]); // 下 > 中
+      expect(ys[0]).toBeLessThan(ys[1]); // 中 < 下
+      expect(ys[2]).toBeLessThan(ys[0]); // 上 < 中
       for (const p of abilities) expect(insideSafeCircle(p), p.iconId).toBe(true);
     }
   });
@@ -570,7 +595,7 @@ describe('2026-11-27 三区域返修：右侧能力与双召唤', () => {
     expect(abilities.map((p) => p.iconId)).toEqual(['ability.steal', 'def.barrier']);
     expect(vm.placements.some((p) => /^def\./.test(p.key) && p.iconId === 'def.barrier')).toBe(false);
     const bounds = visibleBoundsOf(abilities[0].iconId, abilities[0])!;
-    expect(Math.abs(bounds.center.y - 230.5)).toBeLessThanOrEqual(0.5);
+    expect(bounds.center.y).toBeLessThan(visibleCenterY(abilities[1]));
     expect(vm.layoutIssues?.some((i) => i.reason.includes('跨区重叠'))).toBe(false);
     expect(warnings.some((w) => w.includes('跨区重叠'))).toBe(false);
     for (const p of abilities) expect(insideSafeCircle(p), p.key).toBe(true);

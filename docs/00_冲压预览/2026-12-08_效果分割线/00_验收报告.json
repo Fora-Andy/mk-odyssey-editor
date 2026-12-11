@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-08",
+  "cases": [
+    {
+      "effects": 1,
+      "warnings": [],
+      "bodyFontSize": 26,
+      "bodyLineHeight": 35,
+      "dividers": []
+    },
+    {
+      "effects": 2,
+      "warnings": [],
+      "bodyFontSize": 26,
+      "bodyLineHeight": 35,
+      "dividers": [
+        {
+          "x": 260,
+          "y": 836.5,
+          "width": 397,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "effects": 3,
+      "warnings": [],
+      "bodyFontSize": 26,
+      "bodyLineHeight": 35,
+      "dividers": [
+        {
+          "x": 260,
+          "y": 773.1666666666666,
+          "width": 397,
+          "height": 27
+        },
+        {
+          "x": 260,
+          "y": 899.8333333333334,
+          "width": 397,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "effects": 4,
+      "warnings": [],
+      "bodyFontSize": 26,
+      "bodyLineHeight": 35,
+      "dividers": [
+        {
+          "x": 260,
+          "y": 741.5,
+          "width": 397,
+          "height": 27
+        },
+        {
+          "x": 260,
+          "y": 836.5,
+          "width": 397,
+          "height": 27
+        },
+        {
+          "x": 260,
+          "y": 931.5,
+          "width": 397,
+          "height": 27
+        }
+      ]
+    }
+  ]
+}

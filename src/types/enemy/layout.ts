@@ -22,8 +22,8 @@ export interface LayoutIssue {
 }
 
 /** 遁逸双甲（作者 50 圣水蜘蛛）。 */
-export const ESCAPE_MAIN_ANCHOR: LayoutBox = { x: 145, y: 39, width: 123, height: 118 };
-export const ESCAPE_SECOND_ANCHOR: LayoutBox = { x: 224, y: 64, width: 84, height: 81 };
+export const ESCAPE_MAIN_ANCHOR: LayoutBox = { x: 145, y: 44, width: 123, height: 113 };
+export const ESCAPE_SECOND_ANCHOR: LayoutBox = { x: 224, y: 67, width: 84, height: 78 };
 
 // 城防／无城防／守卫及左右防御固定槽统一见 defence-layout.ts。
 // 屏障已归入右侧全局攻击能力，不再保留顶部 DEFENCE_ANCHORS 遗留锚点。

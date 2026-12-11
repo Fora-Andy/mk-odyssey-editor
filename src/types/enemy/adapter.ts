@@ -1,7 +1,8 @@
-﻿/** 敌人记录 → 渲染视图模型（图标放置与数值）。 */
+/** 敌人记录 → 渲染视图模型（图标放置与数值）。 */
 
 import { COLOR_HEX, DESIGN_SIZE } from '../../core/design';
 import { getIcon } from '../../core/icons';
+import { normalizeResistances } from '../../core/resistance';
 import {
   numberBoundsOf,
   rectCoveredRatio,
@@ -9,6 +10,7 @@ import {
   type Box,
 } from '../../core/geometry';
 import { renownDigitRect } from '../../core/renown';
+import { normalizeReputation } from '../../core/reputation';
 import type { Placement, EnemyRecord, EnemyViewModel } from '../../core/types';
 import { ENEMY_TEMPLATE, columnLayout, type SlotBox } from './template';
 import {
@@ -28,6 +30,12 @@ import {
   auditRightAbilityFrames,
   solveRightAbilityLayout,
 } from './ability-geometry';
+import {
+  layoutRightDefenceCluster,
+  layoutRightDefenceFallback,
+  RIGHT_DEFENCE_VISIBLE_SIZE,
+  type RightDefenceEntry,
+} from './right-cluster';
 import { findAttackSignature } from './signature-profiles';
 import {
   resolveBottomProfile,
@@ -85,7 +93,7 @@ function buildWreckageViewModel(
   layoutIssues: LayoutIssue[],
 ): AdapterResult {
   // 1) 常规布局（左右侧的攻击/攻击能力）：颜色换成绿色避免递归进入残骸分支
-  const base = buildEnemyViewModel({ ...record, color: 'green' });
+  const base = buildEnemyViewModel({ ...record, color: 'green' }, { skipRightCluster: true });
   const placements = base.vm.placements.filter(
     (p) => !/^(armour|armour\.second|def\.\d+|resist\.\d+|renown|reward\.renown|reputation|sect|web|fakeCity)/.test(p.key),
   );
@@ -156,13 +164,22 @@ function buildWreckageViewModel(
     warnings: [...base.warnings, ...warnings],
   };
 }
-export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
+export interface BuildEnemyViewModelOptions {
+  /** 残骸内部复用常规布局时关闭右侧防御簇统一排布，避免顶栏能力被误移。 */
+  skipRightCluster?: boolean;
+}
+
+export function buildEnemyViewModel(
+  record: EnemyRecord,
+  options: BuildEnemyViewModelOptions = {},
+): AdapterResult {
   const warnings: string[] = [];
   const layoutIssues: LayoutIssue[] = [];
   if (record.color === 'wreckage') {
     return buildWreckageViewModel(record, warnings, layoutIssues);
   }
   const issueKeys = new Set<string>();
+  const manualLayout = record.layoutMode === 'manual';
   const pushIssue = (issue: LayoutIssue) => {
     const key = `${issue.key}|${issue.combination}|${issue.reason}`;
     if (issueKeys.has(key)) return;
@@ -170,6 +187,8 @@ export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
     layoutIssues.push(issue);
   };
   const placements: Placement[] = [];
+  /** 右侧防御簇（抗性／守卫／其它右防御）的 key；左侧城防与左侧能力不在其中。 */
+  const rightDefenceKeys = new Set<string>();
 
   const add = (
     key: string,
@@ -244,6 +263,7 @@ export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
   // 遁逸使用独立双槽和容量；黑夜之子与屏障继续按新归类迁移。
   const normalizedDefence: EnemyRecord['defence'] = {
     ...record.defence,
+    resistances: normalizeResistances(record.defence.resistances),
     abilities: [...new Set([
       ...record.defence.abilities.filter((id) => id !== 'def.barrier'),
       ...record.attackAbilities.filter((id) => id === 'def.nightChild'),
@@ -258,10 +278,20 @@ export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
       height: override?.height ?? base.height,
     };
   };
-  const mainArmourBox = effectiveBox(
-    'armour',
-    isEscape ? ESCAPE_MAIN_ANCHOR : slot('armour'),
-  );
+  const mainArmourBase = isEscape ? ESCAPE_MAIN_ANCHOR : slot('armour');
+  const mainArmourOverride = record.overrides?.find((item) => item.key === 'armour');
+  const mainArmourBox =
+    record.layoutMode === 'manual'
+      ? effectiveBox('armour', mainArmourBase)
+      : isEscape
+        ? effectiveBox('armour', mainArmourBase)
+        : {
+            // 普通护甲必须严格水平居中；纵坐标/尺寸沿用 PSD 规范化后的记录
+            x: (461 - (mainArmourOverride?.width ?? mainArmourBase.width)) / 2,
+            y: mainArmourOverride?.y ?? mainArmourBase.y,
+            width: mainArmourOverride?.width ?? mainArmourBase.width,
+            height: mainArmourOverride?.height ?? mainArmourBase.height,
+          };
   const secondArmourBox = effectiveBox('armour.second', ESCAPE_SECOND_ANCHOR);
   const mainArmourNumber = numberBoundsOf(
     'armour',
@@ -293,6 +323,7 @@ export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
       placement.value,
       placement.z,
     );
+    if (placement.side === 'right') rightDefenceKeys.add(placement.key);
   });
 
   // 屏障始终归入右侧全局攻击能力；待奖励框确定后再连同真实障碍一起求解。
@@ -308,15 +339,13 @@ export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
   if (record.rewards.infamy != null) {
     add('infamy', 'reward.renown', slot('infamy'), String(record.rewards.infamy), 60);
   }
-  const reputation = record.rewards.reputation;
-  if (reputation != null && reputation !== 0) {
+  const reputation = normalizeReputation(record.rewards.reputation);
+  if (reputation != null) {
     const value = String(reputation);
     const variant = `reward.reputation.${value}`;
     if (getIcon(variant)) {
       // 声誉在派系／蛛网上层，伴生图标只能借夹角，不能覆盖手部主体。
       add('reputation', variant, slot('reputation'), value, 80);
-    } else if (reputation > 0) {
-      add('reputation', 'reward.reputation', slot('reputation'), value, 80);
     } else {
       warnings.push(`声誉 ${value} 缺少图片素材，已跳过`);
     }
@@ -381,7 +410,7 @@ export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
   const bottomTypes = [
     record.rewards.renown != null ? 'renown' : null,
     record.rewards.infamy != null ? 'infamy' : null,
-    record.rewards.reputation ? 'reputation' : null,
+    reputation != null ? 'reputation' : null,
     record.rewards.sect ? 'sect' : null,
     record.rewards.spiderWebs ? 'web' : null,
     ...record.summons.map(() => 'summon'),
@@ -517,12 +546,61 @@ export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
     });
   });
 
+  // 2026-12-11 第一步：右侧防御簇（1～3 枚抗性/守卫/其它右防）固定可见尺寸，
+  // 只允许整簇平移；攻击能力 attackAbility.* 完全不参与、不移动、不缩放。
+  // 固定尺寸 + 参考位置放不下时必须报 LayoutIssue，不能再静默换成另一套框。
+  let clusterBoxes = new Map<string, Box>();
+  if (!options.skipRightCluster && !manualLayout && record.armour.variant === 'none') {
+    const isHidden = (key: string) => byKey.get(key)?.hidden === true;
+    const rightDefence = placements
+      .filter((p) => rightDefenceKeys.has(p.key) && !isHidden(p.key))
+      .flatMap((p) => {
+        const bounds = visibleBoundsOf(p.iconId, p);
+        return bounds ? [{ placement: p, bounds }] : [];
+      })
+      .sort((a, b) => a.bounds.center.y - b.bounds.center.y);
+    const rightAbilities = placements
+      .filter((p) => RIGHT_ABILITY_KEY.test(p.key) && !isHidden(p.key));
+    if (rightDefence.length >= 1 && rightDefence.length <= 3) {
+      const abilityBounds = rightAbilities.flatMap((p) => {
+        const bounds = visibleBoundsOf(p.iconId, p);
+        return bounds ? [{ key: p.key, bounds }] : [];
+      });
+      const entries: RightDefenceEntry[] = rightDefence.map(({ placement, bounds }) => ({
+        key: placement.key,
+        iconId: placement.iconId,
+        center: bounds.center,
+      }));
+      const cluster = layoutRightDefenceCluster(entries, {
+        armour: visibleBoundsOf(record.slotIcons?.armour ?? 'armour', mainArmourBox),
+        abilities: abilityBounds,
+        obstacles: attackObstacles.map((obstacle) => ({ key: obstacle.key, bounds: obstacle.bounds })),
+      });
+      if (cluster) {
+        clusterBoxes = new Map(cluster.placements.map((placement) => [placement.key, placement.box]));
+      } else {
+        // 预览仍用固定尺寸 + 参考位置，避免出现 76/85/44 的第二种尺寸；
+        // 但 layoutIssues 必须保留，导出/PSD/批量会因此中止。
+        const fallback = layoutRightDefenceFallback(entries);
+        if (fallback) {
+          clusterBoxes = new Map(fallback.placements.map((placement) => [placement.key, placement.box]));
+        }
+        const reason = `右侧防御簇在固定可见尺寸 ${RIGHT_DEFENCE_VISIBLE_SIZE}px 下无法同时满足安全圆、区域和攻击能力避让`;
+        pushIssue({
+          key: 'defence.right',
+          reason,
+          combination: rightDefence.map(({ placement }) => placement.iconId).join('+'),
+        });
+        warnings.push(reason);
+      }
+    }
+  }
+
   // 显式覆盖（最后应用；旧卡兼容只能走这里）
   //
   // 2026-11-28 WP1：自动模式下 attackAbility.* 的显式坐标一律不参与最终画面。
   // 求解器按自动框避障、override 又按另一套框渲染，会造成静默分裂；旧坐标保留在
   // 记录里不删除，切换 layoutMode='manual' 后才会生效并接受最终终审。
-  const manualLayout = record.layoutMode === 'manual';
   const abilityOverrides = record.overrides?.filter((o) => RIGHT_ABILITY_KEY.test(o.key)) ?? [];
   if (abilityOverrides.some((o) => !o.hidden)) {
     if (manualLayout) {
@@ -538,15 +616,26 @@ export function buildEnemyViewModel(record: EnemyRecord): AdapterResult {
       const o = isAbility && !manualLayout ? undefined : byKey.get(p.key);
       const profileBox = bottomProfile?.placements?.[p.key];
       const base = profileBox ?? p;
+      // 自动模式下，右侧防御簇统一排布优先于旧的 resist/def/ability 覆盖坐标；
+      // 手工模式保留显式坐标（clusterBoxes 只在自动模式生成）。
+      const clusterBox = clusterBoxes.get(p.key);
       const igniteArmour = ignite && p.key === 'armour';
       const styleOverride = record.numberStyleOverrides?.[p.key];
       const icon = getIcon(p.iconId);
-      const numberStyle =
-        styleOverride && icon?.number ? { ...icon.number, ...styleOverride } : undefined;
-      const width = o?.width ?? base.width;
-      const height = o?.height ?? base.height;
-      const x = o?.x ?? base.x;
-      const y = o?.y ?? base.y;
+      const guardNegative = p.iconId === 'def.guard'
+        && p.value != null
+        && Number(p.value) < 0;
+      const numberStyle = styleOverride && icon?.number
+        ? { ...icon.number, ...styleOverride }
+        : guardNegative && icon?.number
+          // 2026-12-10：错误烘焙版删除后，负数守卫仍保持点燃红 #FB493B。
+          ? { ...icon.number, color: '#FB493B' }
+          : undefined;
+      const width = clusterBox?.width ?? o?.width ?? base.width;
+      const height = clusterBox?.height ?? o?.height ?? base.height;
+      const centerArmour = p.key === 'armour' && !isEscape && !manualLayout;
+      const x = centerArmour ? (461 - width) / 2 : (clusterBox?.x ?? o?.x ?? base.x);
+      const y = clusterBox?.y ?? o?.y ?? base.y;
       // 城防/无城防的旧卡 override 可能沿用城墙 99×99；统一按可见大小 70 归一，保留中心。
       const cityBox = p.iconId === 'def.city' || p.iconId === 'def.noCity'
         ? visibleTargetBox(p.iconId, { x: x + width / 2, y: y + height / 2 })

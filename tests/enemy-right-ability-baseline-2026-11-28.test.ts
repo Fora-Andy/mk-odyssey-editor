@@ -47,18 +47,16 @@ function authorRecord(count: number): EnemyRecord {
   };
 }
 
-describe('2026-11-28 二期基线：作者状态精确几何', () => {
-  it('三项：85%、8°/36°/−20°、精确框与中心', () => {
-    const result = solveRightAbilityLayout(AUTHOR_SEQUENCE);
+describe('2026-11-28 二期基线：作者状态精确几何（2026-12-11 恢复固定槽位 middle/bottom/top）', () => {
+  it('两项：90%、0°/28°、精确框与中心（第 1 项严格在中线）', () => {
+    const result = solveRightAbilityLayout(AUTHOR_SEQUENCE.slice(0, 2));
     expect(result.issues).toEqual([]);
-    expect(result.scale).toBeCloseTo(0.85, 9);
-    expect(result.placements.map((p) => p.angle)).toEqual([8, 36, -20]);
-    expect(result.placements.map((p) => p.mode)).toEqual(['standard', 'standard', 'standard']);
-
+    expect(result.scale).toBeCloseTo(0.9, 9);
+    expect(result.placements.map((p) => p.angle)).toEqual([0, 28]);
+    expect(result.placements[0].center.y).toBeCloseTo(230.5, 6);
     const expected = [
-      { iconId: 'ability.assassinate', x: 346.977, y: 211.071, width: 73.95, height: 79.05, cx: 385.807, cy: 252.327 },
-      { iconId: 'ability.fast', x: 311.571, y: 275.423, width: 85, height: 87.55, cx: 353.619, cy: 319.951 },
-      { iconId: 'ability.brutal', x: 323.043, y: 127.58, width: 100.3, height: 100.3, cx: 375.485, cy: 177.73 },
+      { iconId: 'ability.assassinate', x: 340.5471, y: 186.8169, width: 78.3, height: 83.7, cx: 381.6612, cy: 230.5 },
+      { iconId: 'ability.fast', x: 317.0307, y: 253.0337, width: 90, height: 92.7, cx: 361.552, cy: 300.1816 },
     ];
     result.placements.forEach((placement, index) => {
       const target = expected[index];
@@ -73,11 +71,35 @@ describe('2026-11-28 二期基线：作者状态精确几何', () => {
     });
   });
 
-  it('三项相对第一项严格 ±28°，组内同尺度，项间与安全区遮挡在预算内', () => {
+  it('三项：85%、8°/36°/−20°、精确框与中心', () => {
     const result = solveRightAbilityLayout(AUTHOR_SEQUENCE);
-    const tilt = result.placements[0].angle;
-    expect(result.placements[1].angle - tilt).toBe(RIGHT_ABILITY_HALF_ANGLE);
-    expect(tilt - result.placements[2].angle).toBe(RIGHT_ABILITY_HALF_ANGLE);
+    expect(result.issues).toEqual([]);
+    expect(result.scale).toBeCloseTo(0.85, 9);
+    expect(result.placements.map((p) => p.angle)).toEqual([8, 36, -20]);
+    expect(result.placements.map((p) => p.mode)).toEqual(['standard', 'standard', 'standard']);
+
+    const expected = [
+      { iconId: 'ability.assassinate', x: 346.977, y: 211.0707, width: 73.95, height: 79.05, cx: 385.807, cy: 252.327 },
+      { iconId: 'ability.fast', x: 311.571, y: 275.4225, width: 85, height: 87.55, cx: 353.6188, cy: 319.9511 },
+      { iconId: 'ability.brutal', x: 323.0428, y: 127.5796, width: 100.3, height: 100.3, cx: 375.4854, cy: 177.7296 },
+    ];
+    result.placements.forEach((placement, index) => {
+      const target = expected[index];
+      expect(placement.iconId).toBe(target.iconId);
+      expect(placement.box.x).toBeCloseTo(target.x, 2);
+      expect(placement.box.y).toBeCloseTo(target.y, 2);
+      expect(placement.box.width).toBeCloseTo(target.width, 2);
+      expect(placement.box.height).toBeCloseTo(target.height, 2);
+      expect(placement.center.x).toBeCloseTo(target.cx, 2);
+      expect(placement.center.y).toBeCloseTo(target.cy, 2);
+      expect(placement.gap).toBeCloseTo(3, 1);
+    });
+  });
+
+  it('三项按 middle/bottom/top 各差 28°，组内同尺度，项间与安全区遮挡在预算内', () => {
+    const result = solveRightAbilityLayout(AUTHOR_SEQUENCE);
+    expect(result.placements[1].angle - result.placements[0].angle).toBe(RIGHT_ABILITY_HALF_ANGLE);
+    expect(result.placements[0].angle - result.placements[2].angle).toBe(RIGHT_ABILITY_HALF_ANGLE);
     const scales = result.placements.map((p) => p.box.width / REFERENCE[p.iconId]);
     for (const scale of scales) expect(scale).toBeCloseTo(scales[0], 9);
 
@@ -114,15 +136,20 @@ describe('2026-11-28 二期基线：作者状态精确几何', () => {
     expect(ABILITY_CONTENT_OCCLUSION).toBe(0.1);
   });
 
-  it('数量策略：1 项 100%/0°；2 项 90%/0°,28°；3 项 85%/8°,36°,−20°', () => {
+  it('数量策略：1 项 100%/0°；2 项独立两槽 90%、0°/28°；3 项 85%、8°/36°/−20°', () => {
     const one = solveRightAbilityLayout(AUTHOR_SEQUENCE.slice(0, 1));
     const two = solveRightAbilityLayout(AUTHOR_SEQUENCE.slice(0, 2));
     const three = solveRightAbilityLayout(AUTHOR_SEQUENCE);
     expect(one.scale).toBeCloseTo(1, 9);
     expect(one.placements[0].angle).toBe(0);
     expect(one.placements[0].center.y).toBeCloseTo(230.5, 6);
+    // 2026-12-11：2 项不再套 3 槽模板，按 middle/bottom 两槽独立放大。
     expect(two.scale).toBeCloseTo(0.9, 9);
     expect(two.placements.map((p) => p.angle)).toEqual([0, 28]);
+    expect(two.placements[0].center.y).toBeCloseTo(230.5, 6);
+    expect(two.scale).toBeGreaterThan(three.scale);
+    expect(two.placements[0].box).not.toEqual(three.placements[0].box);
+    expect(two.placements[1].box).not.toEqual(three.placements[1].box);
     expect(three.scale).toBeCloseTo(0.85, 9);
     expect(three.placements.map((p) => p.angle)).toEqual([8, 36, -20]);
   });

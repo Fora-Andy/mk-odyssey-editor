@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-08",
+  "costs": [
+    {
+      "cost": 1,
+      "warnings": [],
+      "inkPixels": 427
+    },
+    {
+      "cost": 5,
+      "warnings": [],
+      "inkPixels": 714
+    },
+    {
+      "cost": 9,
+      "warnings": [],
+      "inkPixels": 749
+    },
+    {
+      "cost": 10,
+      "warnings": [],
+      "inkPixels": 701
+    },
+    {
+      "cost": 12,
+      "warnings": [],
+      "inkPixels": 784
+    },
+    {
+      "cost": 40,
+      "warnings": [],
+      "inkPixels": 881
+    },
+    {
+      "cost": 99,
+      "warnings": [],
+      "inkPixels": 936
+    }
+  ],
+  "samples": []
+}

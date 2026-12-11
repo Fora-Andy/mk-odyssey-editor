@@ -339,3 +339,172 @@ node scripts/ui-private-seed-2026-12-04.mjs
 - `tests/private-seed-2026-12-04.test.ts`：判定逻辑（不覆盖已有草稿、形态校验）。
 - `scripts/ui-private-seed-2026-12-04.mjs`：真实浏览器三个场景（自动装载 82/62/40/30 + 62 插画；改名后刷新保留；拦截 `/import/*.json` 模拟线上 → 示例 5/2/9/2、插画 0）。证据在 `docs/00_冲压预览/2026-12-04_个人数据自动载入/`。
 - 注意：`npm run deploy` 会 build 本机 dist，但个人 JSON 不在 `public/`、不进 dist，不会被带上线；不要把它们复制进 `public/` 或 `src/data/`。
+
+## 23. 召唤板块分层 PSD（2026-12-05）
+
+```powershell
+# 模板原图素材：作者 模板.pdf → 300 DPI 整页 PNG（需要 Python + PyMuPDF）
+python scripts/build-summon-template-page.py
+# 重构前基线（只在确认视觉变化是有意为之以后才重跑覆盖）
+node node_modules/vite-node/vite-node.mjs scripts/capture-summon-psd-baseline-2026-12-05.mjs
+# PSD 样本（3665×2527 模板整页）+ 图层树/坐标回读报告 + 合成对照
+node node_modules/vite-node/vite-node.mjs scripts/render-summon-psd-2026-12-05.mjs
+# 自动测试（基线 10 项 + PSD 回读 23 项）
+node node_modules/vitest/vitest.mjs run tests/summon-design-baseline-2026-12-05.test.ts tests/summon-psd-2026-12-05.test.ts
+# 真实浏览器（先 dist 5199 + headless Chrome 9333）
+node scripts/serve-dist.mjs 5199 /
+node scripts/ui-summon-psd-2026-12-05.mjs
+```
+
+- **唯一图层清单**是 `src/core/summon/layers.ts` 的 `summonLayerSpecs`：元素选择、设计坐标、尺寸、旋转、Canvas 从底到顶顺序、PSD 组归属都在这里。`renderer.ts` 和 `export-psd.ts` 只能遍历它；**禁止**在 PSD 导出里另抄地点坐标、墙坐标、标记公式或特性参数，否则会出现「编辑器一个位置、PSD 另一个位置」的双轨问题。
+- **图层顺序（作者 2026-12-05 用 Photoshop 纠正过一次）**：`ag-psd` 的 `children` 是 **PSD 图层记录顺序（从底到顶）**，Photoshop 面板显示时反向。所以 `children` 直接沿用 Canvas 顺序（根组 `01 地形 → 05 地点特性`，组内先画的在前），**不要反转**；报告 / 测试 / 对照图用 `summonPsdLayerTree().panelOrder` 反成面板顺序（`00 模板原图 → 05→01`）。改顺序先改 `SUMMON_LAYER_GROUPS` / 清单，不要直接改 `children` 数组。
+- **模板整页**：`src/core/summon/page.ts` 提供 `page = T(页面中心)·R(+30°)·T(−设计中心)`、`renderSummonPage`（透明底板块页）、`renderSummonPsdComposite`（加模板正片叠底）。文档 3665×2527，文件名 `_layers_3665x2527.psd`；页面底层透明。
+- **模板原图**：`public/assets/summon/template-page.png`（3665×2527、白底，由 `scripts/build-summon-template-page.py` 从 `F:\dsh\MK\mk民间扩展\奥德赛\召唤板块\模板.pdf` 渲染）。PSD 里是根图层 `00 模板原图`，`multiply`、整页、面板最上；缺素材或尺寸不符会中止导出。
+- `src/core/summon/geometry.ts` 是设计画布 / 六边形 / `markerDrawRect` / `drawTransform` 的唯一实现，数值来自作者模板与 2026-12-04 标记规则；不要在新文件里复制一份。
+- `tests/baseline/summon-design-2026-12-05.json` 存 9 个样本的 RGBA sha256。测试失败时当前画面写到 `tests/output/summon-psd-2026-12-05/diff/`，基线 PNG 在 `tests/output/summon-psd-2026-12-05/baseline/`；确认改动是有意为之才重跑基线脚本。
+- 证据目录 `docs/00_冲压预览/2026-12-05_召唤板块分层PSD/`：两份可打开的整页 PSD、`00_验收报告.json`、整页对照图、差异热力图、图层缩略图、浏览器截图与 `15_浏览器验收.json`。`docs/**/*.psd` 与 PNG 一样不进仓库。
+- 浏览器验收必须能拿到真实下载文件：脚本用 `Browser.setDownloadBehavior` 把下载目录指到 `tmp/ui-psd-downloads-2026-12-05/`，再用 Node 侧 `ag-psd` 重新读回核对图层树（3665×2527 / 10 图层 / 顶层模板 multiply）；不要只看界面提示。验收结束关闭 5199 / 9333 临时服务。
+- Photoshop 人工验收（无修复提示、模板层正片叠底、隐藏模板后透明底 + 30° 板块、图层可单独显隐/移动）仍是作者侧步骤，自动回读不能代替。
+
+
+## 24. 功能牌下拉悬停（2026-12-05）
+
+```powershell
+node node_modules/typescript/bin/tsc -b --force
+node node_modules/vite/bin/vite.js build
+node scripts/serve-dist.mjs 5199
+node scripts/ui-cards-dropdown-2026-12-05.mjs
+```
+
+- 修复：`.tab-dropdown` 的 `onMouseLeave` 会在鼠标穿过按钮与菜单之间 6px 空隙时触发，导致菜单提前收起；现在 `onMouseLeave` 延迟 180ms 收起，并给 `.tab-menu` 加了透明悬停桥（`::before`）盖住空隙。
+- 点击固定 / 取消固定、点菜单项、点页面其它位置、Esc 的行为保持不变；点击固定后移出鼠标仍保持展开。
+- `ui-cards-dropdown-2026-12-05.mjs` 覆盖：悬停展开、穿越间隙、菜单内保持、离开收起、点击固定、外部点击收起、选行动卡切页。证据在 `docs/00_冲压预览/2026-12-05_功能牌下拉悬停/`。
+
+## 25. 敌人与卡牌分层 PSD（2026-12-06）
+
+```powershell
+# 模板原图层（敌人 Template-Circle 的隐藏「模板」层 / 卡牌模板最上层 Layer 1）
+node node_modules/vite-node/vite-node.mjs scripts/build-enemy-template-page.mjs
+node node_modules/vite-node/vite-node.mjs scripts/build-card-template-page.mjs
+# 拆分 draw-ops 前的逐像素基线（有意视觉改动才重跑）
+node node_modules/vite-node/vite-node.mjs scripts/capture-enemy-card-baseline-2026-12-06.mjs
+# PSD 样本 + 图层树/坐标 + 对照图
+node node_modules/vite-node/vite-node.mjs scripts/render-enemy-card-psd-2026-12-06.mjs
+# 自动测试（基线 21 + PSD 回读 24）
+node node_modules/vitest/vitest.mjs run tests/enemy-card-baseline-2026-12-06.test.ts tests/enemy-card-psd-2026-12-06.test.ts
+# 真实浏览器（五个工作区单张 + 批量；先 dist 5199 + headless Chrome 9333）
+node scripts/serve-dist.mjs 5199 /
+node node_modules/vite-node/vite-node.mjs scripts/ui-enemy-card-psd-2026-12-06.mjs
+```
+
+- 通用分层 PSD 在 `src/core/psd/layers.ts`：draw-ops → 每层光栅化 / alpha 边界 / 组树 / 模板层 / 合成图 / 300 PPI；带 `text` 的 op 同时生成 TySh 文本层 + 同级隐藏 `（栅格备份）`；`src/core/psd/text.ts` 管字体；`src/core/psd/batch.ts` 负责批量 PSD → ZIP（manifest + skipped + 进度）。
+- **共享 draw-ops**：`enemyDrawOps` / `actionCardOps` / `spellCardOps` / `artifactCardOps` / `unitCardOps`。正常 JPG 渲染和 PSD 都遍历同一份 ops；禁止在导出器里另抄坐标、字号或遮挡顺序。拆分前后 21 个样本的 RGBA sha256 完全一致（`tests/baseline/enemy-card-design-2026-12-06.json`）。
+- 卡牌文字是**可编辑文本层**：内容 / 字体 / 像素字号 / 行高 / 颜色 / 对齐 / 基线锚点写在 `PsdTextSpec`；中文 STSong / SimHei，英文 Bangle / MoolBoran，数字 Bangle，卡号 Segoe UI。字体缺失由 Photoshop 自行替换，不做硬依赖；字号按像素值写（300 PPI 实测同尺寸，不做 pt 换算）。
+- 文本层旁边有隐藏的 `（栅格备份）`：初次打开显示当前版面栅格，编辑时由 PS 重排；如果 PS 拒绝更新文本层，可取消隐藏备份。ag-psd 写 TySh 在部分 PS 首次打开可能提示更新文本层，点更新即可。
+- 敌人页面 1791×1199：整页底色 + 461 设计图放在 (664.5,320.5)，内容层烘入圆心 Ø373 裁切。卡牌页面 822×1122，直接使用现有出血页。
+- 模板层统一叫 `00 模板原图`，`multiply`、放存储末尾 = 面板最上。敌人模板是 `Template-Circle Tiles 1.26.psd` 的隐藏 `模板` 层（透明底线稿）；卡牌模板是 `卡牌模板.psd` 最上层 `Layer 1`（裁切线/红虚线）。素材输出到 `public/assets/enemy/template-page.png`、`public/assets/cards/template-page.png`。
+- 卡牌模板 PSD 约 635 MB：脚本用 `readPsd(..., { useRawData: true })` + `decodeLayerPixels` 只解码 `Layer 1`，不要整份展开。
+- 批量入口在敌人 / 行动 / 法术 / 神器 / 部队五个工作台，各导出本区全部记录；ZIP 内每个 PSD 一个文件 + `manifest.json`，失败的记录写 `skipped` 不生成残缺文件。个人数据整批可能数百 MB，当前整批内存生成，建议按工作区分批。
+- 证据目录 `docs/00_冲压预览/2026-12-06_敌人与卡牌分层PSD/`（5 个原始样本 + 2 个 Photoshop 文本编辑验证 PSD + `16_Photoshop文本层验收.txt`）；`docs/**/*.psd`、PNG 不进仓库。Photoshop 人工验收仍是作者侧步骤。
+
+## 26. 声誉图标 -3 ~ +3（2026-12-08）
+
+```powershell
+# 证据图：六张图标 + 同一敌人 -3..+3 预览
+node node_modules/vite-node/vite-node.mjs scripts/render-reputation-2026-12-08.mjs
+# 自动测试
+node node_modules/vitest/vitest.mjs run tests/reputation-2026-12-08.test.ts tests/adapter.test.ts tests/schema.test.ts tests/storage.test.ts
+# 浏览器（先 dist 5199 + headless Chrome 9333）
+node scripts/serve-dist.mjs 5199 /
+node node_modules/vite-node/vite-node.mjs scripts/ui-reputation-2026-12-08.mjs
+```
+
+- 合法值只有 -3/-2/-1/+1/+2/+3；`src/core/reputation.ts` 的 `normalizeReputation` / `normalizeRecordReputation` 负责 0→无、越界→边界。
+- 新素材覆盖 `public/assets/enemy/icons/reputation_{minus1,plus1,plus2}.png`，新增 `minus2/minus3/plus3`；`src/data/icon-shapes.json` 只更新这 6 张图的条目。
+- 声誉槽位统一 71×78（中心不变）；右能力安全区同步，`tests/enemy-right-ability-baseline-2026-11-28.test.ts` 仍通过。
+- 旧项目 / 个人数据的 `reputation: 0` 载入时清成「无」；`tests/reputation-2026-12-08.test.ts` 固定该行为。UI 下拉不再有 0。
+- 2026-12-10 已回退全局 `visibleDrawRect`，所有图标恢复按整图 `containRect`；敌人像素基线因此重新固化，不是静默改基线。
+- 证据：`docs/00_冲压预览/2026-12-08_声誉图标/`（说明、图标总览、六个取值预览、浏览器截图/JSON）。
+
+## 27. 部队影响力价格 1–99（2026-12-08）
+
+> 2026-12-11：价格数字必须保留 PSD 图层效果（浮雕/投影/外发光）。`build-unit-price-assets-2026-12-08.mjs` 只导裸图层，**不要直接覆盖**已烘焙的素材；请用 Photoshop 导出 `tmp/price-baked/*` 后运行 `crop-unit-price-effects-2026-12-11.mjs`。
+
+```powershell
+# 从作者 PSD「影响力价格」组重新导出 28 张数字 + 位置表
+node node_modules/vite-node/vite-node.mjs scripts/build-unit-price-assets-2026-12-08.mjs
+# 证据图
+node node_modules/vite-node/vite-node.mjs scripts/render-unit-price-2026-12-08.mjs
+# 自动测试
+node node_modules/vitest/vitest.mjs run tests/unit-psd-layers-2026-12-06.test.ts tests/enemy-card-psd-2026-12-06.test.ts
+# 浏览器（先 dist 5199 + headless Chrome 9333）
+node scripts/serve-dist.mjs 5199 /
+node node_modules/vite-node/vite-node.mjs scripts/ui-unit-price-2026-12-08.mjs
+```
+
+- 来源：`新部队/新基础部队.psd` 的 `影响力价格` 组：`10以内（居中）` 1–9、`十位` 1–9、`个位` 0–9。
+- 1–9 使用 single；10–99 使用 tens + units；坐标严格取 PSD 图层 `left/top`，不缩放/不重新居中。
+- 素材：`public/assets/unit/psd/price/{single|tens|units}-<digit>.png`；位置：`src/data/unit-price-layout.json`；渲染在 `src/core/cards/renderer.ts` 的 `drawUnitPrice`。
+- 低阶/高阶共用数字，只换人头背景 `cost-normal` / `cost-advanced`。
+- 费用范围 1–99；schema / UI / 旧记录载入都归一化，0 不是合法费用。
+- 部队 PSD 文本层变为 3（标题/正文/编号）；费用层是影响力价格图像。
+
+## 28. 部队效果分割线 1–4 条（2026-12-08）
+
+```powershell
+# 从作者 PSD 导出「效果分割线」图层
+node node_modules/vite-node/vite-node.mjs scripts/build-unit-effect-divider-2026-12-08.mjs
+# 证据图（1–4 条效果）
+node node_modules/vite-node/vite-node.mjs scripts/render-unit-effects-2026-12-08.mjs
+# 自动测试
+node node_modules/vitest/vitest.mjs run tests/unit-effects-2026-12-08.test.ts tests/unit-psd-layers-2026-12-06.test.ts tests/enemy-card-psd-2026-12-06.test.ts
+# 浏览器（先 dist 5199 + headless Chrome 9333）
+node scripts/serve-dist.mjs 5199 /
+node node_modules/vite-node/vite-node.mjs scripts/ui-unit-effects-2026-12-08.mjs
+```
+
+- 来源：`新部队/新基础部队.psd` 的 `效果分割线`，x=264、389×19 固定；y 自适应。
+- 数据：`UnitRecord.effects?: string[]` 1–4 条；旧 `bodyText` 按空行迁移。
+- 布局：`src/core/cards/unit-effects.ts` 的 `layoutUnitEffects`；正文 26/35 起，总高超 380px 自动缩到 16。
+- 分割线：`public/assets/unit/psd/effect-divider.png`，PSD 里是 `正文` 组下的独立图像层。
+- UI：效果列表添加/删除，最多 4 条；行内图标插入当前效果。
+- 部队 PSD 样本变为 12 图层 / 3 文本层。
+
+## 29. 部队魔力图标（红/白/绿/蓝，2026-12-09）
+
+```powershell
+# 从 PSD 导出 4 个魔力图层
+node node_modules/vite-node/vite-node.mjs scripts/build-unit-magic-assets-2026-12-09.mjs
+# 证据图
+node node_modules/vite-node/vite-node.mjs scripts/render-unit-magic-2026-12-09.mjs
+# 自动测试
+node node_modules/vitest/vitest.mjs run tests/unit-magic-2026-12-09.test.ts tests/unit-effects-2026-12-08.test.ts tests/unit-psd-layers-2026-12-06.test.ts
+# 浏览器（先 dist 5199 + headless Chrome 9333）
+node scripts/serve-dist.mjs 5199 /
+node node_modules/vite-node/vite-node.mjs scripts/ui-unit-magic-2026-12-09.mjs
+```
+
+- 来源：`新部队/新基础部队.psd` 的 `元素红/白/绿/蓝`，x=145、86×85。
+- 数据：`UnitRecord.effectMagic` 与 `effects` 平行；UI 每条效果一个「魔力」下拉。
+- 图标 x 固定；y 取对应效果文字块中心；带图标的效果文字列 left=239/width=514。
+- PSD：每枚魔力图标是 `正文` 组下的独立图像层。
+- `后续功能（暂缺图）` 是禁用占位，等作者补图。
+
+## 30. 部队特殊标记 / 声誉图标更新（2026-12-09）
+
+```powershell
+# 从 PSD 导出 4 个部队特殊标记
+node node_modules/vite-node/vite-node.mjs scripts/build-unit-status-assets-2026-12-09.mjs
+# 证据
+node node_modules/vite-node/vite-node.mjs scripts/render-unit-status-2026-12-09.mjs
+# 自动测试
+node node_modules/vitest/vitest.mjs run tests/unit-status-2026-12-09.test.ts tests/reputation-2026-12-08.test.ts
+# 浏览器（先 dist 5199 + headless Chrome 9333）
+node scripts/serve-dist.mjs 5199 /
+node node_modules/vite-node/vite-node.mjs scripts/ui-unit-status-2026-12-09.mjs
+```
+
+- 来源：`新部队/新基础部队.psd` 的 `低级部队！/高级部队！/x2/+-`；感叹号按 tier 换色。
+- 数据：`UnitRecord.statusMarker`；UI「特殊标记」下拉（无/无法特殊招募/x2/+-）。
+- x2/+- 只作部队素材，不导入敌人；`物料/声誉奖励惩罚` 中同名文件跳过。
+- 声誉六图已替换并只更新 6 项 icon-shapes；敌人基线样本 18 重新固化。

@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-08",
+  "values": [
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3
+  ],
+  "samples": [
+    {
+      "value": -3,
+      "asset": "enemy/icons/reputation_minus3.png",
+      "warnings": [],
+      "placement": {
+        "key": "reputation",
+        "iconId": "reward.reputation.-3",
+        "x": 260.5,
+        "y": 314,
+        "width": 71,
+        "height": 78,
+        "value": "-3",
+        "z": 80
+      }
+    },
+    {
+      "value": -2,
+      "asset": "enemy/icons/reputation_minus2.png",
+      "warnings": [],
+      "placement": {
+        "key": "reputation",
+        "iconId": "reward.reputation.-2",
+        "x": 260.5,
+        "y": 314,
+        "width": 71,
+        "height": 78,
+        "value": "-2",
+        "z": 80
+      }
+    },
+    {
+      "value": -1,
+      "asset": "enemy/icons/reputation_minus1.png",
+      "warnings": [],
+      "placement": {
+        "key": "reputation",
+        "iconId": "reward.reputation.-1",
+        "x": 260.5,
+        "y": 314,
+        "width": 71,
+        "height": 78,
+        "value": "-1",
+        "z": 80
+      }
+    },
+    {
+      "value": 1,
+      "asset": "enemy/icons/reputation_plus1.png",
+      "warnings": [],
+      "placement": {
+        "key": "reputation",
+        "iconId": "reward.reputation.1",
+        "x": 260.5,
+        "y": 314,
+        "width": 71,
+        "height": 78,
+        "value": "1",
+        "z": 80
+      }
+    },
+    {
+      "value": 2,
+      "asset": "enemy/icons/reputation_plus2.png",
+      "warnings": [],
+      "placement": {
+        "key": "reputation",
+        "iconId": "reward.reputation.2",
+        "x": 260.5,
+        "y": 314,
+        "width": 71,
+        "height": 78,
+        "value": "2",
+        "z": 80
+      }
+    },
+    {
+      "value": 3,
+      "asset": "enemy/icons/reputation_plus3.png",
+      "warnings": [],
+      "placement": {
+        "key": "reputation",
+        "iconId": "reward.reputation.3",
+        "x": 260.5,
+        "y": 314,
+        "width": 71,
+        "height": 78,
+        "value": "3",
+        "z": 80
+      }
+    }
+  ]
+}

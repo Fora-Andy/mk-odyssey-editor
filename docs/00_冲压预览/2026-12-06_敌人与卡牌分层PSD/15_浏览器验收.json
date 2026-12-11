@@ -1,0 +1,249 @@
+{
+  "enemySingle": {
+    "file": "01_鬼魂（PSD验收）_layers_1791x1199.psd",
+    "bytes": 1953418,
+    "width": 1791,
+    "height": 1199,
+    "colorMode": 3,
+    "bitsPerChannel": 8,
+    "layerCount": 10,
+    "textLayers": 0,
+    "textContents": [],
+    "hiddenBackups": 0,
+    "topLayer": "00 模板原图",
+    "templateBlend": "multiply",
+    "templateBounds": [
+      0,
+      0,
+      1791,
+      1199
+    ],
+    "panelTop": "00 模板原图",
+    "storageBottom": "底色",
+    "releasedAfterClick": true,
+    "message": "已导出分层 PSD（10 个图层，1791×1199，300 DPI）"
+  },
+  "enemyBatch": {
+    "file": "odyssey-enemies_psd_1791x1199.zip",
+    "psdFiles": 2,
+    "manifest": {
+      "version": 1,
+      "format": "psd",
+      "kind": "enemy",
+      "dpi": 300,
+      "page": {
+        "width": 1791,
+        "height": 1199
+      },
+      "count": 2,
+      "files": [
+        "01_鬼魂（PSD验收）_layers_1791x1199.psd",
+        "13_双头骷髅兵（PSD验收）_layers_1791x1199.psd"
+      ],
+      "skipped": []
+    }
+  },
+  "actionSingle": {
+    "file": "A01_行进（PSD验收）_layers_822x1122.psd",
+    "bytes": 6097065,
+    "width": 822,
+    "height": 1122,
+    "colorMode": 3,
+    "bitsPerChannel": 8,
+    "layerCount": 10,
+    "textLayers": 3,
+    "textContents": [
+      "行进（PSD验收）",
+      "移动力2",
+      "移动力4"
+    ],
+    "hiddenBackups": 3,
+    "topLayer": "00 模板原图",
+    "templateBlend": "multiply",
+    "templateBounds": [
+      0,
+      0,
+      822,
+      1122
+    ],
+    "panelTop": "00 模板原图",
+    "storageBottom": "牌框",
+    "releasedAfterClick": true,
+    "message": "已导出分层 PSD（10 个图层，其中 3 个可编辑文本层，822×1122，300 DPI）"
+  },
+  "actionBatch": {
+    "file": "odyssey-actions_psd_822x1122.zip",
+    "psdFiles": 2,
+    "manifest": {
+      "version": 1,
+      "format": "psd",
+      "kind": "action",
+      "dpi": 300,
+      "page": {
+        "width": 822,
+        "height": 1122
+      },
+      "count": 2,
+      "files": [
+        "A01_行进（PSD验收）_layers_822x1122.psd",
+        "A02_决心（PSD验收）_layers_822x1122.psd"
+      ],
+      "skipped": []
+    }
+  },
+  "spellSingle": {
+    "file": "S01_火焰箭（PSD验收）_layers_822x1122.psd",
+    "bytes": 4169298,
+    "width": 822,
+    "height": 1122,
+    "colorMode": 3,
+    "bitsPerChannel": 8,
+    "layerCount": 14,
+    "textLayers": 5,
+    "textContents": [
+      "火焰箭（PSD验收）",
+      "火焰箭攻击4。",
+      "火焰箭（PSD验收）",
+      "若目标部队有护甲，改为攻击6。",
+      "S01"
+    ],
+    "hiddenBackups": 5,
+    "topLayer": "00 模板原图",
+    "templateBlend": "multiply",
+    "templateBounds": [
+      0,
+      0,
+      822,
+      1122
+    ],
+    "panelTop": "00 模板原图",
+    "storageBottom": "背景",
+    "releasedAfterClick": true,
+    "message": "已导出分层 PSD（14 个图层，其中 5 个可编辑文本层，822×1122，300 DPI）"
+  },
+  "spellBatch": {
+    "file": "odyssey-spell_psd_822x1122.zip",
+    "psdFiles": 2,
+    "manifest": {
+      "version": 1,
+      "format": "psd",
+      "kind": "spell",
+      "dpi": 300,
+      "page": {
+        "width": 822,
+        "height": 1122
+      },
+      "count": 2,
+      "files": [
+        "S01_火焰箭（PSD验收）_layers_822x1122.psd",
+        "S02_复原（PSD验收）_layers_822x1122.psd"
+      ],
+      "skipped": []
+    }
+  },
+  "artifactSingle": {
+    "file": "R01_荣誉旌旗（PSD验收）_layers_822x1122.psd",
+    "bytes": 5668223,
+    "width": 822,
+    "height": 1122,
+    "colorMode": 3,
+    "bitsPerChannel": 8,
+    "layerCount": 15,
+    "textLayers": 4,
+    "textContents": [
+      "荣誉旌旗（PSD验收）",
+      "将本卡牌分配给一支你控制的部队。\n被分配到的部队获得护甲+2，且他们的任何攻击或格\n挡+2。",
+      "本回合中你控制的所有部队获得护甲+2，且他们的任\n何攻击或格挡+2。",
+      "R01"
+    ],
+    "hiddenBackups": 4,
+    "topLayer": "00 模板原图",
+    "templateBlend": "multiply",
+    "templateBounds": [
+      0,
+      0,
+      822,
+      1122
+    ],
+    "panelTop": "00 模板原图",
+    "storageBottom": "牌框",
+    "releasedAfterClick": true,
+    "message": "已导出分层 PSD（15 个图层，其中 4 个可编辑文本层，822×1122，300 DPI）"
+  },
+  "artifactBatch": {
+    "file": "odyssey-artifact_psd_822x1122.zip",
+    "psdFiles": 2,
+    "manifest": {
+      "version": 1,
+      "format": "psd",
+      "kind": "artifact",
+      "dpi": 300,
+      "page": {
+        "width": 822,
+        "height": 1122
+      },
+      "count": 2,
+      "files": [
+        "R01_荣誉旌旗（PSD验收）_layers_822x1122.psd",
+        "R02_黄金圣杯（PSD验收）_layers_822x1122.psd"
+      ],
+      "skipped": []
+    }
+  },
+  "unitSingle": {
+    "file": "U01_护林人（PSD验收）_layers_822x1122.psd",
+    "bytes": 7404973,
+    "width": 822,
+    "height": 1122,
+    "colorMode": 3,
+    "bitsPerChannel": 8,
+    "layerCount": 12,
+    "textLayers": 3,
+    "textContents": [
+      "护林人（PSD验收）",
+      "移动力2。\n本回合中森林、丘陵和沼泽的移动费用降低1点，最低至0。\n\n格挡3。",
+      "U01"
+    ],
+    "hiddenBackups": 3,
+    "topLayer": "00 模板原图",
+    "templateBlend": "multiply",
+    "templateBounds": [
+      0,
+      0,
+      822,
+      1122
+    ],
+    "panelTop": "00 模板原图",
+    "storageBottom": "部队背景（PSD）",
+    "releasedAfterClick": true,
+    "message": "已导出分层 PSD（12 个图层，其中 3 个可编辑文本层，822×1122，300 DPI）"
+  },
+  "unitBatch": {
+    "file": "odyssey-unit_psd_822x1122.zip",
+    "psdFiles": 2,
+    "manifest": {
+      "version": 1,
+      "format": "psd",
+      "kind": "unit",
+      "dpi": 300,
+      "page": {
+        "width": 822,
+        "height": 1122
+      },
+      "count": 2,
+      "files": [
+        "U01_护林人（PSD验收）_layers_822x1122.psd",
+        "U02_黄金守卫（PSD验收）_layers_822x1122.psd"
+      ],
+      "skipped": []
+    }
+  },
+  "englishButtons": [
+    "Export trim 750×1050",
+    "Export bleed 822×1122",
+    "Export layered PSD",
+    "Batch layered PSD"
+  ],
+  "consoleErrors": [],
+  "failedRequests": []
+}
