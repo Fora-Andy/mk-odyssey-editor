@@ -210,6 +210,29 @@ const PAGE_FULL_BOX = { x: 0, y: 0, width: ACTION_SIZE.width, height: ACTION_SIZ
  * 行动卡的共享 draw-ops：牌框 / 插画 / 文本框 / 时机 / 角标 / 标题 / 两段效果 / 卡面图标。
  * 数组顺序 = Canvas 从底到顶；普通渲染与分层 PSD 导出共用。
  */
+/** 行动卡正文的排版参数 + 实际断行（供界面「卡面拖选」命中测试复用，必须与绘制同源）。 */
+export function measureActionBodyText(
+  field: 'basicText' | 'powerText',
+  text: string,
+  measureCtx: CanvasRenderingContext2D,
+): { cx: number; blockTop: number; lineHeight: number; size: number; lines: Array<{ text: string; start: number; end: number }> } | null {
+  if (!text.trim()) return null;
+  const center = field === 'basicText' ? ACTION_BASIC : ACTION_POWER;
+  const family = bodyFont();
+  const lineFactor = ACTION_TEXT.body.lineHeight / ACTION_TEXT.body.size;
+  let size = Math.round(ACTION_TEXT.body.size * bodyScale());
+  let lineHeight = Math.round(size * lineFactor);
+  let lines: Array<{ text: string; start: number; end: number }> = [];
+  for (; size >= 16; size -= 1) {
+    measureCtx.font = `${size}px ${family}`;
+    lines = wrapLinesWithIndices(text, ACTION_TEXT.maxWidth, (value) => measureCtx.measureText(value).width);
+    lineHeight = Math.round(size * lineFactor);
+    if (lines.length * lineHeight <= ACTION_TEXT.bodyMaxHeight) break;
+  }
+  const total = lines.length * lineHeight;
+  return { cx: center.x, blockTop: center.y - total / 2, lineHeight, size, lines };
+}
+
 export function actionCardOps(
   record: ActionRecord,
   assets: ActionAssetStore,

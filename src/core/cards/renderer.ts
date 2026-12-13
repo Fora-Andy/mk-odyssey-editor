@@ -70,6 +70,58 @@ import { drawHighlightRect, HIGHLIGHT_STYLE } from './highlight';
 import type { TextHighlight } from './highlight';
 
 /**
+ * 卡面正文的排版参数（供界面上的「拖选命中测试」复用）。
+ * 与渲染器里 `drawCenteredText` 的实参**必须是同一份**，否则选区会和文字错位。
+ */
+export interface CardTextBlock {
+  cx: number;
+  top: number;
+  maxWidth: number;
+  maxHeight: number;
+  fontFamily: string;
+  startSize: number;
+  minSize: number;
+  weight: string;
+  lineHeightFactor: number;
+}
+
+/** 法术卡：基本 / 强力效果两块。 */
+export function spellTextBlock(field: 'basicText' | 'powerText'): CardTextBlock {
+  const box = field === 'basicText' ? SPELL_LAYOUT.text1 : SPELL_LAYOUT.text2;
+  return {
+    cx: box.x + box.width / 2,
+    top: box.y,
+    maxWidth: box.width,
+    maxHeight: box.height,
+    fontFamily: bodyFont(),
+    startSize: Math.round(29 * bodyScale()),
+    minSize: 16,
+    weight: '700',
+    lineHeightFactor: 1.43,
+  };
+}
+
+/** 神器卡：单效果模板整段一块，双效果模板上下两块。 */
+export function artifactTextBlock(
+  field: 'basicText' | 'powerText',
+  effectMode: 'dual' | 'single' = 'dual',
+): CardTextBlock {
+  const layout = ARTIFACT_PSD_LAYOUT;
+  const box = field === 'basicText' || effectMode === 'single' ? (effectMode === 'single' ? layout.single : layout.text1) : layout.text2;
+  return {
+    cx: box.x + box.width / 2,
+    top: box.y,
+    maxWidth: box.width,
+    maxHeight: box.height,
+    fontFamily: bodyFont(),
+    startSize: Math.round(26 * bodyScale()),
+    minSize: 18,
+    weight: '400',
+    lineHeightFactor: 1.38,
+  };
+}
+
+/**
  * 取某文本字段的高亮区间（行动 / 法术 / 神器的正文都是单块，paragraph 只认 0）。
  * 部队卡的正文是 1–4 段，走 unit-effects 自己那套，不经过这里。
  */

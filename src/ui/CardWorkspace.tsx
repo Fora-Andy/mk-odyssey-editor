@@ -8,6 +8,8 @@ import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from 
 import { canvasToJpegDataUrl } from '../core/export-jpeg';
 import { bodyFont, bodyScale, loadWebFonts, setFontLang } from '../core/fonts';
 import { renderArtifactCard, renderCardTrim, renderSpellCard, renderUnitCard } from '../core/cards/renderer';
+import { artifactTextBlock, spellTextBlock } from '../core/cards/renderer';
+import { computeCenteredLayout } from '../core/cards/draw';
 import { buildCardPsd, CARD_PSD_PAGE, CARD_TEMPLATE_PAGE_ASSET, cardPsdFileName, writeCardPsd } from '../core/cards/export-psd';
 import { PSD_MIME } from '../core/psd/layers';
 import { buildPsdZip } from '../core/psd/batch';
@@ -46,7 +48,7 @@ import {
   spellColorLabel,
 } from '../core/cards/template';
 import { layoutUnitEffects, splitUnitEffects, splitUnitEffectsForUi, unitEffectEntries } from '../core/cards/unit-effects';
-import { HIGHLIGHT_STYLE, selectionRange } from '../core/cards/highlight';
+import { HIGHLIGHT_STYLE, highlightRectsCentered, hitTestCentered, selectionRange } from '../core/cards/highlight';
 import { INLINE_ICONS, richTextRects } from '../core/cards/inline-icons';
 import type { TextHighlight } from '../core/cards/highlight';
 import TimingPicker from './TimingPicker';
@@ -337,6 +339,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
 
   // 2026-12-06 瘴气符文：预览图拖选文本 → 段内字符区间高亮（按段记录，换行自动拆框）
   const [selection, setSelection] = useState<{ paragraph: number; start: number; end: number } | null>(null);
+  // 2026-12-13 法术/神器的卡面拖选（提交后变成瘴气符文框）
+  const [cardSelection, setCardSelection] = useState<{ field: 'basicText' | 'powerText'; start: number; end: number } | null>(null);
   const dragRef = useRef<{ paragraph: number; anchor: number; focus: number } | null>(null);
   const measureCtx = useMemo(() => {
     if (typeof document === 'undefined') return null;
@@ -421,8 +425,26 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       for (const rect of rects) ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
       ctx.restore();
     }
+    // 法术 / 神器：卡面拖选时的临时选区
+    if ((kind === 'spell' || kind === 'artifact') && cardSelection) {
+      const info = cardTextLayout(cardSelection.field);
+      if (info && measureCtx) {
+        measureCtx.font = `${info.block.weight} ${info.layout.size}px ${info.block.fontFamily}`;
+        const rects = highlightRectsCentered(info.layout.lines, cardSelection.start, cardSelection.end, {
+          centerX: info.block.cx,
+          blockTop: info.layout.blockTop,
+          lineHeight: info.layout.lineHeight,
+          fontSize: info.layout.size,
+          measure: (value) => measureCtx.measureText(value).width,
+        });
+        ctx.save();
+        ctx.fillStyle = 'rgba(72, 128, 216, 0.30)';
+        for (const rect of rects) ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+        ctx.restore();
+      }
+    }
     setWarnings(rendered.warnings);
-  }, [config, draft, kind, assetsReady, lang, selection, unitArtNonce]);
+  }, [config, draft, kind, assetsReady, lang, selection, cardSelection, unitArtNonce]);
 
   // 2026-12-13 行内图标 / 瘴气符文：法术与神器共用一套工具
   const cardTextRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
@@ -620,7 +642,65 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     };
   };
   const unitArtDragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
+  // 2026-12-13 卡面拖选生成瘴气框（法术 / 神器）——与渲染器共用同一份排版参数，避免错位
+  const cardDragRef = useRef<{ field: 'basicText' | 'powerText'; anchor: number; focus: number } | null>(null);
+  const cardTextBlock = (field: 'basicText' | 'powerText') => {
+    if (kind === 'spell') return spellTextBlock(field);
+    if (kind === 'artifact') return artifactTextBlock(field, (draft as ArtifactRecord).effectMode ?? 'dual');
+    return null;
+  };
+  const cardTextLayout = (field: 'basicText' | 'powerText') => {
+    const block = cardTextBlock(field);
+    if (!block || !measureCtx) return null;
+    const text = cardTextFieldValue(field).trim();
+    if (!text) return null;
+    const layout = computeCenteredLayout(
+      measureCtx,
+      text,
+      block.top,
+      block.maxWidth,
+      block.maxHeight,
+      block.fontFamily,
+      block.startSize,
+      block.minSize,
+      block.weight,
+      block.lineHeightFactor,
+    );
+    return { block, layout, text };
+  };
+  const cardHitTest = (x: number, y: number) => {
+    if (kind !== 'spell' && kind !== 'artifact') return null;
+    if (!measureCtx) return null;
+    const single = kind === 'artifact' && ((draft as ArtifactRecord).effectMode ?? 'dual') === 'single';
+    const fields: Array<'basicText' | 'powerText'> = single ? ['basicText'] : ['basicText', 'powerText'];
+    for (const field of fields) {
+      const info = cardTextLayout(field);
+      if (!info) continue;
+      const { block, layout } = info;
+      if (y < block.top || y > block.top + block.maxHeight) continue;
+      if (x < block.cx - block.maxWidth / 2 || x > block.cx + block.maxWidth / 2) continue;
+      measureCtx.font = `${block.weight} ${layout.size}px ${block.fontFamily}`;
+      const index = hitTestCentered(layout.lines, x, y, {
+        centerX: block.cx,
+        blockTop: layout.blockTop,
+        lineHeight: layout.lineHeight,
+        measure: (value) => measureCtx.measureText(value).width,
+      });
+      if (index !== null) return { field, index };
+    }
+    return null;
+  };
   const onPreviewPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if ((kind === 'spell' || kind === 'artifact') && event.button === 0) {
+      const { x, y } = toPreviewDesignPoint(event);
+      const hit = cardHitTest(x, y);
+      if (!hit) return;
+      cardDragRef.current = { field: hit.field, anchor: hit.index, focus: hit.index };
+      setCardSelection(null);
+      event.currentTarget.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      return;
+    }
     if (kind !== 'unit' || event.button !== 0) return;
     const unit = draft as UnitRecord;
     if (unit.art && !event.shiftKey) {
@@ -650,6 +730,16 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       });
       return;
     }
+    const cardDrag = cardDragRef.current;
+    if (cardDrag) {
+      const { x, y } = toPreviewDesignPoint(event);
+      const hit = cardHitTest(x, y);
+      if (!hit || hit.field !== cardDrag.field) return;
+      cardDrag.focus = hit.index;
+      const range = selectionRange(cardDrag.anchor, hit.index);
+      setCardSelection({ field: cardDrag.field, start: range.start, end: range.end });
+      return;
+    }
     const drag = dragRef.current;
     if (!drag) return;
     const { x, y } = toPreviewDesignPoint(event);
@@ -660,6 +750,25 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     setSelection({ paragraph: drag.paragraph, start: range.start, end: range.end });
   };
   const onPreviewPointerUp = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const cardDrag = cardDragRef.current;
+    if (cardDrag) {
+      cardDragRef.current = null;
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+      const range = selectionRange(cardDrag.anchor, cardDrag.focus);
+      setCardSelection(null);
+      if (range.end > range.start) {
+        update((record) => {
+          const target = record as { highlights?: TextHighlight[] };
+          target.highlights = [
+            ...(target.highlights ?? []),
+            { field: cardDrag.field, paragraph: 0, start: range.start, end: range.end },
+          ];
+        });
+      }
+      return;
+    }
     if (unitArtDragRef.current) {
       unitArtDragRef.current = null;
       if (event.currentTarget.hasPointerCapture(event.pointerId)) {

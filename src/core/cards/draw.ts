@@ -257,6 +257,44 @@ export interface CenteredTextOptions {
   boldStrokeFactor?: number;
 }
 
+/**
+ * 居中文本的排版结果（字号已按框高缩到合适值）。
+ * `drawCenteredText` 与界面上的「拖选命中测试」都用它，保证两边算法完全一致。
+ */
+export interface CenteredLayout {
+  size: number;
+  lineHeight: number;
+  lines: WrappedLine[];
+  /** 文本块顶部（第一行行框的顶） */
+  blockTop: number;
+}
+
+/** 算出 `drawCenteredText` 会用的字号 / 断行 / 行高 / 文本块顶部（不绘制）。 */
+export function computeCenteredLayout(
+  measureCtx: CanvasRenderingContext2D,
+  text: string,
+  top: number,
+  maxWidth: number,
+  maxHeight: number,
+  fontFamily: string,
+  startSize: number,
+  minSize: number,
+  weight: string,
+  lineHeightFactor = 1.38,
+): CenteredLayout {
+  let size = startSize;
+  let lines: WrappedLine[] = [];
+  let lineHeight = 0;
+  for (; size >= minSize; size -= 1) {
+    measureCtx.font = `${weight} ${size}px ${fontFamily}`;
+    lines = wrapLinesWithIndices(text, maxWidth, (value) => measureCtx.measureText(value).width);
+    lineHeight = Math.round(size * lineHeightFactor);
+    if (lines.length * lineHeight <= maxHeight) break;
+  }
+  const total = lines.length * lineHeight;
+  return { size, lineHeight, lines, blockTop: top + Math.max(0, (maxHeight - total) / 2) };
+}
+
 export function drawCenteredText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -279,13 +317,11 @@ export function drawCenteredText(
   let lineInfos: WrappedLine[] = [];
   let lines: string[] = [];
   let lineHeight = 0;
-  for (; size >= minSize; size -= 1) {
-    ctx.font = `${weight} ${size}px ${fontFamily}`;
-    lineInfos = wrapLinesWithIndices(text, maxWidth, (value) => ctx.measureText(value).width);
-    lines = lineInfos.map((line) => line.text);
-    lineHeight = Math.round(size * (options.lineHeight ?? 1.38));
-    if (lines.length * lineHeight <= maxHeight) break;
-  }
+  const layout = computeCenteredLayout(ctx, text, top, maxWidth, maxHeight, fontFamily, startSize, minSize, weight, options.lineHeight ?? 1.38);
+  size = layout.size;
+  lineInfos = layout.lines;
+  lines = lineInfos.map((line) => line.text);
+  lineHeight = layout.lineHeight;
   ctx.save();
   if (options.clip) {
     ctx.beginPath();
