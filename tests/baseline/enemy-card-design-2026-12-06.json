@@ -724,13 +724,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "6c65e0566f3a31aeeba4185026e9888791f9daae141620d1a0634e14a81ecf69",
+            "sha256": "7c93ccd54a82adb3cf773ff5dae26d2a2599583ac695fe7f5c18df879b0714a1",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "28f922e20f99aeb61d38e6842fa2ad2f6c33cfbf5dc5057b48eefb4c78ce5c87",
+            "sha256": "3b840bdffa8b960815005d818bd40f822d5c4618982e4640b10b472e40b56a82",
             "warnings": []
           }
         }

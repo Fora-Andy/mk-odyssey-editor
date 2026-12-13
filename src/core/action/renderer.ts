@@ -13,6 +13,8 @@ import {
   ACTION_FRAME_BACK_ASSET,
   ACTION_FRAME_PANEL_ASSET,
   ACTION_PANEL_OFFSET,
+  ADVANCED_ACTION_PANEL_ASSET,
+  ADVANCED_ACTION_PANEL_OFFSET,
   ACTION_POWER,
   ACTION_SAFE,
   ACTION_SIZE,
@@ -203,9 +205,17 @@ export function actionCardOps(
   const ops: DrawOp[] = [];
 
   const back = assets.get(ACTION_FRAME_BACK_ASSET[record.colorSet]);
-  const panel = assets.get(ACTION_FRAME_PANEL_ASSET[record.colorSet]) as
+  // 2026-12-13：高级行动改用作者「高级行动」组导出的面板；底色仍复用基础行动的同源 back。
+  const advanced = (record.tier ?? 'basic') === 'advanced';
+  const panel = (advanced
+    ? assets.get(ADVANCED_ACTION_PANEL_ASSET[record.colorSet])
+    : assets.get(ACTION_FRAME_PANEL_ASSET[record.colorSet])) as
     | { width: number; height: number }
     | undefined;
+  const panelOffset = advanced ? ADVANCED_ACTION_PANEL_OFFSET : ACTION_PANEL_OFFSET[record.colorSet];
+  const panelAssetPath = advanced
+    ? ADVANCED_ACTION_PANEL_ASSET[record.colorSet]
+    : ACTION_FRAME_PANEL_ASSET[record.colorSet];
   const frame = assets.get(ACTION_FRAME_ASSET[record.colorSet]);
   const base = back ?? frame;
   if (base) {
@@ -261,14 +271,14 @@ export function actionCardOps(
         }
       },
     });
-    if (!panel && frame) warnings.push(`缺少文本框资产：${ACTION_FRAME_PANEL_ASSET[record.colorSet]}`);
+    if (!panel && frame) warnings.push(`缺少文本框资产：${panelAssetPath}`);
   } else if (record.art?.assetId) {
     warnings.push(`缺少插画资产：${record.art.assetId}`);
   }
 
   // 下部 UI 文本框始终压在最上面（海报/文本/角标之前）。
   if (panel) {
-    const offset = ACTION_PANEL_OFFSET[record.colorSet];
+    const offset = panelOffset;
     ops.push({
       key: 'panel',
       name: '文本框',

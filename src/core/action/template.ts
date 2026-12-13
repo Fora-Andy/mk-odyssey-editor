@@ -67,6 +67,27 @@ export const ACTION_FRAME_PANEL_ASSET: Record<ActionColorSet, string> = {
   'red-green': 'action/frames/red-green-panel.png',
 };
 /**
+ * 2026-12-13 作者 `卡牌模板.psd`「高级行动」组导出的面板（`scripts/build-card-template-assets-2026-12-13.mjs`）。
+ *
+ * - 整张 822×1122 画布，落位 (0,0)，渲染时 `drawImage(img, 0, 0)`；
+ * - 已烘焙：雕花边框 + 白色标题牌 + 该色魔力徽章符号（双色组另含中缝直线）；
+ * - **底色不另出**：高级行动的 back 与基础行动同源（色彩统计差 ≤1/255），复用 `ACTION_FRAME_BACK_ASSET`；
+ * - 标题牌中心实测 (409.5, 605)，与 `ACTION_TITLE(411,604)` 差 ≤1.5px，文字位置沿用基础行动。
+ */
+export const ADVANCED_ACTION_PANEL_ASSET: Record<ActionColorSet, string> = {
+  green: 'action/advanced/green-panel.png',
+  blue: 'action/advanced/blue-panel.png',
+  white: 'action/advanced/white-panel.png',
+  red: 'action/advanced/red-panel.png',
+  'blue-green': 'action/advanced/blue-green-panel.png',
+  'blue-white': 'action/advanced/blue-white-panel.png',
+  'red-white': 'action/advanced/red-white-panel.png',
+  'red-green': 'action/advanced/red-green-panel.png',
+};
+/** 高级行动面板是整张画布，偏移固定为 (0,0)。 */
+export const ADVANCED_ACTION_PANEL_OFFSET = { x: 0, y: 0 };
+
+/**
  * 文本框在 822×1122 卡面上的落位（作者按视觉对齐后，脚本再用像素差复核，误差 ~1 灰阶）。
  * 8 套扫描件各自有轻微歪斜/裁切差，所以是逐套的偏移，不能共用。
  */

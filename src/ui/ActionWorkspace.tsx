@@ -21,6 +21,7 @@ import {
   ACTION_FRAME_ASSET,
   ACTION_FRAME_BACK_ASSET,
   ACTION_FRAME_PANEL_ASSET,
+  ADVANCED_ACTION_PANEL_ASSET,
   ACTION_ICON_ASSETS,
   ACTION_LEVELS,
   ACTION_LEVEL_LABEL,
@@ -136,7 +137,9 @@ export default function ActionWorkspace({ lang, t }: Props) {
     let alive = true;
     const need = [
       ACTION_FRAME_BACK_ASSET[draft.colorSet],
-      ACTION_FRAME_PANEL_ASSET[draft.colorSet],
+      (draft.tier ?? 'basic') === 'advanced'
+        ? ADVANCED_ACTION_PANEL_ASSET[draft.colorSet]
+        : ACTION_FRAME_PANEL_ASSET[draft.colorSet],
       ...Object.values(TIMING_ASSET),
       ...ACTION_ICON_ASSETS,
       CARD_TEMPLATE_PAGE_ASSET,
@@ -151,7 +154,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
     return () => {
       alive = false;
     };
-  }, [store, draft.colorSet, badgeAssetKey]);
+  }, [store, draft.colorSet, draft.tier, badgeAssetKey]);
 
   // 卡面字体跟编辑器语言走
   useEffect(() => {
@@ -426,6 +429,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
         ...Object.values(ACTION_FRAME_ASSET),
         ...Object.values(ACTION_FRAME_BACK_ASSET),
         ...Object.values(ACTION_FRAME_PANEL_ASSET),
+        ...Object.values(ADVANCED_ACTION_PANEL_ASSET),
         ...Object.values(TIMING_ASSET),
         ...Object.values(ACTION_BADGE_ASSET).flatMap((group) => Object.values(group)),
         CARD_TEMPLATE_PAGE_ASSET,
@@ -634,8 +638,8 @@ export default function ActionWorkspace({ lang, t }: Props) {
             {(draft.tier ?? 'basic') === 'advanced' && (
               <p className="hint">
                 {lang === 'en'
-                  ? 'Advanced actions use the same author frame as basic actions; the top-right shows the level II badge, matching the finished cards.'
-                  : '高级行动使用与基础行动相同的作者牌框；右上角显示等级 Ⅱ 角标（与作者成品卡一致）。'}
+                  ? 'Advanced actions use the author’s own “Advanced Action” panel (carved frame + title plate + mana medallion, baked in). The background is shared with the basic action of the same colour.'
+                  : '高级行动使用作者「高级行动」组导出的面板（雕花边框 + 标题牌 + 魔力徽章已烘焙进去）；底色与同色基础行动共用。'}
               </p>
             )}
           </fieldset>
