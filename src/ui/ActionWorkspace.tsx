@@ -3,9 +3,10 @@ import { ImageAssetStore } from '../core/assets';
 import { assetUrl } from '../core/assets';
 import { getAllArt, putArt } from '../core/art-db';
 import { PRIVATE_SEED_EVENT } from '../core/private-seed';
-import { loadWebFonts, setFontLang } from '../core/fonts';
+import { loadWebFonts, setFontLang, bodyFont } from '../core/fonts';
+import { highlightRectsCentered, hitTestCentered } from '../core/cards/highlight';
 import { ACTION_SAMPLES } from '../data/actions';
-import { renderActionCard, renderActionExport } from '../core/action/renderer';
+import { measureActionBodyText, renderActionCard, renderActionExport } from '../core/action/renderer';
 import { buildActionBatch } from '../core/action/batch';
 import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from '../core/export-pair';
 import {
@@ -207,6 +208,28 @@ export default function ActionWorkspace({ lang, t }: Props) {
     });
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(design, 0, 0);
+    // 2026-12-13 卡面拖选时的临时选区（松开后写成瘴气符文框）
+    if (dragSel) {
+      const info = measureActionBodyText(
+        dragSel.field,
+        (dragSel.field === 'basicText' ? draft.basicText : draft.powerText) ?? '',
+        ctx as unknown as CanvasRenderingContext2D,
+      );
+      if (info) {
+        (ctx as unknown as CanvasRenderingContext2D).font = `${info.size}px ${bodyFont()}`;
+        const rects = highlightRectsCentered(info.lines, dragSel.start, dragSel.end, {
+          centerX: info.cx,
+          blockTop: info.blockTop,
+          lineHeight: info.lineHeight,
+          fontSize: info.size,
+          measure: (value) => ctx.measureText(value).width,
+        });
+        ctx.save();
+        ctx.fillStyle = 'rgba(72, 128, 216, 0.30)';
+        for (const rect of rects) ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+        ctx.restore();
+      }
+    }
     if (showGuides) {
       ctx.save();
       ctx.lineWidth = 1.5;
@@ -242,6 +265,71 @@ export default function ActionWorkspace({ lang, t }: Props) {
       mutate(next);
       return next;
     });
+  };
+
+  // 2026-12-13 卡面拖选生成瘴气框（行动卡）：与渲染器共用 measureActionBodyText 的断行
+  const [dragSel, setDragSel] = useState<{ field: 'basicText' | 'powerText'; start: number; end: number } | null>(null);
+  const actionDragRef = useRef<{ field: 'basicText' | 'powerText'; anchor: number; focus: number } | null>(null);
+  const actionHitTest = (x: number, y: number) => {
+    const ctx = previewRef.current?.getContext('2d');
+    if (!ctx) return null;
+    for (const field of ['basicText', 'powerText'] as const) {
+      const text = (field === 'basicText' ? draft.basicText : draft.powerText) ?? '';
+      const info = measureActionBodyText(field, text, ctx as unknown as CanvasRenderingContext2D);
+      if (!info) continue;
+      (ctx as unknown as CanvasRenderingContext2D).font = `${info.size}px ${bodyFont()}`;
+      const index = hitTestCentered(info.lines, x, y, {
+        centerX: info.cx,
+        blockTop: info.blockTop,
+        lineHeight: info.lineHeight,
+        measure: (value) => ctx.measureText(value).width,
+      });
+      if (index !== null) return { field, index };
+    }
+    return null;
+  };
+  const actionPoint = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = event.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * canvas.width,
+      y: ((event.clientY - rect.top) / rect.height) * canvas.height,
+    };
+  };
+  const onActionPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (event.button !== 0) return;
+    const { x, y } = actionPoint(event);
+    const hit = actionHitTest(x, y);
+    if (!hit) return;
+    actionDragRef.current = { field: hit.field, anchor: hit.index, focus: hit.index };
+    setDragSel(null);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  };
+  const onActionPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const drag = actionDragRef.current;
+    if (!drag) return;
+    const { x, y } = actionPoint(event);
+    const hit = actionHitTest(x, y);
+    if (!hit || hit.field !== drag.field) return;
+    drag.focus = hit.index;
+    setDragSel({ field: drag.field, start: Math.min(drag.anchor, hit.index), end: Math.max(drag.anchor, hit.index) });
+  };
+  const onActionPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const drag = actionDragRef.current;
+    actionDragRef.current = null;
+    if (!drag) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const start = Math.min(drag.anchor, drag.focus);
+    const end = Math.max(drag.anchor, drag.focus);
+    setDragSel(null);
+    if (end > start) {
+      update((r) => {
+        r.highlights = [...(r.highlights ?? []), { field: drag.field, paragraph: 0, start, end }];
+      });
+    }
   };
 
   // 2026-12-13 行内图标 / 瘴气符文（与法术/神器同一套能力）
@@ -586,10 +674,32 @@ export default function ActionWorkspace({ lang, t }: Props) {
             width={ACTION_SIZE.width}
             height={ACTION_SIZE.height}
             className={`preview action-preview ${draft.art ? 'art-drag' : ''}`}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
+            onPointerDown={(event) => {
+              onActionPointerDown(event);
+              if (actionDragRef.current) return;
+              onPointerDown(event);
+            }}
+            onPointerMove={(event) => {
+              if (actionDragRef.current) {
+                onActionPointerMove(event);
+                return;
+              }
+              onPointerMove(event);
+            }}
+            onPointerUp={(event) => {
+              if (actionDragRef.current) {
+                onActionPointerUp(event);
+                return;
+              }
+              onPointerUp(event);
+            }}
+            onPointerCancel={(event) => {
+              if (actionDragRef.current) {
+                onActionPointerUp(event);
+                return;
+              }
+              onPointerUp(event);
+            }}
             onWheel={onWheel}
           />
         </div>
