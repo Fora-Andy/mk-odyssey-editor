@@ -1261,7 +1261,7 @@ function unitPsdCardOps(
   // 2026-12-13 招募地点：画在左侧竖幅上，位置由原版卡视觉回归得到（居中 x=108、间距 44、高度 46）
   const recruitIds = (record.recruits ?? []).slice(0, UNIT_RECRUIT_LAYOUT.max);
   if (recruitIds.length > 0) {
-    const rects = unitRecruitRects(recruitIds);
+    const rects = unitRecruitRects(recruitIds, record.tier);
     const missing = rects.filter((rect) => !get(unitRecruitAsset(rect.id)));
     for (const rect of missing) warnings.push(`缺少招募地点素材：${unitRecruitAsset(rect.id)}`);
     if (missing.length < rects.length) {
@@ -1697,7 +1697,7 @@ export function unitCardOps(
   {
     const recruitIds = (record.recruits ?? []).slice(0, UNIT_RECRUIT_LAYOUT.max);
     if (recruitIds.length > 0) {
-      const rects = unitRecruitRects(recruitIds);
+      const rects = unitRecruitRects(recruitIds, record.tier);
       const missing = rects.filter((rect) => !assets?.get(unitRecruitAsset(rect.id)));
       for (const rect of missing) warnings.push(`缺少招募地点素材：${unitRecruitAsset(rect.id)}`);
       if (missing.length < rects.length) {

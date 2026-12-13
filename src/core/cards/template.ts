@@ -308,8 +308,12 @@ export function unitRecruitAssets(): string[] {
  */
 export function unitRecruitRects(
   ids: readonly UnitRecruitLocation[],
+  tier: 'basic' | 'advanced' = 'basic',
 ): Array<{ id: UnitRecruitLocation; x: number; y: number; width: number; height: number }> {
-  const { centerX, centerY, gap, height, width: maxWidth } = UNIT_RECRUIT_LAYOUT;
+  const layout = UNIT_RECRUIT_LAYOUT;
+  const centerX = tier === 'advanced' ? layout.centerX.advanced : layout.centerX.basic;
+  const centerY = tier === 'advanced' ? layout.centerY.advanced : layout.centerY.basic;
+  const { gap, height, width: maxWidth } = layout;
   const count = ids.length;
   return ids.map((id, index) => {
     const icon = UNIT_RECRUIT_ICONS[id];

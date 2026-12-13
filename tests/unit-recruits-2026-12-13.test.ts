@@ -45,8 +45,8 @@ describe('部队招募地点（2026-12-13）', () => {
     const scale = Math.min(UNIT_RECRUIT_LAYOUT.width / village.solidWidth, UNIT_RECRUIT_LAYOUT.height / village.solidHeight);
     const cx = one[0].x + (village.solidX + village.solidWidth / 2) * scale;
     const cy = one[0].y + (village.solidY + village.solidHeight / 2) * scale;
-    expect(cx).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerX, 1);
-    expect(cy).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY, 1);
+    expect(cx).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerX.basic, 1);
+    expect(cy).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY.basic, 1);
 
     const two = unitRecruitRects(['village', 'keep']);
     const centers = (rects: typeof two) =>
@@ -57,12 +57,12 @@ describe('部队招募地点（2026-12-13）', () => {
       });
     const [y0, y1] = centers(two);
     expect(y1 - y0).toBeCloseTo(UNIT_RECRUIT_LAYOUT.gap, 1);
-    expect((y0 + y1) / 2).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY, 1);
+    expect((y0 + y1) / 2).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY.basic, 1);
 
     const three = centers(unitRecruitRects(['village', 'keep', 'city']));
     expect(three[1] - three[0]).toBeCloseTo(UNIT_RECRUIT_LAYOUT.gap, 1);
     expect(three[2] - three[1]).toBeCloseTo(UNIT_RECRUIT_LAYOUT.gap, 1);
-    expect(three[1]).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY, 1);
+    expect(three[1]).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY.basic, 1);
   });
 
   it('素材进了部队 PSD 图层清单（界面会预加载）', () => {

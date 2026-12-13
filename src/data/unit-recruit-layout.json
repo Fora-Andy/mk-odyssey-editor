@@ -6,8 +6,14 @@
   ],
   "note": "摆放位置由 32 张原版卡参考图做模板匹配回归得到，不采用 PSD 里的作者随手位置；斥候（多枚特殊摆放）不参与回归。",
   "layout": {
-    "centerX": 191,
-    "centerY": 404,
+    "centerX": {
+      "basic": 135,
+      "advanced": 132
+    },
+    "centerY": {
+      "basic": 432,
+      "advanced": 432
+    },
     "gap": 40,
     "width": 36,
     "height": 46,
