@@ -23,6 +23,7 @@ import {
   UNIT_EFFECT_DIVIDER,
   unitMagicAsset,
   unitMagicAssets,
+  unitMagicBgAssets,
   unitPriceAssets,
 } from '../src/core/cards/template';
 import { layoutUnitEffects, unitEffectEntries } from '../src/core/cards/unit-effects';
@@ -39,6 +40,8 @@ async function loadStore() {
     ...unitPriceAssets(),
     UNIT_EFFECT_DIVIDER.asset,
     ...unitMagicAssets(),
+    // 2026-12-13 起，选了魔力的效果还要铺对应颜色的底色（见 tests/unit-magic-bg-2026-12-13.test.ts）
+    ...unitMagicBgAssets(),
     CARD_TEMPLATE_PAGE_ASSET,
   ]) {
     map.set(file, await loadImage(path.join('public/assets', file)));

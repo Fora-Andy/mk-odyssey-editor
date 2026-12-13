@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-13",
+  "box": {
+    "top": 584,
+    "bottom": 1067
+  },
+  "cases": [
+    {
+      "case": "single-red",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.0",
+          "y": 584,
+          "height": 483
+        }
+      ],
+      "ornaments": true,
+      "label": "红"
+    },
+    {
+      "case": "single-white",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.0",
+          "y": 584,
+          "height": 483
+        }
+      ],
+      "ornaments": true,
+      "label": "白"
+    },
+    {
+      "case": "single-green",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.0",
+          "y": 584,
+          "height": 483
+        }
+      ],
+      "ornaments": true,
+      "label": "绿"
+    },
+    {
+      "case": "single-blue",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.0",
+          "y": 584,
+          "height": 483
+        }
+      ],
+      "ornaments": true,
+      "label": "蓝"
+    },
+    {
+      "case": "count-1",
+      "warnings": [],
+      "bands": [],
+      "ornaments": false,
+      "label": "1 条"
+    },
+    {
+      "case": "count-2",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.1",
+          "y": 830,
+          "height": 237
+        }
+      ],
+      "ornaments": true,
+      "label": "2 条"
+    },
+    {
+      "case": "count-3",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.2",
+          "y": 893.3333333333334,
+          "height": 174
+        },
+        {
+          "key": "magic-bg.1",
+          "y": 766.6666666666666,
+          "height": 167
+        }
+      ],
+      "ornaments": true,
+      "label": "3 条"
+    },
+    {
+      "case": "count-4",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.3",
+          "y": 925,
+          "height": 142
+        },
+        {
+          "key": "magic-bg.2",
+          "y": 830,
+          "height": 135
+        },
+        {
+          "key": "magic-bg.1",
+          "y": 735,
+          "height": 135
+        }
+      ],
+      "ornaments": true,
+      "label": "4 条"
+    },
+    {
+      "case": "basic",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.1",
+          "y": 830,
+          "height": 237
+        },
+        {
+          "key": "magic-bg.0",
+          "y": 584,
+          "height": 286
+        }
+      ],
+      "ornaments": true
+    },
+    {
+      "case": "advanced",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.1",
+          "y": 830,
+          "height": 237
+        },
+        {
+          "key": "magic-bg.0",
+          "y": 584,
+          "height": 286
+        }
+      ],
+      "ornaments": true
+    },
+    {
+      "case": "no-magic",
+      "warnings": [],
+      "bands": [],
+      "ornaments": false
+    },
+    {
+      "case": "fade-both-magic",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.1",
+          "y": 830,
+          "height": 237
+        },
+        {
+          "key": "magic-bg.0",
+          "y": 584,
+          "height": 286
+        }
+      ],
+      "ornaments": true
+    },
+    {
+      "case": "fade-to-plain",
+      "warnings": [],
+      "bands": [
+        {
+          "key": "magic-bg.0",
+          "y": 584,
+          "height": 286
+        }
+      ],
+      "ornaments": true
+    }
+  ]
+}

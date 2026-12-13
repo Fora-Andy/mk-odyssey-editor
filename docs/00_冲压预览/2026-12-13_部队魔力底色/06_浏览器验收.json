@@ -1,0 +1,62 @@
+{
+  "record": {
+    "schemaVersion": 1,
+    "id": "unit-magic-bg-ui",
+    "number": "U09",
+    "title": "勇者",
+    "tier": "advanced",
+    "cost": 6,
+    "level": 2,
+    "armour": 5,
+    "effects": [
+      "在任何突袭或攻击其他玩家时，你必须支付2点影响力才能激活这支部队。",
+      "攻击或格挡5。",
+      "冰火攻击6。"
+    ],
+    "effectMagic": [
+      null,
+      "red",
+      "blue"
+    ],
+    "bodyText": ""
+  },
+  "withMagic": {
+    "band1": {
+      "r": 199,
+      "g": 185,
+      "b": 169,
+      "n": 12000
+    },
+    "band2": {
+      "r": 240,
+      "g": 216,
+      "b": 177,
+      "n": 12000
+    },
+    "plate": {
+      "r": 211,
+      "g": 209,
+      "b": 212,
+      "n": 5760
+    }
+  },
+  "withoutMagic": {
+    "band2": {
+      "r": 224,
+      "g": 211,
+      "b": 194,
+      "n": 12000
+    },
+    "plate": {
+      "r": 211,
+      "g": 209,
+      "b": 212,
+      "n": 5760
+    }
+  },
+  "bandDelta": 38,
+  "redShift": 33,
+  "plateDelta": 0,
+  "consoleErrors": [],
+  "failedRequests": []
+}

@@ -1,0 +1,52 @@
+{
+  "source": "F:\\dsh\\MK\\mk民间扩展\\奥德赛\\物料\\基础部队效果魔力蒙版.psd",
+  "group": "魔力蒙版",
+  "groupMask": "组蒙版在 RGB 通道（R=G=B），alpha 恒为 255；导出时用 R 通道乘 alpha",
+  "mapping": {
+    "note": "物料 PSD 是卡面 ×11/12 后的放置版本；由标题牌拟合，脚本每次重建都会校验",
+    "scale": 1.09091,
+    "originX": 7.364,
+    "originY": -11.727,
+    "groupMaskLeft": 23,
+    "groupMaskTop": 38,
+    "groupMaskWidth": 681,
+    "groupMaskHeight": 962
+  },
+  "box": {
+    "top": 584,
+    "bottom": 1067
+  },
+  "assets": {
+    "red": "unit/psd/magic-bg/red.png",
+    "white": "unit/psd/magic-bg/white.png",
+    "green": "unit/psd/magic-bg/green.png",
+    "blue": "unit/psd/magic-bg/blue.png"
+  },
+  "ornaments": "unit/psd/magic-bg/ornaments.png",
+  "visibleBoxes": {
+    "red": {
+      "x": 68,
+      "y": 583,
+      "width": 707,
+      "height": 484
+    },
+    "white": {
+      "x": 71,
+      "y": 558,
+      "width": 704,
+      "height": 521
+    },
+    "green": {
+      "x": 69,
+      "y": 554,
+      "width": 706,
+      "height": 525
+    },
+    "blue": {
+      "x": 68,
+      "y": 584,
+      "width": 707,
+      "height": 484
+    }
+  }
+}

@@ -24,8 +24,11 @@ import {
   UNIT_MAGIC_LAYOUT,
   UNIT_MAGIC_TEXT_LEFT,
   UNIT_MAGIC_TEXT_WIDTH,
+  UNIT_MAGIC_BG,
+  UNIT_MAGIC_BG_FADE,
   UNIT_STATUS_LABEL,
   unitMagicAsset,
+  unitMagicBgAsset,
   unitPriceAsset,
   unitStatusLayer,
   enemyArmourAsset,
@@ -53,7 +56,7 @@ import {
   strokeRoundRect,
 } from './draw';
 import { psBodyFont, psCardNumberFont, psNumeralFont, psTitleFont } from '../psd/text';
-import { layoutUnitEffects, unitEffectEntries } from './unit-effects';
+import { layoutUnitEffects, unitEffectEntries, unitMagicBgBands } from './unit-effects';
 import { drawHighlightRect, HIGHLIGHT_STYLE } from './highlight';
 import { richTextRects } from './inline-icons';
 import type { DrawOp, PsdTextSpec } from '../psd/layers';
@@ -965,6 +968,24 @@ function unitPsdCardOps(
   const measureCanvas = createCanvas(8, 8);
   const measureCtx = measureCanvas.getContext('2d') as CanvasRenderingContext2D;
 
+  // 正文分段要**先算**：魔力底色色带以效果分割线为界，和正文/分割线共用同一份布局
+  const text = UNIT_PSD_LAYOUT.text;
+  const effectEntries = unitEffectEntries(record);
+  const effects = effectEntries.map((entry) => entry.text);
+  const bodyLayout = layoutUnitEffects(effects.length > 0 ? effects : ['部队能力文字（占位）'], {
+    width: (index) => (effectEntries[index]?.magic ? UNIT_MAGIC_TEXT_WIDTH : text.width),
+    left: (index) => (effectEntries[index]?.magic ? UNIT_MAGIC_TEXT_LEFT : text.x),
+    top: text.y,
+    maxHeight: text.height,
+    startSize: Math.round(26 * bodyScale()),
+    startLineHeight: Math.round(35 * bodyScale()),
+    dividerHeight: UNIT_EFFECT_DIVIDER.height,
+    measure: (value, size) => {
+      measureCtx.font = `400 ${size}px ${bodyFont()}`;
+      return measureCtx.measureText(value).width;
+    },
+  });
+
   const background = UNIT_PSD_ASSET.background[record.tier];
   const frameAsset = UNIT_PSD_ASSET.frame[record.tier];
   ops.push({
@@ -1012,6 +1033,121 @@ function unitPsdCardOps(
       }
     },
   });
+
+  // 2026-12-13：效果魔力底色。每条选了魔力的效果，用它所在的纵向色带整块换底。
+  // 色带边界 = 第一条取对话框顶、最后一条取对话框底，中间以**效果分割线中心**为界，
+  // 所以「只有一条效果」时整块对话框都会被铺满（= 作者的单一效果样张）。
+  //
+  // 渐隐：上一条在分割线前 fade 内淡出、下一条向上多铺 fade 当不透明底，
+  // 因此**必须从下往上画**（后画的盖住先画的），否则下一条的实心区会盖掉上一条的渐隐。
+  const magicFlags = effectEntries.map((entry) => Boolean(entry.magic));
+  const magicBands = unitMagicBgBands(
+    bodyLayout,
+    UNIT_MAGIC_BG.box,
+    magicFlags,
+    UNIT_MAGIC_BG_FADE.length,
+    UNIT_MAGIC_BG_FADE.maxRatio,
+  );
+  let magicBandCount = 0;
+  for (let index = effectEntries.length - 1; index >= 0; index -= 1) {
+    const entry = effectEntries[index];
+    if (!entry.magic) continue;
+    const band = magicBands[index];
+    if (!band) continue;
+    const path = unitMagicBgAsset(entry.magic);
+    const image = get(path);
+    if (!image) {
+      warnings.push(`缺少魔力底色素材：${path}`);
+      continue;
+    }
+    magicBandCount += 1;
+    const drawTop = band.drawTop;
+    const bandHeight = Math.max(1, Math.ceil(band.drawBottom - band.drawTop));
+    ops.push({
+      key: `magic-bg.${index}`,
+      name: `魔力底色 ${UNIT_MAGIC_LABEL[entry.magic].zh}（效果 ${index + 1}）`,
+      group: '魔力底色',
+      box: { x: 0, y: drawTop, width: PAGE_FULL_BOX.width, height: bandHeight },
+      draw: (ctx) => {
+        // 与插画渐隐同一套做法：先画纹理，再用「实心区 + 线性渐变」的 mask 做 destination-in
+        const layer = createCanvas(PAGE_FULL_BOX.width, bandHeight);
+        const lctx = layer.getContext('2d') as CanvasRenderingContext2D;
+        lctx.drawImage(image as never, 0, -drawTop);
+        if (band.fadeIn || band.fadeOut) {
+          const local = (y: number) => y - drawTop;
+          const mask = createCanvas(PAGE_FULL_BOX.width, bandHeight);
+          const mctx = mask.getContext('2d') as CanvasRenderingContext2D;
+          mctx.fillStyle = '#000';
+          const solidStart = band.fadeIn ? band.fadeIn.end : drawTop;
+          const solidEnd = band.fadeOut ? band.fadeOut.start : band.drawBottom;
+          if (solidEnd > solidStart) {
+            mctx.fillRect(0, local(solidStart), PAGE_FULL_BOX.width, solidEnd - solidStart);
+          }
+          if (band.fadeIn && band.fadeIn.end > band.fadeIn.start) {
+            const gradient = mctx.createLinearGradient(
+              0, local(band.fadeIn.start),
+              0, local(band.fadeIn.end),
+            );
+            gradient.addColorStop(0, 'rgba(0,0,0,0)');
+            gradient.addColorStop(1, 'rgba(0,0,0,1)');
+            mctx.fillStyle = gradient;
+            mctx.fillRect(
+              0, local(band.fadeIn.start),
+              PAGE_FULL_BOX.width, band.fadeIn.end - band.fadeIn.start,
+            );
+          }
+          if (band.fadeOut && band.fadeOut.end > band.fadeOut.start) {
+            const gradient = mctx.createLinearGradient(
+              0, local(band.fadeOut.start),
+              0, local(band.fadeOut.end),
+            );
+            gradient.addColorStop(0, 'rgba(0,0,0,1)');
+            gradient.addColorStop(1, 'rgba(0,0,0,0)');
+            mctx.fillStyle = gradient;
+            mctx.fillRect(
+              0, local(band.fadeOut.start),
+              PAGE_FULL_BOX.width, band.fadeOut.end - band.fadeOut.start,
+            );
+          }
+          lctx.globalCompositeOperation = 'destination-in';
+          lctx.drawImage(mask as never, 0, 0);
+          lctx.globalCompositeOperation = 'source-over';
+        }
+        ctx.drawImage(layer as never, 0, drawTop);
+      },
+    });
+  }
+  // 底色盖住了牌框里的装饰（藤蔓 / 标题牌 / 横幅），按作者 `普通部队 拷贝` 的镂空把本 tier 牌框盖回去
+  if (magicBandCount > 0) {
+    const ornamentPath = UNIT_MAGIC_BG.ornaments;
+    const ornamentMask = get(ornamentPath);
+    if (!ornamentMask) {
+      warnings.push(`缺少牌框装饰镂空素材：${ornamentPath}`);
+    } else {
+      ops.push({
+        key: 'magic-bg-ornaments',
+        name: '牌框装饰覆盖',
+        group: '魔力底色',
+        required: true,
+        box: PAGE_FULL_BOX,
+        draw: (ctx) => {
+          const frame = get(frameAsset);
+          if (!frame) {
+            warnings.push(`缺少部队图层：${frameAsset}`);
+            return;
+          }
+          const layer = createCanvas(PAGE_FULL_BOX.width, PAGE_FULL_BOX.height);
+          const lctx = layer.getContext('2d') as CanvasRenderingContext2D;
+          lctx.drawImage(frame as never, 0, 0);
+          lctx.globalCompositeOperation = 'destination-in';
+          lctx.drawImage(ornamentMask as never, 0, 0);
+          lctx.globalCompositeOperation = 'source-over';
+          ctx.drawImage(layer as never, 0, 0);
+        },
+      });
+    }
+  }
+
   const armourValue = record.armour ?? record.defence ?? 0;
   ops.push({
     key: 'armour',
@@ -1119,22 +1255,6 @@ function unitPsdCardOps(
     },
   });
 
-  const text = UNIT_PSD_LAYOUT.text;
-  const effectEntries = unitEffectEntries(record);
-  const effects = effectEntries.map((entry) => entry.text);
-  const bodyLayout = layoutUnitEffects(effects.length > 0 ? effects : ['部队能力文字（占位）'], {
-    width: (index) => (effectEntries[index]?.magic ? UNIT_MAGIC_TEXT_WIDTH : text.width),
-    left: (index) => (effectEntries[index]?.magic ? UNIT_MAGIC_TEXT_LEFT : text.x),
-    top: text.y,
-    maxHeight: text.height,
-    startSize: Math.round(26 * bodyScale()),
-    startLineHeight: Math.round(35 * bodyScale()),
-    dividerHeight: UNIT_EFFECT_DIVIDER.height,
-    measure: (value, size) => {
-      measureCtx.font = `400 ${size}px ${bodyFont()}`;
-      return measureCtx.measureText(value).width;
-    },
-  });
   const bodyContent = bodyLayout.effects.map((effect) => effect.text).join('\n\n');
   const dividerMissing = bodyLayout.dividers.length > 0 && !get(UNIT_EFFECT_DIVIDER.asset);
   if (dividerMissing) warnings.push(`缺少效果分割线素材：${UNIT_EFFECT_DIVIDER.asset}`);

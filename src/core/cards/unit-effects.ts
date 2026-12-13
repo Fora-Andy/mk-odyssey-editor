@@ -169,3 +169,104 @@ export function layoutUnitEffects(
     totalHeight: options.maxHeight,
   };
 }
+
+/** 一条渐隐区（卡面像素坐标，线性 0↔1）。 */
+export interface UnitMagicBandFade {
+  start: number;
+  end: number;
+}
+
+/** 魔力底色的纵向色带（卡面像素坐标）。 */
+export interface UnitMagicBand {
+  /** 该色带覆盖的效果下标 */
+  effectIndex: number;
+  /** 该效果自己的区域（分割线为界） */
+  top: number;
+  bottom: number;
+  /**
+   * 实际绘制范围。上方相邻色带也要渐隐时，这里会**向上多铺半条渐隐区**
+   * （`top - half`），用来给上一条的渐隐当不透明底，避免露出羊皮纸。
+   */
+  drawTop: number;
+  /** 同理，下方相邻色带也要渐隐时向下多铺半条渐隐区 */
+  drawBottom: number;
+  /** 向下渐显（只有「上方没有魔力」时才需要，从透明到实心） */
+  fadeIn?: UnitMagicBandFade;
+  /** 渐隐（有下一条效果时才有，**以分割线为中点**，上下各 half） */
+  fadeOut?: UnitMagicBandFade;
+}
+
+/**
+ * 按效果分割线把「对话框」切成色带（2026-12-13，渐隐以分割线为中线）。
+ *
+ * 渐隐的**叠加数学**：如果相邻两条带都从 1 各自降到 0，交界处合成 alpha 是
+ * `1-(1-a)(1-a)`，中点只有 0.75 → 会漏出 25% 的羊皮纸。
+ * 所以要满足「渐变区里至少一方恒为 1」：
+ *  - 渐隐区以分割线 `d` 为中点：`[d-half, d+half]`（作者要求分界线是渐变中线，上下才平衡）；
+ *  - 上一条在整段渐隐区里从 1 线性淡到 0，所以它的绘制下界要延伸到 `d+half`；
+ *  - 下一条若也有魔力，就把纹理**向上铺到 `d-half`** 并保持全不透明，画在下层；
+ *    上一条渐隐盖在它上面 → 渐变区合成 alpha 恒为 1，只是两色交叉溶解；
+ *  - 下一条若没有魔力，上一条照样渐隐到 `d+half`，自然淡回羊皮纸（这是想要的效果）。
+ *
+ * 因此**绘制顺序必须是「先下后上」**（见渲染器）。
+ *
+ * @param layout    `layoutUnitEffects` 的结果
+ * @param box       `UNIT_MAGIC_BG.box`（对话框正文区上下界）
+ * @param hasMagic  每条效果是否选了魔力颜色
+ * @param fade      渐隐区**总长度**（以分割线为中心，上下各占一半）
+ * @param maxRatio  半条渐隐区最多占相邻色带高度的比例（默认 0.45，保证留出实心区）
+ */
+export function unitMagicBgBands(
+  layout: UnitEffectsLayout,
+  box: { top: number; bottom: number },
+  hasMagic: readonly boolean[] = [],
+  fade = 0,
+  maxRatio = 0.45,
+): UnitMagicBand[] {
+  const count = layout.effects.length;
+  const tops = layout.effects.map((_, index) =>
+    index === 0 ? box.top : layout.dividers[index - 1].centerY,
+  );
+  const bottoms = layout.effects.map((_, index) =>
+    index === count - 1 ? box.bottom : layout.dividers[index].centerY,
+  );
+  const heights = layout.effects.map((_, index) => bottoms[index] - tops[index]);
+  // 每条分割线上的渐隐半宽：以分割线为中点，上下各 half
+  const halfAt = (divider: number) =>
+    Math.max(
+      0,
+      Math.min(
+        Math.floor(fade / 2),
+        Math.floor(heights[divider] * maxRatio),
+        Math.floor(heights[divider + 1] * maxRatio),
+      ),
+    );
+
+  return layout.effects.map((_, index) => {
+    const top = tops[index];
+    const bottom = bottoms[index];
+    let drawTop = top;
+    let drawBottom = bottom;
+    let fadeIn: UnitMagicBandFade | undefined;
+    let fadeOut: UnitMagicBandFade | undefined;
+    if (index > 0) {
+      const half = halfAt(index - 1);
+      if (half > 0) {
+        // 上界 = 分割线 - half；上一条要渐隐时这里还要当它的不透明底
+        drawTop = top - half;
+        if (!hasMagic[index - 1]) {
+          fadeIn = { start: top - half, end: top + half };
+        }
+      }
+    }
+    if (index < count - 1) {
+      const half = halfAt(index);
+      if (half > 0) {
+        // 下界 = 分割线 + half（渐隐越过分界线，中线才落在分割线上）
+        drawBottom = bottom + half;
+        fadeOut = { start: bottom - half, end: bottom + half };
+      }
+    }
+    return { effectIndex: index, top, bottom, drawTop, drawBottom, fadeIn, fadeOut };
+  });
+}

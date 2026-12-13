@@ -15,6 +15,7 @@ import unitPriceLayout from '../../data/unit-price-layout.json';
 import unitEffectDivider from '../../data/unit-effect-divider.json';
 import unitMagicLayout from '../../data/unit-magic-layout.json';
 import unitStatusLayout from '../../data/unit-status-layout.json';
+import unitMagicBg from '../../data/unit-magic-bg.json';
 
 /* ---------- 画布与成品裁切 ---------- */
 
@@ -320,10 +321,40 @@ export function unitStatusAssets(): string[] {
   ];
 }
 
+/**
+ * 2026-12-13 作者 `物料/基础部队效果魔力蒙版.psd`：效果区域的魔力底色。
+ *
+ * 每条效果选了魔力颜色后，除左侧魔力图标外，该效果**所在的纵向色带**整块换成对应颜色纹理。
+ * 色带以效果分割线为界：第一条从 `box.top` 起，最后一条到 `box.bottom` 止（所以「只有一条效果」
+ * 时整块对话框都会被铺满，和作者的单一效果样张一致）。纹理是整张 822×1122 画布，1:1 叠放。
+ *
+ * 纹理只盖住羊皮纸；作者另给了「普通部队 拷贝」装饰层（横幅 / 标题牌 / 藤蔓），
+ * 导出时转成 `ornaments.png` 的镂空 alpha，渲染时把本 tier 的牌框按它盖回去，
+ * 否则底色会糊掉藤蔓和标题牌。
+ */
+export interface UnitMagicBgLayout {
+  box: { top: number; bottom: number };
+  assets: Record<UnitMagicColor, string>;
+  ornaments: string;
+}
+export const UNIT_MAGIC_BG = unitMagicBg as UnitMagicBgLayout;
+/**
+ * 色带在效果分割线处的渐隐。
+ * 手法与插画渐隐一致（`UNIT_ART_FADE` 584→636，52px 的线性渐变 + `destination-in`），
+ * **`length` 是渐隐区总长度，以分割线为中点上下各占一半**（作者要求分界线当渐变中线）。
+ * 实际半宽还会被「相邻色带高度 × maxRatio」压住，保证每条带还留着实心区。
+ */
+export const UNIT_MAGIC_BG_FADE = { length: 40, maxRatio: 0.45 } as const;
+export function unitMagicBgAsset(color: UnitMagicColor): string {
+  return UNIT_MAGIC_BG.assets[color];
+}
+export function unitMagicBgAssets(): string[] {
+  return [...UNIT_MAGIC_COLORS.map((color) => unitMagicBgAsset(color)), UNIT_MAGIC_BG.ornaments];
+}
+
 export function unitPriceAsset(part: UnitPricePart, digit: number): string {
   return `unit/psd/price/${part}-${digit}.png`;
 }
-
 export function unitPriceAssets(): string[] {
   const files: string[] = [];
   for (const part of ['single', 'tens', 'units'] as const) {
@@ -364,6 +395,7 @@ export function unitPsdLayerAssets(): string[] {
     ...unitPriceAssets(),
     UNIT_EFFECT_DIVIDER.asset,
     ...unitMagicAssets(),
+    ...unitMagicBgAssets(),
     ...unitStatusAssets(),
   ];
 }
