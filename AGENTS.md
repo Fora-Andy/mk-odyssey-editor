@@ -1,13 +1,26 @@
 # AGENTS：接手本项目先读这里
 
-**当前稳定标记：`v2026-12-11-stable`。完整交接文档：`docs/项目说明与交接_2026-12-11.md`。**
+**当前稳定标记：`v2026-12-11-stable`（代码）+ `v2026-12-13-enemy-freeze`（敌人冻结/交接文档）。**
+
+**敌人部分已冻结。** 完整交接：`docs/项目说明与交接_2026-12-11.md`；
+敌人冻结与验收标准：`docs/敌人部分冻结_2026-12-13.md`；
+下一阶段（卡牌等）交接：`docs/交接_2026-12-13_卡牌等页面阶段.md`。
 
 ## 开工顺序
 
-1. 读 `docs/项目说明与交接_2026-12-11.md`；
-2. `git status --short`、`git log --oneline -5`；大量功能可能仍未提交；
+1. 读 `docs/交接_2026-12-13_卡牌等页面阶段.md`（若做卡牌/召唤）与 `docs/项目说明与交接_2026-12-11.md`；
+2. `git status --short`、`git log --oneline -5`；
 3. `npm test`（当前 60 文件 / 581 项）；
-4. 只改用户明确要的工作区；先找对应最近 `docs/施工单_*` / `docs/00_冲压预览/.../说明.md`。
+4. `npm run check:enemy-freeze`（确认敌人素材/布局/基线未被改动）；
+5. 只改用户明确要的工作区；先找对应最近 `docs/施工单_*` / `docs/00_冲压预览/.../说明.md`。
+
+## 敌人冻结（2026-12-13）
+
+- **不要修改敌人**：`src/types/enemy/**`、`public/assets/enemy/**`、敌人像素基线、敌人证据；
+- **不要缩放、移动、重裁、重上色任何现有敌人图片**；只有作者肉眼确认并提出修改需求才允许；
+- 卡牌/召唤任务若碰到共享文件（`icons.ts`、`renderer.ts`、`geometry.ts`、`storage.ts`），改完必须跑
+  `npm run check:enemy-freeze` + `npm test`；敌人画面有变化就停下问作者；
+- 不要重跑 `scripts/capture-enemy-card-baseline-2026-12-06.mjs`（它同时重捕敌人和卡牌）。
 
 ## 绝对不要
 
@@ -24,15 +37,15 @@
 ```powershell
 npm test
 npm run build
+npm run check:enemy-freeze
 node scripts/serve-dist.mjs 5199 /
-node node_modules/vite-node/vite-node.mjs scripts/capture-enemy-card-baseline-2026-12-06.mjs
 node node_modules/vite-node/vite-node.mjs scripts/render-enemy-card-psd-2026-12-06.mjs
 node scripts/ui-enemy-card-psd-2026-12-06.mjs
 ```
 
 ## 最近关键结论
 
-- 敌人：82 条 private 记录按作者 PSD 核对；普通护甲 66/66 严格居中，遁逸 16/16 按 PSD 145,44；抗性 25/25 按 PSD。
-- 攻击：46 尸菇、76 生化怪人 PSD 攻击层与记录差异大，待作者确认。
+- 敌人：**已冻结**；82 条 private 记录按作者 PSD 核对；普通护甲 66/66 严格居中，遁逸 16/16 按 PSD 145,44；抗性 25/25 按 PSD；右侧防御 1/2/3 枚 62px、2 枚沿切线倾斜；右侧能力 1 中/2 下/3 上；点燃红字 PS 烘焙。
+- 攻击：46 尸菇、76 生化怪人 PSD 攻击层与记录差异大，待作者确认（敌人冻结期内不动）。
 - 部队：费用 1–99（含 PSD 效果）、1–4 条效果等分、四色魔力、特殊标记 x2/+-/！。
 - 分层 PSD 已覆盖敌人/行动/法术/神器/部队/召唤。

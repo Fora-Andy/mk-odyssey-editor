@@ -14,6 +14,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "check:enemy-freeze": "node node_modules/vite-node/vite-node.mjs scripts/check-enemy-freeze-2026-12-13.ts",
     "deploy": "npm run build && npx netlify-cli@latest deploy --prod --dir=dist --site 9c2f871c-45ae-4ea4-bbef-1cf070fc1d6b",
     "deploy:dry": "npm run build && npx netlify-cli@latest deploy --dir=dist --site 9c2f871c-45ae-4ea4-bbef-1cf070fc1d6b"
   },
