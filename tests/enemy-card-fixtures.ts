@@ -15,7 +15,7 @@ import { allBakedAssets } from '../src/core/baked';
 import { allRenownAssets } from '../src/core/renown';
 import { ACTION_FRAME_ASSET, ACTION_FRAME_BACK_ASSET, ACTION_FRAME_PANEL_ASSET } from '../src/core/action/template';
 import { ACTION_BADGE_ASSET } from '../src/core/action/template';
-import { LEVEL_BADGE_ASSET, SPELL_BACKGROUND_ASSET, TIMING_ASSET } from '../src/core/cards/template';
+import { LEVEL_BADGE_ASSET, SPELL_BACKGROUND_ASSET, TIMING_ASSET, artifactPsdLayerAssets } from '../src/core/cards/template';
 import type { EnemyRecord } from '../src/core/types';
 import type { ActionRecord } from '../src/core/action/types';
 import type { ArtifactRecord, SpellRecord, UnitRecord } from '../src/core/cards/types';
@@ -58,6 +58,8 @@ export function cardAssetPaths(actionRecords: readonly ActionRecord[] = ACTION_S
   for (const asset of Object.values(LEVEL_BADGE_ASSET)) paths.add(asset);
   for (const asset of Object.values(SPELL_BACKGROUND_ASSET)) paths.add(asset);
   for (const asset of Object.values(TIMING_ASSET)) paths.add(asset);
+  // 2026-12-13 起神器改用作者模板（木纹底 + 双/单效果面板）
+  for (const asset of artifactPsdLayerAssets()) paths.add(asset);
   for (const record of actionRecords) {
     for (const icon of record.icons ?? []) paths.add(icon.assetId);
     if (record.art?.assetId) paths.add(record.art.assetId);

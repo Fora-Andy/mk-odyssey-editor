@@ -94,6 +94,8 @@ export const artifactRecordSchema = z
     combat: z.boolean().optional(),
     basicText: z.string(),
     powerText: z.string(),
+    /** 2026-12-13：神器双效果（默认）/ 单效果模板。 */
+    effectMode: z.enum(['dual', 'single']).optional(),
     notes: z.string().optional(),
     quantity: z.number().int().min(1).max(99).optional(),
   })

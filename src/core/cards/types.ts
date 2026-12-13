@@ -61,6 +61,11 @@ export interface ArtifactRecord {
   combat?: boolean;
   basicText: string;
   powerText: string;
+  /**
+   * 2026-12-13 神器模板有两种：`dual`（双效果，中间有分界线、下半更深，默认）
+   * 与 `single`（整段一块）。决定用哪张作者面板，以及是否渲染强化效果文本。
+   */
+  effectMode?: 'dual' | 'single';
   notes?: string;
   /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
   quantity?: number;

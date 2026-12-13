@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import path from 'node:path';
 import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import {
@@ -22,6 +22,7 @@ import {
   SPELL_SIZE,
   spellColorParts,
   TIMING_ASSET,
+  artifactPsdLayerAssets,
 } from '../src/core/cards/template';
 import {
   validateArtifactRecord,
@@ -68,7 +69,8 @@ async function spellAssets() {
 
 async function timingAssets() {
   const map = new Map<string, unknown>();
-  for (const asset of Object.values(TIMING_ASSET)) {
+  // 2026-12-13 起神器渲染还需要作者模板（木纹底 + 面板）
+  for (const asset of [...Object.values(TIMING_ASSET), ...artifactPsdLayerAssets()]) {
     map.set(asset, await loadImage(path.join('public/assets', asset)));
   }
   return { get: (p: string) => map.get(p) };

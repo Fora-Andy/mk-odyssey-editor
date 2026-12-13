@@ -225,7 +225,47 @@ export const SPELL_LAYOUT = {
   number: { x: 790, y: 1090 },
 };
 
-/* ---------- 神器排版（竖版） ---------- */
+/* ---------- 神器排版（2026-12-13 改用作者模板） ---------- */
+
+/**
+ * 作者 `卡牌模板.psd`「神器」组导出的整卡素材（`scripts/build-card-template-assets-2026-12-13.mjs`）：
+ * 都是整张 822×1122 画布，渲染时 `drawImage(img, 0, 0)`。
+ *
+ * - `wood`        整张深棕木纹底（原 832×1663 @ −5,−280，已贴进卡面）；
+ * - `panelDual`   **双效果**文本框：中间笔刷分界线 + 下半更深的羊皮纸（默认）；
+ * - `panelSingle` 单效果文本框：统一色。
+ */
+export const ARTIFACT_PSD_ASSET = {
+  wood: 'cards/artifacts/wood.png',
+  panelDual: 'cards/artifacts/panel-dual.png',
+  panelSingle: 'cards/artifacts/panel-single.png',
+} as const;
+
+/**
+ * 神器版式（按作者面板实测）。
+ * - 白标题牌包围盒 173,564 479×43，中心 (412,585)；
+ * - 双效果分界线中心 y≈873：上段 606–866、下段 881–1057；
+ * - 单效果时整段 606–1057。
+ * 文本区水平居中于 412（x 120 + 584/2）。
+ */
+export const ARTIFACT_PSD_LAYOUT = {
+  title: { x: 173, y: 564, width: 479, height: 43 },
+  text1: { x: 120, y: 612, width: 584, height: 250 },
+  text2: { x: 120, y: 884, width: 584, height: 170 },
+  single: { x: 120, y: 612, width: 584, height: 442 },
+  number: { x: 760, y: 1082 },
+} as const;
+
+export function artifactPanelAsset(mode: 'dual' | 'single' = 'dual'): string {
+  return mode === 'single' ? ARTIFACT_PSD_ASSET.panelSingle : ARTIFACT_PSD_ASSET.panelDual;
+}
+
+/** 神器卡 PSD 模式需要预加载的图层。 */
+export function artifactPsdLayerAssets(): string[] {
+  return [ARTIFACT_PSD_ASSET.wood, ARTIFACT_PSD_ASSET.panelDual, ARTIFACT_PSD_ASSET.panelSingle];
+}
+
+/* ---------- 神器排版（竖版，旧的程序绘制版式，保留给缺素材时的回退） ---------- */
 
 export const ARTIFACT_LAYOUT = {
   frame: { x: 10, y: 10, width: 802, height: 1102, radius: 24 },

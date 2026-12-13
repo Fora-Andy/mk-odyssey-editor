@@ -38,6 +38,7 @@ import {
   UNIT_TIER_LABEL,
   normalizeSpellTimings,
   unitPsdLayerAssets,
+  artifactPsdLayerAssets,
   spellColorLabel,
 } from '../core/cards/template';
 import { layoutUnitEffects, splitUnitEffects, splitUnitEffectsForUi, unitEffectEntries } from '../core/cards/unit-effects';
@@ -276,7 +277,9 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
         ]
       : kind === 'spell'
         ? [...Object.values(SPELL_BACKGROUND_ASSET), ...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
-        : [...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET];
+        : kind === 'artifact'
+          ? [...artifactPsdLayerAssets(), ...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
+          : [...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET];
     if (!assets.length) {
       void loadWebFonts().then(() => {
         if (alive) setAssetsReady(true);
@@ -1003,6 +1006,23 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
 
             {kind === 'artifact' && (
               <>
+                <label className="field">
+                  <span>{lang === 'en' ? 'Template' : '效果模板'}</span>
+                  <select
+                    value={artifactDraft.effectMode ?? 'dual'}
+                    onChange={(e) =>
+                      update((r) => {
+                        const artifact = r as ArtifactRecord;
+                        const mode = e.target.value as 'dual' | 'single';
+                        if (mode === 'single') artifact.effectMode = 'single';
+                        else delete artifact.effectMode;
+                      })
+                    }
+                  >
+                    <option value="dual">{lang === 'en' ? 'Two effects (divider, darker bottom)' : '双效果（中间分界线、下半更深）'}</option>
+                    <option value="single">{lang === 'en' ? 'Single effect (uniform)' : '单效果（整段统一）'}</option>
+                  </select>
+                </label>
                 <div className="field">
                   <span>{lang === 'en' ? 'Timing (max 5)' : '时机（最多 5 个）'}</span>
                   <TimingPicker
@@ -1256,8 +1276,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
               )}
               {kind === 'artifact' && (
                 lang === 'en'
-                  ? 'Zones: artwork placeholder (top), up to 5 timings at the top-left, title plaque, two effect blocks, number.'
-                  : '分区：顶部插画占位、左上角最多 5 个时机、标题牌、上下两段效果、右下编号。'
+                  ? 'Zones: author wood-texture plate, up to 5 timings at the top-left, title plaque and one or two effect blocks (both baked into the author panel), number.'
+                  : '分区：作者木纹底 + 文本框面板（雕花角 / 标题牌 / 分隔线都已烘焙在面板里）、左上角最多 5 个时机、右下编号；双效果模板有上下两段，单效果模板整段一块。'
               )}
               {kind === 'unit' && (
                 lang === 'en'

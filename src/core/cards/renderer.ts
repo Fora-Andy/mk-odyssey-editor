@@ -5,6 +5,9 @@ import { bodyFont, bodyScale, getFontLang, numeralFont, titleFont, titleScale } 
 import { drawTimingStack } from '../timing';
 import {
   ARTIFACT_LAYOUT,
+  ARTIFACT_PSD_ASSET,
+  ARTIFACT_PSD_LAYOUT,
+  artifactPanelAsset,
   CARD_COLORS,
   SPELL_COLORS,
   SPELL_LAYOUT,
@@ -557,33 +560,51 @@ export function artifactCardOps(
 ): { ops: DrawOp[]; warnings: string[] } {
   const warnings: string[] = [];
   const ops: DrawOp[] = [];
+  const get = (path: string) => assets?.get(path) as { width: number; height: number } | undefined;
+  // 2026-12-13：改用作者 `卡牌模板.psd`「神器」组导出的木纹底 + 两种文本框。
+  const mode: 'dual' | 'single' = record.effectMode === 'single' ? 'single' : 'dual';
+  const layout = ARTIFACT_PSD_LAYOUT;
 
-  ops.push({
-    key: 'frame',
-    name: '牌框',
-    group: '牌框',
-    required: true,
-    box: PAGE_FULL_BOX,
-    draw: (ctx) => drawFrame(ctx, 822, 1122, '#251f19', '#b08b4e', '#e2c983'),
-  });
+  const wood = get(ARTIFACT_PSD_ASSET.wood);
+  if (wood) {
+    ops.push({
+      key: 'frame',
+      name: '底纹（PSD）',
+      group: '牌框',
+      required: true,
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => {
+        ctx.drawImage(wood as never, 0, 0);
+      },
+    });
+  } else {
+    warnings.push(`缺少神器底纹素材：${ARTIFACT_PSD_ASSET.wood}`);
+    ops.push({
+      key: 'frame',
+      name: '牌框',
+      group: '牌框',
+      required: true,
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => drawFrame(ctx, 822, 1122, '#251f19', '#b08b4e', '#e2c983'),
+    });
+  }
 
-  ops.push({
-    key: 'art',
-    name: '插画占位',
-    group: '插画',
-    box: paddedBox(ARTIFACT_LAYOUT.art, 4),
-    draw: (ctx) =>
-      drawPlaceholderArt(
-        ctx,
-        ARTIFACT_LAYOUT.art.x,
-        ARTIFACT_LAYOUT.art.y,
-        ARTIFACT_LAYOUT.art.width,
-        ARTIFACT_LAYOUT.art.height,
-        ARTIFACT_LAYOUT.art.radius,
-        '#6b5133',
-        '神器插画占位',
-      ),
-  });
+  const panelPath = artifactPanelAsset(mode);
+  const panelImage = get(panelPath);
+  if (panelImage) {
+    ops.push({
+      key: 'panel',
+      name: mode === 'single' ? '文本框（单效果）' : '文本框（双效果）',
+      group: '牌框',
+      required: true,
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => {
+        ctx.drawImage(panelImage as never, 0, 0);
+      },
+    });
+  } else {
+    warnings.push(`缺少神器面板素材：${panelPath}`);
+  }
 
   for (const timing of record.timings) {
     if (!assets?.get(TIMING_ASSET[timing])) warnings.push(`缺少时机素材：${TIMING_ASSET[timing]}`);
@@ -602,8 +623,8 @@ export function artifactCardOps(
   const titleLayout = measureCenteredText(
     measureCtx,
     record.title,
-    ARTIFACT_LAYOUT.title.width - 50,
-    ARTIFACT_LAYOUT.title.height - 10,
+    layout.title.width - 40,
+    layout.title.height - 6,
     titleFont(),
     Math.round(40 * titleScale()),
     24,
@@ -616,18 +637,21 @@ export function artifactCardOps(
     lineHeight: titleLayout.lineHeight,
     color: '#2b2118',
     align: 'center',
-    anchorX: ARTIFACT_LAYOUT.title.x + ARTIFACT_LAYOUT.title.width / 2,
+    anchorX: layout.title.x + layout.title.width / 2,
     anchorY:
-      ARTIFACT_LAYOUT.title.y + 6 + titleLayout.top + titleLayout.lineHeight / 2 + titleLayout.size * 0.36,
+      layout.title.y + 4 + titleLayout.top + titleLayout.lineHeight / 2 + titleLayout.size * 0.36,
     fauxBold: getFontLang() === 'zh',
   };
   const basicText = record.basicText.trim() || '基础效果（占位）';
   const powerText = record.powerText.trim() || '强化效果（占位）';
+  // 单效果模板只有一整段正文，用 single 区；双效果用上/下两段
+  const text1Box = mode === 'single' ? layout.single : layout.text1;
+  const text2Box = layout.text2;
   const text1Layout = measureCenteredText(
     measureCtx,
     basicText,
-    ARTIFACT_LAYOUT.text1.width,
-    ARTIFACT_LAYOUT.text1.height,
+    text1Box.width,
+    text1Box.height,
     bodyFont(),
     Math.round(26 * bodyScale()),
     18,
@@ -636,8 +660,8 @@ export function artifactCardOps(
   const text2Layout = measureCenteredText(
     measureCtx,
     powerText,
-    ARTIFACT_LAYOUT.text2.width,
-    ARTIFACT_LAYOUT.text2.height,
+    text2Box.width,
+    text2Box.height,
     bodyFont(),
     Math.round(26 * bodyScale()),
     18,
@@ -650,8 +674,8 @@ export function artifactCardOps(
     lineHeight: text1Layout.lineHeight,
     color: record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
     align: 'center',
-    anchorX: ARTIFACT_LAYOUT.text1.x + ARTIFACT_LAYOUT.text1.width / 2,
-    anchorY: ARTIFACT_LAYOUT.text1.y + text1Layout.top + text1Layout.lineHeight / 2 + text1Layout.size * 0.36,
+    anchorX: text1Box.x + text1Box.width / 2,
+    anchorY: text1Box.y + text1Layout.top + text1Layout.lineHeight / 2 + text1Layout.size * 0.36,
   };
   const artifactText2: PsdTextSpec = {
     content: text2Layout.lines.join('\n'),
@@ -660,39 +684,25 @@ export function artifactCardOps(
     lineHeight: text2Layout.lineHeight,
     color: record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
     align: 'center',
-    anchorX: ARTIFACT_LAYOUT.text2.x + ARTIFACT_LAYOUT.text2.width / 2,
-    anchorY: ARTIFACT_LAYOUT.text2.y + text2Layout.top + text2Layout.lineHeight / 2 + text2Layout.size * 0.36,
+    anchorX: text2Box.x + text2Box.width / 2,
+    anchorY: text2Box.y + text2Layout.top + text2Layout.lineHeight / 2 + text2Layout.size * 0.36,
   };
 
-  ops.push({
-    key: 'title-parchment',
-    name: '标题底',
-    group: '标题',
-    box: paddedBox(ARTIFACT_LAYOUT.title, 4),
-    draw: (ctx) =>
-      drawParchment(
-        ctx,
-        ARTIFACT_LAYOUT.title.x,
-        ARTIFACT_LAYOUT.title.y,
-        ARTIFACT_LAYOUT.title.width,
-        ARTIFACT_LAYOUT.title.height,
-        8,
-      ),
-  });
+  // 标题牌已经烘焙在面板里，这里只画文字
   ops.push({
     key: 'title',
     name: '标题',
     group: '标题',
-    box: paddedBox(ARTIFACT_LAYOUT.title, 30),
+    box: paddedBox(layout.title, 30),
     text: artifactTitleText,
     draw: (ctx) => {
       drawCenteredText(
         ctx,
         record.title,
-        ARTIFACT_LAYOUT.title.x + ARTIFACT_LAYOUT.title.width / 2,
-        ARTIFACT_LAYOUT.title.y + 6,
-        ARTIFACT_LAYOUT.title.width - 50,
-        ARTIFACT_LAYOUT.title.height - 10,
+        layout.title.x + layout.title.width / 2,
+        layout.title.y + 4,
+        layout.title.width - 40,
+        layout.title.height - 6,
         titleFont(),
         '#2b2118',
         Math.round(40 * titleScale()),
@@ -703,35 +713,21 @@ export function artifactCardOps(
     },
   });
 
-  ops.push({
-    key: 'body-parchment',
-    name: '正文底',
-    group: '正文',
-    box: paddedBox(ARTIFACT_LAYOUT.body, 4),
-    draw: (ctx) =>
-      drawParchment(
-        ctx,
-        ARTIFACT_LAYOUT.body.x,
-        ARTIFACT_LAYOUT.body.y,
-        ARTIFACT_LAYOUT.body.width,
-        ARTIFACT_LAYOUT.body.height,
-        10,
-      ),
-  });
+  // 单效果模板整段一块；双效果模板才画下半段（分隔线本身已烘焙在面板里）
   ops.push({
     key: 'text1',
-    name: '基础效果',
+    name: mode === 'single' ? '效果（单段）' : '基础效果',
     group: '正文',
-    box: paddedBox(ARTIFACT_LAYOUT.text1, 20),
+    box: paddedBox(text1Box, 20),
     text: artifactText1,
     draw: (ctx) => {
       drawCenteredText(
         ctx,
         record.basicText.trim() || '基础效果（占位）',
-        ARTIFACT_LAYOUT.text1.x + ARTIFACT_LAYOUT.text1.width / 2,
-        ARTIFACT_LAYOUT.text1.y,
-        ARTIFACT_LAYOUT.text1.width,
-        ARTIFACT_LAYOUT.text1.height,
+        text1Box.x + text1Box.width / 2,
+        text1Box.y,
+        text1Box.width,
+        text1Box.height,
         bodyFont(),
         record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
         Math.round(26 * bodyScale()),
@@ -739,40 +735,35 @@ export function artifactCardOps(
       );
     },
   });
-  ops.push({
-    key: 'divider',
-    name: '分隔线',
-    group: '正文',
-    box: { x: ARTIFACT_LAYOUT.divider.x - 4, y: ARTIFACT_LAYOUT.divider.y - 12, width: ARTIFACT_LAYOUT.divider.width + 8, height: 24 },
-    draw: (ctx) => drawDivider(ctx, ARTIFACT_LAYOUT.divider.x, ARTIFACT_LAYOUT.divider.y, ARTIFACT_LAYOUT.divider.width),
-  });
-  ops.push({
-    key: 'text2',
-    name: '强化效果',
-    group: '正文',
-    box: paddedBox(ARTIFACT_LAYOUT.text2, 20),
-    text: artifactText2,
-    draw: (ctx) => {
-      drawCenteredText(
-        ctx,
-        record.powerText.trim() || '强化效果（占位）',
-        ARTIFACT_LAYOUT.text2.x + ARTIFACT_LAYOUT.text2.width / 2,
-        ARTIFACT_LAYOUT.text2.y,
-        ARTIFACT_LAYOUT.text2.width,
-        ARTIFACT_LAYOUT.text2.height,
-        bodyFont(),
-        record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
-        Math.round(26 * bodyScale()),
-        18,
-      );
-    },
-  });
+  if (mode === 'dual') {
+    ops.push({
+      key: 'text2',
+      name: '强化效果',
+      group: '正文',
+      box: paddedBox(text2Box, 20),
+      text: artifactText2,
+      draw: (ctx) => {
+        drawCenteredText(
+          ctx,
+          record.powerText.trim() || '强化效果（占位）',
+          text2Box.x + text2Box.width / 2,
+          text2Box.y,
+          text2Box.width,
+          text2Box.height,
+          bodyFont(),
+          record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
+          Math.round(26 * bodyScale()),
+          18,
+        );
+      },
+    });
+  }
 
   ops.push({
     key: 'number',
     name: '编号',
     group: '编号',
-    box: { x: ARTIFACT_LAYOUT.number.x - 100, y: ARTIFACT_LAYOUT.number.y - 24, width: 110, height: 48 },
+    box: { x: layout.number.x - 100, y: layout.number.y - 24, width: 110, height: 48 },
     text: {
       content: record.number,
       fontName: psCardNumberFont(),
@@ -780,8 +771,8 @@ export function artifactCardOps(
       lineHeight: 21,
       color: 'rgba(240, 226, 190, 0.7)',
       align: 'right',
-      anchorX: ARTIFACT_LAYOUT.number.x,
-      anchorY: ARTIFACT_LAYOUT.number.y + 16 * 0.36,
+      anchorX: layout.number.x,
+      anchorY: layout.number.y + 16 * 0.36,
     },
     draw: (ctx) => {
       ctx.save();
@@ -789,7 +780,7 @@ export function artifactCardOps(
       ctx.font = '600 16px "Segoe UI", "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText(record.number, ARTIFACT_LAYOUT.number.x, ARTIFACT_LAYOUT.number.y);
+      ctx.fillText(record.number, layout.number.x, layout.number.y);
       ctx.restore();
     },
   });
