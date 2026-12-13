@@ -203,7 +203,7 @@ body { background: var(--bg); }
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
 .preview { display: block; width: min(56vh, 100%); height: auto; border-radius: 6px; }
-.preview.action-preview { width: min(48vh, 100%); }
+.preview.action-preview { width: min(56vh, 100%); }
 .preview.landscape { width: min(76vh, 100%); }
 .stage-controls { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .stage-controls button {
