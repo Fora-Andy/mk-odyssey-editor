@@ -33,6 +33,9 @@ import {
   UNIT_MAGIC_TEXT_WIDTH,
   UNIT_PSD_ASSET,
   UNIT_PSD_LAYOUT,
+  UNIT_RECRUIT_ICONS,
+  UNIT_RECRUIT_LAYOUT,
+  UNIT_RECRUIT_LOCATIONS,
   UNIT_STATUS_LABEL,
   UNIT_STATUS_MARKERS,
   UNIT_TIER_LABEL,
@@ -1127,6 +1130,40 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                     ? 'Basic units load the silver PSD layers, advanced the gold ones; armour 1–29 uses the enemy-token armour images. Units have 1–4 effects; the author divider separates adjacent effects and text shrinks when needed.'
                     : '基本部队载入作者银色 PSD 图层，高级部队载入金色图层；护甲 1–29 使用敌人图标的护甲渲染图。部队效果 1–4 条，自动用作者「效果分割线」隔开；文本过高时自动缩小。'}
                 </p>
+                <div className="field">
+                  <span>{lang === 'en' ? 'Recruit locations (max 3)' : '招募地点（最多 3 个）'}</span>
+                  <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                    {UNIT_RECRUIT_LOCATIONS.map((id) => {
+                      const selected = (unitDraft.recruits ?? []).includes(id);
+                      const full = (unitDraft.recruits ?? []).length >= UNIT_RECRUIT_LAYOUT.max;
+                      return (
+                        <label key={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            disabled={!selected && full}
+                            onChange={(event) => {
+                              const checked = event.target.checked;
+                              update((record) => {
+                                const unit = record as UnitRecord;
+                                const next = new Set(unit.recruits ?? []);
+                                if (checked) {
+                                  if (next.size < UNIT_RECRUIT_LAYOUT.max) next.add(id);
+                                } else {
+                                  next.delete(id);
+                                }
+                                const list = UNIT_RECRUIT_LOCATIONS.filter((x) => next.has(x));
+                                if (list.length) unit.recruits = list;
+                                else delete unit.recruits;
+                              });
+                            }}
+                          />
+                          <span>{UNIT_RECRUIT_ICONS[id]?.zh ?? id}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
                 <div className="row" style={{ flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
                   <span className="hint" style={{ flexBasis: '100%' }}>
                     {lang === 'en'

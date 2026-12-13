@@ -116,4 +116,8 @@ export interface UnitRecord {
   quantity?: number;
   /** 2026-12-06 瘴气符文：按段内字符区间记录的高亮框 */
   highlights?: import('./highlight').TextHighlight[];
+  /**
+   * 2026-12-13 招募地点：最多 3 个、互不重复；图标画在左侧竖幅上（位置见 UNIT_RECRUIT_LAYOUT）。
+   */
+  recruits?: import('./template').UnitRecruitLocation[];
 }

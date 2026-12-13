@@ -32,6 +32,9 @@ import {
   UNIT_MAGIC_TEXT_WIDTH,
   UNIT_MAGIC_BG,
   UNIT_MAGIC_BG_FADE,
+  UNIT_RECRUIT_LAYOUT,
+  unitRecruitAsset,
+  unitRecruitRects,
   UNIT_STATUS_LABEL,
   unitMagicAsset,
   unitMagicBgAsset,
@@ -1193,6 +1196,33 @@ function unitPsdCardOps(
     }
   }
 
+  // 2026-12-13 招募地点：画在左侧竖幅上，位置由原版卡视觉回归得到（居中 x=108、间距 44、高度 46）
+  const recruitIds = (record.recruits ?? []).slice(0, UNIT_RECRUIT_LAYOUT.max);
+  if (recruitIds.length > 0) {
+    const rects = unitRecruitRects(recruitIds);
+    const missing = rects.filter((rect) => !get(unitRecruitAsset(rect.id)));
+    for (const rect of missing) warnings.push(`缺少招募地点素材：${unitRecruitAsset(rect.id)}`);
+    if (missing.length < rects.length) {
+      const minX = Math.min(...rects.map((r) => r.x));
+      const minY = Math.min(...rects.map((r) => r.y));
+      const maxX = Math.max(...rects.map((r) => r.x + r.width));
+      const maxY = Math.max(...rects.map((r) => r.y + r.height));
+      ops.push({
+        key: 'recruits',
+        name: '招募地点',
+        group: '招募地点',
+        box: { x: minX - 4, y: minY - 4, width: maxX - minX + 8, height: maxY - minY + 8 },
+        draw: (ctx) => {
+          for (const rect of rects) {
+            const image = get(unitRecruitAsset(rect.id));
+            if (!image) continue;
+            ctx.drawImage(image as never, rect.x, rect.y, rect.width, rect.height);
+          }
+        },
+      });
+    }
+  }
+
   const armourValue = record.armour ?? record.defence ?? 0;
   ops.push({
     key: 'armour',
@@ -1601,6 +1631,34 @@ export function unitCardOps(
     box: paddedBox(UNIT_LAYOUT.banner, 4),
     draw: (ctx) => drawUnitBanner(ctx, frame.metal),
   });
+  // 2026-12-13 招募地点：画在左侧竖幅上（居中 x=108、单枚 y=428、间距 44、高度 46，视觉回归自原版卡）
+  {
+    const recruitIds = (record.recruits ?? []).slice(0, UNIT_RECRUIT_LAYOUT.max);
+    if (recruitIds.length > 0) {
+      const rects = unitRecruitRects(recruitIds);
+      const missing = rects.filter((rect) => !assets?.get(unitRecruitAsset(rect.id)));
+      for (const rect of missing) warnings.push(`缺少招募地点素材：${unitRecruitAsset(rect.id)}`);
+      if (missing.length < rects.length) {
+        const minX = Math.min(...rects.map((r) => r.x));
+        const minY = Math.min(...rects.map((r) => r.y));
+        const maxX = Math.max(...rects.map((r) => r.x + r.width));
+        const maxY = Math.max(...rects.map((r) => r.y + r.height));
+        ops.push({
+          key: 'recruits',
+          name: '招募地点',
+          group: '招募地点',
+          box: { x: minX - 4, y: minY - 4, width: maxX - minX + 8, height: maxY - minY + 8 },
+          draw: (ctx) => {
+            for (const rect of rects) {
+              const image = assets?.get(unitRecruitAsset(rect.id));
+              if (!image) continue;
+              ctx.drawImage(image as never, rect.x, rect.y, rect.width, rect.height);
+            }
+          },
+        });
+      }
+    }
+  }
   ops.push({
     key: 'defence-shield',
     name: '防御盾',

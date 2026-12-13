@@ -1,0 +1,125 @@
+{
+  "source": "F:\\dsh\\MK\\mk民间扩展\\奥德赛\\卡牌\\新部队\\新基础部队.psd",
+  "pipeline": [
+    "scripts/export-recruit-locations-2026-12-13.ps1（Photoshop 烘焙，含外发光）",
+    "scripts/build-unit-recruit-assets-2026-12-13.mjs（裁切 + 布局表）"
+  ],
+  "note": "摆放位置由 32 张原版卡参考图做模板匹配回归得到，不采用 PSD 里的作者随手位置；斥候（多枚特殊摆放）不参与回归。",
+  "layout": {
+    "centerX": 108,
+    "centerY": 428,
+    "gap": 44,
+    "height": 46,
+    "max": 3
+  },
+  "icons": {
+    "occupation": {
+      "zh": "侵占地点",
+      "width": 58,
+      "height": 63,
+      "solidX": 5,
+      "solidY": 7,
+      "solidWidth": 47,
+      "solidHeight": 49
+    },
+    "tomb": {
+      "zh": "墓穴",
+      "width": 61,
+      "height": 59,
+      "solidX": 7,
+      "solidY": 7,
+      "solidWidth": 47,
+      "solidHeight": 45
+    },
+    "keep": {
+      "zh": "要塞",
+      "width": 62,
+      "height": 74,
+      "solidX": 15,
+      "solidY": 9,
+      "solidWidth": 30,
+      "solidHeight": 54
+    },
+    "monastery": {
+      "zh": "修道院",
+      "width": 59,
+      "height": 75,
+      "solidX": 10,
+      "solidY": 8,
+      "solidWidth": 35,
+      "solidHeight": 53
+    },
+    "magic-glade": {
+      "zh": "魔法林地",
+      "width": 67,
+      "height": 63,
+      "solidX": 7,
+      "solidY": 7,
+      "solidWidth": 53,
+      "solidHeight": 46
+    },
+    "refugee-camp": {
+      "zh": "难民营",
+      "width": 63,
+      "height": 52,
+      "solidX": 6,
+      "solidY": 6,
+      "solidWidth": 51,
+      "solidHeight": 40
+    },
+    "oasis": {
+      "zh": "绿洲",
+      "width": 67,
+      "height": 64,
+      "solidX": 7,
+      "solidY": 7,
+      "solidWidth": 53,
+      "solidHeight": 45
+    },
+    "mine": {
+      "zh": "矿山",
+      "width": 68,
+      "height": 60,
+      "solidX": 7,
+      "solidY": 7,
+      "solidWidth": 53,
+      "solidHeight": 46
+    },
+    "city": {
+      "zh": "城市",
+      "width": 65,
+      "height": 63,
+      "solidX": 6,
+      "solidY": 6,
+      "solidWidth": 52,
+      "solidHeight": 49
+    },
+    "dungeon": {
+      "zh": "地下城",
+      "width": 58,
+      "height": 61,
+      "solidX": 6,
+      "solidY": 8,
+      "solidWidth": 45,
+      "solidHeight": 46
+    },
+    "mage-tower": {
+      "zh": "法师塔",
+      "width": 59,
+      "height": 76,
+      "solidX": 18,
+      "solidY": 7,
+      "solidWidth": 25,
+      "solidHeight": 54
+    },
+    "village": {
+      "zh": "乡村",
+      "width": 62,
+      "height": 64,
+      "solidX": 6,
+      "solidY": 12,
+      "solidWidth": 50,
+      "solidHeight": 43
+    }
+  }
+}

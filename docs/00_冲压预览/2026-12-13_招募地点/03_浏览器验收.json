@@ -1,0 +1,30 @@
+{
+  "info": {
+    "hasGroup": true,
+    "count": 12,
+    "checked": 1,
+    "disabled": 0,
+    "names": [
+      "侵占地点",
+      "墓穴",
+      "要塞",
+      "修道院",
+      "魔法林地",
+      "难民营",
+      "绿洲",
+      "矿山",
+      "城市",
+      "地下城",
+      "法师塔",
+      "乡村"
+    ]
+  },
+  "after": {
+    "clicked": 2
+  },
+  "state": {
+    "checked": 3,
+    "disabled": 9
+  },
+  "errors": []
+}

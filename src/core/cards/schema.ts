@@ -147,7 +147,32 @@ export const unitRecordSchema = z.object({
   quantity: z.number().int().min(1).max(99).optional(),
   /** 2026-12-06 瘴气符文：文本高亮区间 */
   highlights: z.array(textHighlightSchema).optional(),
-});
+  /** 2026-12-13 招募地点：最多 3 个、互不重复。 */
+  recruits: z
+    .array(
+      z.enum([
+        'occupation',
+        'tomb',
+        'keep',
+        'monastery',
+        'magic-glade',
+        'refugee-camp',
+        'oasis',
+        'mine',
+        'city',
+        'dungeon',
+        'mage-tower',
+        'village',
+      ]),
+    )
+    .max(3)
+    .optional(),
+})
+  .superRefine((value, ctx) => {
+    if (value.recruits && new Set(value.recruits).size !== value.recruits.length) {
+      ctx.addIssue({ code: 'custom', path: ['recruits'], message: '招募地点不能重复' });
+    }
+  });
 
 export function validateSpellRecord(value: unknown) {
   const parsed = spellRecordSchema.safeParse(value);

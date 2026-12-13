@@ -16,6 +16,7 @@ import unitEffectDivider from '../../data/unit-effect-divider.json';
 import unitMagicLayout from '../../data/unit-magic-layout.json';
 import unitStatusLayout from '../../data/unit-status-layout.json';
 import unitMagicBg from '../../data/unit-magic-bg.json';
+import unitRecruitLayout from '../../data/unit-recruit-layout.json';
 
 /* ---------- 画布与成品裁切 ---------- */
 
@@ -249,9 +250,88 @@ export const SPELL_LAYOUT = {
   number: { x: 790, y: 1090 },
 };
 
-/* ---------- 神器排版（2026-12-13 改用作者模板） ---------- */
+/* ---------- 部队「招募地点」（2026-12-13） ---------- */
 
 /**
+ * 作者 `新基础部队.psd`「招募地点」组的 12 个图标。
+ *
+ * 导出必须用 Photoshop 烘焙：12 层都带 **外发光**，`ag-psd` 的 `layer.canvas` 不含图层效果，
+ * 裸导出会丢光。管线：
+ *   1) `scripts/export-recruit-locations-2026-12-13.ps1`（PS 烘焙，先复制文档，不动作者的原文档）
+ *   2) `scripts/build-unit-recruit-assets-2026-12-13.mjs`（裁到发光包围盒 + 生成布局表）
+ *
+ * 摆放规则**不是** PSD 里作者放的位置，而是用 32 张原版卡参考图做模板匹配回归出来的：
+ * 竖幅中线 x=108、单枚 y=428、多枚间距 44、绘制高度 46（等比）。斥候（多枚/特殊摆放）不参与回归。
+ */
+export type UnitRecruitLocation =
+  | 'occupation'
+  | 'tomb'
+  | 'keep'
+  | 'monastery'
+  | 'magic-glade'
+  | 'refugee-camp'
+  | 'oasis'
+  | 'mine'
+  | 'city'
+  | 'dungeon'
+  | 'mage-tower'
+  | 'village';
+
+export const UNIT_RECRUIT_ICONS = unitRecruitLayout.icons as Record<
+  UnitRecruitLocation,
+  {
+    zh: string;
+    width: number;
+    height: number;
+    solidX: number;
+    solidY: number;
+    solidWidth: number;
+    solidHeight: number;
+  }
+>;
+export const UNIT_RECRUIT_LAYOUT = unitRecruitLayout.layout;
+export const UNIT_RECRUIT_LOCATIONS = Object.keys(UNIT_RECRUIT_ICONS) as UnitRecruitLocation[];
+
+export function unitRecruitAsset(id: UnitRecruitLocation): string {
+  return `unit/psd/recruit/${id}.png`;
+}
+export function unitRecruitAssets(): string[] {
+  return UNIT_RECRUIT_LOCATIONS.map((id) => unitRecruitAsset(id));
+}
+
+/**
+ * 按选中数量算每个图标的绘制矩形（页面坐标）。
+ * 1 枚居中；2/3 枚以同一中心上下对称、等间距。
+ *
+ * 尺寸按**实心形状**缩放到 `height`（外发光会向外扩，不能拿含发光的裁切高度当基准），
+ * 再用实心形状的中心对到目标点上。
+ */
+export function unitRecruitRects(
+  ids: readonly UnitRecruitLocation[],
+): Array<{ id: UnitRecruitLocation; x: number; y: number; width: number; height: number }> {
+  const { centerX, centerY, gap, height } = UNIT_RECRUIT_LAYOUT;
+  const count = ids.length;
+  return ids.map((id, index) => {
+    const icon = UNIT_RECRUIT_ICONS[id];
+    const solidW = icon?.solidWidth || icon?.width || height;
+    const solidH = icon?.solidHeight || icon?.height || height;
+    const cropW = icon?.width || solidW;
+    const cropH = icon?.height || solidH;
+    const scale = height / solidH;
+    const width = cropW * scale;
+    const drawH = cropH * scale;
+    const centerYOfIcon = centerY + (index - (count - 1) / 2) * gap;
+    return {
+      id,
+      x: centerX - (icon?.solidX ?? 0) * scale - (solidW * scale) / 2,
+      y: centerYOfIcon - (icon?.solidY ?? 0) * scale - (solidH * scale) / 2,
+      width,
+      height: drawH,
+    };
+  });
+}
+
+/* ---------- 神器排版（2026-12-13 改用作者模板） ---------- *//**
  * 作者 `卡牌模板.psd`「神器」组导出的整卡素材（`scripts/build-card-template-assets-2026-12-13.mjs`）：
  * 都是整张 822×1122 画布，渲染时 `drawImage(img, 0, 0)`。
  *
@@ -474,6 +554,7 @@ export function unitPsdLayerAssets(): string[] {
     ...unitMagicAssets(),
     ...unitMagicBgAssets(),
     ...unitStatusAssets(),
+    ...unitRecruitAssets(),
   ];
 }
 
