@@ -1288,8 +1288,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             </p>
             <p className="hint">
               {lang === 'en'
-                ? 'Spell cards use the author 822×1122 plates; night spells = shared purple base + per-colour panel (only red is provided so far). Text is clipped to the effect windows and uses an outer glow.'
-                : '法术卡用作者 822×1122 背景板；黑夜法术 = 通用紫底 + 每色面板（目前只有红色素材，其余颜色暂用程序绘制底）。正文按效果框裁切并带外发光。'}
+                ? 'Spell cards use the author 822×1122 plates; night spells = shared purple base + per-colour panel (all four colours). Text is clipped to the effect windows and uses an outer glow.'
+                : '法术卡用作者 822×1122 背景板；黑夜法术 = 通用紫底 + 四色面板。正文按效果框裁切并带外发光。'}
             </p>
           </fieldset>
 

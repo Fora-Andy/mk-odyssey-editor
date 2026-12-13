@@ -126,13 +126,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "c5b2d9b30bb971152c7eae53e60fcc8793e0d7399f2d1529b344a780e8829df8",
+            "sha256": "a9a5fb0c69142748fab5fb688d9b39ab5b1815a95b4511d15daa2b0817a0b665",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "f4ba0d203a0a7a5cd7ff8c5e75756d9b2b59a30ec9e779fb9e2f0775f7315fc5",
+            "sha256": "30cc204cb393c92e8fa57c7f43f459c43c86c44c8fddfea6adccad8eba2d3139",
             "warnings": []
           }
         }
@@ -162,13 +162,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "95928bb9713ff499d232323755997ed814b7d07fe6b45fed676fedd3f0e2b3c1",
+            "sha256": "2819ebd0beb691bf07d9885742f1a08fba79730bc8d53384e28ed946684ad6d9",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "36a2fd5a2ee413b645e1106d9accd55bf7fdc33d23826ebfc53f4f4d2b52c153",
+            "sha256": "2894ee23064e1ab8c809cf7eebb4ce0241d3171fcc6c754fa311a8c6b568e1a9",
             "warnings": []
           }
         }
@@ -198,13 +198,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "adfd0e5de027b8f605054c4f3e4cc4d8de05d11741e10443729f1ddfe4bfa575",
+            "sha256": "a6b67b43eba61344908e7515cf248a0466d95f8b6202f6affee94d85c4da435c",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "405eb7fac6e5a5fc4409ed03c2784c70a465ed4d02d1dc36a1df39645b00dba0",
+            "sha256": "47697feeddf7a791e1e48ba02f93c28fc1d949e16c03e4e7121977f5b5cb7f24",
             "warnings": []
           }
         }
@@ -235,13 +235,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "144090bbc9b844cd24af8197baa13034a168a79e838972f0d5f5828339e3e5b6",
+            "sha256": "c092455cfd4b76e66a278d25fd8e80e62bb6bc24f6f0faea308b202589b2b72d",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "97d4dd5e3ace5de38a8e4964d3c11418d0f55a5009649a660a7721845e473d5f",
+            "sha256": "5da68a31b1ff6f1dcd905361aa65d62eef434f82f00912efd5bce1cfc4beeb35",
             "warnings": []
           }
         }

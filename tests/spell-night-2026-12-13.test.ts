@@ -32,16 +32,16 @@ async function loadStore() {
 const sample = (id: string) => SPELL_SAMPLES.find((s) => s.id === id)!;
 
 describe('黑夜法术作者素材（2026-12-13）', () => {
-  it('通用底纹 + 红色面板齐全，都是 822×1122', async () => {
-    expect(spellNightAssets()).toEqual([SPELL_NIGHT_BASE_ASSET, SPELL_NIGHT_PLATE_ASSET.red]);
+  it('通用底纹 + 四色面板齐全，都是 822×1122', async () => {
+    expect(spellNightAssets()[0]).toBe(SPELL_NIGHT_BASE_ASSET);
+    expect(spellNightAssets()).toHaveLength(5);
     for (const file of spellNightAssets()) {
       const image = await loadImage(path.join('public/assets', file));
       expect([image.width, image.height]).toEqual([822, 1122]);
     }
-    expect(spellNightPlateAsset('red')).toBe(SPELL_NIGHT_PLATE_ASSET.red);
-    // 其它颜色还没有素材
-    for (const color of ['green', 'blue', 'white'] as const) {
-      expect(spellNightPlateAsset(color)).toBeUndefined();
+    for (const color of ['red', 'green', 'blue', 'white'] as const) {
+      expect(spellNightPlateAsset(color)).toBe(SPELL_NIGHT_PLATE_ASSET[color]);
+      expect(SPELL_NIGHT_PLATE_ASSET[color]).toMatch(/^cards\/spells\/night-.*\.png$/);
     }
   });
 
@@ -70,9 +70,14 @@ describe('黑夜法术作者素材（2026-12-13）', () => {
     expect(ops[1].name).toBe('背景（黑夜面板）');
   });
 
-  it('没有面板素材的颜色：退回程序绘制底，不产生 night-plate 层', async () => {
-    const store = await loadStore();
-    const { ops, warnings } = spellCardOps(sample('spell-night-green'), (w, h) => createCanvas(w, h), store);
+  it('面板素材未加载时退回程序绘制底，不产生 night-plate 层', async () => {
+    // 只给时机素材，不给黑夜底纹/面板
+    const timingsOnly = new Map<string, unknown>();
+    for (const file of Object.values(TIMING_ASSET)) {
+      timingsOnly.set(file, await loadImage(path.join('public/assets', file)));
+    }
+    const store = { get: (key: string) => timingsOnly.get(key) };
+    const { ops, warnings } = spellCardOps(sample('spell-night-red'), (w, h) => createCanvas(w, h), store);
     expect(warnings).toEqual([]);
     expect(ops.map((op) => op.key)).not.toContain('night-plate');
     expect(ops[0].name).toBe('背景');

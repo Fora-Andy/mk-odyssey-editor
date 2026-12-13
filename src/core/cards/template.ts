@@ -74,12 +74,14 @@ export const SPELL_BACKGROUND_ASSET = {
 /**
  * 2026-12-13 黑夜法术素材（作者 `卡牌/额外法术扩/`）：
  * - `night-base.png`  所有黑夜法术**通用**的紫色石纹底；
- * - `night-{color}.png` 每色一张面板（透明底，含上下两段雕花边、白标题牌、魔力徽章），
- *   目前只有红色（`黑夜红模板.png`），其余颜色待作者补。
+ * - `night-{color}.png` 每色一张面板（透明底，含上下两段雕花边、白标题牌、魔力徽章），四色齐全。
  */
 export const SPELL_NIGHT_BASE_ASSET = 'cards/spells/night-base.png';
-export const SPELL_NIGHT_PLATE_ASSET: Partial<Record<SpellColor, string>> = {
+export const SPELL_NIGHT_PLATE_ASSET: Record<SpellColor, string> = {
   red: 'cards/spells/night-red.png',
+  green: 'cards/spells/night-green.png',
+  blue: 'cards/spells/night-blue.png',
+  white: 'cards/spells/night-white.png',
 };
 
 export function spellNightPlateAsset(color: SpellColorChoice | undefined): string | undefined {
