@@ -39,6 +39,7 @@ import {
   normalizeSpellTimings,
   unitPsdLayerAssets,
   artifactPsdLayerAssets,
+  spellNightAssets,
   spellColorLabel,
 } from '../core/cards/template';
 import { layoutUnitEffects, splitUnitEffects, splitUnitEffectsForUi, unitEffectEntries } from '../core/cards/unit-effects';
@@ -276,7 +277,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
           CARD_TEMPLATE_PAGE_ASSET,
         ]
       : kind === 'spell'
-        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
+        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...spellNightAssets(), ...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
         : kind === 'artifact'
           ? [...artifactPsdLayerAssets(), ...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
           : [...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET];
@@ -1287,8 +1288,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             </p>
             <p className="hint">
               {lang === 'en'
-                ? 'Spell cards now use the author 822×1122 background plates (dual-color/holy); text is clipped to the effect windows and uses an outer glow. Night spells still use the code-drawn fallback.'
-                : '法术卡已改用作者 822×1122 背景板（双色/神圣）；正文按效果框裁切并带外发光；黑夜法术暂时使用程序绘制底。'}
+                ? 'Spell cards use the author 822×1122 plates; night spells = shared purple base + per-colour panel (only red is provided so far). Text is clipped to the effect windows and uses an outer glow.'
+                : '法术卡用作者 822×1122 背景板；黑夜法术 = 通用紫底 + 每色面板（目前只有红色素材，其余颜色暂用程序绘制底）。正文按效果框裁切并带外发光。'}
             </p>
           </fieldset>
 

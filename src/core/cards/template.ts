@@ -71,6 +71,27 @@ export const SPELL_BACKGROUND_ASSET = {
   holy: 'cards/spells/holy.png',
 } as const;
 
+/**
+ * 2026-12-13 黑夜法术素材（作者 `卡牌/额外法术扩/`）：
+ * - `night-base.png`  所有黑夜法术**通用**的紫色石纹底；
+ * - `night-{color}.png` 每色一张面板（透明底，含上下两段雕花边、白标题牌、魔力徽章），
+ *   目前只有红色（`黑夜红模板.png`），其余颜色待作者补。
+ */
+export const SPELL_NIGHT_BASE_ASSET = 'cards/spells/night-base.png';
+export const SPELL_NIGHT_PLATE_ASSET: Partial<Record<SpellColor, string>> = {
+  red: 'cards/spells/night-red.png',
+};
+
+export function spellNightPlateAsset(color: SpellColorChoice | undefined): string | undefined {
+  if (!color) return undefined;
+  return SPELL_NIGHT_PLATE_ASSET[color as SpellColor];
+}
+
+/** 黑夜法术 PSD 模式需要预加载的全部图层。 */
+export function spellNightAssets(): string[] {
+  return [SPELL_NIGHT_BASE_ASSET, ...Object.values(SPELL_NIGHT_PLATE_ASSET)];
+}
+
 export function spellBackgroundAsset(
   category: SpellCategory,
   color?: SpellColorChoice,
@@ -79,6 +100,7 @@ export function spellBackgroundAsset(
   if (category === 'dual' && color && color in SPELL_BACKGROUND_ASSET) {
     return SPELL_BACKGROUND_ASSET[color as keyof typeof SPELL_BACKGROUND_ASSET];
   }
+  // 黑夜走「通用底纹 + 每色面板」两段叠放，见渲染器；这里不返回单张板
   return undefined;
 }
 

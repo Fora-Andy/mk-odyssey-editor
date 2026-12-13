@@ -12,7 +12,9 @@ import {
   CARD_COLORS,
   SPELL_COLORS,
   SPELL_LAYOUT,
+  SPELL_NIGHT_BASE_ASSET,
   SPELL_SIZE,
+  spellNightPlateAsset,
   SPELL_TRIM,
   TIMING_ASSET,
   TIMING_LIMIT,
@@ -247,9 +249,43 @@ export function spellCardOps(
   const warnings: string[] = [];
   const ops: DrawOp[] = [];
 
+  // 2026-12-13 黑夜法术：作者通用紫色底纹 + 每色面板（透明底）两段叠放。
+  // 某色还没有面板素材时，退回原来的程序绘制底（与双色缺板的处理一致，不报 warning）。
+  const nightPlatePath =
+    record.category === 'night' ? spellNightPlateAsset(record.color) : undefined;
+  const nightPlate = nightPlatePath ? assets?.get(nightPlatePath) : undefined;
+  const nightBase =
+    record.category === 'night' && nightPlate ? assets?.get(SPELL_NIGHT_BASE_ASSET) : undefined;
+
   const backgroundAsset = spellBackgroundAsset(record.category, record.color);
   const background = backgroundAsset ? assets?.get(backgroundAsset) : undefined;
-  if (background) {
+  if (nightPlate) {
+    ops.push({
+      key: 'background',
+      name: '背景（黑夜底纹）',
+      group: '背景',
+      required: true,
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => {
+        if (nightBase) {
+          ctx.drawImage(nightBase as never, 0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
+        } else {
+          drawNightSpellBackground(ctx, record);
+        }
+      },
+    });
+    if (!nightBase) warnings.push(`缺少黑夜底纹素材：${SPELL_NIGHT_BASE_ASSET}`);
+    ops.push({
+      key: 'night-plate',
+      name: '背景（黑夜面板）',
+      group: '背景',
+      required: true,
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => {
+        ctx.drawImage(nightPlate as never, 0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
+      },
+    });
+  } else if (background) {
     ops.push({
       key: 'background',
       name: '背景',
