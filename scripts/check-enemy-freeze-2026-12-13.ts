@@ -33,7 +33,8 @@ import { RIGHT_DEFENCE_VISIBLE_SIZE } from '../src/types/enemy/right-cluster';
 const ROOT = process.cwd();
 const ASSET_ROOT = path.join(ROOT, 'public', 'assets');
 const ENEMY_ASSET_ROOT = path.join(ASSET_ROOT, 'enemy');
-const BASELINE = 'tests/baseline/enemy-card-design-2026-12-06.json';
+// 2026-12-13 拆分：只监控敌人基线；卡牌基线在 cards-design-2026-12-06.json，不在冻结范围内。
+const BASELINE = 'tests/baseline/enemies-design-2026-12-06.json';
 const MANIFEST = 'tests/baseline/enemy-freeze-2026-12-13.json';
 const UPDATE = process.argv.includes('--update');
 

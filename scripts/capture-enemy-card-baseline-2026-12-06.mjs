@@ -1,13 +1,17 @@
 /**
  * 2026-12-06 敌人 / 卡牌分层 PSD 施工第 1 步：在重构渲染器之前固化逐像素基线。
  *
- * 产物：
- *  - tests/baseline/enemy-card-design-2026-12-06.json（进仓库，sha256 + 记录本身）
+ * 2026-12-13 起**拆成两份**（卡牌改动不再影响敌人冻结清单）：
+ *  - tests/baseline/enemies-design-2026-12-06.json（敌人；冻结校验监控这一份）
+ *  - tests/baseline/cards-design-2026-12-06.json（卡牌）
  *  - tests/output/enemy-card-baseline-2026-12-06/*.png（不进仓库，人工对照）
  *
- * 用法：node node_modules/vite-node/vite-node.mjs scripts/capture-enemy-card-baseline-2026-12-06.mjs
+ * 用法：
+ *   node node_modules/vite-node/vite-node.mjs scripts/capture-enemy-card-baseline-2026-12-06.mjs --cards
+ *   node node_modules/vite-node/vite-node.mjs scripts/capture-enemy-card-baseline-2026-12-06.mjs --enemies
+ *   （不带参数 = 两份都重捕）
  *
- * 只有在确认视觉变化是有意为之以后才允许重跑本脚本覆盖基线。
+ * **敌人部分已冻结：没有作者书面同意，不要跑 `--enemies` 或不带参数。**
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,9 +28,14 @@ import { renderBleedPage, renderDesign, renderPunch } from '../src/core/render-c
 import { renderActionCard, renderActionExport } from '../src/core/action/renderer';
 import { renderArtifactCard, renderCardTrim, renderSpellCard, renderUnitCard } from '../src/core/cards/renderer';
 
-const OUT_JSON = 'tests/baseline/enemy-card-design-2026-12-06.json';
+const OUT_ENEMIES = 'tests/baseline/enemies-design-2026-12-06.json';
+const OUT_CARDS = 'tests/baseline/cards-design-2026-12-06.json';
 const OUT_DIR = 'tests/output/enemy-card-baseline-2026-12-06';
 const create = (w, h) => createCanvas(w, h);
+const ONLY_ENEMIES = process.argv.includes('--enemies');
+const ONLY_CARDS = process.argv.includes('--cards');
+const DO_ENEMIES = ONLY_ENEMIES || !ONLY_CARDS;
+const DO_CARDS = ONLY_CARDS || !ONLY_ENEMIES;
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 function capture(name, canvas, warnings) {
@@ -37,21 +46,29 @@ function capture(name, canvas, warnings) {
 const enemyStore = await loadEnemyStore(ENEMIES);
 const cardStore = await loadCardStore();
 
-const baseline = {
+const enemyBaseline = {
   date: '2026-12-06',
   purpose:
-    '敌人/卡牌分层 PSD 重构前的逐像素基线；把渲染器拆成共享 draw-ops 后必须完全一致。' +
-    '只有确认视觉变化是有意为之，才允许重跑 scripts/capture-enemy-card-baseline-2026-12-06.mjs 覆盖。',
+    '敌人分层 PSD 重构前的逐像素基线；把渲染器拆成共享 draw-ops 后必须完全一致。' +
+    '敌人部分已冻结，只有作者书面同意才允许重跑本脚本的 --enemies。',
   hash: 'sha256（RGBA 字节，含 alpha）',
   enemies: [],
+};
+
+const cardBaseline = {
+  date: '2026-12-06',
+  purpose:
+    '卡牌（行动/法术/神器/部队）逐像素基线；有意改视觉后可用 --cards 只重捕这一份。',
+  hash: 'sha256（RGBA 字节，含 alpha）',
   cards: { action: [], spell: [], artifact: [], unit: [] },
 };
 
+if (DO_ENEMIES) {
 for (const record of ENEMIES) {
   const design = renderDesign(record, enemyStore, create);
   const bleed = renderBleedPage(record, enemyStore, create);
   const punch = renderPunch(record, enemyStore, { mode: 'cut', dpi: 300 }, create);
-  baseline.enemies.push({
+  enemyBaseline.enemies.push({
     id: record.id,
     number: record.number,
     name: record.name,
@@ -64,11 +81,13 @@ for (const record of ENEMIES) {
   });
   console.log(`enemy ${record.number} ${record.name}: design ${design.warnings.length} / bleed ${bleed.warnings.length} / punch ${punch.warnings.length} warnings`);
 }
+}
 
+if (DO_CARDS) {
 for (const record of CARD_SAMPLES.action) {
   const design = renderActionCard(record, cardStore, create);
   const trim = renderActionExport(record, cardStore, 'trim', create);
-  baseline.cards.action.push({
+  cardBaseline.cards.action.push({
     id: record.id,
     number: record.number,
     title: record.title,
@@ -80,11 +99,13 @@ for (const record of CARD_SAMPLES.action) {
   });
   console.log(`action ${record.number} ${record.title}: ${design.warnings.length} warnings`);
 }
+}
 
+if (DO_CARDS) {
 for (const record of CARD_SAMPLES.spell) {
   const design = renderSpellCard(record, create, cardStore);
   const trim = renderCardTrim('spell', record, create, cardStore);
-  baseline.cards.spell.push({
+  cardBaseline.cards.spell.push({
     id: record.id,
     number: record.number,
     title: record.title,
@@ -95,11 +116,13 @@ for (const record of CARD_SAMPLES.spell) {
     },
   });
 }
+}
 
+if (DO_CARDS) {
 for (const record of CARD_SAMPLES.artifact) {
   const design = renderArtifactCard(record, create, cardStore);
   const trim = renderCardTrim('artifact', record, create, cardStore);
-  baseline.cards.artifact.push({
+  cardBaseline.cards.artifact.push({
     id: record.id,
     number: record.number,
     title: record.title,
@@ -110,11 +133,13 @@ for (const record of CARD_SAMPLES.artifact) {
     },
   });
 }
+}
 
+if (DO_CARDS) {
 for (const record of CARD_SAMPLES.unit) {
   const design = renderUnitCard(record, create, cardStore);
   const trim = renderCardTrim('unit', record, create, cardStore);
-  baseline.cards.unit.push({
+  cardBaseline.cards.unit.push({
     id: record.id,
     number: record.number,
     title: record.title,
@@ -125,9 +150,15 @@ for (const record of CARD_SAMPLES.unit) {
     },
   });
 }
+}
 
-fs.writeFileSync(OUT_JSON, `${JSON.stringify(baseline, null, 2)}\n`, 'utf8');
-console.log(`基线写入 ${OUT_JSON}`);
-console.log(
-  `样本：敌人 ${baseline.enemies.length}，行动 ${baseline.cards.action.length}，法术 ${baseline.cards.spell.length}，神器 ${baseline.cards.artifact.length}，部队 ${baseline.cards.unit.length}`,
-);
+if (DO_ENEMIES) {
+  fs.writeFileSync(OUT_ENEMIES, `${JSON.stringify(enemyBaseline, null, 2)}\n`, 'utf8');
+  console.log(`敌人基线写入 ${OUT_ENEMIES}（${enemyBaseline.enemies.length} 条）`);
+}
+if (DO_CARDS) {
+  fs.writeFileSync(OUT_CARDS, `${JSON.stringify(cardBaseline, null, 2)}\n`, 'utf8');
+  console.log(
+    `卡牌基线写入 ${OUT_CARDS}（行动 ${cardBaseline.cards.action.length} / 法术 ${cardBaseline.cards.spell.length} / 神器 ${cardBaseline.cards.artifact.length} / 部队 ${cardBaseline.cards.unit.length}）`,
+  );
+}

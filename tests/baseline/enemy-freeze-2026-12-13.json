@@ -1,6 +1,6 @@
 {
-  "frozenAt": "2026-12-13T01:00:36.880Z",
-  "commit": "6214c152561e8c93fb5da17c24eb0b946520ad94",
+  "frozenAt": "2026-12-13T12:17:12.226Z",
+  "commit": "d3f279d1308d8c19046adf90c668ee8aa0bacac1",
   "tag": "v2026-12-13-enemy-freeze",
   "expected": {
     "testFiles": 60,
@@ -416,7 +416,7 @@
     "enemy/wreckage/page.png": "31dd018da4b53071ddf705f0d29184821020c346df10b5df9ff12c6265ad1ad8",
     "enemy/wreckage/renown.png": "70b240d86948c0ca98064307aabe1bf5a2e7577ce3502b5488bc73a067691b87"
   },
-  "enemyBaselineSha256": "c127582738fdb29d8362c73b5a69be4648830fc968d18903174c3c59644c9742",
+  "enemyBaselineSha256": "1d0b0ebdd837f964e7c875ad200c9173d1eca659c800d52350ccdd32ee32bd31",
   "golden": {
     "13": {
       "id": "enemy-13",

@@ -1,0 +1,641 @@
+{
+  "date": "2026-12-06",
+  "purpose": "敌人/卡牌分层 PSD 重构前的逐像素基线；把渲染器拆成共享 draw-ops 后必须完全一致。只有确认视觉变化是有意为之，才允许重跑 scripts/capture-enemy-card-baseline-2026-12-06.mjs 覆盖。",
+  "hash": "sha256（RGBA 字节，含 alpha）",
+  "enemies": [
+    {
+      "id": "enemy-01",
+      "number": "01",
+      "name": "鬼魂",
+      "record": {
+        "schemaVersion": 1,
+        "id": "enemy-01",
+        "number": "01",
+        "name": "鬼魂",
+        "kind": "enemy",
+        "color": "green",
+        "templateId": "enemy-v1",
+        "templateVersion": 1,
+        "quantity": 2,
+        "armour": {
+          "value": 4,
+          "variant": "none"
+        },
+        "attacks": [
+          {
+            "element": "physical",
+            "value": 2,
+            "abilities": []
+          }
+        ],
+        "attackAbilities": [
+          "ability.fast"
+        ],
+        "defence": {
+          "resistances": [
+            "ice",
+            "fire"
+          ],
+          "abilities": []
+        },
+        "rewards": {
+          "renown": 2
+        },
+        "summons": [
+          {
+            "color": "green",
+            "count": 0
+          }
+        ],
+        "art": {
+          "assetId": "enemy/base/01_ghost.png"
+        },
+        "overrides": [
+          {
+            "key": "armour",
+            "x": 169,
+            "y": 44,
+            "width": 123,
+            "height": 113
+          },
+          {
+            "key": "attack.0",
+            "x": 45,
+            "y": 173,
+            "width": 101,
+            "height": 123
+          },
+          {
+            "key": "resist.0",
+            "x": 248,
+            "y": 64,
+            "width": 82,
+            "height": 75
+          },
+          {
+            "key": "resist.1",
+            "x": 277,
+            "y": 79,
+            "width": 91,
+            "height": 87
+          },
+          {
+            "key": "renown",
+            "x": 169,
+            "y": 310,
+            "width": 119,
+            "height": 122
+          },
+          {
+            "key": "summon.0",
+            "x": 133,
+            "y": 330,
+            "width": 57,
+            "height": 49
+          }
+        ],
+        "output": {
+          "fileName": "01_鬼魂.png",
+          "enabled": true
+        },
+        "notes": "作者修订：护甲 4、名望 2；卡面六角=绿0召唤；迅捷=展翼飞鸟；双抗=冰/火。"
+      },
+      "renders": {
+        "design": {
+          "width": 461,
+          "height": 461,
+          "sha256": "7be59667cab509430a1f6b6381456bf1367ea18a737079b828f27417a854382d",
+          "warnings": []
+        },
+        "bleed": {
+          "width": 1791,
+          "height": 1199,
+          "sha256": "dcdb55bfa0976f4351266a5ff3b1e7c0727e689482a6b49f98ebb25e216d31f5",
+          "warnings": []
+        },
+        "punch": {
+          "width": 378,
+          "height": 378,
+          "sha256": "53667b8ee8e9c295adc19cce57289c9caccaaae14fda5b03477f9d5b6ef9b815",
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "enemy-13",
+      "number": "13",
+      "name": "双头骷髅兵",
+      "record": {
+        "schemaVersion": 1,
+        "id": "enemy-13",
+        "number": "13",
+        "name": "双头骷髅兵",
+        "kind": "enemy",
+        "color": "green",
+        "templateId": "enemy-v1",
+        "templateVersion": 1,
+        "armour": {
+          "value": 6,
+          "variant": "none"
+        },
+        "attacks": [
+          {
+            "element": "fire",
+            "value": 1,
+            "abilities": []
+          },
+          {
+            "element": "ice",
+            "value": 1,
+            "abilities": []
+          }
+        ],
+        "attackAbilities": [],
+        "defence": {
+          "resistances": [],
+          "fakeCityDefence": true,
+          "abilities": []
+        },
+        "rewards": {
+          "renown": 4
+        },
+        "summons": [
+          {
+            "color": "blue",
+            "count": 0
+          }
+        ],
+        "art": {
+          "assetId": "enemy/base/13.png"
+        },
+        "overrides": [
+          {
+            "key": "armour",
+            "x": 169,
+            "y": 44,
+            "width": 123,
+            "height": 113
+          },
+          {
+            "key": "attack.0",
+            "x": 33,
+            "y": 131,
+            "width": 127,
+            "height": 131
+          },
+          {
+            "key": "attack.1",
+            "x": 34,
+            "y": 212,
+            "width": 127,
+            "height": 131
+          },
+          {
+            "key": "fakeCity.noCity",
+            "x": 142,
+            "y": 71,
+            "width": 74,
+            "height": 74
+          },
+          {
+            "key": "renown",
+            "x": 169,
+            "y": 310,
+            "width": 119,
+            "height": 122
+          },
+          {
+            "key": "summon.0",
+            "x": 134,
+            "y": 330,
+            "width": 57,
+            "height": 49
+          }
+        ],
+        "slotIcons": {
+          "renown": "reward.renown.gold"
+        },
+        "output": {
+          "fileName": "13_双头骷髅兵.png",
+          "enabled": true
+        },
+        "notes": "事实表护甲 6；PSD 卡面数字为 5，待作者裁定。攻击自上而下=火焰1、寒冰1；红叉城墙=虚设城防。"
+      },
+      "renders": {
+        "design": {
+          "width": 461,
+          "height": 461,
+          "sha256": "ec938e1e0b851f35936e61d51ce5ac6c8262ea7e373ea213dcc4f4443fb71f0a",
+          "warnings": []
+        },
+        "bleed": {
+          "width": 1791,
+          "height": 1199,
+          "sha256": "7b6f03a56e90881f6423af242a30a8da36c1d116455fa7a02500904e18e214f9",
+          "warnings": []
+        },
+        "punch": {
+          "width": 378,
+          "height": 378,
+          "sha256": "25e780121fe6a8a86f51f37471ff6209b9c9d7c1b62dafc3226b354972703765",
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "enemy-18",
+      "number": "18",
+      "name": "恶饿鹅",
+      "record": {
+        "schemaVersion": 1,
+        "id": "enemy-18",
+        "number": "18",
+        "name": "恶饿鹅",
+        "kind": "enemy",
+        "color": "green",
+        "templateId": "enemy-v1",
+        "templateVersion": 1,
+        "armour": {
+          "value": 2,
+          "variant": "none"
+        },
+        "attacks": [
+          {
+            "element": "physical",
+            "value": 2,
+            "abilities": []
+          },
+          {
+            "element": "physical",
+            "value": 2,
+            "abilities": []
+          },
+          {
+            "element": "physical",
+            "value": 2,
+            "abilities": []
+          }
+        ],
+        "attackAbilities": [
+          "ability.brutal",
+          "ability.assassinate"
+        ],
+        "defence": {
+          "resistances": [],
+          "guard": 2,
+          "abilities": []
+        },
+        "rewards": {
+          "renown": 2,
+          "reputation": 2
+        },
+        "summons": [],
+        "art": {
+          "assetId": "enemy/base/18.png"
+        },
+        "overrides": [
+          {
+            "key": "armour",
+            "x": 169,
+            "y": 44,
+            "width": 123,
+            "height": 113
+          },
+          {
+            "key": "attack.0",
+            "x": 63,
+            "y": 113,
+            "width": 80,
+            "height": 98
+          },
+          {
+            "key": "attack.1",
+            "x": 40,
+            "y": 189,
+            "width": 80,
+            "height": 98
+          },
+          {
+            "key": "attack.2",
+            "x": 66,
+            "y": 265,
+            "width": 80,
+            "height": 98
+          },
+          {
+            "key": "def.0",
+            "x": 271,
+            "y": 101,
+            "width": 34,
+            "height": 44
+          },
+          {
+            "key": "renown",
+            "x": 169,
+            "y": 310,
+            "width": 119,
+            "height": 122
+          },
+          {
+            "key": "reputation",
+            "x": 268.5,
+            "y": 319,
+            "width": 71,
+            "height": 78
+          }
+        ],
+        "slotIcons": {
+          "renown": "reward.renown.gold"
+        },
+        "output": {
+          "fileName": "18_恶饿鹅.png",
+          "enabled": true
+        },
+        "notes": "作者裁定：promo 特例，全数值 2（甲2/攻2×3/名望2/守卫2/声誉+2），不补召唤。"
+      },
+      "renders": {
+        "design": {
+          "width": 461,
+          "height": 461,
+          "sha256": "8003c1e2981fcdb6bbd95a956d46f4aee7bdb8552b8deda7d86f0a60b64537d7",
+          "warnings": []
+        },
+        "bleed": {
+          "width": 1791,
+          "height": 1199,
+          "sha256": "28997d1351af254ed4c7ac079c27d3b7886f30a6ab2826d14cd80409d7a0c8a0",
+          "warnings": []
+        },
+        "punch": {
+          "width": 378,
+          "height": 378,
+          "sha256": "16299610597e7df38786f8b220f4c858006c6c8b8b76a6703c70502301143104",
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "enemy-50",
+      "number": "50",
+      "name": "圣水蜘蛛",
+      "record": {
+        "schemaVersion": 1,
+        "id": "enemy-50",
+        "number": "50",
+        "name": "圣水蜘蛛",
+        "kind": "enemy",
+        "color": "brown",
+        "templateId": "enemy-v1",
+        "templateVersion": 1,
+        "armour": {
+          "value": 6,
+          "variant": "escape",
+          "second": 12
+        },
+        "attacks": [
+          {
+            "element": "poison",
+            "value": 1,
+            "abilities": []
+          }
+        ],
+        "attackAbilities": [],
+        "defence": {
+          "resistances": [
+            "fire"
+          ],
+          "abilities": [
+            "def.resistant"
+          ]
+        },
+        "rewards": {
+          "renown": 3,
+          "sect": "sect.element",
+          "spiderWebs": 1
+        },
+        "summons": [],
+        "art": {
+          "assetId": "enemy/base/50.png"
+        },
+        "overrides": [
+          {
+            "key": "armour",
+            "x": 145,
+            "y": 44,
+            "width": 123,
+            "height": 113
+          },
+          {
+            "key": "armour.second",
+            "x": 224,
+            "y": 67,
+            "width": 84,
+            "height": 78,
+            "opacity": 0.6
+          },
+          {
+            "key": "attack.0",
+            "x": 35,
+            "y": 114,
+            "width": 145,
+            "height": 155
+          },
+          {
+            "key": "resist.0",
+            "x": 279,
+            "y": 81,
+            "width": 66,
+            "height": 64
+          },
+          {
+            "key": "def.0",
+            "x": 308,
+            "y": 84,
+            "width": 67,
+            "height": 67
+          },
+          {
+            "key": "renown",
+            "x": 169,
+            "y": 310,
+            "width": 119,
+            "height": 122
+          },
+          {
+            "key": "sect",
+            "x": 235,
+            "y": 293,
+            "width": 112,
+            "height": 112
+          },
+          {
+            "key": "web",
+            "x": 256,
+            "y": 345,
+            "width": 70,
+            "height": 69
+          }
+        ],
+        "decorations": [
+          {
+            "iconId": "def.contraption",
+            "x": 63,
+            "y": 263,
+            "width": 82,
+            "height": 84
+          },
+          {
+            "iconId": "wound",
+            "x": 55,
+            "y": 200,
+            "width": 38,
+            "height": 53
+          },
+          {
+            "iconId": "arrow",
+            "x": 38,
+            "y": 180,
+            "width": 36,
+            "height": 46
+          }
+        ],
+        "slotIcons": {
+          "renown": "reward.renown.gold"
+        },
+        "numberStyleOverrides": {
+          "armour": {
+            "fontSize": 64.4
+          },
+          "armour.second": {
+            "fontSize": 64.4
+          }
+        },
+        "output": {
+          "fileName": "50_圣水蜘蛛.png",
+          "enabled": true
+        },
+        "notes": "遁逸 6/12（第二枚盾 0.6 透明）；火抗 + 耐药性；瘴气攻击 1 目前为烘焙图标（含紫色 1）；控偶齿轮、创伤+箭头、元素宗派、蜘蛛网为装饰/复合图标。"
+      },
+      "renders": {
+        "design": {
+          "width": 461,
+          "height": 461,
+          "sha256": "9976b735756151993c671e8ded3da846b2786f2af8d5ce5f410bba6d1edd60ac",
+          "warnings": []
+        },
+        "bleed": {
+          "width": 1791,
+          "height": 1199,
+          "sha256": "74fd8a37e791020eabf7228bb78013926b7f7e7021c3fc29790a34aebc51c3bd",
+          "warnings": []
+        },
+        "punch": {
+          "width": 378,
+          "height": 378,
+          "sha256": "577d66f41a25612b8d0a625c4b5de6ea613b6cbee771f82a44952003a913eb07",
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "enemy-89",
+      "number": "89",
+      "name": "菜鸟",
+      "record": {
+        "schemaVersion": 1,
+        "id": "enemy-89",
+        "number": "89",
+        "name": "菜鸟",
+        "kind": "enemy",
+        "color": "gray",
+        "templateId": "enemy-v1",
+        "templateVersion": 1,
+        "armour": {
+          "value": 6,
+          "variant": "none"
+        },
+        "attacks": [
+          {
+            "element": "physical",
+            "value": 2,
+            "abilities": []
+          }
+        ],
+        "attackAbilities": [
+          "ability.timid"
+        ],
+        "defence": {
+          "resistances": [
+            "physical"
+          ],
+          "abilities": []
+        },
+        "rewards": {
+          "renown": 4
+        },
+        "summons": [],
+        "art": {
+          "assetId": "enemy/base/89.png"
+        },
+        "overrides": [
+          {
+            "key": "armour",
+            "x": 169,
+            "y": 40,
+            "width": 123,
+            "height": 113
+          },
+          {
+            "key": "attack.0",
+            "x": 40,
+            "y": 181,
+            "width": 101,
+            "height": 123
+          },
+          {
+            "key": "resist.0",
+            "x": 268,
+            "y": 71,
+            "width": 63,
+            "height": 62
+          },
+          {
+            "key": "renown",
+            "x": 169,
+            "y": 310,
+            "width": 119,
+            "height": 122
+          }
+        ],
+        "slotIcons": {
+          "renown": "reward.renown.gold"
+        },
+        "output": {
+          "fileName": "89_菜鸟.png",
+          "enabled": true
+        },
+        "notes": "作者定稿：甲 7→6、名望 5→4（事实表 6/4）；PSD 卡面护甲显示 4，待作者裁定。"
+      },
+      "renders": {
+        "design": {
+          "width": 461,
+          "height": 461,
+          "sha256": "a7ce7bb698c0fb13f0519358de7fabd694f111d913ed86c014da503d6a352378",
+          "warnings": []
+        },
+        "bleed": {
+          "width": 1791,
+          "height": 1199,
+          "sha256": "01aec6475632eec72de5fd281f6e9c4c03b927a3551c5351f08dd5b086c9582f",
+          "warnings": []
+        },
+        "punch": {
+          "width": 378,
+          "height": 378,
+          "sha256": "7729f6a23913e30429b0e57d8f88b068504e5c18995f4d6673cbc1ca7f110a2e",
+          "warnings": []
+        }
+      }
+    }
+  ]
+}

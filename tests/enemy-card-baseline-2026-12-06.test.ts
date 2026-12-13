@@ -18,7 +18,9 @@ import type { EnemyRecord } from '../src/core/types';
 import type { ActionRecord } from '../src/core/action/types';
 import type { ArtifactRecord, SpellRecord, UnitRecord } from '../src/core/cards/types';
 
-const BASELINE_PATH = 'tests/baseline/enemy-card-design-2026-12-06.json';
+// 2026-12-13 拆分：敌人与卡牌各一份，卡牌基线更新不再触碰敌人冻结清单监控的文件。
+const ENEMIES_BASELINE_PATH = 'tests/baseline/enemies-design-2026-12-06.json';
+const CARDS_BASELINE_PATH = 'tests/baseline/cards-design-2026-12-06.json';
 const DIFF_DIR = 'tests/output/enemy-card-baseline-2026-12-06/diff';
 
 interface RenderBaseline {
@@ -46,7 +48,9 @@ interface Baseline {
   };
 }
 
-const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')) as Baseline;
+const enemyBaseline = JSON.parse(fs.readFileSync(ENEMIES_BASELINE_PATH, 'utf8')) as Pick<Baseline, 'enemies'>;
+const cardBaseline = JSON.parse(fs.readFileSync(CARDS_BASELINE_PATH, 'utf8')) as Pick<Baseline, 'cards'>;
+const baseline: Baseline = { enemies: enemyBaseline.enemies, cards: cardBaseline.cards };
 const create = (w: number, h: number) => createCanvas(w, h);
 
 let enemyStore: Store;

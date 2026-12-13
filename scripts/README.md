@@ -398,7 +398,7 @@ node node_modules/vite-node/vite-node.mjs scripts/ui-enemy-card-psd-2026-12-06.m
 ```
 
 - 通用分层 PSD 在 `src/core/psd/layers.ts`：draw-ops → 每层光栅化 / alpha 边界 / 组树 / 模板层 / 合成图 / 300 PPI；带 `text` 的 op 同时生成 TySh 文本层 + 同级隐藏 `（栅格备份）`；`src/core/psd/text.ts` 管字体；`src/core/psd/batch.ts` 负责批量 PSD → ZIP（manifest + skipped + 进度）。
-- **共享 draw-ops**：`enemyDrawOps` / `actionCardOps` / `spellCardOps` / `artifactCardOps` / `unitCardOps`。正常 JPG 渲染和 PSD 都遍历同一份 ops；禁止在导出器里另抄坐标、字号或遮挡顺序。拆分前后 21 个样本的 RGBA sha256 完全一致（`tests/baseline/enemy-card-design-2026-12-06.json`）。
+- **共享 draw-ops**：`enemyDrawOps` / `actionCardOps` / `spellCardOps` / `artifactCardOps` / `unitCardOps`。正常 JPG 渲染和 PSD 都遍历同一份 ops；禁止在导出器里另抄坐标、字号或遮挡顺序。拆分前后的逐像素基线：敌人 `tests/baseline/enemies-design-2026-12-06.json`（冻结校验监控）、卡牌 `tests/baseline/cards-design-2026-12-06.json`（2026-12-13 从原合并文件拆分）。
 - 卡牌文字是**可编辑文本层**：内容 / 字体 / 像素字号 / 行高 / 颜色 / 对齐 / 基线锚点写在 `PsdTextSpec`；中文 STSong / SimHei，英文 Bangle / MoolBoran，数字 Bangle，卡号 Segoe UI。字体缺失由 Photoshop 自行替换，不做硬依赖；字号按像素值写（300 PPI 实测同尺寸，不做 pt 换算）。
 - 文本层旁边有隐藏的 `（栅格备份）`：初次打开显示当前版面栅格，编辑时由 PS 重排；如果 PS 拒绝更新文本层，可取消隐藏备份。ag-psd 写 TySh 在部分 PS 首次打开可能提示更新文本层，点更新即可。
 - 敌人页面 1791×1199：整页底色 + 461 设计图放在 (664.5,320.5)，内容层烘入圆心 Ø373 裁切。卡牌页面 822×1122，直接使用现有出血页。
