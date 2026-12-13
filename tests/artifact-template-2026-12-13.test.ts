@@ -14,6 +14,7 @@ import { ARTIFACT_SAMPLES } from '../src/core/cards/samples';
 import {
   ARTIFACT_PSD_ASSET,
   ARTIFACT_PSD_LAYOUT,
+  ARTIFACT_TITLE,
   TIMING_ASSET,
   artifactPanelAsset,
   artifactPsdLayerAssets,
@@ -82,6 +83,20 @@ describe('神器作者模板（2026-12-13）', () => {
     expect(warnings).toEqual([]);
     expect(ops.map((op) => op.key)).toEqual(['frame', 'panel', 'timings', 'title', 'text1', 'number']);
     expect(ops.find((op) => op.key === 'panel')?.name).toBe('文本框（单效果）');
+  });
+
+  it('标题字号与行动卡 / 法术卡统一为 42（不再被标题牌高度压小）', async () => {
+    const store = await loadStore();
+    const titleOf = async (title: string) => {
+      const { ops } = artifactCardOps({ ...base, title }, (w, h) => createCanvas(w, h), store);
+      return ops.find((op) => op.key === 'title')?.text?.fontSize;
+    };
+    // 行动卡/法术卡都是 42；神器此前被 measureCenteredText 按高度压到 26
+    expect(await titleOf('荣誉旌旗')).toBe(42);
+    // 长标题按宽度缩字，但不低于下限
+    const longSize = (await titleOf('非常非常非常长的神器标题测试用例')) ?? 0;
+    expect(longSize).toBeLessThanOrEqual(42);
+    expect(longSize).toBeGreaterThanOrEqual(ARTIFACT_TITLE.minSize);
   });
 
   it('缺素材时告警，不会静默画错', async () => {

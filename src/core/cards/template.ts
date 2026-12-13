@@ -260,6 +260,19 @@ export function artifactPanelAsset(mode: 'dual' | 'single' = 'dual'): string {
   return mode === 'single' ? ARTIFACT_PSD_ASSET.panelSingle : ARTIFACT_PSD_ASSET.panelDual;
 }
 
+/**
+ * 神器标题字号：与行动卡 / 法术卡统一为 42（作者三套模板的标题牌宽度相近：475 / 479）。
+ * 只按标题牌**宽度**缩字，不受高度挤压 —— 之前用 `measureCenteredText` 同时按高度收，
+ * 43px 高的标题牌把 40 号一路压到 26 号，看起来「小了一圈」。
+ */
+export const ARTIFACT_TITLE = {
+  size: 42,
+  maxWidth: 470,
+  minSize: 26,
+  /** 竖向居中盒半高；撑够一行 42 号（行高 ≈58）不会被压 */
+  boxHalfHeight: 32,
+} as const;
+
 /** 神器卡 PSD 模式需要预加载的图层。 */
 export function artifactPsdLayerAssets(): string[] {
   return [ARTIFACT_PSD_ASSET.wood, ARTIFACT_PSD_ASSET.panelDual, ARTIFACT_PSD_ASSET.panelSingle];

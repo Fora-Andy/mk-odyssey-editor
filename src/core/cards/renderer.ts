@@ -7,6 +7,7 @@ import {
   ARTIFACT_LAYOUT,
   ARTIFACT_PSD_ASSET,
   ARTIFACT_PSD_LAYOUT,
+  ARTIFACT_TITLE,
   artifactPanelAsset,
   CARD_COLORS,
   SPELL_COLORS,
@@ -620,26 +621,25 @@ export function artifactCardOps(
   }
 
   const measureCtx = createCanvas(8, 8).getContext('2d') as CanvasRenderingContext2D;
-  const titleLayout = measureCenteredText(
-    measureCtx,
-    record.title,
-    layout.title.width - 40,
-    layout.title.height - 6,
-    titleFont(),
-    Math.round(40 * titleScale()),
-    24,
-    getFontLang() === 'zh' ? '400' : '700',
-  );
+  // 标题：字号与行动卡 / 法术卡统一（42），只按标题牌宽度缩字，不受高度挤压
+  const titleFamily = titleFont();
+  const titleWeight = getFontLang() === 'zh' ? '400' : '700';
+  const titlePlateCenterX = layout.title.x + layout.title.width / 2;
+  const titlePlateCenterY = layout.title.y + layout.title.height / 2;
+  let titleSize = Math.round(ARTIFACT_TITLE.size * titleScale());
+  for (; titleSize > ARTIFACT_TITLE.minSize; titleSize -= 1) {
+    measureCtx.font = `${titleWeight} ${titleSize}px ${titleFamily}`;
+    if (measureCtx.measureText(record.title).width <= ARTIFACT_TITLE.maxWidth) break;
+  }
   const artifactTitleText: PsdTextSpec = {
-    content: titleLayout.lines.join('\n'),
+    content: record.title,
     fontName: psTitleFont(),
-    fontSize: titleLayout.size,
-    lineHeight: titleLayout.lineHeight,
+    fontSize: titleSize,
+    lineHeight: Math.round(titleSize * 1.2),
     color: '#2b2118',
     align: 'center',
-    anchorX: layout.title.x + layout.title.width / 2,
-    anchorY:
-      layout.title.y + 4 + titleLayout.top + titleLayout.lineHeight / 2 + titleLayout.size * 0.36,
+    anchorX: titlePlateCenterX,
+    anchorY: titlePlateCenterY + titleSize * 0.36,
     fauxBold: getFontLang() === 'zh',
   };
   const basicText = record.basicText.trim() || '基础效果（占位）';
@@ -699,15 +699,15 @@ export function artifactCardOps(
       drawCenteredText(
         ctx,
         record.title,
-        layout.title.x + layout.title.width / 2,
-        layout.title.y + 4,
-        layout.title.width - 40,
-        layout.title.height - 6,
+        titlePlateCenterX,
+        titlePlateCenterY - ARTIFACT_TITLE.boxHalfHeight,
+        ARTIFACT_TITLE.maxWidth,
+        ARTIFACT_TITLE.boxHalfHeight * 2,
         titleFont(),
         '#2b2118',
-        Math.round(40 * titleScale()),
-        24,
-        getFontLang() === 'zh' ? '400' : '700',
+        titleSize,
+        titleSize, // 定死字号，不再自动缩
+        titleWeight,
         { boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
       );
     },
