@@ -48,6 +48,7 @@ import {
 import { layoutUnitEffects, splitUnitEffects, splitUnitEffectsForUi, unitEffectEntries } from '../core/cards/unit-effects';
 import { HIGHLIGHT_STYLE, selectionRange } from '../core/cards/highlight';
 import { INLINE_ICONS, richTextRects } from '../core/cards/inline-icons';
+import type { TextHighlight } from '../core/cards/highlight';
 import TimingPicker from './TimingPicker';
 import type {
   ArtifactRecord,
@@ -280,10 +281,10 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
           CARD_TEMPLATE_PAGE_ASSET,
         ]
       : kind === 'spell'
-        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...spellNightAssets(), ...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
+        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...spellNightAssets(), ...timingAssets, ...INLINE_ICONS.map((icon) => icon.asset), CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
         : kind === 'artifact'
-          ? [...artifactPsdLayerAssets(), ...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
-          : [...timingAssets, CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET];
+          ? [...artifactPsdLayerAssets(), ...timingAssets, ...INLINE_ICONS.map((icon) => icon.asset), CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
+          : [...timingAssets, ...INLINE_ICONS.map((icon) => icon.asset), CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET];
     if (!assets.length) {
       void loadWebFonts().then(() => {
         if (alive) setAssetsReady(true);
@@ -422,6 +423,96 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     }
     setWarnings(rendered.warnings);
   }, [config, draft, kind, assetsReady, lang, selection, unitArtNonce]);
+
+  // 2026-12-13 行内图标 / 瘴气符文：法术与神器共用一套工具
+  const cardTextRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
+  const [activeText, setActiveText] = useState<'basicText' | 'powerText'>('basicText');
+  const cardTextFieldValue = (field: 'basicText' | 'powerText') => {
+    const record = draft as { basicText?: string; powerText?: string };
+    return (field === 'basicText' ? record.basicText : record.powerText) ?? '';
+  };
+  const insertIconIntoCardText = (id: string) => {
+    const token = `{${id}}`;
+    const textarea = cardTextRefs.current[activeText] ?? null;
+    const current = cardTextFieldValue(activeText);
+    const start = textarea?.selectionStart ?? current.length;
+    const end = textarea?.selectionEnd ?? start;
+    update((record) => {
+      (record as unknown as Record<string, string>)[activeText] = current.slice(0, start) + token + current.slice(end);
+    });
+    requestAnimationFrame(() => {
+      if (!textarea) return;
+      textarea.focus();
+      const position = start + token.length;
+      textarea.setSelectionRange(position, position);
+    });
+  };
+  const addHighlightFromSelection = () => {
+    const textarea = cardTextRefs.current[activeText] ?? null;
+    const start = textarea?.selectionStart ?? 0;
+    const end = textarea?.selectionEnd ?? 0;
+    if (end <= start) {
+      setMessage(lang === 'en' ? 'Select text in the effect box first' : '先在效果框里选中要加框的文字');
+      return;
+    }
+    update((record) => {
+      const target = record as { highlights?: TextHighlight[] };
+      target.highlights = [
+        ...(target.highlights ?? []),
+        { field: activeText, paragraph: 0, start, end },
+      ];
+    });
+    setMessage(lang === 'en' ? 'Miasma rune added' : '已加瘴气符文框');
+  };
+  const removeHighlight = (index: number) => {
+    update((record) => {
+      const target = record as { highlights?: TextHighlight[] };
+      const list = [...(target.highlights ?? [])];
+      list.splice(index, 1);
+      if (list.length) target.highlights = list;
+      else delete target.highlights;
+    });
+  };
+  const richTextTools = (langCode: 'zh' | 'en') => (
+    <div className="field">
+      <span>{langCode === 'en' ? 'Inline icons / miasma rune' : '行内图标 / 瘴气符文'}</span>
+      <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>
+        {INLINE_ICONS.map((icon) => (
+          <button
+            key={icon.id}
+            type="button"
+            title={langCode === 'en' ? icon.en : icon.zh}
+            onClick={() => insertIconIntoCardText(icon.id)}
+          >
+            {langCode === 'en' ? icon.en : icon.zh}
+          </button>
+        ))}
+      </div>
+      <div className="row" style={{ gap: 6, alignItems: 'center' }}>
+        <button type="button" onClick={addHighlightFromSelection}>
+          {langCode === 'en' ? 'Highlight selection' : '给选中文字加框'}
+        </button>
+        <span className="hint">
+          {langCode === 'en' ? 'Text field: ' : '作用于：'}
+          {activeText === 'basicText' ? (langCode === 'en' ? 'basic' : '基本效果') : langCode === 'en' ? 'power' : '强力效果'}
+        </span>
+      </div>
+      {((draft as { highlights?: TextHighlight[] }).highlights ?? []).length > 0 ? (
+        <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>
+          {((draft as { highlights?: TextHighlight[] }).highlights ?? []).map((highlight, index) => (
+            <span key={`${highlight.field}-${highlight.start}-${highlight.end}-${index}`} className="hint">
+              {highlight.field === 'basicText' ? (langCode === 'en' ? 'basic' : '基本') : langCode === 'en' ? 'power' : '强力'}
+              {' '}
+              {highlight.start}–{highlight.end}
+              <button type="button" onClick={() => removeHighlight(index)} style={{ marginLeft: 4 }}>
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
 
   const update = (mutate: (record: AnyCard) => void) => {
     setDraft((previous) => {
@@ -997,6 +1088,10 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                   <textarea
                     rows={4}
                     value={spellDraft.basicText}
+                    ref={(el) => {
+                      cardTextRefs.current.basicText = el;
+                    }}
+                    onFocus={() => setActiveText('basicText')}
                     onChange={(e) => update((r) => ((r as SpellRecord).basicText = e.target.value))}
                   />
                 </label>
@@ -1005,9 +1100,14 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                   <textarea
                     rows={4}
                     value={spellDraft.powerText}
+                    ref={(el) => {
+                      cardTextRefs.current.powerText = el;
+                    }}
+                    onFocus={() => setActiveText('powerText')}
                     onChange={(e) => update((r) => ((r as SpellRecord).powerText = e.target.value))}
                   />
                 </label>
+                {richTextTools(lang)}
               </>
             )}
 
@@ -1046,12 +1146,29 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                 </p>
                 <label className="field">
                   <span>{lang === 'en' ? 'Basic effect' : '基础效果'}</span>
-                  <textarea rows={4} value={artifactDraft.basicText} onChange={(e) => update((r) => ((r as ArtifactRecord).basicText = e.target.value))} />
+                  <textarea
+                    rows={4}
+                    value={artifactDraft.basicText}
+                    ref={(el) => {
+                      cardTextRefs.current.basicText = el;
+                    }}
+                    onFocus={() => setActiveText('basicText')}
+                    onChange={(e) => update((r) => ((r as ArtifactRecord).basicText = e.target.value))}
+                  />
                 </label>
                 <label className="field">
                   <span>{lang === 'en' ? 'Strong effect' : '强化效果'}</span>
-                  <textarea rows={4} value={artifactDraft.powerText} onChange={(e) => update((r) => ((r as ArtifactRecord).powerText = e.target.value))} />
+                  <textarea
+                    rows={4}
+                    value={artifactDraft.powerText}
+                    ref={(el) => {
+                      cardTextRefs.current.powerText = el;
+                    }}
+                    onFocus={() => setActiveText('powerText')}
+                    onChange={(e) => update((r) => ((r as ArtifactRecord).powerText = e.target.value))}
+                  />
                 </label>
+                {richTextTools(lang)}
               </>
             )}
 

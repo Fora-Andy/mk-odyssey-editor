@@ -2,6 +2,8 @@
 
 import { canvasToJpegDataUrl } from '../export-jpeg';
 import { drawHighlightRect, highlightRectsCentered } from '../cards/highlight';
+import { drawRichCenteredText } from '../cards/draw';
+import { INLINE_ICONS } from '../cards/inline-icons';
 import { bodyFont, bodyScale, getFontLang, titleBoldStroke, titleFont, titleScale } from '../fonts';
 import { psBodyFont, psTitleFont } from '../psd/text';
 import type { DrawOp, PsdTextSpec } from '../psd/layers';
@@ -459,6 +461,32 @@ export function actionCardOps(
           }
         }
         ctx.fillStyle = ACTION_TEXT.body.color;
+        // 正文里带 {iconId} 时走富文本排版（图标参与断行），否则保持原路径
+        if (/\{[a-z0-9_-]+\}/.test(text)) {
+          drawRichCenteredText(
+            ctx,
+            text,
+            center.x,
+            center.y - ACTION_TEXT.bodyMaxHeight / 2,
+            ACTION_TEXT.maxWidth,
+            ACTION_TEXT.bodyMaxHeight,
+            family,
+            ACTION_TEXT.body.color,
+            Math.round(ACTION_TEXT.body.size * bodyScale()),
+            16,
+            '400',
+            {
+              highlights: highlights.map((h) => ({ start: h.start, end: h.end })),
+              icon: (id) => {
+                const icon = INLINE_ICONS.find((item) => item.id === id);
+                if (!icon) return undefined;
+                return assets?.get(icon.asset) as { width: number; height: number } | undefined;
+              },
+            },
+          );
+          ctx.restore();
+          return;
+        }
         drawCenteredLines(ctx, lines, center.x, center.y, lineHeight);
         ctx.restore();
       },

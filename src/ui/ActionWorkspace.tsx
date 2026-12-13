@@ -36,6 +36,7 @@ import { buildActionPsd, CARD_PSD_PAGE, CARD_TEMPLATE_PAGE_ASSET, cardPsdFileNam
 import { PSD_MIME } from '../core/psd/layers';
 import { buildPsdZip } from '../core/psd/batch';
 import { TIMING_ASSET, TIMING_LIMIT } from '../core/cards/template';
+import { INLINE_ICONS } from '../core/cards/inline-icons';
 import type { ActionBadge, ActionColorSet, ActionRecord } from '../core/action/types';
 import { downloadBlob, downloadText } from '../core/batch';
 import TimingPicker from './TimingPicker';
@@ -240,6 +241,47 @@ export default function ActionWorkspace({ lang, t }: Props) {
       const next = clone(prev);
       mutate(next);
       return next;
+    });
+  };
+
+  // 2026-12-13 行内图标 / 瘴气符文（与法术/神器同一套能力）
+  const actionTextRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
+  const [activeText, setActiveText] = useState<'basicText' | 'powerText'>('basicText');
+  const insertIconIntoActionText = (id: string) => {
+    const token = `{${id}}`;
+    const textarea = actionTextRefs.current[activeText] ?? null;
+    const current = (activeText === 'basicText' ? draft.basicText : draft.powerText) ?? '';
+    const start = textarea?.selectionStart ?? current.length;
+    const end = textarea?.selectionEnd ?? start;
+    update((r) => {
+      (r as unknown as Record<string, string>)[activeText] = current.slice(0, start) + token + current.slice(end);
+    });
+    requestAnimationFrame(() => {
+      if (!textarea) return;
+      textarea.focus();
+      const position = start + token.length;
+      textarea.setSelectionRange(position, position);
+    });
+  };
+  const addHighlightFromSelection = () => {
+    const textarea = actionTextRefs.current[activeText] ?? null;
+    const start = textarea?.selectionStart ?? 0;
+    const end = textarea?.selectionEnd ?? 0;
+    if (end <= start) {
+      setMessage(lang === 'en' ? 'Select text in the effect box first' : '先在效果框里选中要加框的文字');
+      return;
+    }
+    update((r) => {
+      r.highlights = [...(r.highlights ?? []), { field: activeText, paragraph: 0, start, end }];
+    });
+    setMessage(lang === 'en' ? 'Miasma rune added' : '已加瘴气符文框');
+  };
+  const removeHighlight = (index: number) => {
+    update((r) => {
+      const list = [...(r.highlights ?? [])];
+      list.splice(index, 1);
+      if (list.length) r.highlights = list;
+      else delete r.highlights;
     });
   };
 
@@ -765,12 +807,71 @@ export default function ActionWorkspace({ lang, t }: Props) {
             <legend>{lang === 'en' ? 'Effects' : '效果'}</legend>
             <label className="field">
               <span>{lang === 'en' ? 'Basic effect' : '基础效果'}</span>
-              <textarea rows={3} value={draft.basicText} onChange={(e) => update((r) => (r.basicText = e.target.value))} />
+              <textarea
+                rows={3}
+                value={draft.basicText}
+                ref={(el) => {
+                  actionTextRefs.current.basicText = el;
+                }}
+                onFocus={() => setActiveText('basicText')}
+                onChange={(e) => update((r) => (r.basicText = e.target.value))}
+              />
             </label>
             <label className="field">
               <span>{lang === 'en' ? 'Strong effect' : '强力效果'}</span>
-              <textarea rows={3} value={draft.powerText} onChange={(e) => update((r) => (r.powerText = e.target.value))} />
+              <textarea
+                rows={3}
+                value={draft.powerText}
+                ref={(el) => {
+                  actionTextRefs.current.powerText = el;
+                }}
+                onFocus={() => setActiveText('powerText')}
+                onChange={(e) => update((r) => (r.powerText = e.target.value))}
+              />
             </label>
+            <div className="field">
+              <span>{lang === 'en' ? 'Inline icons / miasma rune' : '行内图标 / 瘴气符文'}</span>
+              <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>
+                {INLINE_ICONS.map((icon) => (
+                  <button
+                    key={icon.id}
+                    type="button"
+                    title={lang === 'en' ? icon.en : icon.zh}
+                    onClick={() => insertIconIntoActionText(icon.id)}
+                  >
+                    {lang === 'en' ? icon.en : icon.zh}
+                  </button>
+                ))}
+              </div>
+              <div className="row" style={{ gap: 6, alignItems: 'center' }}>
+                <button type="button" onClick={addHighlightFromSelection}>
+                  {lang === 'en' ? 'Highlight selection' : '给选中文字加框'}
+                </button>
+                <span className="hint">
+                  {lang === 'en' ? 'Text field: ' : '作用于：'}
+                  {activeText === 'basicText'
+                    ? lang === 'en'
+                      ? 'basic'
+                      : '基础效果'
+                    : lang === 'en'
+                      ? 'power'
+                      : '强力效果'}
+                </span>
+              </div>
+              {(draft.highlights ?? []).length > 0 ? (
+                <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>
+                  {(draft.highlights ?? []).map((highlight, index) => (
+                    <span key={`${highlight.field}-${highlight.start}-${highlight.end}-${index}`} className="hint">
+                      {highlight.field === 'basicText' ? (lang === 'en' ? 'basic' : '基础') : lang === 'en' ? 'power' : '强力'}{' '}
+                      {highlight.start}–{highlight.end}
+                      <button type="button" onClick={() => removeHighlight(index)} style={{ marginLeft: 4 }}>
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
             <div className="row">
               <label className="field grow">
                 <span>{lang === 'en' ? 'Art asset' : '插画资产'}</span>

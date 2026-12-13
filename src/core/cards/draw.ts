@@ -1,7 +1,8 @@
 /** 卡牌原型共用的 Canvas 绘制工具（无外部素材，全部程序绘制）。 */
 
 import { titleFont } from '../fonts';
-import { drawHighlightRect, highlightRectsCentered } from './highlight';
+import { drawHighlightRect, highlightRectsCentered, HIGHLIGHT_STYLE } from './highlight';
+import { layoutRichText } from './inline-icons';
 
 export interface RectLike {
   x: number;
@@ -245,6 +246,11 @@ export interface CenteredTextOptions {
    */
   highlights?: ReadonlyArray<{ start: number; end: number }>;
   /**
+   * 2026-12-13 行内图标取图。给了这个函数、且正文里含 `{iconId}` 时，
+   * `drawCenteredText` 自动切换到富文本排版（图标参与断行）。
+   */
+  icon?: (id: string) => { width: number; height: number } | undefined;
+  /**
    * 伪粗体：按「字号 × 该系数」用同色描边加粗文字。
    * 用于 STSong 这类没有粗体字重的中文字体（不换字体也要够粗）。
    */
@@ -265,6 +271,10 @@ export function drawCenteredText(
   weight = '400',
   options: CenteredTextOptions = {},
 ): number {
+  // 正文里带 {iconId} 时改用富文本排版（图标参与断行）；否则完全走原路径
+  if (options.icon && /\{[a-z0-9_-]+\}/.test(text)) {
+    return drawRichCenteredText(ctx, text, cx, top, maxWidth, maxHeight, fontFamily, color, startSize, minSize, weight, options);
+  }
   let size = startSize;
   let lineInfos: WrappedLine[] = [];
   let lines: string[] = [];
@@ -334,8 +344,118 @@ export function drawCenteredText(
   return size;
 }
 
-/** 左对齐段落；返回最后一行基线。 */
-export function drawLeftText(
+export interface RichCenteredOptions extends CenteredTextOptions {
+  /** 行内图标取图：返回已加载的图片；缺图时该图标位置留空 */
+  icon?: (id: string) => { width: number; height: number } | undefined;
+}
+
+/**
+ * 2026-12-13 带行内图标的居中文本（行动 / 法术 / 神器）。
+ *
+ * 只有在正文里出现 `{iconId}` 标记时才走这里；没有标记时各卡继续走原来的
+ * `drawCenteredText` / `drawCenteredLines`，保证既有像素基线不变。
+ *
+ * 图标与文字共用一份行布局，所以图标会参与断行（文字绕开它排），
+ * 高亮框也从同一份布局算，不会错位。
+ */
+export function drawRichCenteredText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  top: number,
+  maxWidth: number,
+  maxHeight: number,
+  fontFamily: string,
+  color: string,
+  startSize = 26,
+  minSize = 16,
+  weight = '400',
+  options: RichCenteredOptions = {},
+): number {
+  const measure = (value: string) => ctx.measureText(value).width;
+  let size = startSize;
+  let layout = layoutRichText(text, { maxWidth, fontSize: size, measure });
+  let lineHeight = Math.round(size * (options.lineHeight ?? 1.38));
+  for (; size >= minSize; size -= 1) {
+    ctx.font = `${weight} ${size}px ${fontFamily}`;
+    layout = layoutRichText(text, { maxWidth, fontSize: size, measure: (v) => ctx.measureText(v).width });
+    lineHeight = Math.round(size * (options.lineHeight ?? 1.38));
+    if (layout.lines.length * lineHeight <= maxHeight) break;
+  }
+  ctx.save();
+  if (options.clip) {
+    ctx.beginPath();
+    ctx.rect(cx - maxWidth / 2, top, maxWidth, maxHeight);
+    ctx.clip();
+  }
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const total = layout.lines.length * lineHeight;
+  const blockTop = top + Math.max(0, (maxHeight - total) / 2);
+
+  // 高亮先画（文字压在上面）：每行要补上该行的居中偏移
+  const highlights = options.highlights ?? [];
+  if (highlights.length > 0) {
+    const boxHeight = Math.round(size * HIGHLIGHT_STYLE.heightRatio);
+    layout.lines.forEach((line, lineIndex) => {
+      const lineLeft = cx - line.width / 2;
+      const y = blockTop + lineIndex * lineHeight + (lineHeight - boxHeight) / 2;
+      let runStart: number | null = null;
+      let runEnd = 0;
+      const flush = () => {
+        if (runStart !== null && runEnd > runStart) {
+          drawHighlightRect(ctx, {
+            x: lineLeft + runStart - HIGHLIGHT_STYLE.padX,
+            y,
+            width: runEnd - runStart + HIGHLIGHT_STYLE.padX * 2,
+            height: boxHeight,
+          });
+        }
+        runStart = null;
+        runEnd = 0;
+      };
+      for (const item of line.items) {
+        const inRange = highlights.some((h) => item.end > h.start && item.start < h.end);
+        if (item.kind === 'text' && highlights.some((h) => item.start >= h.start && item.end <= h.end)) {
+          if (runStart === null) runStart = item.x;
+          runEnd = item.x + item.width;
+          continue;
+        }
+        flush();
+        if (inRange) {
+          drawHighlightRect(ctx, {
+            x: lineLeft + item.x - HIGHLIGHT_STYLE.padX,
+            y,
+            width: item.width + HIGHLIGHT_STYLE.padX * 2,
+            height: boxHeight,
+          });
+        }
+      }
+      flush();
+    });
+  }
+
+  layout.lines.forEach((line, lineIndex) => {
+    const lineLeft = cx - line.width / 2;
+    const y = blockTop + lineIndex * lineHeight + lineHeight / 2;
+    for (const item of line.items) {
+      if (item.kind === 'text') {
+        ctx.fillStyle = color;
+        ctx.fillText(item.text, lineLeft + item.x, y);
+        continue;
+      }
+      const image = options.icon?.(item.icon?.id ?? '');
+      if (!image) continue;
+      const h = layout.iconHeight;
+      ctx.drawImage(image as never, lineLeft + item.x, y - h / 2, item.width, h);
+    }
+  });
+  ctx.restore();
+  return size;
+}
+
+/** 左对齐段落；返回最后一行基线。 */export function drawLeftText(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,

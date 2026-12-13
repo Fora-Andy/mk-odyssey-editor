@@ -73,6 +73,16 @@ import type { TextHighlight } from './highlight';
  * 取某文本字段的高亮区间（行动 / 法术 / 神器的正文都是单块，paragraph 只认 0）。
  * 部队卡的正文是 1–4 段，走 unit-effects 自己那套，不经过这里。
  */
+/** 行内图标取图器（行动 / 法术 / 神器共用）；素材沿用敌人图标的现成渲染图。 */
+const INLINE_ICON_ASSET = new Map(INLINE_ICONS.map((icon) => [icon.id, icon.asset]));
+function richInlineIcons(assets?: CardAssetStore) {
+  return (id: string) => {
+    const asset = INLINE_ICON_ASSET.get(id);
+    if (!asset) return undefined;
+    return assets?.get(asset) as { width: number; height: number } | undefined;
+  };
+}
+
 function fieldHighlights(
   record: { highlights?: TextHighlight[] },
   field: 'basicText' | 'powerText',
@@ -81,7 +91,7 @@ function fieldHighlights(
     .filter((highlight) => highlight.field === field && highlight.paragraph === 0)
     .map((highlight) => ({ start: highlight.start, end: highlight.end }));
 }
-import { richTextRects } from './inline-icons';
+import { INLINE_ICONS, richTextRects } from './inline-icons';
 import type { DrawOp, PsdTextSpec } from '../psd/layers';
 import type { ArtifactRecord, CardKind, SpellRecord, TimingIcon, UnitRecord } from './types';
 import { spellColorParts } from './template';
@@ -496,7 +506,7 @@ export function spellCardOps(
         Math.round(29 * bodyScale()),
         16,
         '700',
-        { ...bodyTextOptions, highlights: fieldHighlights(record, 'basicText') },
+        { ...bodyTextOptions, highlights: fieldHighlights(record, 'basicText'), icon: richInlineIcons(assets) },
       );
     },
   });
@@ -544,7 +554,7 @@ export function spellCardOps(
         Math.round(29 * bodyScale()),
         16,
         '700',
-        { ...bodyTextOptions, glow: isHoly ? darkGlow : glow, highlights: fieldHighlights(record, 'powerText') },
+        { ...bodyTextOptions, glow: isHoly ? darkGlow : glow, highlights: fieldHighlights(record, 'powerText'), icon: richInlineIcons(assets) },
       );
     },
   });
@@ -786,7 +796,7 @@ export function artifactCardOps(
         Math.round(26 * bodyScale()),
         18,
         '400',
-        { highlights: fieldHighlights(record, 'basicText') },
+        { highlights: fieldHighlights(record, 'basicText'), icon: richInlineIcons(assets) },
       );
     },
   });
@@ -810,7 +820,7 @@ export function artifactCardOps(
           Math.round(26 * bodyScale()),
           18,
           '400',
-          { highlights: fieldHighlights(record, 'powerText') },
+          { highlights: fieldHighlights(record, 'powerText'), icon: richInlineIcons(assets) },
         );
       },
     });
