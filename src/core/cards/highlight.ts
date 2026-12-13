@@ -194,3 +194,75 @@ export function hitTestParagraph(
 export function selectionRange(anchor: number, focus: number): { start: number; end: number } {
   return anchor <= focus ? { start: anchor, end: focus } : { start: focus, end: anchor };
 }
+
+/**
+ * 居中文本块的高亮矩形（行动 / 法术 / 神器用）。
+ *
+ * `lines` 必须是**渲染器实际使用的那一套断行**（`wrapLinesWithIndices`），
+ * 这样高亮框才会贴着文字走，不会像固定坐标那样错位。
+ */
+export function highlightRectsCentered(
+  lines: ReadonlyArray<{ text: string; start: number; end: number }>,
+  start: number,
+  end: number,
+  options: {
+    /** 文本块水平中心 */
+    centerX: number;
+    /** 文本块顶部（第一行行框的顶） */
+    blockTop: number;
+    lineHeight: number;
+    fontSize: number;
+    measure: (text: string) => number;
+  },
+): HighlightRect[] {
+  const { centerX, blockTop, lineHeight, fontSize, measure } = options;
+  const boxHeight = Math.round(fontSize * HIGHLIGHT_STYLE.heightRatio);
+  const rects: HighlightRect[] = [];
+  lines.forEach((line, lineIndex) => {
+    const segmentStart = Math.max(start, line.start);
+    const segmentEnd = Math.min(end, line.end);
+    if (segmentEnd <= segmentStart) return;
+    const lineWidth = measure(line.text);
+    const lineLeft = centerX - lineWidth / 2;
+    const prefix = line.text.slice(0, segmentStart - line.start);
+    const part = line.text.slice(segmentStart - line.start, segmentEnd - line.start);
+    rects.push({
+      x: lineLeft + measure(prefix) - HIGHLIGHT_STYLE.padX,
+      y: blockTop + lineIndex * lineHeight + (lineHeight - boxHeight) / 2,
+      width: measure(part) + HIGHLIGHT_STYLE.padX * 2,
+      height: boxHeight,
+    });
+  });
+  return rects;
+}
+
+/**
+ * 居中文本块的命中测试：把画布坐标换算成「段内第几个字符」。
+ * 与 `highlightRectsCentered` 共用同一份 lines，保证选区和框一致。
+ */
+export function hitTestCentered(
+  lines: ReadonlyArray<{ text: string; start: number; end: number }>,
+  x: number,
+  y: number,
+  options: {
+    centerX: number;
+    blockTop: number;
+    lineHeight: number;
+    measure: (text: string) => number;
+  },
+): number | null {
+  const { centerX, blockTop, lineHeight, measure } = options;
+  const lineIndex = Math.floor((y - blockTop) / lineHeight);
+  if (lineIndex < 0 || lineIndex >= lines.length) return null;
+  const line = lines[lineIndex];
+  const lineLeft = centerX - measure(line.text) / 2;
+  let cursor = lineLeft;
+  let index = line.start;
+  for (const ch of line.text) {
+    const width = measure(ch);
+    if (x < cursor + width / 2) break;
+    cursor += width;
+    index += 1;
+  }
+  return index;
+}

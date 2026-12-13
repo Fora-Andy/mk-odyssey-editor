@@ -64,6 +64,20 @@ import {
 import { psBodyFont, psCardNumberFont, psNumeralFont, psTitleFont } from '../psd/text';
 import { layoutUnitEffects, unitEffectEntries, unitMagicBgBands } from './unit-effects';
 import { drawHighlightRect, HIGHLIGHT_STYLE } from './highlight';
+import type { TextHighlight } from './highlight';
+
+/**
+ * 取某文本字段的高亮区间（行动 / 法术 / 神器的正文都是单块，paragraph 只认 0）。
+ * 部队卡的正文是 1–4 段，走 unit-effects 自己那套，不经过这里。
+ */
+function fieldHighlights(
+  record: { highlights?: TextHighlight[] },
+  field: 'basicText' | 'powerText',
+): Array<{ start: number; end: number }> {
+  return (record.highlights ?? [])
+    .filter((highlight) => highlight.field === field && highlight.paragraph === 0)
+    .map((highlight) => ({ start: highlight.start, end: highlight.end }));
+}
 import { richTextRects } from './inline-icons';
 import type { DrawOp, PsdTextSpec } from '../psd/layers';
 import type { ArtifactRecord, CardKind, SpellRecord, TimingIcon, UnitRecord } from './types';
@@ -479,7 +493,7 @@ export function spellCardOps(
         Math.round(29 * bodyScale()),
         16,
         '700',
-        bodyTextOptions,
+        { ...bodyTextOptions, highlights: fieldHighlights(record, 'basicText') },
       );
     },
   });
@@ -527,7 +541,7 @@ export function spellCardOps(
         Math.round(29 * bodyScale()),
         16,
         '700',
-        { ...bodyTextOptions, glow: isHoly ? darkGlow : glow },
+        { ...bodyTextOptions, glow: isHoly ? darkGlow : glow, highlights: fieldHighlights(record, 'powerText') },
       );
     },
   });
@@ -768,6 +782,8 @@ export function artifactCardOps(
         record.basicText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
         Math.round(26 * bodyScale()),
         18,
+        '400',
+        { highlights: fieldHighlights(record, 'basicText') },
       );
     },
   });
@@ -790,6 +806,8 @@ export function artifactCardOps(
           record.powerText.trim() ? '#2a2119' : 'rgba(70,52,30,0.45)',
           Math.round(26 * bodyScale()),
           18,
+          '400',
+          { highlights: fieldHighlights(record, 'powerText') },
         );
       },
     });

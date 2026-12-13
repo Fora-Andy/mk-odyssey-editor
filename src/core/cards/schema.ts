@@ -25,6 +25,13 @@ export function isSpellColorValid(category: SpellCategory, color: SpellColorChoi
   return (SPELL_COLORS[category] as readonly string[]).includes(color);
 }
 
+export const textHighlightSchema = z.object({
+  field: z.enum(['bodyText', 'basicText', 'powerText']),
+  paragraph: z.number().int().min(0),
+  start: z.number().int().min(0),
+  end: z.number().int().min(0),
+});
+
 export const spellRecordSchema = z
   .object({
     schemaVersion: z.literal(1),
@@ -46,6 +53,8 @@ export const spellRecordSchema = z
     powerText: z.string().default(''),
     /** @deprecated 旧版单段正文；只为兼容旧项目。 */
     bodyText: z.string().optional(),
+    /** 2026-12-13 瘴气符文：文本高亮区间（每张卡各自记录）。 */
+    highlights: z.array(textHighlightSchema).optional(),
     notes: z.string().optional(),
     quantity: z.number().int().min(1).max(99).optional(),
   })
@@ -96,6 +105,8 @@ export const artifactRecordSchema = z
     powerText: z.string(),
     /** 2026-12-13：神器双效果（默认）/ 单效果模板。 */
     effectMode: z.enum(['dual', 'single']).optional(),
+    /** 2026-12-13 瘴气符文：文本高亮区间。 */
+    highlights: z.array(textHighlightSchema).optional(),
     notes: z.string().optional(),
     quantity: z.number().int().min(1).max(99).optional(),
   })
@@ -104,13 +115,6 @@ export const artifactRecordSchema = z
       ctx.addIssue({ code: 'custom', path: ['timings'], message: '时机不能重复' });
     }
   });
-
-const textHighlightSchema = z.object({
-  field: z.enum(['bodyText', 'basicText', 'powerText']),
-  paragraph: z.number().int().min(0),
-  start: z.number().int().min(0),
-  end: z.number().int().min(0),
-});
 
 export const unitRecordSchema = z.object({
   schemaVersion: z.literal(1),

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { hasUniqueTimings, timingIconSchema } from '../cards/schema';
+import { hasUniqueTimings, textHighlightSchema, timingIconSchema } from '../cards/schema';
 
 const colorSetSchema = z.enum([
   'green',
@@ -54,6 +54,8 @@ export const actionRecordSchema = z.object({
   tier: z.enum(['basic', 'advanced']).optional(),
   basicText: z.string(),
   powerText: z.string(),
+  /** 2026-12-13 瘴气符文：文本高亮区间。 */
+  highlights: z.array(textHighlightSchema).optional(),
   quantity: z.number().int().min(1).max(99).optional(),
   art: artSchema.optional(),
   icons: z

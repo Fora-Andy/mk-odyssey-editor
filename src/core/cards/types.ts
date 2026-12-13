@@ -43,6 +43,8 @@ export interface SpellRecord {
   powerText: string;
   /** @deprecated 旧版单段正文；载入时拆分为 basicText/powerText。 */
   bodyText?: string;
+  /** 2026-12-13 瘴气符文：文本高亮区间（field 用 basicText / powerText）。 */
+  highlights?: import('./highlight').TextHighlight[];
   notes?: string;
   /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
   quantity?: number;
@@ -66,6 +68,8 @@ export interface ArtifactRecord {
    * 与 `single`（整段一块）。决定用哪张作者面板，以及是否渲染强化效果文本。
    */
   effectMode?: 'dual' | 'single';
+  /** 2026-12-13 瘴气符文：文本高亮区间（field 用 basicText / powerText）。 */
+  highlights?: import('./highlight').TextHighlight[];
   notes?: string;
   /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
   quantity?: number;

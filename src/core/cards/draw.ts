@@ -1,6 +1,7 @@
 /** 卡牌原型共用的 Canvas 绘制工具（无外部素材，全部程序绘制）。 */
 
 import { titleFont } from '../fonts';
+import { drawHighlightRect, highlightRectsCentered } from './highlight';
 
 export interface RectLike {
   x: number;
@@ -145,24 +146,51 @@ export function drawPlaceholderArt(
   strokeRoundRect(ctx, x, y, w, h, radius, 'rgba(255,255,255,0.16)', 2);
 }
 
-export function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const lines: string[] = [];
+/** 一行文字及其在原文中的字符区间（供文本框高亮/命中测试使用）。 */
+export interface WrappedLine {
+  text: string;
+  /** 在原文里的起始下标（含） */
+  start: number;
+  /** 在原文里的结束下标（不含） */
+  end: number;
+}
+
+/**
+ * 与 `wrapLines` **完全同一套规则**的断行，但带回字符下标。
+ * 高亮框和鼠标命中必须用这个，否则会和实际绘制错位。
+ */
+export function wrapLinesWithIndices(
+  text: string,
+  maxWidth: number,
+  measure: (value: string) => number,
+): WrappedLine[] {
+  const lines: WrappedLine[] = [];
   /** 中文标点不单独起行；宁可轻微超出也不让“。”独占一行。 */
   const trailingPunctuation = '。，、；：！？）》】”’…';
+  let base = 0;
   for (const paragraph of text.split('\n')) {
     let line = '';
+    let lineStart = base;
+    let cursor = base;
     for (const ch of paragraph) {
       const test = line + ch;
-      if (line && ctx.measureText(test).width > maxWidth && !trailingPunctuation.includes(ch)) {
-        lines.push(line);
+      if (line && measure(test) > maxWidth && !trailingPunctuation.includes(ch)) {
+        lines.push({ text: line, start: lineStart, end: lineStart + line.length });
+        lineStart = cursor;
         line = ch;
       } else {
         line = test;
       }
+      cursor += ch.length;
     }
-    lines.push(line);
+    lines.push({ text: line, start: lineStart, end: lineStart + line.length });
+    base += paragraph.length + 1;
   }
   return lines;
+}
+
+export function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  return wrapLinesWithIndices(text, maxWidth, (value) => ctx.measureText(value).width).map((line) => line.text);
 }
 
 /** 量出 `drawCenteredText` 最终会用的字号/断行/行高（不绘制）。 */
@@ -212,6 +240,11 @@ export interface CenteredTextOptions {
   /** 行高倍数；默认 1.38。法术正文作者模板为 41.67/29.17≈1.43。 */
   lineHeight?: number;
   /**
+   * 2026-12-13 瘴气符文：这段文字要高亮的字符区间（段内 [start,end)）。
+   * 与 `wrapLinesWithIndices` 共用同一份断行，换行后自动拆成每行一个框。
+   */
+  highlights?: ReadonlyArray<{ start: number; end: number }>;
+  /**
    * 伪粗体：按「字号 × 该系数」用同色描边加粗文字。
    * 用于 STSong 这类没有粗体字重的中文字体（不换字体也要够粗）。
    */
@@ -233,11 +266,13 @@ export function drawCenteredText(
   options: CenteredTextOptions = {},
 ): number {
   let size = startSize;
+  let lineInfos: WrappedLine[] = [];
   let lines: string[] = [];
   let lineHeight = 0;
   for (; size >= minSize; size -= 1) {
     ctx.font = `${weight} ${size}px ${fontFamily}`;
-    lines = wrapLines(ctx, text, maxWidth);
+    lineInfos = wrapLinesWithIndices(text, maxWidth, (value) => ctx.measureText(value).width);
+    lines = lineInfos.map((line) => line.text);
     lineHeight = Math.round(size * (options.lineHeight ?? 1.38));
     if (lines.length * lineHeight <= maxHeight) break;
   }
@@ -251,7 +286,20 @@ export function drawCenteredText(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const total = lines.length * lineHeight;
+  const blockTop = top + Math.max(0, (maxHeight - total) / 2);
   let y = top + Math.max(0, (maxHeight - total) / 2) + lineHeight / 2;
+
+  // 高亮（瘴气符文）先画在文字下面
+  for (const highlight of options.highlights ?? []) {
+    const rects = highlightRectsCentered(lineInfos, highlight.start, highlight.end, {
+      centerX: cx,
+      blockTop,
+      lineHeight,
+      fontSize: size,
+      measure: (value) => ctx.measureText(value).width,
+    });
+    for (const rect of rects) drawHighlightRect(ctx, rect);
+  }
 
   if (options.glow) {
     ctx.save();

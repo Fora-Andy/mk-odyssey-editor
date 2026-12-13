@@ -85,6 +85,8 @@ export interface ActionRecord {
   tier?: CardTier;
   basicText: string;
   powerText: string;
+  /** 2026-12-13 瘴气符文：文本高亮区间（field 用 basicText / powerText）。 */
+  highlights?: import('../cards/highlight').TextHighlight[];
   /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
   quantity?: number;
   art?: ActionArt;

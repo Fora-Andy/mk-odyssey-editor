@@ -384,8 +384,11 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       const line = effect.layout.lines[lineIndex];
       let indexAt = line ? line.end : 0;
       if (line) {
+        // 行内 item.x 是「行内坐标」，必须先减掉该段落的左边（普通 205 / 带魔力 239），
+        // 否则命中点会整体往右偏一截（2026-12-13 修复的「选区漂移」）。
+        const localX = x - effect.left;
         for (const item of line.items) {
-          if (x < item.x + item.width / 2) {
+          if (localX < item.x + item.width / 2) {
             indexAt = item.start;
             break;
           }

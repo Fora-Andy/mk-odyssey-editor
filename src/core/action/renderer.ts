@@ -1,6 +1,7 @@
 /** 基础行动卡渲染：牌框 + 插画 + 标题/效果文字 + 等级。 */
 
 import { canvasToJpegDataUrl } from '../export-jpeg';
+import { drawHighlightRect, highlightRectsCentered } from '../cards/highlight';
 import { bodyFont, bodyScale, getFontLang, titleBoldStroke, titleFont, titleScale } from '../fonts';
 import { psBodyFont, psTitleFont } from '../psd/text';
 import type { DrawOp, PsdTextSpec } from '../psd/layers';
@@ -104,20 +105,31 @@ function drawFadedActionArt(
   return true;
 }
 
-function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const lines: string[] = [];
+/** 断行（带回字符下标；高亮必须和绘制用同一套断行）。 */
+function wrapLinesWithIndices(
+  text: string,
+  maxWidth: number,
+  measure: (value: string) => number,
+): Array<{ text: string; start: number; end: number }> {
+  const lines: Array<{ text: string; start: number; end: number }> = [];
+  let base = 0;
   for (const para of text.split('\n')) {
     let line = '';
+    let lineStart = base;
+    let cursor = base;
     for (const ch of para) {
       const test = line + ch;
-      if (line && ctx.measureText(test).width > maxWidth) {
-        lines.push(line);
+      if (line && measure(test) > maxWidth) {
+        lines.push({ text: line, start: lineStart, end: lineStart + line.length });
+        lineStart = cursor;
         line = ch;
       } else {
         line = test;
       }
+      cursor += ch.length;
     }
-    lines.push(line);
+    lines.push({ text: line, start: lineStart, end: lineStart + line.length });
+    base += para.length + 1;
   }
   return lines;
 }
@@ -397,10 +409,12 @@ export function actionCardOps(
     const lineFactor = ACTION_TEXT.body.lineHeight / ACTION_TEXT.body.size;
     let size = Math.round(ACTION_TEXT.body.size * bodyScale());
     let lineHeight = Math.round(size * lineFactor);
+    let lineInfos: Array<{ text: string; start: number; end: number }> = [];
     let lines: string[] = [];
     for (; size >= 16; size -= 1) {
       measureCtx.font = `${size}px ${family}`;
-      lines = wrapLines(measureCtx, text, ACTION_TEXT.maxWidth);
+      lineInfos = wrapLinesWithIndices(text, ACTION_TEXT.maxWidth, (value) => measureCtx.measureText(value).width);
+      lines = lineInfos.map((line) => line.text);
       lineHeight = Math.round(size * lineFactor);
       if (lines.length * lineHeight <= ACTION_TEXT.bodyMaxHeight) break;
     }
@@ -424,9 +438,27 @@ export function actionCardOps(
       draw: (ctx) => {
         ctx.save();
         ctx.font = `${size}px ${family}`;
-        ctx.fillStyle = ACTION_TEXT.body.color;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
+        // 瘴气符文高亮：先画框、再压字；与上面同一份断行，换行后自动拆成每行一个框
+        const field = key === 'basic' ? 'basicText' : 'powerText';
+        const highlights = (record.highlights ?? []).filter(
+          (highlight) => highlight.field === field && highlight.paragraph === 0,
+        );
+        if (highlights.length > 0) {
+          const blockTop = center.y - total / 2;
+          for (const highlight of highlights) {
+            const rects = highlightRectsCentered(lineInfos, highlight.start, highlight.end, {
+              centerX: center.x,
+              blockTop,
+              lineHeight,
+              fontSize: size,
+              measure: (value) => ctx.measureText(value).width,
+            });
+            for (const rect of rects) drawHighlightRect(ctx, rect);
+          }
+        }
+        ctx.fillStyle = ACTION_TEXT.body.color;
         drawCenteredLines(ctx, lines, center.x, center.y, lineHeight);
         ctx.restore();
       },
