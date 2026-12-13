@@ -42,27 +42,27 @@ describe('部队招募地点（2026-12-13）', () => {
     expect(one).toHaveLength(1);
     const village = UNIT_RECRUIT_ICONS.village;
     // 实心形状的中心落在 (108, 428)
-    const scale = UNIT_RECRUIT_LAYOUT.height / village.solidHeight;
+    const scale = Math.min(UNIT_RECRUIT_LAYOUT.width / village.solidWidth, UNIT_RECRUIT_LAYOUT.height / village.solidHeight);
     const cx = one[0].x + (village.solidX + village.solidWidth / 2) * scale;
     const cy = one[0].y + (village.solidY + village.solidHeight / 2) * scale;
-    expect(cx).toBeCloseTo(108, 1);
-    expect(cy).toBeCloseTo(428, 1);
+    expect(cx).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerX, 1);
+    expect(cy).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY, 1);
 
     const two = unitRecruitRects(['village', 'keep']);
     const centers = (rects: typeof two) =>
       rects.map((rect) => {
         const icon = UNIT_RECRUIT_ICONS[rect.id];
-        const s = UNIT_RECRUIT_LAYOUT.height / icon.solidHeight;
+        const s = Math.min(UNIT_RECRUIT_LAYOUT.width / icon.solidWidth, UNIT_RECRUIT_LAYOUT.height / icon.solidHeight);
         return rect.y + (icon.solidY + icon.solidHeight / 2) * s;
       });
     const [y0, y1] = centers(two);
     expect(y1 - y0).toBeCloseTo(UNIT_RECRUIT_LAYOUT.gap, 1);
-    expect((y0 + y1) / 2).toBeCloseTo(428, 1);
+    expect((y0 + y1) / 2).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY, 1);
 
     const three = centers(unitRecruitRects(['village', 'keep', 'city']));
-    expect(three[1] - three[0]).toBeCloseTo(44, 1);
-    expect(three[2] - three[1]).toBeCloseTo(44, 1);
-    expect(three[1]).toBeCloseTo(428, 1);
+    expect(three[1] - three[0]).toBeCloseTo(UNIT_RECRUIT_LAYOUT.gap, 1);
+    expect(three[2] - three[1]).toBeCloseTo(UNIT_RECRUIT_LAYOUT.gap, 1);
+    expect(three[1]).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY, 1);
   });
 
   it('素材进了部队 PSD 图层清单（界面会预加载）', () => {

@@ -303,30 +303,28 @@ export function unitRecruitAssets(): string[] {
  * 按选中数量算每个图标的绘制矩形（页面坐标）。
  * 1 枚居中；2/3 枚以同一中心上下对称、等间距。
  *
- * 尺寸按**实心形状**缩放到 `height`（外发光会向外扩，不能拿含发光的裁切高度当基准），
- * 再用实心形状的中心对到目标点上。
+ * 位置与尺寸都以**作者 PSD 卡的左侧竖幅**为准（实测竖幅 x 169–212、中心 191、宽 44–47）：
+ * 图标按「实心形状」缩放到竖幅宽度内（目标宽 width），并限制最大高度 height。
  */
 export function unitRecruitRects(
   ids: readonly UnitRecruitLocation[],
 ): Array<{ id: UnitRecruitLocation; x: number; y: number; width: number; height: number }> {
-  const { centerX, centerY, gap, height } = UNIT_RECRUIT_LAYOUT;
+  const { centerX, centerY, gap, height, width: maxWidth } = UNIT_RECRUIT_LAYOUT;
   const count = ids.length;
   return ids.map((id, index) => {
     const icon = UNIT_RECRUIT_ICONS[id];
-    const solidW = icon?.solidWidth || icon?.width || height;
+    const solidW = icon?.solidWidth || icon?.width || maxWidth;
     const solidH = icon?.solidHeight || icon?.height || height;
     const cropW = icon?.width || solidW;
     const cropH = icon?.height || solidH;
-    const scale = height / solidH;
-    const width = cropW * scale;
-    const drawH = cropH * scale;
+    const scale = Math.min(maxWidth / solidW, height / solidH);
     const centerYOfIcon = centerY + (index - (count - 1) / 2) * gap;
     return {
       id,
       x: centerX - (icon?.solidX ?? 0) * scale - (solidW * scale) / 2,
       y: centerYOfIcon - (icon?.solidY ?? 0) * scale - (solidH * scale) / 2,
-      width,
-      height: drawH,
+      width: cropW * scale,
+      height: cropH * scale,
     };
   });
 }

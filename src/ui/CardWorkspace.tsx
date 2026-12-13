@@ -503,15 +503,23 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
           <button
             key={icon.id}
             type="button"
-            title={langCode === 'en' ? icon.en : icon.zh}
+            className="mini"
+            title={`${icon.zh} {${icon.id}}`}
             onClick={() => insertIconIntoCardText(icon.id)}
+            style={{ padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
           >
+            <img src={assetUrl(icon.asset)} alt={icon.zh} style={{ height: 16 }} />
             {langCode === 'en' ? icon.en : icon.zh}
           </button>
         ))}
       </div>
+      <span className="hint" style={{ flexBasis: '100%' }}>
+        {langCode === 'en'
+          ? 'Drag across the text in the preview to add a miasma-rune box; or select text in the box below and click the button.'
+          : '在预览图上拖选文字即可加「瘴气符文」框；也可以在下面文本框里选中文字后点按钮。'}
+      </span>
       <div className="row" style={{ gap: 6, alignItems: 'center' }}>
-        <button type="button" onClick={addHighlightFromSelection}>
+        <button type="button" className="mini" onClick={addHighlightFromSelection}>
           {langCode === 'en' ? 'Highlight selection' : '给选中文字加框'}
         </button>
         <span className="hint">
@@ -519,20 +527,20 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
           {activeText === 'basicText' ? (langCode === 'en' ? 'basic' : '基本效果') : langCode === 'en' ? 'power' : '强力效果'}
         </span>
       </div>
-      {((draft as { highlights?: TextHighlight[] }).highlights ?? []).length > 0 ? (
-        <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>
-          {((draft as { highlights?: TextHighlight[] }).highlights ?? []).map((highlight, index) => (
-            <span key={`${highlight.field}-${highlight.start}-${highlight.end}-${index}`} className="hint">
-              {highlight.field === 'basicText' ? (langCode === 'en' ? 'basic' : '基本') : langCode === 'en' ? 'power' : '强力'}
-              {' '}
-              {highlight.start}–{highlight.end}
-              <button type="button" onClick={() => removeHighlight(index)} style={{ marginLeft: 4 }}>
-                ×
-              </button>
-            </span>
-          ))}
-        </div>
-      ) : null}
+      {((draft as { highlights?: TextHighlight[] }).highlights ?? []).map((highlight, index) => {
+        const excerpt = cardTextFieldValue(highlight.field === 'powerText' ? 'powerText' : 'basicText').slice(
+          highlight.start,
+          highlight.end,
+        );
+        return (
+          <span key={`${highlight.field}-${highlight.start}-${highlight.end}-${index}`} className="chip">
+            {excerpt || `#${index + 1}`}
+            <button className="mini" type="button" style={{ marginLeft: 6 }} onClick={() => removeHighlight(index)}>
+              ×
+            </button>
+          </span>
+        );
+      })}
     </div>
   );
 
