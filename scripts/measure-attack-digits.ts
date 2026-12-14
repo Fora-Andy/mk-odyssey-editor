@@ -5,12 +5,13 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { ATTACK_ICON } from '../src/types/enemy/attack-geometry';
 import { getIcon, ICONS } from '../src/core/icons';
 import { getIconShape } from '../src/core/geometry';
+import { encodeAlphaRle } from '../src/core/alpha-rle';
 import bakedJson from '../src/data/baked.json';
 
 const SIZE = 64;
 const ROOT = path.resolve('.');
 const BAKED = bakedJson as Record<string, Record<string, string>>;
-const result: Record<string, Record<string, { size: number; alpha: string }>> = {};
+const result: Record<string, Record<string, { size: number; rle: string }>> = {};
 const DIGIT_ICONS = new Set<string | undefined>([
   ...Object.values(ATTACK_ICON),
   ...Object.keys(ICONS).filter((iconId) => iconId.startsWith('summon.')),
@@ -60,7 +61,7 @@ for (const iconId of DIGIT_ICONS) {
     const pixels = reducedCtx.getImageData(0, 0, SIZE, SIZE).data;
     const alpha = new Uint8Array(SIZE * SIZE);
     for (let i = 0; i < alpha.length; i++) alpha[i] = pixels[i * 4 + 3];
-    result[iconId][value] = { size: SIZE, alpha: Buffer.from(alpha).toString('base64') };
+    result[iconId][value] = { size: SIZE, rle: encodeAlphaRle(alpha) };
     if (value === '1') console.log(`  baked=${image.width}×${image.height}`);
   }
 }

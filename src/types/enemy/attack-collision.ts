@@ -16,11 +16,12 @@ import {
   type VisibleBounds,
 } from '../../core/geometry';
 import { getIcon } from '../../core/icons';
+import { decodeAlphaRle } from '../../core/alpha-rle';
 import alphaJson from '../../data/icon-alpha.json';
 import digitJson from '../../data/attack-digits.json';
 
 export const ATTACK_NUMBER_PADDING = 1;
-type StoredMask = { size: number; alpha: string };
+type StoredMask = { size: number; rle: string };
 type MaskCell = { index: number; alpha: number };
 type Mask = { size: number; data: Uint8Array; cells: MaskCell[]; ink: number };
 
@@ -56,8 +57,7 @@ function decodeMask(key: string, stored?: StoredMask): Mask | undefined {
     decodedMasks.set(key, undefined);
     return undefined;
   }
-  const binary = atob(stored.alpha);
-  const data = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  const data = decodeAlphaRle(stored.rle, stored.size * stored.size);
   const cells: MaskCell[] = [];
   let ink = 0;
   for (let index = 0; index < data.length; index++) {

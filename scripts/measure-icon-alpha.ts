@@ -3,10 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { ICONS } from '../src/core/icons';
+import { encodeAlphaRle } from '../src/core/alpha-rle';
 
 const SIZE = 64;
 const ROOT = path.resolve('.');
-const result: Record<string, { size: number; alpha: string }> = {};
+const result: Record<string, { size: number; rle: string }> = {};
 for (const asset of new Set(Object.values(ICONS).map((icon) => icon.asset))) {
   const image = await loadImage(path.join(ROOT, 'public/assets', asset));
   const canvas = createCanvas(SIZE, SIZE);
@@ -16,7 +17,7 @@ for (const asset of new Set(Object.values(ICONS).map((icon) => icon.asset))) {
   const pixels = ctx.getImageData(0, 0, SIZE, SIZE).data;
   const alpha = new Uint8Array(SIZE * SIZE);
   for (let i = 0; i < alpha.length; i++) alpha[i] = pixels[i * 4 + 3];
-  result[asset] = { size: SIZE, alpha: Buffer.from(alpha).toString('base64') };
+  result[asset] = { size: SIZE, rle: encodeAlphaRle(alpha) };
 }
 const output = path.join(ROOT, 'src/data/icon-alpha.json');
 fs.writeFileSync(output, `${JSON.stringify(result, null, 2)}\n`);
