@@ -664,8 +664,6 @@ export const UNIT_RESISTANCE_LABEL: Record<UnitResistance, { zh: string; en: str
 export const UNIT_ARMOUR_NUMBER_BOTTOM = 549;
 export const UNIT_RESISTANCE_LAYOUT = {
   max: 3,
-  /** 所有数量共用可见中心；图标顶部在数字下缘之外，同时覆盖护甲下缘。 */
-  centerY: 583,
   minVisibleTop: 551,
   armourBottom: UNIT_ARMOUR_BOX.y + UNIT_ARMOUR_BOX.height,
   /** 按数量自适应可见尺寸，透明边不参与。 */
@@ -674,8 +672,16 @@ export const UNIT_RESISTANCE_LAYOUT = {
     2: { width: 62, height: 60 },
     3: { width: 54, height: 54 },
   },
-  /** 相邻可见中心距离；配合尺寸上限保证互不重叠。 */
-  spacing: { 1: 0, 2: 70, 3: 60 },
+  /**
+   * 参考原版部队：徽章不旋转，沿护甲右下／下半缘环绕。
+   * 角度以护甲中心为原点，0° 向右、90° 向下；双枚保留原图左高右低的关系。
+   */
+  arc: {
+    centerY: UNIT_ARMOUR_BOX.y + UNIT_ARMOUR_BOX.height / 2,
+    radiusX: 86,
+    radiusY: 102,
+    angles: { 1: [80], 2: [122, 76], 3: [135, 90, 45] },
+  },
 } as const;
 
 export interface UnitResistanceRect {
@@ -696,13 +702,13 @@ export function unitResistanceAssets(): string[] {
   return UNIT_RESISTANCES.map((id) => unitResistanceAsset(id));
 }
 
-/** 1 枚居中，2/3 枚横排；不同素材按真实可见框等比缩放并对齐中心。 */
+/** 1 枚落在右下，2/3 枚沿盾缘成弧；不同素材按真实可见框等比缩放并对齐弧线上的锚点。 */
 export function unitResistanceRects(ids: readonly UnitResistance[]): UnitResistanceRect[] {
   const selected = ids.filter((id) => UNIT_RESISTANCES.includes(id)).slice(0, UNIT_RESISTANCE_LAYOUT.max);
   const count = selected.length as 0 | 1 | 2 | 3;
   if (count === 0) return [];
   const size = UNIT_RESISTANCE_LAYOUT.sizes[count];
-  const spacing = UNIT_RESISTANCE_LAYOUT.spacing[count];
+  const arc = UNIT_RESISTANCE_LAYOUT.arc;
   const armorCenterX = UNIT_ARMOUR_BOX.x + UNIT_ARMOUR_BOX.width / 2;
   return selected.map((id, index) => {
     const iconId = UNIT_RESISTANCE_ICON_ID[id];
@@ -718,8 +724,9 @@ export function unitResistanceRects(ids: readonly UnitResistance[]): UnitResista
     const scale = Math.min(size.width / visibleWidth, size.height / visibleHeight);
     const scaledVisibleWidth = visibleWidth * scale;
     const scaledVisibleHeight = visibleHeight * scale;
-    const centerX = armorCenterX + (index - (count - 1) / 2) * spacing;
-    const centerY = UNIT_RESISTANCE_LAYOUT.centerY;
+    const radians = (arc.angles[count][index] * Math.PI) / 180;
+    const centerX = armorCenterX + arc.radiusX * Math.cos(radians);
+    const centerY = arc.centerY + arc.radiusY * Math.sin(radians);
     return {
       id,
       asset: unitResistanceAsset(id),

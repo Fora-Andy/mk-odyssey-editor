@@ -91,14 +91,36 @@ describe('召唤攻击图标：按类型取图', () => {
       const icon = ICONS[`attack.summon.${color}`];
       expect(icon, color).toBeTruthy();
       expect(icon.asset).toBe(`enemy/icons/summon_${color}.png`);
-      expect(icon.width).toBe(92);
-      expect(icon.height).toBe(94);
+      // 2026-12-14：为放投影画布扩大为 108×105，本体（content）仍是 92×94
+      expect(icon.width).toBe(108);
+      expect(icon.height).toBe(105);
+      expect(icon.content).toEqual({ x: 0, y: 0, width: 92, height: 94 });
     }
   });
 
-  it('图标素材是正方形切圆（四角透明、中心不透明）', async () => {
+  it('图标素材：本体 92×94 区域四角透明、中心不透明，外圈是投影', async () => {
     const img = await loadImage('public/assets/enemy/icons/summon_green.png');
-    expect(img.width).toBe(92);
-    expect(img.height).toBe(94);
+    expect(img.width).toBe(108);
+    expect(img.height).toBe(105);
+    const canvas = createCanvas(img.width, img.height);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const alphaAt = (x: number, y: number) => ctx.getImageData(x, y, 1, 1).data[3];
+    // 本体四角透明（圆形切角）
+    expect(alphaAt(0, 0)).toBe(0);
+    expect(alphaAt(91, 0)).toBe(0);
+    expect(alphaAt(0, 93)).toBe(0);
+    expect(alphaAt(91, 93)).toBe(0);
+    // 中心不透明
+    expect(alphaAt(46, 47)).toBe(255);
+    // 投影：外圈有半透明像素（浮雕/投影烘进素材）
+    let soft = 0;
+    for (let y = 0; y < img.height; y += 1) {
+      for (let x = 0; x < img.width; x += 1) {
+        const a = alphaAt(x, y);
+        if (a > 0 && a < 255) soft += 1;
+      }
+    }
+    expect(soft).toBeGreaterThan(300);
   });
 });

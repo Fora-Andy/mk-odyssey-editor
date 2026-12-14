@@ -1421,8 +1421,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                   </div>
                   <span className="hint">
                     {lang === 'en'
-                      ? 'Adaptive row below the armour, slightly overlapping its lower edge without covering the number. Potion Resistance and Fortified City are included.'
-                      : '在护甲下方自适应横排，轻微覆盖护甲下缘、不遮挡数字；包含耐药性与城防。'}
+                      ? 'Adaptive arc around the lower armour edge, without covering the number. Potion Resistance and Fortified City are included.'
+                      : '沿护甲下缘自适应环绕，轻微覆盖盾缘、不遮挡数字；包含耐药性与城防。'}
                   </span>
                 </div>
                 <p className="hint">

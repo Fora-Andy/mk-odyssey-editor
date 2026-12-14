@@ -1337,7 +1337,7 @@ function unitPsdCardOps(
     },
   });
 
-  // 抗性画在护甲之后：可见顶部避开数字，只覆盖盾牌下缘。
+  // 抗性画在护甲之后：沿盾牌下缘环绕，可见顶部避开数字。
   const psdResistances = unitResistanceOps(record, assets);
   ops.push(...psdResistances.ops);
   warnings.push(...psdResistances.warnings);

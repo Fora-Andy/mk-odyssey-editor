@@ -13,10 +13,12 @@ describe('2026-11-29 自毁 / 控偶 / 召唤攻击', () => {
   it('自毁与控偶使用同一张新图标，名称不再有自爆', () => {
     expect(ICONS['def.selfDestruct'].label).toBe('自毁');
     expect(ICONS['def.contraption'].label).toBe('控偶');
-    expect(ICONS['def.selfDestruct'].width).toBe(92);
-    expect(ICONS['def.selfDestruct'].height).toBe(94);
-    expect(ICONS['def.contraption'].width).toBe(92);
-    expect(ICONS['def.contraption'].height).toBe(94);
+    expect(ICONS['def.selfDestruct'].width).toBe(108);
+    expect(ICONS['def.selfDestruct'].height).toBe(105);
+    expect(ICONS['def.selfDestruct'].content).toEqual({ x: 0, y: 0, width: 92, height: 94 });
+    expect(ICONS['def.contraption'].width).toBe(108);
+    expect(ICONS['def.contraption'].height).toBe(105);
+    expect(ICONS['def.contraption'].content).toEqual({ x: 0, y: 0, width: 92, height: 94 });
     const selfDestruct = fs.readFileSync(path.join(root, ICONS['def.selfDestruct'].asset));
     const contraption = fs.readFileSync(path.join(root, ICONS['def.contraption'].asset));
     expect(selfDestruct.equals(contraption)).toBe(true);

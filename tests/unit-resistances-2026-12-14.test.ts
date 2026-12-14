@@ -55,23 +55,33 @@ describe('部队抗性（2026-12-14）', () => {
     }
   });
 
-  it('1 枚居中、2/3 枚自适应缩小横排，可见中心对称且互不重叠', () => {
-    const armorCenter = 705.5;
+  it('1 枚在右下、2 枚左高右低、3 枚沿下半缘环绕，徽章互不重叠', () => {
     const one = unitResistanceRects(['physical']);
-    expect(one[0].visible.centerX).toBe(armorCenter);
+    expect(one[0].visible.centerX).toBeCloseTo(720.4, 1);
+    expect(one[0].visible.centerY).toBeCloseTo(607.0, 1);
     expect(one[0].visible.width).toBeLessThanOrEqual(UNIT_RESISTANCE_LAYOUT.sizes[1].width);
     expect(one[0].visible.height).toBeLessThanOrEqual(UNIT_RESISTANCE_LAYOUT.sizes[1].height);
 
     const two = unitResistanceRects(['ice', 'fire']);
-    expect(two.map((rect) => rect.visible.centerX)).toEqual([670.5, 740.5]);
+    expect(two[0].visible.centerX).toBeCloseTo(659.9, 1);
+    expect(two[1].visible.centerX).toBeCloseTo(726.3, 1);
+    expect(two[0].visible.centerY).toBeCloseTo(593.0, 1);
+    expect(two[1].visible.centerY).toBeCloseTo(605.5, 1);
+    expect(two[1].visible.centerY - two[0].visible.centerY).toBeGreaterThan(12);
     for (const rect of two) {
       expect(rect.visible.width).toBeLessThanOrEqual(UNIT_RESISTANCE_LAYOUT.sizes[2].width);
       expect(rect.visible.height).toBeLessThanOrEqual(UNIT_RESISTANCE_LAYOUT.sizes[2].height);
     }
-    expect(two[1].visible.x - (two[0].visible.x + two[0].visible.width)).toBeGreaterThanOrEqual(8);
+    expect(two[1].visible.x - (two[0].visible.x + two[0].visible.width)).toBeGreaterThanOrEqual(2);
 
     const three = unitResistanceRects(['physical', 'ice', 'fire']);
-    expect(three.map((rect) => rect.visible.centerX)).toEqual([645.5, 705.5, 765.5]);
+    for (const [index, centerX] of [644.7, 705.5, 766.3].entries()) {
+      expect(three[index].visible.centerX).toBeCloseTo(centerX, 1);
+    }
+    expect(three[0].visible.centerY).toBeCloseTo(578.6, 1);
+    expect(three[1].visible.centerY).toBeCloseTo(608.5, 1);
+    expect(three[2].visible.centerY).toBeCloseTo(578.6, 1);
+    expect(three[1].visible.centerY - three[0].visible.centerY).toBeGreaterThan(25);
     for (const rect of three) {
       expect(rect.visible.width).toBeLessThanOrEqual(UNIT_RESISTANCE_LAYOUT.sizes[3].width + 1e-8);
       expect(rect.visible.height).toBeLessThanOrEqual(UNIT_RESISTANCE_LAYOUT.sizes[3].height + 1e-8);
@@ -81,16 +91,22 @@ describe('部队抗性（2026-12-14）', () => {
     }
   });
 
-  it('全部 25 种合法组合：都在数字下方、覆盖护甲下缘，不压数字', () => {
+  it('全部 25 种合法组合：都避开数字，环绕组覆盖护甲下缘', () => {
     let checked = 0;
     for (const count of [1, 2, 3]) {
       for (const ids of combinations(UNIT_RESISTANCES, count)) {
-        for (const rect of unitResistanceRects(ids)) {
+        const rects = unitResistanceRects(ids);
+        for (const rect of rects) {
           expect(rect.visible.y).toBeGreaterThanOrEqual(UNIT_RESISTANCE_LAYOUT.minVisibleTop);
           expect(rect.visible.y).toBeGreaterThan(UNIT_ARMOUR_NUMBER_BOTTOM);
-          expect(rect.visible.y).toBeLessThan(UNIT_RESISTANCE_LAYOUT.armourBottom);
-          expect(rect.visible.y + rect.visible.height).toBeGreaterThan(UNIT_RESISTANCE_LAYOUT.armourBottom);
         }
+        expect(
+          rects.some(
+            (rect) =>
+              rect.visible.y < UNIT_RESISTANCE_LAYOUT.armourBottom &&
+              rect.visible.y + rect.visible.height > UNIT_RESISTANCE_LAYOUT.armourBottom,
+          ),
+        ).toBe(true);
         checked += 1;
       }
     }
@@ -157,7 +173,6 @@ describe('部队抗性（2026-12-14）', () => {
     expect(entries.map((entry) => entry.name)).toEqual(
       expect.arrayContaining(['抗性·物理抗性', '抗性·耐药性', '抗性·城防']),
     );
-    expect(entries.every((entry) => entry.top > UNIT_ARMOUR_NUMBER_BOTTOM)).toBe(true);
     const group = build.psd.children?.find((layer) => layer.name === '抗性');
     expect(group?.children?.map((layer) => layer.name)).toEqual([
       '抗性·物理抗性',

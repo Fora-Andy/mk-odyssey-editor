@@ -41,6 +41,12 @@ export interface IconDef {
   /** 资产原生像素尺寸 */
   width: number;
   height: number;
+  /**
+   * 2026-12-14：资产里「图标本体」的矩形（默认整张图）。
+   * 召唤攻击图标为放投影把画布扩大到 108×105，本体仍是左上 92×94；
+   * 排版按本体对齐，投影面积允许溢出/被遮挡。
+   */
+  content?: { x: number; y: number; width: number; height: number };
   number?: NumberStyle;
   /** 资产内已烘焙的数值；与记录值不一致时适配器会告警 */
   bakedValue?: string;
@@ -195,43 +201,49 @@ export const ICONS: Record<string, IconDef> = {
     id: 'attack.summon.green',
     label: '召唤攻击（绿）',
     asset: 'enemy/icons/summon_green.png',
-    width: 92,
-    height: 94,
+    width: 108,
+    height: 105,
+    content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.summon.brown': {
     id: 'attack.summon.brown',
     label: '召唤攻击（棕）',
     asset: 'enemy/icons/summon_brown.png',
-    width: 92,
-    height: 94,
+    width: 108,
+    height: 105,
+    content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.summon.purple': {
     id: 'attack.summon.purple',
     label: '召唤攻击（紫）',
     asset: 'enemy/icons/summon_purple.png',
-    width: 92,
-    height: 94,
+    width: 108,
+    height: 105,
+    content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.summon.gray': {
     id: 'attack.summon.gray',
     label: '召唤攻击（灰）',
     asset: 'enemy/icons/summon_gray.png',
-    width: 92,
-    height: 94,
+    width: 108,
+    height: 105,
+    content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.summon.red': {
     id: 'attack.summon.red',
     label: '召唤攻击（红）',
     asset: 'enemy/icons/summon_red.png',
-    width: 92,
-    height: 94,
+    width: 108,
+    height: 105,
+    content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.summon.white': {
     id: 'attack.summon.white',
     label: '召唤攻击（白）',
     asset: 'enemy/icons/summon_white.png',
-    width: 92,
-    height: 94,
+    width: 108,
+    height: 105,
+    content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.vokar': {
     id: 'attack.vokar',
@@ -261,8 +273,9 @@ export const ICONS: Record<string, IconDef> = {
     id: 'def.contraption',
     label: '控偶',
     asset: 'enemy/icons/contraption_gear.png',
-    width: 92,
-    height: 94,
+    width: 108,
+    height: 105,
+    content: { x: 0, y: 0, width: 92, height: 94 },
   },
   web: {
     id: 'web',
@@ -402,8 +415,9 @@ export const ICONS: Record<string, IconDef> = {
     id: 'def.selfDestruct',
     label: '自毁',
     asset: 'enemy/icons/def_selfdestruct.png',
-    width: 92,
-    height: 94,
+    width: 108,
+    height: 105,
+    content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'def.scarcity': {
     id: 'def.scarcity',

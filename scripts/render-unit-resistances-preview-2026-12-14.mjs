@@ -49,7 +49,7 @@ function makeSheet(detail) {
   ctx.fillText(detail ? 'Unit resistances / armour detail' : 'Unit resistances / actual renderUnitCard / 2026-12-14', 12, 28);
   ctx.fillStyle = '#c8c8c8';
   ctx.font = '15px sans-serif';
-  ctx.fillText('visible top >= 551; armour number bottom = 549; armour bottom = 580; max 3', 12, 53);
+  ctx.fillText('arc around armour; visible top >= 551; number bottom = 549; max 3', 12, 53);
   rendered.forEach((item, index) => {
     const x = index * (cellW + gap);
     ctx.drawImage(item.canvas, crop.x, crop.y, crop.width, crop.height, x, header, cellW, cellH);

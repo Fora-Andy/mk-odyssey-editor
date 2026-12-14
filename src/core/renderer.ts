@@ -264,7 +264,12 @@ export function enemyDrawOps(
       warnings.push(`缺少图标资产：${icon.asset}（${p.key}）`);
       continue;
     }
-    const contentRect = containRect(img as unknown as { width: number; height: number }, scaledPlacement(p, icon));
+    const imgSize = img as unknown as { width: number; height: number };
+    // 2026-12-14：带 content 的图标（召唤攻击：为放投影把画布扩大到 108×105）按「本体」对齐，
+    // 本体仍落在原来的 92×94 位置，多出来的投影面积允许溢出/被遮挡。
+    const contentRect = icon.content
+      ? containRect({ width: icon.content.width, height: icon.content.height }, scaledPlacement(p, icon))
+      : containRect(imgSize, scaledPlacement(p, icon));
 
     // 名望数字是绝版字体的图片（只有一套金色浮雕版），居中覆盖在横幅上
     const isRenown = p.iconId === 'reward.renown' || p.iconId === 'reward.renown.gold' || p.iconId === 'reward.renown.wreckage';
@@ -288,13 +293,24 @@ export function enemyDrawOps(
         ctx.save();
         if (p.opacity != null && p.opacity < 1) ctx.globalAlpha = p.opacity;
         if (icon.glow) {
-          const s = contentRect.width / icon.width;
+          const s = contentRect.width / (icon.content?.width ?? icon.width);
           ctx.shadowColor = icon.glow.color;
           ctx.shadowBlur = icon.glow.blur * s;
           ctx.shadowOffsetX = 0;
           ctx.shadowOffsetY = 0;
         }
-        ctx.drawImage(img, contentRect.x, contentRect.y, contentRect.width, contentRect.height);
+        if (icon.content) {
+          const k = contentRect.width / icon.content.width;
+          ctx.drawImage(
+            img,
+            contentRect.x - icon.content.x * k,
+            contentRect.y - icon.content.y * k,
+            imgSize.width * k,
+            imgSize.height * k,
+          );
+        } else {
+          ctx.drawImage(img, contentRect.x, contentRect.y, contentRect.width, contentRect.height);
+        }
         ctx.restore();
 
         if (renownImage && p.value != null) {
