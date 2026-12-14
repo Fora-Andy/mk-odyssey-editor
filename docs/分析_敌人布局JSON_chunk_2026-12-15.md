@@ -1,10 +1,12 @@
-# 敌人工作区 chunk 与布局 JSON 分析（2026-12-15，未改代码）
+# 敌人工作区 chunk 与布局 JSON 分析与 RLE 实施记录（2026-12-15）
 
 对应任务看板卡：`5e3b78d5`「拆出敌人布局 JSON 缩小敌人 chunk」。
 
-> 硬门槛：该卡涉及 `src/types/enemy/**`（敌人冻结区），目前未获得修改放行。本报告只做只读分析与方案，**没有改代码、JSON、基线或 `public/assets/enemy/**`**。
+> 硬门槛：该卡涉及 `src/types/enemy/**`（敌人冻结区）。§1–§5 是最初的只读分析与放行前记录；
+> 作者随后于 2026-12-15 放行并选定方案 B（同步 RLE），实施结果见 **§6**。
+> 实施过程中没有改布局、像素基线或 `public/assets/enemy/**`。
 
-## 1. 现状
+## 1. 现状（改动前）
 
 `dist/assets/EnemyWorkspace-jpKTCYS3.js`：
 
@@ -68,17 +70,37 @@
 1. 如果作者希望保持同步 API 并显著缩小 enemy chunk，优先考虑 **方案 B（RLE 紧凑格式）**；它把两大数据文件从 740,927 字节降到约 169,460 字节，预计 chunk raw 可减少约 571KB（实际数值以实施后的构建为准）。
 2. 如果作者更看重网络传输体积而不是 chunk 原始大小，方案 A（异步资源）与方案 C（压缩+解码）都值得单独评估；方案 A 的总下载量基本不变，方案 C 需要额外解压实现/依赖。
 3. 不涉及冻结区的 zod/overrides 懒加载是独立收益（约 170–190KB raw，具体以实施后为准），建议作为单独批准项，与冻结区放行分开记录。
-4. **尚未实施**；因此没有“改动后 chunk 大小”和“加载耗时”实测。实施时需要记录：改动前后 chunk 文件大小/gzip、Enemies 页首次加载的 resource transferSize 与自定义标记耗时、全量测试/构建/enemy-freeze。
+4. 初始分析时尚未实施；作者随后放行并选定方案 B。见 §6。
 
-## 4. 需要作者确认
+## 4. 放行与批准记录（2026-12-15）
 
-- [ ] 是否放行修改 `src/types/enemy/**`（仅限 `attack-collision.ts` 等相关解码/加载代码）以实施冻结数据压缩？
-- [ ] 在方案 A（异步 JSON 资源）、方案 B（RLE 同步紧凑格式）、方案 C（压缩+解码，可能引依赖）中选哪一个？
-- [ ] 是否同时批准非冻结区的 zod/overrides 懒加载（另一张普通改动，不动冻结区）？
-- [ ] 若选 B/C，是否允许更新对应数据生成脚本及测试夹具，但不重捕任何像素基线？
+- [x] 放行修改 `src/types/enemy/**`（限 `attack-collision.ts` 解码代码等）以实施冻结数据压缩。
+- [x] 选择 **方案 B**（同步 RLE 紧凑格式）。
+- [ ] 非冻结区的 zod/overrides 懒加载：本次未批准、未实施。
+- [x] 允许更新对应数据生成脚本及测试夹具，不重捕任何像素基线。
 
 ## 5. 复现数据
 
 - 当前 EnemyWorkspace chunk 的模块统计由临时 Vite stats 构建得到（`tmp/enemy-chunk-all-modules.json`、`tmp/enemy-chunk-json-map.json`，不提交）；
 - alpha 统计由 `tmp/alpha-stats.mjs`、`tmp/rle-estimate.mjs` 只读计算；
-- 没有改动任何 `src/types/enemy/**`、`src/data/attack-digits.json`、`icon-alpha.json`、`icon-shapes.json`、`overrides.json`、`public/assets/enemy/**` 或基线。
+- §1–§5 为放行前只读分析时记录（当时没有改动 `src/types/enemy/**`、`src/data/attack-digits.json`、`icon-alpha.json`、`icon-shapes.json`、`overrides.json`、`public/assets/enemy/**` 或基线）；放行后的改动见 §6。
+
+## 6. 实施结果（2026-12-15）
+
+- 提交：`eb9d25f`（RLE 编码与 chunk 压缩；死代码清理是另一张卡 `6b3fdecf`，提交 `645fbcc` / `abc2632`）。
+- 数据结构：
+  - `attack-digits.json`：441,885 → **51,777 字节**；
+  - `icon-alpha.json`：299,042 → **120,982 字节**；
+  - 80 个数字掩码 / 54 个图标掩码；解码后总 327,680 / 221,184 字节；
+  - 解码 alpha 的 SHA-256 与压缩前完全一致：`c548e56e…d06d0704`（数字）、`359a20af…ce6f5c17`（图标）。
+- 实现：
+  - 新 `src/core/alpha-rle.ts`：值 + LEB128 连续长度，base64 存储；严格校验长度；
+  - `src/types/enemy/attack-collision.ts`：`StoredMask` 改为 `{ size, rle }`，`decodeMask` 使用 `decodeAlphaRle`；
+  - 生成脚本 `measure-attack-digits.ts`、`measure-icon-alpha.ts` 已改为写 RLE；
+  - 新增 `tests/enemy-alpha-rle-2026-12-15.test.ts`（3 项：编解码可逆、全部掩码哈希、长度异常拒绝）。
+- chunk（构建后）：
+  - 改动前：`EnemyWorkspace-jpKTCYS3.js` 929,725 字节，gzip(9) 122,724，brotli 101,827；
+  - 改动后：`EnemyWorkspace-Bdhn7uKf.js` **362,256 字节（-61.0% raw）**，gzip(9) **130,501**（+6.3%），brotli 112,752（+10.7%）。
+  - `EnemyWorkspace` 仍只在首次进入 Enemies 页时懒加载，首屏加载时机不变。
+- 验证：`npx tsc -b`、`npm test`（**75 文件 / 663 项**）、`npm run build`、`npm run check:enemy-freeze` 全部通过；未重捕基线、未改敌人素材/布局。
+- 未实施：方案 A/C 与 zod/overrides 懒加载。`icon-shapes.json` 仍在 `csv` 依赖 chunk 中。
