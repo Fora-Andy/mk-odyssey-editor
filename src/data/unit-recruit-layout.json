@@ -10,11 +10,16 @@
       "basic": 135,
       "advanced": 132
     },
-    "centerY": {
-      "basic": 432,
-      "advanced": 432
+    "band": {
+      "basic": [
+        312,
+        502
+      ],
+      "advanced": [
+        312,
+        502
+      ]
     },
-    "gap": 40,
     "width": 36,
     "height": 46,
     "max": 3

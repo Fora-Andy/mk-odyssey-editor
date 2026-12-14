@@ -37,32 +37,38 @@ describe('部队招募地点（2026-12-13）', () => {
     }
   });
 
-  it('摆放公式：单枚居中 (108, 428)，多枚等间距 44、上下对称', () => {
-    const one = unitRecruitRects(['village']);
-    expect(one).toHaveLength(1);
-    const village = UNIT_RECRUIT_ICONS.village;
-    // 实心形状的中心落在 (108, 428)
-    const scale = Math.min(UNIT_RECRUIT_LAYOUT.width / village.solidWidth, UNIT_RECRUIT_LAYOUT.height / village.solidHeight);
-    const cx = one[0].x + (village.solidX + village.solidWidth / 2) * scale;
-    const cy = one[0].y + (village.solidY + village.solidHeight / 2) * scale;
-    expect(cx).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerX.basic, 1);
-    expect(cy).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY.basic, 1);
-
-    const two = unitRecruitRects(['village', 'keep']);
-    const centers = (rects: typeof two) =>
+  it('摆放公式：横向居中于竖幅，纵向在竖幅直段区间内均分', () => {
+    const centers = (rects: ReturnType<typeof unitRecruitRects>) =>
       rects.map((rect) => {
         const icon = UNIT_RECRUIT_ICONS[rect.id];
-        const s = Math.min(UNIT_RECRUIT_LAYOUT.width / icon.solidWidth, UNIT_RECRUIT_LAYOUT.height / icon.solidHeight);
-        return rect.y + (icon.solidY + icon.solidHeight / 2) * s;
+        const scale = Math.min(
+          UNIT_RECRUIT_LAYOUT.width / icon.solidWidth,
+          UNIT_RECRUIT_LAYOUT.height / icon.solidHeight,
+        );
+        return {
+          x: rect.x + (icon.solidX + icon.solidWidth / 2) * scale,
+          y: rect.y + (icon.solidY + icon.solidHeight / 2) * scale,
+        };
       });
-    const [y0, y1] = centers(two);
-    expect(y1 - y0).toBeCloseTo(UNIT_RECRUIT_LAYOUT.gap, 1);
-    expect((y0 + y1) / 2).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY.basic, 1);
+
+    const band = UNIT_RECRUIT_LAYOUT.band.basic;
+    const one = centers(unitRecruitRects(['village']));
+    expect(one).toHaveLength(1);
+    expect(one[0].x).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerX.basic, 1);
+    expect(one[0].y).toBeCloseTo((band[0] + band[1]) / 2, 1);
+
+    const two = centers(unitRecruitRects(['village', 'keep']));
+    expect(two[0].y).toBeGreaterThan(band[0]);
+    expect(two[1].y).toBeLessThan(band[1]);
+    // 2 枚：首尾各留半枚高度，整体落在区间内（两枚高度不同，中点只做近似校验）
+    expect(Math.abs((two[0].y + two[1].y) / 2 - (band[0] + band[1]) / 2)).toBeLessThan(15);
 
     const three = centers(unitRecruitRects(['village', 'keep', 'city']));
-    expect(three[1] - three[0]).toBeCloseTo(UNIT_RECRUIT_LAYOUT.gap, 1);
-    expect(three[2] - three[1]).toBeCloseTo(UNIT_RECRUIT_LAYOUT.gap, 1);
-    expect(three[1]).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerY.basic, 1);
+    expect(three[0].y).toBeLessThan(three[1].y);
+    expect(three[1].y).toBeLessThan(three[2].y);
+    expect(three[0].y).toBeGreaterThanOrEqual(band[0]);
+    expect(three[2].y).toBeLessThanOrEqual(band[1]);
+    expect(Math.abs(three[1].y - (band[0] + band[1]) / 2)).toBeLessThan(10);
   });
 
   it('素材进了部队 PSD 图层清单（界面会预加载）', () => {
@@ -98,7 +104,7 @@ describe('部队招募地点（2026-12-13）', () => {
     const recruitOp = rendered.ops.find((op) => op.key === 'recruits');
     expect(recruitOp).toBeTruthy();
     // 4 个输入只取前 3 个：高度范围 = 3 枚的跨度（2*gap + 单枚高度）
-    expect(recruitOp?.box?.height ?? 0).toBeLessThan(UNIT_RECRUIT_LAYOUT.gap * 2 + 80);
+    expect(recruitOp?.box?.height ?? 0).toBeLessThan((UNIT_RECRUIT_LAYOUT.band.basic[1] - UNIT_RECRUIT_LAYOUT.band.basic[0]) + 80);
   });
 
   it('schema：最多 3 个、不能重复、只认 12 个枚举', () => {

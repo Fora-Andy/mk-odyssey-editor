@@ -312,8 +312,8 @@ export function unitRecruitRects(
 ): Array<{ id: UnitRecruitLocation; x: number; y: number; width: number; height: number }> {
   const layout = UNIT_RECRUIT_LAYOUT;
   const centerX = tier === 'advanced' ? layout.centerX.advanced : layout.centerX.basic;
-  const centerY = tier === 'advanced' ? layout.centerY.advanced : layout.centerY.basic;
-  const { gap, height, width: maxWidth } = layout;
+  const band = tier === 'advanced' ? layout.band.advanced : layout.band.basic;
+  const { height, width: maxWidth } = layout;
   const count = ids.length;
   return ids.map((id, index) => {
     const icon = UNIT_RECRUIT_ICONS[id];
@@ -322,7 +322,11 @@ export function unitRecruitRects(
     const cropW = icon?.width || solidW;
     const cropH = icon?.height || solidH;
     const scale = Math.min(maxWidth / solidW, height / solidH);
-    const centerYOfIcon = centerY + (index - (count - 1) / 2) * gap;
+    const drawH = solidH * scale;
+    // 在竖幅直段区间内均分：1 枚居中，多枚均分（首尾各留半枚高度，避免压到上下装饰）
+    const top = band[0] + drawH / 2;
+    const bottom = band[1] - drawH / 2;
+    const centerYOfIcon = count === 1 ? (top + bottom) / 2 : top + ((bottom - top) * index) / (count - 1);
     return {
       id,
       x: centerX - (icon?.solidX ?? 0) * scale - (solidW * scale) / 2,
