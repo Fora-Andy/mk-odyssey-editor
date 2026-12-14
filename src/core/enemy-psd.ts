@@ -22,6 +22,7 @@ import {
   type DrawOp,
   type PsdWriterModule,
 } from './psd/layers';
+import { localizeLayerLabel } from './psd/layer-labels';
 
 export const ENEMY_PSD_PAGE = {
   width: CIRCLE_TEMPLATE.width,
@@ -89,7 +90,7 @@ export function buildEnemyPsd(record: EnemyRecord, assets: AssetStore, createCan
 
   const pageBackground: DrawOp = {
     key: 'page-background',
-    name: '底色',
+    name: localizeLayerLabel('底色'),
     group: '底色',
     required: true,
     box: { x: 0, y: 0, width: ENEMY_PSD_PAGE.width, height: ENEMY_PSD_PAGE.height },
@@ -108,7 +109,7 @@ export function buildEnemyPsd(record: EnemyRecord, assets: AssetStore, createCan
     width: ENEMY_PSD_PAGE.width,
     height: ENEMY_PSD_PAGE.height,
     ops,
-    template: { name: ENEMY_TEMPLATE_LAYER_NAME, image: template, blendMode: 'multiply' },
+    template: { name: localizeLayerLabel(ENEMY_TEMPLATE_LAYER_NAME), image: template, blendMode: 'multiply' },
     composite: bleed.canvas,
     createCanvas,
   });

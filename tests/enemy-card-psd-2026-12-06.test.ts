@@ -308,7 +308,8 @@ describe('英文界面 / 通用字体回退', () => {
       const fonts = textLayers.map(({ layer }) => layer.text!.style!.font!.name);
       expect(fonts).toContain('Bangle Normal');
       expect(fonts).toContain('MoolBoran');
-      const titleLayer = textLayers.find(({ layer }) => layer.name === '标题')!.layer;
+      // 2026-12-14：英文界面下程序生成的图层名也走英文（标题 → Title）
+      const titleLayer = textLayers.find(({ layer }) => layer.name === 'Title')!.layer;
       expect(titleLayer.text!.text).toContain(ACTION_SAMPLES[0].title);
     } finally {
       setFontLang('zh');

@@ -1,6 +1,7 @@
 /** 法术 / 神器 / 部队卡原型渲染（程序绘制占位，不依赖实际素材）。 */
 
 import { canvasToJpegDataUrl } from '../export-jpeg';
+import { localizePlaceholder } from '../psd/layer-labels';
 import { bodyFont, bodyScale, getFontLang, numeralFont, titleFont, titleScale } from '../fonts';
 import { drawTimingStack } from '../timing';
 import {
@@ -455,7 +456,7 @@ export function spellCardOps(
   );
   const text1Layout = measureCenteredText(
     measureCtx,
-    basicText.trim() || '基本效果（占位）',
+    basicText.trim() || localizePlaceholder('基本效果（占位）'),
     SPELL_LAYOUT.text1.width,
     SPELL_LAYOUT.text1.height,
     bodyFamily,
@@ -466,7 +467,7 @@ export function spellCardOps(
   );
   const text2Layout = measureCenteredText(
     measureCtx,
-    powerText.trim() || '强力效果（占位）',
+    powerText.trim() || localizePlaceholder('强力效果（占位）'),
     SPELL_LAYOUT.text2.width,
     SPELL_LAYOUT.text2.height,
     bodyFamily,
@@ -551,7 +552,7 @@ export function spellCardOps(
     draw: (ctx) => {
       drawCenteredText(
         ctx,
-        basicText.trim() || '基本效果（占位）',
+        basicText.trim() || localizePlaceholder('基本效果（占位）'),
         SPELL_LAYOUT.text1.x + SPELL_LAYOUT.text1.width / 2,
         SPELL_LAYOUT.text1.y,
         SPELL_LAYOUT.text1.width,
@@ -599,7 +600,7 @@ export function spellCardOps(
     draw: (ctx) => {
       drawCenteredText(
         ctx,
-        powerText.trim() || '强力效果（占位）',
+        powerText.trim() || localizePlaceholder('强力效果（占位）'),
         SPELL_LAYOUT.text2.x + SPELL_LAYOUT.text2.width / 2,
         SPELL_LAYOUT.text2.y,
         SPELL_LAYOUT.text2.width,
@@ -760,8 +761,8 @@ export function artifactCardOps(
     anchorY: titlePlateCenterY + titleSize * 0.36,
     fauxBold: getFontLang() === 'zh',
   };
-  const basicText = record.basicText.trim() || '基础效果（占位）';
-  const powerText = record.powerText.trim() || '强化效果（占位）';
+  const basicText = record.basicText.trim() || localizePlaceholder('基础效果（占位）');
+  const powerText = record.powerText.trim() || localizePlaceholder('强化效果（占位）');
   // 单效果模板只有一整段正文，用 single 区；双效果用上/下两段
   const text1Box = mode === 'single' ? layout.single : layout.text1;
   const text2Box = layout.text2;
@@ -841,7 +842,7 @@ export function artifactCardOps(
     draw: (ctx) => {
       drawCenteredText(
         ctx,
-        record.basicText.trim() || '基础效果（占位）',
+        record.basicText.trim() || localizePlaceholder('基础效果（占位）'),
         text1Box.x + text1Box.width / 2,
         text1Box.y,
         text1Box.width,
@@ -865,7 +866,7 @@ export function artifactCardOps(
       draw: (ctx) => {
         drawCenteredText(
           ctx,
-          record.powerText.trim() || '强化效果（占位）',
+          record.powerText.trim() || localizePlaceholder('强化效果（占位）'),
           text2Box.x + text2Box.width / 2,
           text2Box.y,
           text2Box.width,
@@ -1107,7 +1108,7 @@ function unitPsdCardOps(
   const text = UNIT_PSD_LAYOUT.text;
   const effectEntries = unitEffectEntries(record);
   const effects = effectEntries.map((entry) => entry.text);
-  const bodyLayout = layoutUnitEffects(effects.length > 0 ? effects : ['部队能力文字（占位）'], {
+  const bodyLayout = layoutUnitEffects(effects.length > 0 ? effects : [localizePlaceholder('部队能力文字（占位）')], {
     width: (index) => (effectEntries[index]?.magic ? UNIT_MAGIC_TEXT_WIDTH : text.width),
     left: (index) => (effectEntries[index]?.magic ? UNIT_MAGIC_TEXT_LEFT : text.x),
     top: text.y,
@@ -1865,7 +1866,7 @@ export function unitCardOps(
   const unitBodySize = Math.round(26 * bodyScale());
   const unitBodyLineHeight = Math.round(35 * bodyScale());
   const unitBodyContent =
-    (paragraphs.length > 0 ? paragraphs : ['部队能力文字（占位）']).map((p) => `◆ ${p}`).join('\n\n');
+    (paragraphs.length > 0 ? paragraphs : [localizePlaceholder('部队能力文字（占位）')]).map((p) => `◆ ${p}`).join('\n\n');
   const unitBodyText: PsdTextSpec = {
     content: unitBodyContent,
     fontName: psBodyFont(),
@@ -1878,7 +1879,7 @@ export function unitCardOps(
   };
   const firstParagraphLines = measureLeftText(
     unitMeasure,
-    paragraphs[0] ?? '部队能力文字（占位）',
+    paragraphs[0] ?? localizePlaceholder('部队能力文字（占位）'),
     UNIT_LAYOUT.text.width,
     bodyFont(),
     unitBodySize,
@@ -1906,7 +1907,7 @@ export function unitCardOps(
       ctx.restore();
       let y = drawLeftText(
         ctx,
-        paragraphs[0] ?? '部队能力文字（占位）',
+        paragraphs[0] ?? localizePlaceholder('部队能力文字（占位）'),
         left,
         top,
         width,

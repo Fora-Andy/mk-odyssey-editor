@@ -19,6 +19,7 @@
 import type { Layer, Psd } from 'ag-psd';
 import type { SummonTileRecord } from './types';
 import { DESIGN, clipToHex, drawTransform } from './geometry';
+import { localizeLayerLabel } from '../psd/layer-labels';
 import {
   legacyArtImage,
   summonLayerGroupName,
@@ -342,7 +343,7 @@ export function buildSummonPsd(
       if (!raster) throw new Error(`PSD 导出中止：图层「${spec.name}」未光栅化`);
       panelEntries.push({
         ...raster.entry,
-        group: spec.group ? summonLayerGroupName(spec.group) : undefined,
+        group: spec.group ? localizeLayerLabel(summonLayerGroupName(spec.group)) : undefined,
       });
     }
   }

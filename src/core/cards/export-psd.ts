@@ -9,6 +9,7 @@
 
 import type { BuiltPsd, PsdWriterModule } from '../psd/layers';
 import { buildPsdFromOps, psdFileName, writePsdBytes } from '../psd/layers';
+import { localizeLayerLabel } from '../psd/layer-labels';
 import type { ActionRecord } from '../action/types';
 import type { ArtifactRecord, CardKind, SpellRecord, UnitRecord } from './types';
 import type { ActionAssetStore } from '../action/renderer';
@@ -36,7 +37,7 @@ export interface CardPsdBuild extends BuiltPsd {
 function templateLayer(assets: CardAssetStore | ActionAssetStore) {
   const template = assets.get(CARD_TEMPLATE_PAGE_ASSET) as { width: number; height: number } | undefined;
   if (!template) throw new Error(`PSD 导出中止：缺少模板原图素材（${CARD_TEMPLATE_PAGE_ASSET}）`);
-  return { name: CARD_TEMPLATE_LAYER_NAME, image: template, blendMode: 'multiply' as const };
+  return { name: localizeLayerLabel(CARD_TEMPLATE_LAYER_NAME), image: template, blendMode: 'multiply' as const };
 }
 
 function assertNoWarnings(kind: string, warnings: string[]): void {

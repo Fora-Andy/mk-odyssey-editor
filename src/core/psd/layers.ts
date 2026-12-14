@@ -14,6 +14,7 @@
  */
 
 import type { Layer, LayerTextData, Psd } from 'ag-psd';
+import { localizeLayerLabel } from './layer-labels';
 
 export const PSD_MIME = 'image/vnd.adobe.photoshop';
 export const PSD_DPI = 300;
@@ -275,7 +276,7 @@ function textLayerFromOp(op: DrawOp, raster: { canvas: any; left: number; top: n
     },
   };
   return {
-    name: op.name,
+    name: localizeLayerLabel(op.name),
     left: raster.left,
     top: raster.top,
     right: raster.left + raster.width,
@@ -360,7 +361,7 @@ export function buildPsdFromOps(input: BuildPsdInput): BuiltPsd {
           }
           currentGroup = op.group;
           currentGroupLayer = {
-            name: op.group,
+            name: localizeLayerLabel(op.group ?? ''),
             children: [],
             opened: true,
             blendMode: 'pass through',
@@ -390,7 +391,7 @@ export function buildPsdFromOps(input: BuildPsdInput): BuiltPsd {
       // 隐藏的栅格备份（在文本层下面）：如果某个 PS 版本拒绝更新文本层，用户还可恢复原样
       addLayer(
         {
-          name: `${op.name}（栅格备份）`,
+          name: localizeLayerLabel(`${op.name}（栅格备份）`),
           left: raster.left,
           top: raster.top,
           right: raster.left + raster.width,
@@ -400,13 +401,13 @@ export function buildPsdFromOps(input: BuildPsdInput): BuiltPsd {
           hidden: true,
           canvas: raster.canvas as unknown as HTMLCanvasElement,
         },
-        { ...geometry, name: `${op.name}（栅格备份）`, key: `${op.key}.backup`, hidden: true, backup: true },
+        { ...geometry, name: localizeLayerLabel(`${op.name}（栅格备份）`), key: `${op.key}.backup`, hidden: true, backup: true },
       );
-      addLayer(textLayerFromOp(op, raster), { ...geometry, name: op.name, key: op.key, text: true });
+      addLayer(textLayerFromOp(op, raster), { ...geometry, name: localizeLayerLabel(op.name), key: op.key, text: true });
     } else {
       addLayer(
         {
-          name: op.name,
+          name: localizeLayerLabel(op.name),
           left: raster.left,
           top: raster.top,
           right: raster.left + raster.width,
@@ -416,7 +417,7 @@ export function buildPsdFromOps(input: BuildPsdInput): BuiltPsd {
           hidden: false,
           canvas: raster.canvas as unknown as HTMLCanvasElement,
         },
-        { ...geometry, name: op.name, key: op.key },
+        { ...geometry, name: localizeLayerLabel(op.name), key: op.key },
       );
     }
   }

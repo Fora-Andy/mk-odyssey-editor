@@ -1,6 +1,8 @@
 /** 纯 Canvas 2D 渲染核心：敌人卡（设计画布 461 × 461）。 */
 
 import { getIcon, type IconDef, type NumberStyle } from './icons';
+import { getFontLang } from './fonts';
+import { ICON_LABEL_EN } from '../ui/i18n';
 import { getBakedAsset } from './baked';
 import { getRenownAsset, renownHeight } from './renown';
 import { CUT_DIAMETER_PX } from './punch';
@@ -161,7 +163,7 @@ function placementBox(placement: Placement, size: number): { x: number; y: numbe
 }
 
 function placementLayerName(placement: Placement, icon: IconDef | undefined): string {
-  const label = icon?.label ?? placement.iconId;
+  const label = icon ? (getFontLang() === 'en' ? (ICON_LABEL_EN[icon.id] ?? icon.label) : icon.label) : placement.iconId;
   const value = placement.value ? ` ${placement.value}` : '';
   return `${label}${value}（${placement.key}）`;
 }
