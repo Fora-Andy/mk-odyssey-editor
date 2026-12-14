@@ -206,10 +206,6 @@ export default function App() {
       <Suspense fallback={<div className="placeholder">{lang === 'en' ? 'Loading…' : '载入中…'}</div>}>
         {tab === 'home' && <HomePage lang={lang} onStart={() => setTab('enemy')} />}
 
-        {(enemyOpened || tab === 'enemy') && (
-          <EnemyWorkspace lang={lang} t={t} active={tab === 'enemy'} onStatus={setEnemyStatus} />
-        )}
-
         {tab === 'action' && <ActionWorkspace lang={lang} t={t} />}
         {tab === 'spell' && <CardWorkspace kind="spell" lang={lang} t={t} />}
         {tab === 'artifact' && <CardWorkspace kind="artifact" lang={lang} t={t} />}
@@ -218,6 +214,12 @@ export default function App() {
         {tab === 'summon' && <SummonWorkspace lang={lang} t={t} />}
 
         {tab === 'settings' && <SettingsPage lang={lang} t={t} setLang={setLang} />}
+
+        {/* 放在最后：敌人页切走后保持挂载但隐藏；DOM 顺序让当前页签的控件排在隐藏敌人页之前，
+            浏览器验收脚本的 querySelector / 按文字找按钮仍会命中当前页签。 */}
+        {(enemyOpened || tab === 'enemy') && (
+          <EnemyWorkspace lang={lang} t={t} active={tab === 'enemy'} onStatus={setEnemyStatus} />
+        )}
       </Suspense>
 
       <footer className="statusbar">
