@@ -92,14 +92,16 @@ export const ADVANCED_ACTION_PANEL_OFFSET = { x: 0, y: 0 };
  * 8 套扫描件各自有轻微歪斜/裁切差，所以是逐套的偏移，不能共用。
  */
 export const ACTION_PANEL_OFFSET: Record<ActionColorSet, { x: number; y: number }> = {
-  green: { x: 19, y: 544 },
-  blue: { x: 15, y: 546 },
-  white: { x: 14, y: 535 },
-  red: { x: 20, y: 546 },
-  'blue-green': { x: 18, y: 545 },
-  'blue-white': { x: 14, y: 538 },
-  'red-white': { x: 15, y: 533 },
-  'red-green': { x: 21, y: 544 },
+  // 2026-12-14：作者改给 822×1122 的整幅透明面板（新阴影），与原「裁剪面板 + 逐色偏移」
+  // 的纯色区实测对齐（差 ≤4px），所以偏移统一为 0。
+  green: { x: 0, y: 0 },
+  blue: { x: 0, y: 0 },
+  white: { x: 0, y: 0 },
+  red: { x: 0, y: 0 },
+  'blue-green': { x: 0, y: 0 },
+  'blue-white': { x: 0, y: 0 },
+  'red-white': { x: 0, y: 0 },
+  'red-green': { x: 0, y: 0 },
 };
 
 /** 标题牌中心 */
