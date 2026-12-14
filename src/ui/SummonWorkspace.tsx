@@ -1,44 +1,22 @@
 /** 召唤板块工作台：地形 / 地点 / 特性 / 六条边，统一使用编辑器的深色＋金色控件，不用原生下拉框。 */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ImageAssetStore, assetUrl } from '../core/assets';
+import { ImageAssetStore } from '../core/assets';
 import { loadWebFonts, setFontLang } from '../core/fonts';
 import { SUMMON_TILE_SAMPLES } from '../data/summon-tiles';
-import {
-  DESIGN,
-  HEX_SIZE,
-  edgeMidpoint,
-  renderSummonExport,
-  renderSummonPreview,
-} from '../core/summon/renderer';
-import {
-  SUMMON_COLORS,
-  SUMMON_COLOR_LABEL,
-  normalizeSummonColor,
-  type EdgeContent,
-  type SummonTileRecord,
-} from '../core/summon/types';
-import { SUMMON_HEX, SUMMON_MM, SUMMON_PAGE } from '../core/summon/template';
+import { DESIGN, renderSummonExport, renderSummonPreview } from '../core/summon/renderer';
+import { normalizeSummonColor, type SummonTileRecord } from '../core/summon/types';
+import { SUMMON_HEX, SUMMON_PAGE } from '../core/summon/template';
 import {
   CITY_WALL_ASSETS,
-  EDGE_IDS,
   ELEMENT_WALL_ASSETS,
   LOCATION_IDS,
   MARKER_ASSET,
-  MARKER_LABEL,
-  SUMMON_MARKER_IDS,
   TERRAIN_ASSET,
-  TERRAIN_LABEL,
   TRAIT_ASSET,
-  WALL_IDS,
-  WALL_LABEL,
-  cityWallPlacement,
   edgeKind,
-  elementWallPlacement,
   locationAsset,
-  type MarkerId,
   type SummonMarkerId,
-  type TerrainId,
   type WallId,
 } from '../core/summon/elements';
 import { migrateEdges } from '../core/summon/edge-rules';
@@ -51,145 +29,13 @@ import {
   writeSummonPsd,
 } from '../core/summon/export-psd';
 import { PAGE, SUMMON_TEMPLATE_PAGE_ASSET } from '../core/summon/page';
-import { downloadBlob, downloadText } from '../core/download';
+import { downloadBlob } from '../core/download';
 import JSZip from 'jszip';
 import type { Lang } from './i18n';
-
-const STORAGE_KEY = 'mk-odyssey-card-generator/summon-tiles-v2';
-
-const TERRAINS = Object.keys(TERRAIN_LABEL) as TerrainId[];
-const EDGE_NAMES = {
-  zh: ['右', '右下', '左下', '左', '左上', '右上'],
-  en: ['Right', 'Lower-right', 'Lower-left', 'Left', 'Upper-left', 'Upper-right'],
-};
-/** 热区 / 小地图里放得下的短名 */
-const EDGE_SHORT = {
-  zh: ['右', '右下', '左下', '左', '左上', '右上'],
-  en: ['R', 'LR', 'LL', 'L', 'UL', 'UR'],
-};
-
-function clone<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
-}
-
-function loadRecords(): SummonTileRecord[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as SummonTileRecord[];
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed.map((record) => ({
-          ...record,
-          color: normalizeSummonColor(record.color),
-          edges: migrateEdges(record.edges),
-        }));
-      }
-    }
-  } catch {
-    /* ignore */
-  }
-  return SUMMON_TILE_SAMPLES.map((record) =>
-    clone({ ...record, color: normalizeSummonColor(record.color), edges: migrateEdges(record.edges) }),
-  );
-}
-
-function newRecord(index: number): SummonTileRecord {
-  return {
-    schemaVersion: 1,
-    id: `summon-${Date.now()}-${index}`,
-    number: String(index),
-    title: '',
-    color: 'green',
-    terrain: 'plain',
-    edges: [null, null, null, null, null, null],
-    traits: {},
-  };
-}
-
-function edgeLabelOf(edge: number, lang: Lang): string {
-  return (lang === 'en' ? EDGE_NAMES.en : EDGE_NAMES.zh)[edge] ?? String(edge);
-}
-
-/** 某条边、某种墙对应的作者 PSD 素材（弹层缩略图与图例共用） */
-function wallAssetFor(edge: number, id: WallId): string | undefined {
-  return id === 'wall' ? cityWallPlacement(edge)?.asset : elementWallPlacement(id, edge)?.asset;
-}
-
-function markerAssetFor(id: string): string | undefined {
-  return MARKER_ASSET[id as MarkerId];
-}
-
-/** 画布热区 / 小地图节点共用的缩略内容：空边显示边名，已放置显示素材缩略图。 */
-function EdgeThumb({ edge, content, lang }: { edge: number; content?: EdgeContent | null; lang: Lang }) {
-  if (content?.marker) {
-    const src = markerAssetFor(content.marker);
-    return src ? <img src={assetUrl(src)} alt="" /> : <span>?</span>;
-  }
-  if (content?.wall) {
-    const src = wallAssetFor(edge, content.wall as WallId);
-    return src ? <img src={assetUrl(src)} alt="" /> : <span>?</span>;
-  }
-  return <span className="edge-node-label">{EDGE_SHORT[lang][edge]}</span>;
-}
-
-/** 边内容选择：下方四边 = 四种墙；上方两边 = 蓝1/绿1/棕1。 */
-function EdgeOptions({
-  edge,
-  value,
-  lang,
-  onPick,
-}: {
-  edge: number;
-  value?: EdgeContent | null;
-  lang: Lang;
-  onPick: (patch: { wall: WallId } | { marker: SummonMarkerId } | null) => void;
-}) {
-  const kind = edgeKind(edge);
-  const wallId = value?.wall as WallId | undefined;
-  const markerId = value?.marker as SummonMarkerId | undefined;
-  return (
-    <div className="edge-option-grid">
-      <button
-        type="button"
-        className={`edge-option clear${value ? '' : ' on'}`}
-        onClick={() => onPick(null)}
-      >
-        <span className="edge-option-glyph">×</span>
-        <span>{lang === 'en' ? 'Empty' : '清空'}</span>
-      </button>
-      {kind === 'wall'
-        ? WALL_IDS.map((id) => {
-            const asset = wallAssetFor(edge, id);
-            const on = wallId === id;
-            return (
-              <button
-                type="button"
-                key={id}
-                className={`edge-option${on ? ' on' : ''}`}
-                onClick={() => onPick({ wall: id })}
-              >
-                {asset && <img src={assetUrl(asset)} alt="" />}
-                <span>{lang === 'en' ? WALL_LABEL[id].en : WALL_LABEL[id].zh}</span>
-              </button>
-            );
-          })
-        : SUMMON_MARKER_IDS.map((id) => {
-            const on = markerId === id;
-            return (
-              <button
-                type="button"
-                key={id}
-                className={`edge-option${on ? ' on' : ''}`}
-                onClick={() => onPick({ marker: id })}
-              >
-                <img src={assetUrl(MARKER_ASSET[id])} alt="" />
-                <span>{lang === 'en' ? MARKER_LABEL[id].en : MARKER_LABEL[id].zh}</span>
-              </button>
-            );
-          })}
-    </div>
-  );
-}
+import SummonPreview from './summon-workspace/SummonPreview';
+import SummonProperties from './summon-workspace/SummonProperties';
+import SummonSidebar from './summon-workspace/SummonSidebar';
+import { STORAGE_KEY, clone, loadRecords, newRecord } from './summon-workspace/shared';
 
 interface Props {
   lang: Lang;
@@ -315,6 +161,15 @@ export default function SummonWorkspace({ lang }: Props) {
     setMessage('');
   };
 
+  const resetSamples = () => {
+    const samples = SUMMON_TILE_SAMPLES.map((record) =>
+      clone({ ...record, color: normalizeSummonColor(record.color), edges: migrateEdges(record.edges) }),
+    );
+    setRecords(samples);
+    setDraft(clone(samples[0]));
+    setMessage(lang === 'en' ? 'Samples restored' : '已恢复示例');
+  };
+
   const exportTile = async (mode: 'page' | 'cut') => {
     setBusy(true);
     try {
@@ -416,425 +271,42 @@ export default function SummonWorkspace({ lang }: Props) {
     }
   };
 
-  const edges = draft.edges ?? [];
-  const activeKind = edgeKind(activeEdge);
-  const activeContent = edges[activeEdge];
-  const trait = draft.traits?.ambush ? 'ambush' : draft.traits?.pursuit ? 'pursuit' : '';
-  const location = draft.location;
-
-  const edgeTitle = (index: number, content?: EdgeContent | null) => {
-    const name = edgeLabelOf(index, lang);
-    if (content?.wall) {
-      const id = content.wall as WallId;
-      return `${name} · ${lang === 'en' ? WALL_LABEL[id]?.en ?? id : WALL_LABEL[id]?.zh ?? id}`;
-    }
-    if (content?.marker) {
-      const id = content.marker as MarkerId;
-      return `${name} · ${lang === 'en' ? MARKER_LABEL[id]?.en ?? id : MARKER_LABEL[id]?.zh ?? id}`;
-    }
-    return `${name} · ${lang === 'en' ? 'empty' : '空'}`;
-  };
-
   return (
     <div className="workspace">
-      <aside className="sidebar">
-        <div className="sidebar-head">
-          <h2>{lang === 'en' ? 'Tiles' : '板块'}</h2>
-          <div className="row">
-            <button className="mini" onClick={create}>
-              + {lang === 'en' ? 'New' : '新建'}
-            </button>
-          </div>
-        </div>
-        <ul className="record-list">
-          {records.map((record) => (
-            <li
-              key={record.id}
-              className={record.id === draft.id ? 'active' : ''}
-              onClick={() => selectRecord(record.id)}
-            >
-              <span className="num">{record.number}</span>
-              <span className="name">{record.title || (lang === 'en' ? 'Untitled' : '未命名')}</span>
-              <span className={`dot ${record.color}`} title={SUMMON_COLOR_LABEL[record.color][lang]} />
-            </li>
-          ))}
-        </ul>
-        <div className="toolbar">
-          <button onClick={() => downloadText(JSON.stringify(records, null, 2), 'odyssey-summon-tiles-project.json', 'application/json')}>
-            {lang === 'en' ? 'Export project' : '导出项目'}
-          </button>
-          <button
-            onClick={() => {
-              const samples = SUMMON_TILE_SAMPLES.map((record) =>
-                clone({ ...record, color: normalizeSummonColor(record.color), edges: migrateEdges(record.edges) }),
-              );
-              setRecords(samples);
-              setDraft(clone(samples[0]));
-              setMessage(lang === 'en' ? 'Samples restored' : '已恢复示例');
-            }}
-          >
-            {lang === 'en' ? 'Reset samples' : '恢复示例'}
-          </button>
-        </div>
-        <p className="hint">
-          {lang === 'en'
-            ? 'Terrain + location + four walls + two summon edges are composed live from the author PSD assets.'
-            : '地形、地点、四条边的墙与上方两条边的召唤标记都按作者 PSD 素材实时合成。'}
-        </p>
-      </aside>
-
-      <main className="stage">
-        <div className="stage-head">
-          <h2>{lang === 'en' ? 'Preview' : '预览'}</h2>
-          <span className="muted">
-            {lang === 'en' ? 'Design' : '设计稿'} {DESIGN.width}×{DESIGN.height}（{lang === 'en' ? 'hex' : '六边形'} {HEX_SIZE.width}×{HEX_SIZE.height}） ·{' '}
-            {lang === 'en' ? 'export' : '导出'} {SUMMON_PAGE.width}×{SUMMON_PAGE.height}（{lang === 'en' ? 'template page, +30°' : '模板整页，转 30°'}） ·{' '}
-            {SUMMON_MM.cut.width}×{SUMMON_MM.cut.height}mm {lang === 'en' ? 'trim' : '裁切'} / {SUMMON_MM.bleed.width}×{SUMMON_MM.bleed.height}mm{' '}
-            {lang === 'en' ? 'bleed' : '出血'}
-          </span>
-        </div>
-        <div className="canvas-wrap summon-canvas-wrap">
-          <div className="summon-stage">
-            <canvas ref={previewRef} className="summon-preview" />
-            <div className="edge-layer">
-              {EDGE_IDS.map((index) => {
-                const mid = edgeMidpoint(index);
-                const content = edges[index];
-                const kind = edgeKind(index);
-                const filled = !!(content?.wall || content?.marker);
-                return (
-                  <button
-                    key={index}
-                    type="button"
-                    className={[
-                      'edge-hotspot',
-                      kind ?? '',
-                      filled ? 'filled' : 'empty',
-                      activeEdge === index ? 'on' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    style={{ left: `${(mid.x / DESIGN.width) * 100}%`, top: `${(mid.y / DESIGN.height) * 100}%` }}
-                    title={edgeTitle(index, content)}
-                    aria-label={edgeTitle(index, content)}
-                    onClick={() => pickEdge(index)}
-                  >
-                    <EdgeThumb edge={index} content={content} lang={lang} />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-        <p className="hint summon-hint">
-          {lang === 'en' ? (
-            <>
-              Lower 4 edges: walls · Upper 2 edges: summon tokens (blue 1 / green 1 / brown 1).
-              <br />
-              Click an edge button on the preview, then pick its content in the “Edges” panel.
-            </>
-          ) : (
-            <>
-              下方四边放墙（城墙／冰／火／风），上方两边放召唤标记（蓝1／绿1／棕1）。
-              <br />
-              点预览图上的边按钮，在右侧「六条边」里选择该边的内容。
-            </>
-          )}
-        </p>
-        <div className="stage-controls">
-          <button disabled={busy} onClick={() => void exportTile('page')}>
-            {lang === 'en' ? `Export page ${SUMMON_PAGE.width}×${SUMMON_PAGE.height}` : `导出版面 ${SUMMON_PAGE.width}×${SUMMON_PAGE.height}`}
-          </button>
-          <button disabled={busy} onClick={() => void exportTile('cut')}>
-            {lang === 'en' ? 'Cut crop' : '裁切对照'}
-          </button>
-          <button disabled={busy} onClick={() => void exportLayeredPsd()}>
-            {lang === 'en' ? 'Export layered PSD' : '导出分层 PSD'}
-          </button>
-          <button disabled={busy} onClick={() => void exportBatch()}>
-            {lang === 'en' ? 'Batch ZIP' : '批量 ZIP'}
-          </button>
-          <label className="check">
-            <input type="checkbox" checked={showGuides} onChange={(e) => setShowGuides(e.target.checked)} />
-            {lang === 'en' ? 'Guides (bleed + trim)' : '参考线（出血＋裁切）'}
-          </label>
-          <span className="spacer" />
-          {message && <span className="message">{message}</span>}
-        </div>
-      </main>
-
-      <section className="panel">
-        <div className="panel-head">
-          <h2>{lang === 'en' ? 'Tile' : '板块属性'}</h2>
-          <button disabled={!draft.number} onClick={save}>
-            {lang === 'en' ? 'Save' : '保存到列表'}
-          </button>
-        </div>
-
-        <div className="form">
-          <fieldset>
-            <legend>{lang === 'en' ? 'Identity' : '身份'}</legend>
-            <div className="row">
-              <label className="field">
-                <span>{lang === 'en' ? 'Number' : '编号'}</span>
-                <input value={draft.number} onChange={(e) => update((record) => (record.number = e.target.value))} />
-              </label>
-              <label className="field grow">
-                <span>{lang === 'en' ? 'Title' : '名称'}</span>
-                <input
-                  value={draft.title}
-                  placeholder={lang === 'en' ? 'e.g. Plains · Magic glade' : '例如：平原 · 魔法林地'}
-                  onChange={(e) => update((record) => (record.title = e.target.value))}
-                />
-              </label>
-            </div>
-            <div className="field">
-              <span>{lang === 'en' ? 'Colour' : '颜色'}</span>
-              <div className="summon-chips color-chips">
-                {SUMMON_COLORS.map((color) => (
-                  <button
-                    type="button"
-                    key={color}
-                    className={`chip${draft.color === color ? ' on' : ''}`}
-                    onClick={() => update((record) => (record.color = color))}
-                  >
-                    <i className={`swatch ${color}`} />
-                    {SUMMON_COLOR_LABEL[color][lang]}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>{lang === 'en' ? 'Terrain' : '地形'}</legend>
-            <div className="terrain-picker">
-              {TERRAINS.map((id) => (
-                <button
-                  type="button"
-                  key={id}
-                  className={`terrain-choice${(draft.terrain ?? 'plain') === id ? ' on' : ''}`}
-                  onClick={() => update((record) => (record.terrain = id))}
-                >
-                  <img src={assetUrl(TERRAIN_ASSET[id])} alt="" loading="lazy" />
-                  <span>{lang === 'en' ? TERRAIN_LABEL[id].en : TERRAIN_LABEL[id].zh}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>{lang === 'en' ? 'Location' : '地点'}</legend>
-            <div className="location-current">
-              {location ? (
-                <>
-                  <img src={assetUrl(locationPlacementAsset(location, locationAsset(location)))} alt="" />
-                  <span className="location-current-name">{location}</span>
-                  <button type="button" className="mini" onClick={() => setLocationPickerOpen((open) => !open)}>
-                    {locationPickerOpen ? (lang === 'en' ? 'Close' : '收起') : lang === 'en' ? 'Change' : '更换'}
-                  </button>
-                  <button
-                    type="button"
-                    className="mini danger"
-                    onClick={() =>
-                      update((record) => {
-                        delete record.location;
-                        delete record.locationOffset;
-                      })
-                    }
-                  >
-                    {lang === 'en' ? 'Clear' : '清除'}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span className="location-current-empty">{lang === 'en' ? 'No location' : '未选择地点'}</span>
-                  <button type="button" className="mini" onClick={() => setLocationPickerOpen((open) => !open)}>
-                    {locationPickerOpen ? (lang === 'en' ? 'Close' : '收起') : lang === 'en' ? 'Pick' : '选择地点'}
-                  </button>
-                </>
-              )}
-            </div>
-            {locationPickerOpen && (
-              <div className="location-picker">
-                <button
-                  type="button"
-                  className={`location-choice${location ? '' : ' on'}`}
-                  onClick={() =>
-                    update((record) => {
-                      delete record.location;
-                      delete record.locationOffset;
-                    })
-                  }
-                >
-                  <span className="location-none">×</span>
-                  <span>{lang === 'en' ? 'None' : '无'}</span>
-                </button>
-                {LOCATION_IDS.map((id) => (
-                  <button
-                    type="button"
-                    key={id}
-                    className={`location-choice${location === id ? ' on' : ''}`}
-                    title={id}
-                    onClick={() => update((record) => (record.location = id))}
-                  >
-                    <img src={assetUrl(locationPlacementAsset(id, locationAsset(id)))} alt="" loading="lazy" />
-                    <span>{id}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-            {location && (
-              <div className="location-offset">
-                <div className="row">
-                  <label className="field">
-                    <span>dx</span>
-                    <input
-                      type="number"
-                      value={draft.locationOffset?.dx ?? 0}
-                      onChange={(e) =>
-                        update((record) => (record.locationOffset = { ...(record.locationOffset ?? {}), dx: Number(e.target.value) || 0 }))
-                      }
-                    />
-                  </label>
-                  <label className="field">
-                    <span>dy</span>
-                    <input
-                      type="number"
-                      value={draft.locationOffset?.dy ?? 0}
-                      onChange={(e) =>
-                        update((record) => (record.locationOffset = { ...(record.locationOffset ?? {}), dy: Number(e.target.value) || 0 }))
-                      }
-                    />
-                  </label>
-                  <label className="field">
-                    <span>scale</span>
-                    <input
-                      type="number"
-                      step="0.05"
-                      value={draft.locationOffset?.scale ?? 1}
-                      onChange={(e) =>
-                        update((record) => (record.locationOffset = { ...(record.locationOffset ?? {}), scale: Number(e.target.value) || 1 }))
-                      }
-                    />
-                  </label>
-                  <button type="button" className="mini" onClick={() => update((record) => { delete record.locationOffset; })}>
-                    {lang === 'en' ? 'Reset' : '归位'}
-                  </button>
-                </div>
-                <p className="hint">
-                  {lang === 'en'
-                    ? 'Position comes from the author PSD; these fields are a per-tile nudge in design px.'
-                    : '位置取自作者 PSD「地点」组；这里只是单张板块的微调（设计画布像素）。'}
-                </p>
-              </div>
-            )}
-          </fieldset>
-
-          <fieldset>
-            <legend>{lang === 'en' ? 'Location trait' : '地点特性'}</legend>
-            <div className="summon-chips">
-              <button
-                type="button"
-                className={`chip${trait === '' ? ' on' : ''}`}
-                onClick={() => update((record) => (record.traits = {}))}
-              >
-                {lang === 'en' ? 'None' : '无'}
-              </button>
-              <button
-                type="button"
-                className={`chip${trait === 'ambush' ? ' on' : ''}`}
-                onClick={() => update((record) => (record.traits = { ambush: true }))}
-              >
-                <img src={assetUrl(TRAIT_ASSET.ambush)} alt="" />
-                {lang === 'en' ? 'Ambush' : '伏击'}
-              </button>
-              <button
-                type="button"
-                className={`chip${trait === 'pursuit' ? ' on' : ''}`}
-                onClick={() => update((record) => (record.traits = { pursuit: true }))}
-              >
-                <img src={assetUrl(TRAIT_ASSET.pursuit)} alt="" />
-                {lang === 'en' ? 'Pursuit' : '追击'}
-              </button>
-            </div>
-            <p className="hint">
-              {lang === 'en' ? 'Ambush and pursuit are mutually exclusive.' : '伏击与追击二选一；都不选即无特性。'}
-            </p>
-          </fieldset>
-
-          <fieldset ref={edgeSectionRef}>
-            <legend>{lang === 'en' ? 'Edges' : '六条边'}</legend>
-            <div className="edge-map-wrap">
-              <div className="edge-map">
-                <svg className="edge-map-hex" viewBox="0 0 604 690" preserveAspectRatio="none" aria-hidden="true">
-                  <polygon points="302,4 598,174.5 598,515.5 302,686 6,515.5 6,174.5" />
-                </svg>
-                {EDGE_IDS.map((index) => {
-                  const content = edges[index];
-                  const kind = edgeKind(index);
-                  const mid = edgeMidpoint(index);
-                  const filled = !!(content?.wall || content?.marker);
-                  return (
-                    <button
-                      type="button"
-                      key={index}
-                      className={[
-                        'edge-node',
-                        kind ?? '',
-                        filled ? 'filled' : 'empty',
-                        activeEdge === index ? 'on' : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      style={{ left: `${(mid.x / DESIGN.width) * 100}%`, top: `${(mid.y / DESIGN.height) * 100}%` }}
-                      title={edgeTitle(index, content)}
-                      aria-label={edgeTitle(index, content)}
-                      onClick={() => setActiveEdge(index)}
-                    >
-                      <EdgeThumb edge={index} content={content} lang={lang} />
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="edge-map-labels">
-                <span><i className="edge-key wall" />{lang === 'en' ? 'Lower 4: walls' : '下方四边：墙'}</span>
-                <span><i className="edge-key summon" />{lang === 'en' ? 'Upper 2: summon tokens' : '上方两边：召唤标记'}</span>
-              </div>
-            </div>
-            <div className="edge-editor-head">
-              <b>{edgeLabelOf(activeEdge, lang)}</b>
-              <span className="muted">
-                {activeKind === 'wall'
-                  ? lang === 'en' ? 'Wall · city / ice / fire / wind' : '墙 · 城墙／冰／火／风'
-                  : lang === 'en' ? 'Summon token · blue 1 / green 1 / brown 1' : '召唤标记 · 蓝1／绿1／棕1'}
-              </span>
-            </div>
-            <EdgeOptions edge={activeEdge} value={activeContent} lang={lang} onPick={(patch) => setEdge(activeEdge, patch)} />
-            <p className="hint">
-              {activeKind === 'wall'
-                ? lang === 'en'
-                  ? 'Wall art has perspective, so it is only used on the four lower edges.'
-                  : '墙面素材带立面透视，放在上方两条边会占掉太多画面，所以只在下方四条边使用。'
-                : lang === 'en'
-                  ? 'The upper edges only take the three “1” tokens that summon another hex tile.'
-                  : '上方两条边只放召唤其他六角格的三个「1」号标记。'}
-            </p>
-          </fieldset>
-
-          <fieldset>
-            <legend>{lang === 'en' ? 'Notes' : '备注'}</legend>
-            <label className="field">
-              <textarea
-                rows={3}
-                value={draft.notes ?? ''}
-                placeholder={lang === 'en' ? 'Notes for this tile' : '这张板块的备注'}
-                onChange={(e) => update((record) => (record.notes = e.target.value))}
-              />
-            </label>
-          </fieldset>
-        </div>
-      </section>
+      <SummonSidebar
+        records={records}
+        draftId={draft.id}
+        lang={lang}
+        onCreate={create}
+        onSelect={selectRecord}
+        onResetSamples={resetSamples}
+      />
+      <SummonPreview
+        draft={draft}
+        lang={lang}
+        previewRef={previewRef}
+        activeEdge={activeEdge}
+        onPickEdge={pickEdge}
+        busy={busy}
+        showGuides={showGuides}
+        onShowGuidesChange={setShowGuides}
+        onExportTile={(mode) => void exportTile(mode)}
+        onExportPsd={() => void exportLayeredPsd()}
+        onExportBatch={() => void exportBatch()}
+        message={message}
+      />
+      <SummonProperties
+        draft={draft}
+        lang={lang}
+        update={update}
+        onSave={save}
+        activeEdge={activeEdge}
+        onSelectEdge={setActiveEdge}
+        edgeSectionRef={edgeSectionRef}
+        locationPickerOpen={locationPickerOpen}
+        onToggleLocationPicker={() => setLocationPickerOpen((open) => !open)}
+        onPickEdgeContent={(patch) => setEdge(activeEdge, patch)}
+      />
     </div>
   );
 }
