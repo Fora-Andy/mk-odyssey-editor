@@ -1081,11 +1081,15 @@ function drawUnitPrice(
   return drawPart('tens', Math.floor(cost / 10)) && drawPart('units', cost % 10);
 }
 
-/** 部队抗性：普通渲染与 PSD 导出共用；每枚图标独立成层，便于后续编辑。 */
+/**
+ * 部队抗性：普通渲染与 PSD 导出共用；每枚图标独立成层，便于后续编辑。
+ * 层叠顺序：越早出现的抗性越在上层（中间 → 左 → 右）。draw-ops 与 PSD `children`
+ * 都是「从底到顶」，所以这里要倒序 push：先右、再左、最后中。
+ */
 function unitResistanceOps(record: UnitRecord, assets?: CardAssetStore): { ops: DrawOp[]; warnings: string[] } {
   const ops: DrawOp[] = [];
   const warnings: string[] = [];
-  for (const rect of unitResistanceRects(record.resistances ?? [])) {
+  for (const rect of [...unitResistanceRects(record.resistances ?? [])].reverse()) {
     const image = assets?.get(rect.asset) as { width: number; height: number } | undefined;
     if (!image) {
       warnings.push(`缺少部队抗性素材：${rect.asset}`);

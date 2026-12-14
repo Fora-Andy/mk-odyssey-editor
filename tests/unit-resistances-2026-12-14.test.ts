@@ -182,6 +182,9 @@ describe('部队抗性（2026-12-14）', () => {
       expect(keys.indexOf(key)).toBeGreaterThan(keys.indexOf('armour'));
       expect(keys.indexOf(key)).toBeLessThan(keys.indexOf('title'));
     }
+    // 越早出现的抗性越在上层：draw-ops 从底到顶，所以顺序应为 城防 → 耐药性 → 物理抗性。
+    expect(keys.indexOf('resistance.physical')).toBeGreaterThan(keys.indexOf('resistance.resistant'));
+    expect(keys.indexOf('resistance.resistant')).toBeGreaterThan(keys.indexOf('resistance.city'));
     expect(rendered.warnings).toEqual([]);
   });
 
@@ -241,14 +244,18 @@ describe('部队抗性（2026-12-14）', () => {
     expect(build.groups).toContain('抗性');
     const entries = build.entries.filter((entry) => entry.group === '抗性');
     expect(entries).toHaveLength(3);
-    expect(entries.map((entry) => entry.name)).toEqual(
-      expect.arrayContaining(['抗性·物理抗性', '抗性·耐药性', '抗性·城防']),
-    );
-    const group = build.psd.children?.find((layer) => layer.name === '抗性');
-    expect(group?.children?.map((layer) => layer.name)).toEqual([
+    // entries 是 Photoshop 面板从上到下的顺序 = 抗性出现顺序（越早越靠上）。
+    expect(entries.map((entry) => entry.name)).toEqual([
       '抗性·物理抗性',
       '抗性·耐药性',
       '抗性·城防',
+    ]);
+    // PSD children 是图层记录顺序（从底到顶），与作者 PSD 的「护甲」组一致：右/左/中。
+    const group = build.psd.children?.find((layer) => layer.name === '抗性');
+    expect(group?.children?.map((layer) => layer.name)).toEqual([
+      '抗性·城防',
+      '抗性·耐药性',
+      '抗性·物理抗性',
     ]);
   });
 });
