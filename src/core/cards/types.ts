@@ -83,7 +83,15 @@ export interface UnitArt {
   scale?: number;
 }
 export type UnitMagicColor = 'red' | 'white' | 'green' | 'blue';
-export type UnitStatusMarker = 'cannot-recruit' | 'x2' | 'plus-minus';
+export type UnitStatusMarker =
+  | 'cannot-recruit'
+  | 'x2'
+  | 'plus-minus'
+  | 'mana-recruit-red'
+  | 'mana-recruit-white'
+  | 'mana-recruit-green'
+  | 'mana-recruit-blue'
+  | 'mana-recruit-all';
 /** 部队抗性：原版物理 / 冰 / 火，扩展耐药性 / 城防。 */
 export type UnitResistance = 'physical' | 'ice' | 'fire' | 'resistant' | 'city';
 

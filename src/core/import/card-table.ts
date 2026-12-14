@@ -86,6 +86,11 @@ const STATUS_DICT: Dict = {
   'cannot-recruit': { zh: '无法特殊招募', en: 'Cannot special recruit' },
   x2: { zh: 'x2', en: 'x2' },
   'plus-minus': { zh: '+-', en: '+-' },
+  'mana-recruit-red': { zh: '魔力招募（红）', en: 'Mana Recruit (Red)' },
+  'mana-recruit-white': { zh: '魔力招募（白）', en: 'Mana Recruit (White)' },
+  'mana-recruit-green': { zh: '魔力招募（绿）', en: 'Mana Recruit (Green)' },
+  'mana-recruit-blue': { zh: '魔力招募（蓝）', en: 'Mana Recruit (Blue)' },
+  'mana-recruit-all': { zh: '魔力招募（全魔力）', en: 'Mana Recruit (All Mana)' },
 };
 const RECRUIT_DICT: Dict = Object.fromEntries(
   Object.entries(UNIT_RECRUIT_LABEL).map(([id, label]) => [id, { zh: label.zh, en: label.en }]),

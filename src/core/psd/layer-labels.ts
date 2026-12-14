@@ -64,6 +64,11 @@ const EN: Record<string, string> = {
   '无法特殊招募': 'Cannot special recruit',
   x2: 'x2',
   '+-': '+-',
+  '魔力招募（红）': 'Mana Recruit (Red)',
+  '魔力招募（白）': 'Mana Recruit (White)',
+  '魔力招募（绿）': 'Mana Recruit (Green)',
+  '魔力招募（蓝）': 'Mana Recruit (Blue)',
+  '魔力招募（全魔力）': 'Mana Recruit (All Mana)',
   // 召唤板块组名
   '01 地形': '01 Terrain',
   '02 召唤标记': '02 Summon markers',

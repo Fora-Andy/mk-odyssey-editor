@@ -487,7 +487,10 @@ export function unitMagicAssets(): string[] {
   return UNIT_MAGIC_COLORS.map((color) => unitMagicAsset(color));
 }
 
-/** 2026-12-09 部队特殊标记：无法特殊招募（低/高两色）/ x2 / +-。 */
+/**
+ * 2026-12-09 部队特殊标记：无法特殊招募（低/高两色）/ x2 / +-。
+ * 2026-12-14 新增「魔力招募」智能对象 5 个组合：红/白/绿/蓝/全魔力（见 unit-status-layout.json）。
+ */
 interface UnitStatusLayer {
   asset: string;
   x: number;
@@ -497,14 +500,26 @@ interface UnitStatusLayer {
 }
 export const UNIT_STATUS_LAYOUT = unitStatusLayout as {
   'cannot-recruit': { low: UnitStatusLayer; high: UnitStatusLayer; x: number; y: number; width: number; height: number };
-  x2: UnitStatusLayer;
-  'plus-minus': UnitStatusLayer;
-};
-export const UNIT_STATUS_MARKERS = ['cannot-recruit', 'x2', 'plus-minus'] as const satisfies readonly UnitStatusMarker[];
+} & Record<Exclude<UnitStatusMarker, 'cannot-recruit'>, UnitStatusLayer>;
+export const UNIT_STATUS_MARKERS = [
+  'cannot-recruit',
+  'x2',
+  'plus-minus',
+  'mana-recruit-red',
+  'mana-recruit-white',
+  'mana-recruit-green',
+  'mana-recruit-blue',
+  'mana-recruit-all',
+] as const satisfies readonly UnitStatusMarker[];
 export const UNIT_STATUS_LABEL: Record<UnitStatusMarker, { zh: string; en: string }> = {
   'cannot-recruit': { zh: '无法特殊招募', en: 'Cannot special recruit' },
   x2: { zh: 'x2', en: 'x2' },
   'plus-minus': { zh: '+-', en: '+-' },
+  'mana-recruit-red': { zh: '魔力招募（红）', en: 'Mana Recruit (Red)' },
+  'mana-recruit-white': { zh: '魔力招募（白）', en: 'Mana Recruit (White)' },
+  'mana-recruit-green': { zh: '魔力招募（绿）', en: 'Mana Recruit (Green)' },
+  'mana-recruit-blue': { zh: '魔力招募（蓝）', en: 'Mana Recruit (Blue)' },
+  'mana-recruit-all': { zh: '魔力招募（全魔力）', en: 'Mana Recruit (All Mana)' },
 };
 export function unitStatusAsset(marker: UnitStatusMarker, tier: CardTier): string {
   if (marker === 'cannot-recruit') {
@@ -551,12 +566,12 @@ export function unitStatusMarkerLayers(
   return out;
 }
 
-export function unitStatusAssets(): string[] {  return [
-    UNIT_STATUS_LAYOUT['cannot-recruit'].low.asset,
-    UNIT_STATUS_LAYOUT['cannot-recruit'].high.asset,
-    UNIT_STATUS_LAYOUT.x2.asset,
-    UNIT_STATUS_LAYOUT['plus-minus'].asset,
-  ];
+export function unitStatusAssets(): string[] {
+  const assets = new Set<string>();
+  for (const marker of UNIT_STATUS_MARKERS) {
+    for (const tier of ['basic', 'advanced'] as const) assets.add(unitStatusAsset(marker, tier));
+  }
+  return [...assets];
 }
 
 /**

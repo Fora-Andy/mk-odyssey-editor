@@ -64,6 +64,8 @@ if (!fs.existsSync(PSD)) {
   }
   if (failures === 0) {
     const meta = {
+      // 保留其它脚本（如魔力招募 5 枚）写入的条目，避免重跑本脚本时丢失
+      ...(existing ?? {}),
       'cannot-recruit': {
         low: layers['low-exclaim'],
         high: layers['high-exclaim'],

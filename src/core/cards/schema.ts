@@ -137,10 +137,32 @@ export const unitRecordSchema = z.object({
     .array(z.union([z.enum(['red', 'white', 'green', 'blue']), z.null()]))
     .max(4)
     .optional(),
-  statusMarker: z.enum(['cannot-recruit', 'x2', 'plus-minus']).optional(),
+  statusMarker: z
+    .enum([
+      'cannot-recruit',
+      'x2',
+      'plus-minus',
+      'mana-recruit-red',
+      'mana-recruit-white',
+      'mana-recruit-green',
+      'mana-recruit-blue',
+      'mana-recruit-all',
+    ])
+    .optional(),
   /** 2026-12-14：特殊标记可多选（最多 3 个、不重复）；按顺序从左往右排。 */
   statusMarkers: z
-    .array(z.enum(['cannot-recruit', 'x2', 'plus-minus']))
+    .array(
+      z.enum([
+        'cannot-recruit',
+        'x2',
+        'plus-minus',
+        'mana-recruit-red',
+        'mana-recruit-white',
+        'mana-recruit-green',
+        'mana-recruit-blue',
+        'mana-recruit-all',
+      ]),
+    )
     .max(3)
     .optional(),
   notes: z.string().optional(),

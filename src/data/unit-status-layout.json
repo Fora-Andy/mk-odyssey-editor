@@ -32,5 +32,40 @@
     "y": 118,
     "width": 99,
     "height": 102
+  },
+  "mana-recruit-red": {
+    "asset": "unit/psd/status/mana-recruit-red.png",
+    "x": 135,
+    "y": 59,
+    "width": 112,
+    "height": 111
+  },
+  "mana-recruit-white": {
+    "asset": "unit/psd/status/mana-recruit-white.png",
+    "x": 135,
+    "y": 59,
+    "width": 112,
+    "height": 111
+  },
+  "mana-recruit-green": {
+    "asset": "unit/psd/status/mana-recruit-green.png",
+    "x": 135,
+    "y": 59,
+    "width": 112,
+    "height": 111
+  },
+  "mana-recruit-blue": {
+    "asset": "unit/psd/status/mana-recruit-blue.png",
+    "x": 135,
+    "y": 59,
+    "width": 112,
+    "height": 111
+  },
+  "mana-recruit-all": {
+    "asset": "unit/psd/status/mana-recruit-all.png",
+    "x": 135,
+    "y": 59,
+    "width": 112,
+    "height": 111
   }
 }

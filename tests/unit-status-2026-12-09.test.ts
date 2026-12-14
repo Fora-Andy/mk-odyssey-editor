@@ -46,8 +46,17 @@ async function loadStore() {
 }
 
 describe('部队特殊标记（2026-12-09）', () => {
-  it('素材与位置：低级/高级感叹号 28×110，x2/+- 99×102', () => {
-    expect(UNIT_STATUS_MARKERS).toEqual(['cannot-recruit', 'x2', 'plus-minus']);
+  it('素材与位置：低级/高级感叹号 28×110，x2/+- 99×102，魔力招募五枚 112×111', () => {
+    expect(UNIT_STATUS_MARKERS).toEqual([
+      'cannot-recruit',
+      'x2',
+      'plus-minus',
+      'mana-recruit-red',
+      'mana-recruit-white',
+      'mana-recruit-green',
+      'mana-recruit-blue',
+      'mana-recruit-all',
+    ]);
     expect(UNIT_STATUS_LAYOUT['cannot-recruit'].x).toBe(200);
     expect(UNIT_STATUS_LAYOUT['cannot-recruit'].y).toBe(64);
     expect(UNIT_STATUS_LAYOUT['cannot-recruit'].width).toBe(37);
@@ -61,6 +70,17 @@ describe('部队特殊标记（2026-12-09）', () => {
     expect(unitStatusAsset('cannot-recruit', 'advanced')).toContain('high-exclaim');
     expect(unitStatusAsset('x2', 'basic')).toBe(unitStatusAsset('x2', 'advanced'));
     expect(unitStatusAsset('plus-minus', 'basic')).toBe(unitStatusAsset('plus-minus', 'advanced'));
+    for (const marker of ['mana-recruit-red', 'mana-recruit-white', 'mana-recruit-green', 'mana-recruit-blue', 'mana-recruit-all'] as const) {
+      expect(UNIT_STATUS_LAYOUT[marker]).toEqual({
+        asset: `unit/psd/status/${marker}.png`,
+        x: 135,
+        y: 59,
+        width: 112,
+        height: 111,
+      });
+      expect(unitStatusAsset(marker, 'basic')).toBe(unitStatusAsset(marker, 'advanced'));
+    }
+    expect(UNIT_STATUS_LABEL['mana-recruit-all']).toEqual({ zh: '魔力招募（全魔力）', en: 'Mana Recruit (All Mana)' });
   });
 
   it('渲染器按标记生成固定位置的图像层', async () => {
@@ -120,7 +140,7 @@ describe('部队特殊标记（2026-12-09）', () => {
     expect(unitStatusAssets().every((asset) => asset.startsWith('unit/psd/status/'))).toBe(true);
   });
 
-  it('schema 接受三种标记，拒绝未知值', () => {
+  it('schema 接受全部合法标记，拒绝未知值', () => {
     const base = UNIT_SAMPLES[0] as UnitRecord;
     for (const marker of UNIT_STATUS_MARKERS) {
       expect(unitRecordSchema.safeParse({ ...base, statusMarker: marker }).success).toBe(true);
