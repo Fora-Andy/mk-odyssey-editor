@@ -39,7 +39,7 @@ import { buildPsdZip } from '../core/psd/batch';
 import { TIMING_ASSET, TIMING_LIMIT } from '../core/cards/template';
 import { INLINE_ICONS } from '../core/cards/inline-icons';
 import type { ActionBadge, ActionColorSet, ActionRecord } from '../core/action/types';
-import { downloadBlob, downloadText } from '../core/batch';
+import { downloadBlob, downloadText } from '../core/download';
 import { applyCardTable, exportCardTableCsv, parseCardTableText, parseCardTableXlsx } from '../core/import/card-table';
 import TimingPicker from './TimingPicker';
 import type { Lang } from './i18n';

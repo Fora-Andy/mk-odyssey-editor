@@ -50,6 +50,18 @@ export default defineConfig({
   // 甚至别人自己丢到 NAS 的子目录）都能直接跑，不需要为每个托管方改配置。
   base: './',
   plugins: [react(), privateImport()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // JSZip 被敌人 / 卡牌 / 召唤多个工作区共用；单独成块，避免 Rollup 把它和
+          // 仅敌人使用的布局 JSON（约 900KB）合并成同一个共享 chunk，导致其它页签也加载敌人数据。
+          if (id.includes('node_modules/jszip')) return 'jszip';
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: false,

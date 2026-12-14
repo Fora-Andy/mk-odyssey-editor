@@ -51,7 +51,7 @@ import {
   writeSummonPsd,
 } from '../core/summon/export-psd';
 import { PAGE, SUMMON_TEMPLATE_PAGE_ASSET } from '../core/summon/page';
-import { downloadBlob, downloadText } from '../core/batch';
+import { downloadBlob, downloadText } from '../core/download';
 import JSZip from 'jszip';
 import type { Lang } from './i18n';
 

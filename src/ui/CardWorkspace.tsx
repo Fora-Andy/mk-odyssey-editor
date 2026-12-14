@@ -3,7 +3,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { WheelEvent as ReactWheelEvent } from 'react';
 import { ImageAssetStore, assetUrl } from '../core/assets';
 import { getAllArt, putArt } from '../core/art-db';
-import { downloadText, downloadBlob } from '../core/batch';
+import { downloadText, downloadBlob } from '../core/download';
 import { applyCardTable, exportCardTableCsv, parseCardTableText, parseCardTableXlsx } from '../core/import/card-table';
 import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from '../core/export-pair';
 import { canvasToJpegDataUrl } from '../core/export-jpeg';

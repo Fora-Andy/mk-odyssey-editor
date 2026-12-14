@@ -5,9 +5,9 @@ import { enemyRecordSchema, validateEnemyCollection } from './schema';
 import { normalizeRecordReputation, normalizeReputation } from './reputation';
 import { normalizeResistances } from './resistance';
 import type { EnemyRecord } from './types';
+import { PROJECT_VERSION, STORAGE_KEY } from './app-constants';
 
-export const PROJECT_VERSION = 1;
-export const STORAGE_KEY = 'mk-odyssey-card-generator/project-v1';
+export { PROJECT_VERSION, STORAGE_KEY };
 
 /** 2026-11-29 起从攻击能力中删除的误录入项。 */
 export const DEPRECATED_ATTACK_ABILITIES = new Set(['ability.heal', 'ability.chase']);
