@@ -83,6 +83,36 @@ export interface UnitArt {
   scale?: number;
 }
 export type UnitMagicColor = 'red' | 'white' | 'green' | 'blue' | 'gold' | 'black';
+/** 2026-12-14 晚：部队效果的行动图标（来自作者 PSD「行动图标」组）。 */
+export type UnitActionIcon =
+  | 'attack'
+  | 'ice-attack'
+  | 'fire-attack'
+  | 'ice-fire-attack'
+  | 'block'
+  | 'attack-or-block'
+  | 'move'
+  | 'heal'
+  | 'ice-block'
+  | 'siege-attack'
+  | 'siege-fire-attack'
+  | 'siege-ice-attack'
+  | 'siege-ice-fire-attack'
+  | 'ice-attack-or-block'
+  | 'mana-gain-green'
+  | 'mana-gain-blue'
+  | 'mana-gain-red'
+  | 'mana-gain-white'
+  | 'fire-block'
+  | 'fire-attack-or-block'
+  | 'ice-fire-block'
+  | 'ice-fire-attack-or-block'
+  | 'clear-shield'
+  | 'influence'
+  | 'ranged-ice-attack'
+  | 'ranged-fire-attack'
+  | 'ranged-ice-fire-attack'
+  | 'ranged-attack';
 export type UnitStatusMarker =
   | 'cannot-recruit'
   | 'x2'
@@ -123,6 +153,8 @@ export interface UnitRecord {
   effects?: string[];
   /** 2026-12-09：与 effects 平行，每个效果对应的魔力颜色；null/缺省=无。 */
   effectMagic?: Array<UnitMagicColor | null>;
+  /** 2026-12-14 晚：与 effects 平行，每个效果对应的行动图标；null/缺省=无。 */
+  effectActions?: Array<UnitActionIcon | null>;
   /** @deprecated 2026-12-14 起用 statusMarkers（可多选）；旧字段仍读，渲染时归一。 */
   statusMarker?: UnitStatusMarker;
   /** 2026-12-14：部队特殊标记可多选，按勾选顺序从左往右排（纵坐标沿用各自的固定值）。 */

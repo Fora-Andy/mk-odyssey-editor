@@ -1,0 +1,198 @@
+{
+  "attack": {
+    "asset": "unit/psd/action/attack.png",
+    "x": 238,
+    "y": 663,
+    "width": 68,
+    "height": 59
+  },
+  "ice-attack": {
+    "asset": "unit/psd/action/ice-attack.png",
+    "x": 233,
+    "y": 659,
+    "width": 77,
+    "height": 68
+  },
+  "fire-attack": {
+    "asset": "unit/psd/action/fire-attack.png",
+    "x": 239,
+    "y": 657,
+    "width": 68,
+    "height": 64
+  },
+  "ice-fire-attack": {
+    "asset": "unit/psd/action/ice-fire-attack.png",
+    "x": 239,
+    "y": 657,
+    "width": 71,
+    "height": 70
+  },
+  "block": {
+    "asset": "unit/psd/action/block.png",
+    "x": 242,
+    "y": 651,
+    "width": 61,
+    "height": 90
+  },
+  "attack-or-block": {
+    "asset": "unit/psd/action/attack-or-block.png",
+    "x": 238,
+    "y": 651,
+    "width": 68,
+    "height": 90
+  },
+  "move": {
+    "asset": "unit/psd/action/move.png",
+    "x": 236,
+    "y": 659,
+    "width": 65,
+    "height": 78
+  },
+  "heal": {
+    "asset": "unit/psd/action/heal.png",
+    "x": 229,
+    "y": 645,
+    "width": 75,
+    "height": 92
+  },
+  "ice-block": {
+    "asset": "unit/psd/action/ice-block.png",
+    "x": 242,
+    "y": 650,
+    "width": 62,
+    "height": 82
+  },
+  "siege-attack": {
+    "asset": "unit/psd/action/siege-attack.png",
+    "x": 232,
+    "y": 655,
+    "width": 80,
+    "height": 72
+  },
+  "siege-fire-attack": {
+    "asset": "unit/psd/action/siege-fire-attack.png",
+    "x": 232,
+    "y": 655,
+    "width": 80,
+    "height": 72
+  },
+  "siege-ice-attack": {
+    "asset": "unit/psd/action/siege-ice-attack.png",
+    "x": 232,
+    "y": 655,
+    "width": 80,
+    "height": 72
+  },
+  "siege-ice-fire-attack": {
+    "asset": "unit/psd/action/siege-ice-fire-attack.png",
+    "x": 232,
+    "y": 655,
+    "width": 80,
+    "height": 72
+  },
+  "ice-attack-or-block": {
+    "asset": "unit/psd/action/ice-attack-or-block.png",
+    "x": 233,
+    "y": 650,
+    "width": 77,
+    "height": 82
+  },
+  "mana-gain-green": {
+    "asset": "unit/psd/action/mana-gain-green.png",
+    "x": 239,
+    "y": 655,
+    "width": 61,
+    "height": 77
+  },
+  "mana-gain-blue": {
+    "asset": "unit/psd/action/mana-gain-blue.png",
+    "x": 239,
+    "y": 655,
+    "width": 61,
+    "height": 77
+  },
+  "mana-gain-red": {
+    "asset": "unit/psd/action/mana-gain-red.png",
+    "x": 239,
+    "y": 655,
+    "width": 61,
+    "height": 77
+  },
+  "mana-gain-white": {
+    "asset": "unit/psd/action/mana-gain-white.png",
+    "x": 239,
+    "y": 655,
+    "width": 61,
+    "height": 77
+  },
+  "fire-block": {
+    "asset": "unit/psd/action/fire-block.png",
+    "x": 242,
+    "y": 647,
+    "width": 62,
+    "height": 86
+  },
+  "fire-attack-or-block": {
+    "asset": "unit/psd/action/fire-attack-or-block.png",
+    "x": 239,
+    "y": 647,
+    "width": 68,
+    "height": 86
+  },
+  "ice-fire-block": {
+    "asset": "unit/psd/action/ice-fire-block.png",
+    "x": 167,
+    "y": 648,
+    "width": 62,
+    "height": 85
+  },
+  "ice-fire-attack-or-block": {
+    "asset": "unit/psd/action/ice-fire-attack-or-block.png",
+    "x": 239,
+    "y": 650,
+    "width": 71,
+    "height": 85
+  },
+  "clear-shield": {
+    "asset": "unit/psd/action/clear-shield.png",
+    "x": 242,
+    "y": 651,
+    "width": 71,
+    "height": 83
+  },
+  "influence": {
+    "asset": "unit/psd/action/influence.png",
+    "x": 222,
+    "y": 643,
+    "width": 104,
+    "height": 91
+  },
+  "ranged-ice-attack": {
+    "asset": "unit/psd/action/ranged-ice-attack.png",
+    "x": 234,
+    "y": 647,
+    "width": 96,
+    "height": 90
+  },
+  "ranged-fire-attack": {
+    "asset": "unit/psd/action/ranged-fire-attack.png",
+    "x": 235,
+    "y": 645,
+    "width": 96,
+    "height": 100
+  },
+  "ranged-ice-fire-attack": {
+    "asset": "unit/psd/action/ranged-ice-fire-attack.png",
+    "x": 234,
+    "y": 645,
+    "width": 97,
+    "height": 92
+  },
+  "ranged-attack": {
+    "asset": "unit/psd/action/ranged-attack.png",
+    "x": 236,
+    "y": 646,
+    "width": 91,
+    "height": 90
+  }
+}

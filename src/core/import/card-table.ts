@@ -9,7 +9,7 @@
  *   插画 / 卡面小图标 / 高亮区间 / 等级角标等复杂结构仍留在编辑器里改。
  */
 import { parseCsv, parseCsvTable } from './csv';
-import { UNIT_RECRUIT_LABEL } from '../cards/template';
+import { UNIT_ACTION_LABEL, UNIT_RECRUIT_LABEL } from '../cards/template';
 
 export type CardTableKind = 'action' | 'spell' | 'artifact' | 'unit';
 export type TableLang = 'zh' | 'en';
@@ -96,6 +96,9 @@ const STATUS_DICT: Dict = {
   'mana-recruit-black': { zh: '魔力招募（黑）', en: 'Mana Recruit (Black)' },
   'mana-recruit-all': { zh: '魔力招募（全魔力）', en: 'Mana Recruit (All Mana)' },
 };
+const ACTION_DICT: Dict = Object.fromEntries(
+  Object.entries(UNIT_ACTION_LABEL).map(([id, label]) => [id, { zh: label.zh, en: label.en }]),
+);
 const RECRUIT_DICT: Dict = Object.fromEntries(
   Object.entries(UNIT_RECRUIT_LABEL).map(([id, label]) => [id, { zh: label.zh, en: label.en }]),
 );
@@ -162,6 +165,10 @@ const UNIT_COLUMNS: TableColumn[] = [
   { key: 'magic2', zh: '魔力2', en: 'Magic 2' },
   { key: 'magic3', zh: '魔力3', en: 'Magic 3' },
   { key: 'magic4', zh: '魔力4', en: 'Magic 4' },
+  { key: 'action1', zh: '行动1', en: 'Action 1' },
+  { key: 'action2', zh: '行动2', en: 'Action 2' },
+  { key: 'action3', zh: '行动3', en: 'Action 3' },
+  { key: 'action4', zh: '行动4', en: 'Action 4' },
   { key: 'recruits', zh: '招募地点', en: 'Recruit locations' },
   { key: 'statusMarkers', zh: '特殊标记', en: 'Special markers' },
   { key: 'quantity', zh: '份数', en: 'Quantity' },
@@ -220,9 +227,11 @@ export function cardRecordToRow(kind: CardTableKind, record: any, lang: TableLan
     row.armour = record.armour != null ? String(record.armour) : record.defence != null ? String(record.defence) : '';
     const effects: string[] = Array.isArray(record.effects) && record.effects.length ? record.effects : [];
     const magic: Array<string | null> = Array.isArray(record.effectMagic) ? record.effectMagic : [];
+    const actions: Array<string | null> = Array.isArray(record.effectActions) ? record.effectActions : [];
     for (let i = 0; i < 4; i += 1) {
       row[`effect${i + 1}`] = String(effects[i] ?? '');
       row[`magic${i + 1}`] = magic[i] ? labelOf(MAGIC_DICT, magic[i] as string, lang) : '';
+      row[`action${i + 1}`] = actions[i] ? labelOf(ACTION_DICT, actions[i] as string, lang) : '';
     }
     row.recruits = labelsOfList(RECRUIT_DICT, record.recruits, lang);
     row.statusMarkers = labelsOfList(STATUS_DICT, record.statusMarkers, lang);
@@ -504,6 +513,10 @@ export function applyCardTable(
       const magic = [row.magic1, row.magic2, row.magic3, row.magic4];
       if (magic.some((v) => String(v ?? '').trim() !== '')) {
         r.effectMagic = magic.map((v) => (v ? pick(String(v), MAGIC_DICT) ?? null : null));
+      }
+      const actions = [row.action1, row.action2, row.action3, row.action4];
+      if (actions.some((v) => String(v ?? '').trim() !== '')) {
+        r.effectActions = actions.map((v) => (v ? pick(String(v), ACTION_DICT) ?? null : null));
       }
       if (row.recruits !== undefined) {
         const recruits = listValues(row.recruits, RECRUIT_DICT, 'recruits', issues, rowNo);

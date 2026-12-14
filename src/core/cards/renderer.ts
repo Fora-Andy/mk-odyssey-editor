@@ -29,16 +29,18 @@ import {
   UNIT_EFFECT_DIVIDER,
   UNIT_MAGIC_LABEL,
   UNIT_MAGIC_LAYOUT,
-  UNIT_MAGIC_TEXT_LEFT,
-  UNIT_MAGIC_TEXT_WIDTH,
   UNIT_MAGIC_BG,
   UNIT_MAGIC_BG_FADE,
+  UNIT_ACTION_LABEL,
+  UNIT_ACTION_LAYOUT,
   UNIT_RECRUIT_LAYOUT,
   unitRecruitAsset,
   unitRecruitRects,
   UNIT_RESISTANCE_LABEL,
   unitResistanceRects,
   UNIT_STATUS_LABEL,
+  unitEffectTextColumn,
+  unitActionAsset,
   unitMagicAsset,
   unitMagicBgAsset,
   unitPriceAsset,
@@ -1128,9 +1130,10 @@ function unitPsdCardOps(
   const text = UNIT_PSD_LAYOUT.text;
   const effectEntries = unitEffectEntries(record);
   const effects = effectEntries.map((entry) => entry.text);
+  const effectColumns = effectEntries.map((entry) => unitEffectTextColumn(entry));
   const bodyLayout = layoutUnitEffects(effects.length > 0 ? effects : [localizePlaceholder('部队能力文字（占位）')], {
-    width: (index) => (effectEntries[index]?.magic ? UNIT_MAGIC_TEXT_WIDTH : text.width),
-    left: (index) => (effectEntries[index]?.magic ? UNIT_MAGIC_TEXT_LEFT : text.x),
+    width: (index) => effectColumns[index]?.width ?? text.width,
+    left: (index) => effectColumns[index]?.left ?? text.x,
     top: text.y,
     maxHeight: text.height,
     startSize: Math.round(26 * bodyScale()),
@@ -1575,6 +1578,35 @@ function unitPsdCardOps(
           UNIT_MAGIC_LAYOUT.width,
           UNIT_MAGIC_LAYOUT.height,
         );
+      },
+    });
+  });
+
+  // 2026-12-14 晚：每条效果的行动图标；x 用 PSD 固定值，y 与魔力图标一样取该效果区域中心。
+  // 放在魔力图标之后入栈，二者重叠时行动图标在上层。
+  effectEntries.forEach((entry, index) => {
+    if (!entry.action) return;
+    const effect = bodyLayout.effects[index];
+    if (!effect) return;
+    const layer = UNIT_ACTION_LAYOUT[entry.action];
+    const image = get(unitActionAsset(entry.action));
+    if (!image) {
+      warnings.push(`缺少行动图标素材：${layer.asset}`);
+      return;
+    }
+    const y = effect.regionTop + effect.regionHeight / 2 - layer.height / 2;
+    ops.push({
+      key: `action.${index}`,
+      name: `行动 ${UNIT_ACTION_LABEL[entry.action].zh}（效果 ${index + 1}）`,
+      group: '正文',
+      box: {
+        x: layer.x - 4,
+        y: y - 4,
+        width: layer.width + 8,
+        height: layer.height + 8,
+      },
+      draw: (ctx) => {
+        ctx.drawImage(image as never, layer.x, y, layer.width, layer.height);
       },
     });
   });

@@ -2,18 +2,20 @@
  * 部队效果块布局（2026-12-09 修正）。
  *
  * 正文区按效果条数**等分**：
- *  - 1 条：整块文本区，文字/魔力图标在正中间；
+ *  - 1 条：整块文本区，文字/魔力/行动图标在正中间；
  *  - 2 条：各 1/2，分割线在正中间；
  *  - 3 条：各 1/3，分割线在 1/3、2/3；
  *  - 4 条：各 1/4，分割线在 1/4、1/2、3/4。
  * 每条效果在自己的等分区域内垂直居中；字号按区域高度自适应缩小。
  */
 import { layoutRichText, type RichTextLayout } from './inline-icons';
-import type { UnitMagicColor } from './types';
+import type { UnitActionIcon, UnitMagicColor } from './types';
 
 export interface UnitEffectEntry {
   text: string;
   magic?: UnitMagicColor;
+  /** 2026-12-14 晚：效果文字左侧的行动图标（可选）。 */
+  action?: UnitActionIcon;
 }
 
 export interface UnitEffectBlock {
@@ -21,7 +23,7 @@ export interface UnitEffectBlock {
   layout: RichTextLayout;
   /** 文本块顶部 */
   top: number;
-  /** 等分区域顶部/高度（魔力图标按区域中心放） */
+  /** 等分区域顶部/高度（魔力/行动图标按区域中心放） */
   regionTop: number;
   regionHeight: number;
   left: number;
@@ -56,6 +58,7 @@ export function unitEffectEntries(record: {
   effects?: string[];
   bodyText?: string;
   effectMagic?: Array<UnitMagicColor | null>;
+  effectActions?: Array<UnitActionIcon | null>;
 }): UnitEffectEntry[] {
   const source = record.effects?.length
     ? record.effects
@@ -64,6 +67,7 @@ export function unitEffectEntries(record: {
     .map((text, index) => ({
       text: text.trim(),
       magic: record.effectMagic?.[index] ?? undefined,
+      action: record.effectActions?.[index] ?? undefined,
     }))
     .filter((entry) => entry.text.length > 0);
   return entries.length > 0 ? entries : [{ text: '部队能力文字（占位）' }];
@@ -73,6 +77,7 @@ export function unitEffectTexts(record: {
   effects?: string[];
   bodyText?: string;
   effectMagic?: Array<UnitMagicColor | null>;
+  effectActions?: Array<UnitActionIcon | null>;
 }): string[] {
   return unitEffectEntries(record).map((entry) => entry.text);
 }

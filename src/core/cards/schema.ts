@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SPELL_COLORS } from './template';
+import { SPELL_COLORS, UNIT_ACTION_ICONS } from './template';
 
 const spellColorSchema = z.enum([
   'red',
@@ -135,6 +135,11 @@ export const unitRecordSchema = z.object({
   effects: z.array(z.string()).min(1).max(4).optional(),
   effectMagic: z
     .array(z.union([z.enum(['red', 'white', 'green', 'blue', 'gold', 'black']), z.null()]))
+    .max(4)
+    .optional(),
+  /** 2026-12-14 晚：与 effects 平行的行动图标（最多 4 项、可为 null）。 */
+  effectActions: z
+    .array(z.union([z.enum(UNIT_ACTION_ICONS), z.null()]))
     .max(4)
     .optional(),
   statusMarker: z

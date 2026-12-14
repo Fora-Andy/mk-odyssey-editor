@@ -28,12 +28,12 @@ import {
   SPELL_TRIM,
   TIMING_ASSET,
   TIMING_LIMIT,
+  UNIT_ACTION_ICONS,
+  UNIT_ACTION_LABEL,
   UNIT_EFFECT_DIVIDER,
   UNIT_LEVEL_LABEL,
   UNIT_MAGIC_COLORS,
   UNIT_MAGIC_LABEL,
-  UNIT_MAGIC_TEXT_LEFT,
-  UNIT_MAGIC_TEXT_WIDTH,
   UNIT_PSD_ASSET,
   UNIT_PSD_LAYOUT,
   UNIT_RECRUIT_LABEL,
@@ -46,6 +46,7 @@ import {
   UNIT_STATUS_MARKERS,
   UNIT_TIER_LABEL,
   normalizeSpellTimings,
+  unitEffectTextColumn,
   unitPsdLayerAssets,
   artifactPsdLayerAssets,
   spellBaseAssets,
@@ -64,6 +65,7 @@ import type {
   SpellColorChoice,
   SpellRecord,
   TimingIcon,
+  UnitActionIcon,
   UnitMagicColor,
   UnitRecord,
 } from '../core/cards/types';
@@ -161,6 +163,12 @@ function normalizeRecord(kind: CardKind, record: AnyCard): AnyCard {
     const color = magicSource[index];
     return UNIT_MAGIC_COLORS.includes(color as UnitMagicColor) ? (color as UnitMagicColor) : null;
   });
+  // 2026-12-14 晚：行动图标与 effects 平行；非法/缺省 = null（无）
+  const actionSource = Array.isArray(unit.effectActions) ? unit.effectActions : [];
+  unit.effectActions = unit.effects.map((_, index) => {
+    const action = actionSource[index];
+    return UNIT_ACTION_ICONS.includes(action as UnitActionIcon) ? (action as UnitActionIcon) : null;
+  });
   if (unit.statusMarker && !UNIT_STATUS_MARKERS.includes(unit.statusMarker)) {
     delete unit.statusMarker;
   }
@@ -239,6 +247,7 @@ function newRecord(kind: CardKind, index: number, lang: Lang): AnyCard {
     bodyText: '',
     effects: [''],
     effectMagic: [null],
+    effectActions: [null],
   };
 }
 
@@ -368,11 +377,12 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   };
   const unitBodyLayout = () => {
     const entries = unitBodyEntries();
+    const columns = entries.map((entry) => unitEffectTextColumn(entry));
     return layoutUnitEffects(
       entries.map((entry) => entry.text),
       {
-        width: (index) => (entries[index]?.magic ? UNIT_MAGIC_TEXT_WIDTH : UNIT_PSD_LAYOUT.text.width),
-        left: (index) => (entries[index]?.magic ? UNIT_MAGIC_TEXT_LEFT : UNIT_PSD_LAYOUT.text.x),
+        width: (index) => columns[index]?.width ?? UNIT_PSD_LAYOUT.text.width,
+        left: (index) => columns[index]?.left ?? UNIT_PSD_LAYOUT.text.x,
         top: UNIT_PSD_LAYOUT.text.y,
         maxHeight: UNIT_PSD_LAYOUT.text.height,
         startSize: Math.round(26 * bodyScale()),
@@ -404,7 +414,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       const line = effect.layout.lines[lineIndex];
       let indexAt = line ? line.end : 0;
       if (line) {
-        // 行内 item.x 是「行内坐标」，必须先减掉该段落的左边（普通 205 / 带魔力 243），
+        // 行内 item.x 是「行内坐标」，必须先减掉该段落的左边（由 unitEffectTextColumn 随图标动态计算），
         // 否则命中点会整体往右偏一截（2026-12-13 修复的「选区漂移」）。
         const localX = x - effect.left;
         for (const item of line.items) {
@@ -594,13 +604,24 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     const effects = currentUnitEffects();
     return effects.map((_, index) => unit.effectMagic?.[index] ?? null);
   };
-  const setUnitEffects = (effects: string[], magic: Array<UnitMagicColor | null> = currentUnitMagic()) => {
+  const currentUnitActions = () => {
+    const unit = draft as UnitRecord;
+    const effects = currentUnitEffects();
+    return effects.map((_, index) => unit.effectActions?.[index] ?? null);
+  };
+  const setUnitEffects = (
+    effects: string[],
+    magic: Array<UnitMagicColor | null> = currentUnitMagic(),
+    actions: Array<UnitActionIcon | null> = currentUnitActions(),
+  ) => {
     const next = effects.slice(0, MAX_UNIT_EFFECTS);
     const nextMagic = next.map((_, index) => magic[index] ?? null);
+    const nextActions = next.map((_, index) => actions[index] ?? null);
     update((record) => {
       const unit = record as UnitRecord;
       unit.effects = next;
       unit.effectMagic = nextMagic;
+      unit.effectActions = nextActions;
       unit.bodyText = next.filter((effect) => effect.trim()).join('\n\n');
     });
   };
@@ -609,6 +630,12 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     const magic = currentUnitMagic();
     magic[index] = color;
     setUnitEffects(currentUnitEffects(), magic);
+  };
+
+  const setUnitEffectAction = (index: number, action: UnitActionIcon | null) => {
+    const actions = currentUnitActions();
+    actions[index] = action;
+    setUnitEffects(currentUnitEffects(), currentUnitMagic(), actions);
   };
 
   const insertInlineIcon = (id: string) => {
@@ -857,9 +884,11 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     const effects = currentUnitEffects();
     if (effects.length >= MAX_UNIT_EFFECTS) return;
     const magic = currentUnitMagic();
+    const actions = currentUnitActions();
     effects.push('');
     magic.push(null);
-    setUnitEffects(effects, magic);
+    actions.push(null);
+    setUnitEffects(effects, magic, actions);
     const next = effects.length - 1;
     setActiveEffect(next);
     requestAnimationFrame(() => unitEffectRefs.current[next]?.focus());
@@ -869,14 +898,17 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     const effects = currentUnitEffects();
     if (effects.length <= 1) return;
     const magic = currentUnitMagic();
+    const actions = currentUnitActions();
     effects.splice(index, 1);
     magic.splice(index, 1);
-    setUnitEffects(effects, magic);
+    actions.splice(index, 1);
+    setUnitEffects(effects, magic, actions);
     setActiveEffect((current) => Math.max(0, Math.min(current, effects.length - 1)));
   };
 
   const unitEffectsForUi = currentUnitEffects();
   const unitMagicForUi = currentUnitMagic();
+  const unitActionForUi = currentUnitActions();
 
   const exportCard = async (mode: 'trim' | 'bleed') => {
     const face =
@@ -1548,10 +1580,54 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                 <div className="field">
                   <span>{lang === 'en' ? 'Unit effects' : '部队效果'}（1–{MAX_UNIT_EFFECTS}）</span>
                   {unitEffectsForUi.map((effect, index) => (
-                    <div key={index} className="row" style={{ alignItems: 'flex-start', gap: 6, marginTop: 6 }}>
-                      <span className="hint" style={{ width: 44, paddingTop: 6 }}>
-                        {lang === 'en' ? `#${index + 1}` : `效果 ${index + 1}`}
-                      </span>
+                    <div key={index} style={{ marginTop: 8 }}>
+                      <div className="row" style={{ alignItems: 'flex-end', gap: 6 }}>
+                        <span className="hint" style={{ width: 44, paddingBottom: 6 }}>
+                          {lang === 'en' ? `#${index + 1}` : `效果 ${index + 1}`}
+                        </span>
+                        <label className="field" style={{ width: 92, gap: 2 }}>
+                          <span className="hint">{lang === 'en' ? 'Magic' : '魔力'}</span>
+                          <select
+                            value={unitMagicForUi[index] ?? ''}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setUnitEffectMagic(index, value ? (value as UnitMagicColor) : null);
+                            }}
+                          >
+                            <option value="">{lang === 'en' ? 'None' : '无'}</option>
+                            {UNIT_MAGIC_COLORS.map((color) => (
+                              <option key={color} value={color}>
+                                {UNIT_MAGIC_LABEL[color][lang]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="field" style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                          <span className="hint">{lang === 'en' ? 'Action' : '行动'}</span>
+                          <select
+                            value={unitActionForUi[index] ?? ''}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setUnitEffectAction(index, value ? (value as UnitActionIcon) : null);
+                            }}
+                          >
+                            <option value="">{lang === 'en' ? 'None' : '无'}</option>
+                            {UNIT_ACTION_ICONS.map((action) => (
+                              <option key={action} value={action}>
+                                {UNIT_ACTION_LABEL[action][lang]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button
+                          className="mini"
+                          disabled={unitEffectsForUi.length <= 1}
+                          onClick={() => removeUnitEffect(index)}
+                          title={lang === 'en' ? 'Remove effect' : '移除此效果'}
+                        >
+                          ×
+                        </button>
+                      </div>
                       <textarea
                         ref={(element) => {
                           unitEffectRefs.current[index] = element;
@@ -1560,33 +1636,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                         value={effect}
                         onFocus={() => setActiveEffect(index)}
                         onChange={(e) => updateUnitEffect(index, e.target.value)}
-                        style={{ flex: 1 }}
+                        style={{ width: '100%', marginTop: 4 }}
                       />
-                      <label className="field" style={{ width: 92, gap: 2 }}>
-                        <span className="hint">{lang === 'en' ? 'Magic' : '魔力'}</span>
-                        <select
-                          value={unitMagicForUi[index] ?? ''}
-                          onChange={(e) => {
-                            const value = e.target.value;
-                            setUnitEffectMagic(index, value ? (value as UnitMagicColor) : null);
-                          }}
-                        >
-                          <option value="">{lang === 'en' ? 'None' : '无'}</option>
-                          {UNIT_MAGIC_COLORS.map((color) => (
-                            <option key={color} value={color}>
-                              {UNIT_MAGIC_LABEL[color][lang]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <button
-                        className="mini"
-                        disabled={unitEffectsForUi.length <= 1}
-                        onClick={() => removeUnitEffect(index)}
-                        title={lang === 'en' ? 'Remove effect' : '移除此效果'}
-                      >
-                        ×
-                      </button>
                     </div>
                   ))}
                   <div className="row" style={{ marginTop: 6 }}>

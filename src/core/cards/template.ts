@@ -8,6 +8,7 @@ import type {
   SpellColor,
   SpellColorChoice,
   TimingIcon,
+  UnitActionIcon,
   UnitMagicColor,
   UnitResistance,
   UnitStatusMarker,
@@ -20,6 +21,7 @@ import unitMagicLayout from '../../data/unit-magic-layout.json';
 import unitStatusLayout from '../../data/unit-status-layout.json';
 import unitMagicBg from '../../data/unit-magic-bg.json';
 import unitRecruitLayout from '../../data/unit-recruit-layout.json';
+import unitActionLayout from '../../data/unit-action-layout.json';
 
 /* ---------- 画布与成品裁切 ---------- */
 
@@ -492,6 +494,82 @@ export function unitMagicAssets(): string[] {
   return UNIT_MAGIC_COLORS.map((color) => unitMagicAsset(color));
 }
 
+/** 2026-12-14 晚：部队效果「行动图标」（作者 PSD「行动图标」组）。 */
+export interface UnitActionLayer {
+  asset: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export const UNIT_ACTION_LAYOUT = unitActionLayout as Record<UnitActionIcon, UnitActionLayer>;
+export const UNIT_ACTION_ICONS = [
+  'attack',
+  'ice-attack',
+  'fire-attack',
+  'ice-fire-attack',
+  'block',
+  'attack-or-block',
+  'move',
+  'heal',
+  'ice-block',
+  'siege-attack',
+  'siege-fire-attack',
+  'siege-ice-attack',
+  'siege-ice-fire-attack',
+  'ice-attack-or-block',
+  'mana-gain-green',
+  'mana-gain-blue',
+  'mana-gain-red',
+  'mana-gain-white',
+  'fire-block',
+  'fire-attack-or-block',
+  'ice-fire-block',
+  'ice-fire-attack-or-block',
+  'clear-shield',
+  'influence',
+  'ranged-ice-attack',
+  'ranged-fire-attack',
+  'ranged-ice-fire-attack',
+  'ranged-attack',
+] as const satisfies readonly UnitActionIcon[];
+export const UNIT_ACTION_LABEL: Record<UnitActionIcon, { zh: string; en: string }> = {
+  attack: { zh: '攻击', en: 'Attack' },
+  'ice-attack': { zh: '寒冰攻击', en: 'Ice Attack' },
+  'fire-attack': { zh: '火焰攻击', en: 'Fire Attack' },
+  'ice-fire-attack': { zh: '冰火攻击', en: 'Ice/Fire Attack' },
+  block: { zh: '格挡', en: 'Block' },
+  'attack-or-block': { zh: '攻击或格挡', en: 'Attack or Block' },
+  move: { zh: '移动力', en: 'Move' },
+  heal: { zh: '治疗', en: 'Heal' },
+  'ice-block': { zh: '寒冰格挡', en: 'Ice Block' },
+  'siege-attack': { zh: '攻城攻击', en: 'Siege Attack' },
+  'siege-fire-attack': { zh: '攻城火焰攻击', en: 'Siege Fire Attack' },
+  'siege-ice-attack': { zh: '攻城寒冰攻击', en: 'Siege Ice Attack' },
+  'siege-ice-fire-attack': { zh: '攻城冰火攻击', en: 'Siege Ice/Fire Attack' },
+  'ice-attack-or-block': { zh: '寒冰攻击或格挡', en: 'Ice Attack or Block' },
+  'mana-gain-green': { zh: '魔力收获绿', en: 'Mana Gain (Green)' },
+  'mana-gain-blue': { zh: '魔力收获蓝', en: 'Mana Gain (Blue)' },
+  'mana-gain-red': { zh: '魔力收获红', en: 'Mana Gain (Red)' },
+  'mana-gain-white': { zh: '魔力收获白', en: 'Mana Gain (White)' },
+  'fire-block': { zh: '火焰格挡', en: 'Fire Block' },
+  'fire-attack-or-block': { zh: '火焰攻击或格挡', en: 'Fire Attack or Block' },
+  'ice-fire-block': { zh: '冰火格挡', en: 'Ice/Fire Block' },
+  'ice-fire-attack-or-block': { zh: '冰火攻击或格挡', en: 'Ice/Fire Attack or Block' },
+  'clear-shield': { zh: '透明盾徽', en: 'Clear Shield' },
+  influence: { zh: '影响力', en: 'Influence' },
+  'ranged-ice-attack': { zh: '远程寒冰攻击', en: 'Ranged Ice Attack' },
+  'ranged-fire-attack': { zh: '远程火焰攻击', en: 'Ranged Fire Attack' },
+  'ranged-ice-fire-attack': { zh: '远程冰火攻击', en: 'Ranged Ice/Fire Attack' },
+  'ranged-attack': { zh: '远程攻击', en: 'Ranged Attack' },
+};
+export function unitActionAsset(id: UnitActionIcon): string {
+  return UNIT_ACTION_LAYOUT[id].asset;
+}
+export function unitActionAssets(): string[] {
+  return UNIT_ACTION_ICONS.map((id) => unitActionAsset(id));
+}
+
 /**
  * 2026-12-09 部队特殊标记：无法特殊招募（低/高两色）/ x2 / +-。
  * 2026-12-14 新增「魔力招募」智能对象 5 个组合：红/白/绿/蓝/全魔力（见 unit-status-layout.json）。
@@ -662,6 +740,7 @@ export function unitPsdLayerAssets(): string[] {
     UNIT_EFFECT_DIVIDER.asset,
     ...unitMagicAssets(),
     ...unitMagicBgAssets(),
+    ...unitActionAssets(),
     ...unitStatusAssets(),
     ...unitRecruitAssets(),
     ...unitResistanceAssets(),
@@ -805,6 +884,32 @@ export const UNIT_PSD_LAYOUT = {
 export const UNIT_MAGIC_TEXT_LEFT = UNIT_MAGIC_LAYOUT.x + UNIT_MAGIC_LAYOUT.width + 8;
 export const UNIT_MAGIC_TEXT_WIDTH =
   UNIT_PSD_LAYOUT.text.x + UNIT_PSD_LAYOUT.text.width - UNIT_MAGIC_TEXT_LEFT;
+
+export interface UnitEffectTextColumn {
+  left: number;
+  width: number;
+}
+
+/**
+ * 2026-12-14 晚：效果行的文字列。左边放「魔力图标（可选）+ 行动图标（可选）」，
+ * 文字从最右图标右侧 8px 开始，右边界始终是正文右边界 753。
+ *  - 无图标：205 / 548；
+ *  - 只有魔力：243 / 510；
+ *  - 有行动：按行动图标的 PSD 固定 x + 宽 + 8（不同图标宽度不同，所以文字起点可变）。
+ */
+export function unitEffectTextColumn(entry: {
+  magic?: UnitMagicColor;
+  action?: UnitActionIcon;
+}): UnitEffectTextColumn {
+  const text = UNIT_PSD_LAYOUT.text;
+  let left = text.x;
+  if (entry.magic) left = Math.max(left, UNIT_MAGIC_TEXT_LEFT);
+  if (entry.action) {
+    const layer = UNIT_ACTION_LAYOUT[entry.action];
+    left = Math.max(left, layer.x + layer.width + 8);
+  }
+  return { left, width: text.x + text.width - left };
+}
 
 export const UNIT_LAYOUT = {
   frame: { x: 10, y: 10, width: 802, height: 1102, radius: 24 },
