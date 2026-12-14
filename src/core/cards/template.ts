@@ -9,8 +9,11 @@ import type {
   SpellColorChoice,
   TimingIcon,
   UnitMagicColor,
+  UnitResistance,
   UnitStatusMarker,
 } from './types';
+import { ICONS } from '../icons';
+import { getIconShape } from '../geometry';
 import unitPriceLayout from '../../data/unit-price-layout.json';
 import unitEffectDivider from '../../data/unit-effect-divider.json';
 import unitMagicLayout from '../../data/unit-magic-layout.json';
@@ -615,6 +618,7 @@ export function unitPsdLayerAssets(): string[] {
     ...unitMagicBgAssets(),
     ...unitStatusAssets(),
     ...unitRecruitAssets(),
+    ...unitResistanceAssets(),
   ];
 }
 
@@ -636,6 +640,103 @@ export function unitArmourDrawRect(): { x: number; y: number; width: number; hei
     width: ENEMY_ARMOUR_IMAGE.width * scale,
     height: ENEMY_ARMOUR_IMAGE.height * scale,
   };
+}
+
+/* ---------- 部队抗性（2026-12-14） ---------- */
+
+export const UNIT_RESISTANCES: readonly UnitResistance[] = ['physical', 'ice', 'fire', 'resistant', 'city'];
+export const UNIT_RESISTANCE_ICON_ID: Record<UnitResistance, string> = {
+  physical: 'resist.physical',
+  ice: 'resist.ice',
+  fire: 'resist.fire',
+  resistant: 'def.resistant',
+  city: 'def.city',
+};
+export const UNIT_RESISTANCE_LABEL: Record<UnitResistance, { zh: string; en: string }> = {
+  physical: { zh: '物理抗性', en: 'Physical Resistance' },
+  ice: { zh: '冰抗性', en: 'Ice Resistance' },
+  fire: { zh: '火抗性', en: 'Fire Resistance' },
+  resistant: { zh: '耐药性', en: 'Potion Resistance' },
+  city: { zh: '城防', en: 'Fortified City' },
+};
+
+/** 护甲 1–29 的数字差异像素联合下缘（设计坐标，实测约 548.97，向上取整）。 */
+export const UNIT_ARMOUR_NUMBER_BOTTOM = 549;
+export const UNIT_RESISTANCE_LAYOUT = {
+  max: 3,
+  /** 所有数量共用可见中心；图标顶部在数字下缘之外，同时覆盖护甲下缘。 */
+  centerY: 583,
+  minVisibleTop: 551,
+  armourBottom: UNIT_ARMOUR_BOX.y + UNIT_ARMOUR_BOX.height,
+  /** 按数量自适应可见尺寸，透明边不参与。 */
+  sizes: {
+    1: { width: 68, height: 64 },
+    2: { width: 62, height: 60 },
+    3: { width: 54, height: 54 },
+  },
+  /** 相邻可见中心距离；配合尺寸上限保证互不重叠。 */
+  spacing: { 1: 0, 2: 70, 3: 60 },
+} as const;
+
+export interface UnitResistanceRect {
+  id: UnitResistance;
+  asset: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** 真实 alpha 可见区域，用于对齐和遮挡验收。 */
+  visible: { x: number; y: number; width: number; height: number; centerX: number; centerY: number };
+}
+
+export function unitResistanceAsset(id: UnitResistance): string {
+  return ICONS[UNIT_RESISTANCE_ICON_ID[id]].asset;
+}
+export function unitResistanceAssets(): string[] {
+  return UNIT_RESISTANCES.map((id) => unitResistanceAsset(id));
+}
+
+/** 1 枚居中，2/3 枚横排；不同素材按真实可见框等比缩放并对齐中心。 */
+export function unitResistanceRects(ids: readonly UnitResistance[]): UnitResistanceRect[] {
+  const selected = ids.filter((id) => UNIT_RESISTANCES.includes(id)).slice(0, UNIT_RESISTANCE_LAYOUT.max);
+  const count = selected.length as 0 | 1 | 2 | 3;
+  if (count === 0) return [];
+  const size = UNIT_RESISTANCE_LAYOUT.sizes[count];
+  const spacing = UNIT_RESISTANCE_LAYOUT.spacing[count];
+  const armorCenterX = UNIT_ARMOUR_BOX.x + UNIT_ARMOUR_BOX.width / 2;
+  return selected.map((id, index) => {
+    const iconId = UNIT_RESISTANCE_ICON_ID[id];
+    const icon = ICONS[iconId];
+    const measured = getIconShape(iconId);
+    const shape = measured ?? {
+      width: icon.width,
+      height: icon.height,
+      visible: { left: 0, top: 0, right: icon.width, bottom: icon.height },
+    };
+    const visibleWidth = shape.visible.right - shape.visible.left;
+    const visibleHeight = shape.visible.bottom - shape.visible.top;
+    const scale = Math.min(size.width / visibleWidth, size.height / visibleHeight);
+    const scaledVisibleWidth = visibleWidth * scale;
+    const scaledVisibleHeight = visibleHeight * scale;
+    const centerX = armorCenterX + (index - (count - 1) / 2) * spacing;
+    const centerY = UNIT_RESISTANCE_LAYOUT.centerY;
+    return {
+      id,
+      asset: unitResistanceAsset(id),
+      x: centerX - (shape.visible.left + visibleWidth / 2) * scale,
+      y: centerY - (shape.visible.top + visibleHeight / 2) * scale,
+      width: shape.width * scale,
+      height: shape.height * scale,
+      visible: {
+        x: centerX - scaledVisibleWidth / 2,
+        y: centerY - scaledVisibleHeight / 2,
+        width: scaledVisibleWidth,
+        height: scaledVisibleHeight,
+        centerX,
+        centerY,
+      },
+    };
+  });
 }
 
 /** 部队插画的渐隐带：以标题牌中心 610 为中线，584→636 淡出（与行动卡同一套做法）。 */

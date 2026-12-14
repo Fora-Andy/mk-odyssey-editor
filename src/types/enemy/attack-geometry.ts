@@ -32,7 +32,10 @@ import {
   attackNumberCoverageOf,
 } from './attack-collision';
 
-/** 召唤攻击按类型换图标：控偶用齿轮，其余颜色用对应圆形图标 */
+/**
+ * 召唤攻击按类型换图标：控偶与「自毁」共用同一张图（作者裁定），其余颜色用各自圆形图标。
+ * 2026-12-14：这些图标都改成从敌人 token 背面裁出的圆形图（控偶用残骸背面）。
+ */
 export function attackIconId(attack: { element: AttackElement; summonType?: string }): string | undefined {
   if (attack.element === 'summon') {
     return attack.summonType && attack.summonType !== 'contraption'

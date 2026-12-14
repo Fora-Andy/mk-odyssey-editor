@@ -1,6 +1,6 @@
 {
   "date": "2026-12-06",
-  "purpose": "敌人/卡牌分层 PSD 重构前的逐像素基线；把渲染器拆成共享 draw-ops 后必须完全一致。只有确认视觉变化是有意为之，才允许重跑 scripts/capture-enemy-card-baseline-2026-12-06.mjs 覆盖。",
+  "purpose": "敌人分层 PSD 重构前的逐像素基线；把渲染器拆成共享 draw-ops 后必须完全一致。敌人部分已冻结，只有作者书面同意才允许重跑本脚本的 --enemies。",
   "hash": "sha256（RGBA 字节，含 alpha）",
   "enemies": [
     {
@@ -520,19 +520,19 @@
         "design": {
           "width": 461,
           "height": 461,
-          "sha256": "9976b735756151993c671e8ded3da846b2786f2af8d5ce5f410bba6d1edd60ac",
+          "sha256": "0145c4df9248d15c11ffcd262df66934d32cf02db507299a2639784a46912e87",
           "warnings": []
         },
         "bleed": {
           "width": 1791,
           "height": 1199,
-          "sha256": "74fd8a37e791020eabf7228bb78013926b7f7e7021c3fc29790a34aebc51c3bd",
+          "sha256": "58548e604e5e37f29c0dc968177e3c09e29033b925a46b7cb6e0032796a488e9",
           "warnings": []
         },
         "punch": {
           "width": 378,
           "height": 378,
-          "sha256": "577d66f41a25612b8d0a625c4b5de6ea613b6cbee771f82a44952003a913eb07",
+          "sha256": "154a5414ebb26b2b626e862989fd730af8de7c97154c405e0397e6a319394ffd",
           "warnings": []
         }
       }

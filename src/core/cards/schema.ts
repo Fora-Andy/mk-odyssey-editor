@@ -127,6 +127,8 @@ export const unitRecordSchema = z.object({
   defence: z.number().int().min(0).max(20).optional(),
   /** 护甲 1–29（与敌人图标护甲一致；旧记录用 defence 兼容） */
   armour: z.number().int().min(1).max(29).optional(),
+  /** 2026-12-14：部队抗性最多 3 项，含扩展的耐药性 / 城防。 */
+  resistances: z.array(z.enum(['physical', 'ice', 'fire', 'resistant', 'city'])).max(3).optional(),
   art: z
     .object({
       assetId: z.string().min(1),
@@ -179,6 +181,9 @@ export const unitRecordSchema = z.object({
     }
     if (value.statusMarkers && new Set(value.statusMarkers).size !== value.statusMarkers.length) {
       ctx.addIssue({ code: 'custom', path: ['statusMarkers'], message: '特殊标记不能重复' });
+    }
+    if (value.resistances && new Set(value.resistances).size !== value.resistances.length) {
+      ctx.addIssue({ code: 'custom', path: ['resistances'], message: '抗性不能重复' });
     }
   });
 

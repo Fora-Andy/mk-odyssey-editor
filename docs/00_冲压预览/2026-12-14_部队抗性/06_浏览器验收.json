@@ -1,0 +1,16 @@
+{
+  "info": {
+    "hasGroup": false,
+    "count": 0,
+    "checked": 0,
+    "disabled": 0,
+    "names": []
+  },
+  "state": {
+    "checked": 0,
+    "disabled": 0,
+    "selected": []
+  },
+  "previewChanged": false,
+  "errors": []
+}

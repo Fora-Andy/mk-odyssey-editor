@@ -35,6 +35,8 @@ import {
   UNIT_RECRUIT_LAYOUT,
   unitRecruitAsset,
   unitRecruitRects,
+  UNIT_RESISTANCE_LABEL,
+  unitResistanceRects,
   UNIT_STATUS_LABEL,
   unitMagicAsset,
   unitMagicBgAsset,
@@ -1062,6 +1064,28 @@ function drawUnitPrice(
   return drawPart('tens', Math.floor(cost / 10)) && drawPart('units', cost % 10);
 }
 
+/** 部队抗性：普通渲染与 PSD 导出共用；每枚图标独立成层，便于后续编辑。 */
+function unitResistanceOps(record: UnitRecord, assets?: CardAssetStore): { ops: DrawOp[]; warnings: string[] } {
+  const ops: DrawOp[] = [];
+  const warnings: string[] = [];
+  for (const rect of unitResistanceRects(record.resistances ?? [])) {
+    const image = assets?.get(rect.asset) as { width: number; height: number } | undefined;
+    if (!image) {
+      warnings.push(`缺少部队抗性素材：${rect.asset}`);
+      continue;
+    }
+    const label = UNIT_RESISTANCE_LABEL[rect.id];
+    ops.push({
+      key: `resistance.${rect.id}`,
+      name: `抗性·${label.zh}`,
+      group: '抗性',
+      box: paddedBox(rect, 4),
+      draw: (ctx) => ctx.drawImage(image as never, rect.x, rect.y, rect.width, rect.height),
+    });
+  }
+  return { ops, warnings };
+}
+
 /**
  * 2026-12-06：作者新部队 PSD（`新部队/新基础部队.psd`）的完整图层版式。
  * 背景 / 牌框 / 费用 / 护甲 / 等级五层都是 822×1122 整张画布，按 PSD 坐标 1:1 叠放；
@@ -1312,6 +1336,11 @@ function unitPsdCardOps(
       warnings.push(`缺少护甲图：${armourValue}`);
     },
   });
+
+  // 抗性画在护甲之后：可见顶部避开数字，只覆盖盾牌下缘。
+  const psdResistances = unitResistanceOps(record, assets);
+  ops.push(...psdResistances.ops);
+  warnings.push(...psdResistances.warnings);
 
   const cost = UNIT_PSD_LAYOUT.cost;
   const pricePaths = unitPricePaths(record.cost);
@@ -1792,6 +1821,10 @@ export function unitCardOps(
       strokeRoundRect(ctx, UNIT_LAYOUT.title.x, UNIT_LAYOUT.title.y, UNIT_LAYOUT.title.width, UNIT_LAYOUT.title.height, 8, frame.edge, 2);
     },
   });
+  // 程序兜底也复用同一布局；放在标题底之后，避免下半部被标题牌盖住。
+  const fallbackResistances = unitResistanceOps(record, assets);
+  ops.push(...fallbackResistances.ops);
+  warnings.push(...fallbackResistances.warnings);
   ops.push({
     key: 'title',
     name: '标题',

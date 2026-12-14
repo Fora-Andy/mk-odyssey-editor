@@ -84,6 +84,8 @@ export interface UnitArt {
 }
 export type UnitMagicColor = 'red' | 'white' | 'green' | 'blue';
 export type UnitStatusMarker = 'cannot-recruit' | 'x2' | 'plus-minus';
+/** 部队抗性：原版物理 / 冰 / 火，扩展耐药性 / 城防。 */
+export type UnitResistance = 'physical' | 'ice' | 'fire' | 'resistant' | 'city';
 
 export interface UnitRecord {
   schemaVersion: 1;
@@ -99,6 +101,8 @@ export interface UnitRecord {
   defence?: number;
   /** 护甲值 1–29：与敌人图标的护甲一致，渲染时用 enemy/baked/armour/<值>.png。 */
   armour?: number;
+  /** 2026-12-14：抗性最多 3 项；显示在护甲下方并轻微覆盖护甲，不遮挡数字。 */
+  resistances?: UnitResistance[];
   /** 2026-12-06 部队插画：导入的图片 + 拖动/缩放偏移（渲染时铺满全卡并按渐隐线淡出）。 */
   art?: UnitArt;
   bodyText: string;

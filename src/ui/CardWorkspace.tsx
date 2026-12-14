@@ -38,6 +38,9 @@ import {
   UNIT_RECRUIT_LABEL,
   UNIT_RECRUIT_LAYOUT,
   UNIT_RECRUIT_LOCATIONS,
+  UNIT_RESISTANCE_LABEL,
+  UNIT_RESISTANCE_LAYOUT,
+  UNIT_RESISTANCES,
   UNIT_STATUS_LABEL,
   UNIT_STATUS_MARKERS,
   UNIT_TIER_LABEL,
@@ -158,6 +161,13 @@ function normalizeRecord(kind: CardKind, record: AnyCard): AnyCard {
   });
   if (unit.statusMarker && !UNIT_STATUS_MARKERS.includes(unit.statusMarker)) {
     delete unit.statusMarker;
+  }
+  // 旧草稿可能含非法或重复项；只保留五个已知抗性，按固定顺序最多三项。
+  if (Array.isArray(unit.resistances)) {
+    const source = unit.resistances;
+    const list = UNIT_RESISTANCES.filter((id) => source.includes(id)).slice(0, UNIT_RESISTANCE_LAYOUT.max);
+    if (list.length) unit.resistances = [...list];
+    else delete unit.resistances;
   }
   if (unit.level == null) {
     return { ...unit, level: unit.rank === 'II' ? 2 : 1 } as UnitRecord;
@@ -1375,6 +1385,45 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                         : '第 1 枚用固定位置，之后每多勾一个就往右排、纵坐标不变。'}
                     </span>
                   </div>
+                </div>
+                <div className="field">
+                  <span>{lang === 'en' ? 'Resistances (max 3)' : '抗性（最多 3 个）'}</span>
+                  <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                    {UNIT_RESISTANCES.map((id) => {
+                      const selected = (unitDraft.resistances ?? []).includes(id);
+                      const full = (unitDraft.resistances ?? []).length >= UNIT_RESISTANCE_LAYOUT.max;
+                      return (
+                        <label key={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            disabled={!selected && full}
+                            onChange={(event) => {
+                              const checked = event.target.checked;
+                              update((record) => {
+                                const unit = record as UnitRecord;
+                                const next = new Set(unit.resistances ?? []);
+                                if (checked) {
+                                  if (next.size < UNIT_RESISTANCE_LAYOUT.max) next.add(id);
+                                } else {
+                                  next.delete(id);
+                                }
+                                const list = UNIT_RESISTANCES.filter((item) => next.has(item));
+                                if (list.length) unit.resistances = [...list];
+                                else delete unit.resistances;
+                              });
+                            }}
+                          />
+                          <span>{UNIT_RESISTANCE_LABEL[id][lang]}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <span className="hint">
+                    {lang === 'en'
+                      ? 'Adaptive row below the armour, slightly overlapping its lower edge without covering the number. Potion Resistance and Fortified City are included.'
+                      : '在护甲下方自适应横排，轻微覆盖护甲下缘、不遮挡数字；包含耐药性与城防。'}
+                  </span>
                 </div>
                 <p className="hint">
                   {lang === 'en'
