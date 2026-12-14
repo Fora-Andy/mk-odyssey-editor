@@ -203,6 +203,8 @@ export const ICONS: Record<string, IconDef> = {
     asset: 'enemy/icons/summon_green.png',
     width: 108,
     height: 105,
+    // 2026-12-14 作者要求：以圆心为基准缩小 20%
+    renderScale: 0.8,
     content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.summon.brown': {
@@ -211,6 +213,8 @@ export const ICONS: Record<string, IconDef> = {
     asset: 'enemy/icons/summon_brown.png',
     width: 108,
     height: 105,
+    // 2026-12-14 作者要求：以圆心为基准缩小 20%
+    renderScale: 0.8,
     content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.summon.purple': {
@@ -219,6 +223,8 @@ export const ICONS: Record<string, IconDef> = {
     asset: 'enemy/icons/summon_purple.png',
     width: 108,
     height: 105,
+    // 2026-12-14 作者要求：以圆心为基准缩小 20%
+    renderScale: 0.8,
     content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.summon.gray': {
@@ -227,6 +233,8 @@ export const ICONS: Record<string, IconDef> = {
     asset: 'enemy/icons/summon_gray.png',
     width: 108,
     height: 105,
+    // 2026-12-14 作者要求：以圆心为基准缩小 20%
+    renderScale: 0.8,
     content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.summon.red': {
@@ -235,6 +243,8 @@ export const ICONS: Record<string, IconDef> = {
     asset: 'enemy/icons/summon_red.png',
     width: 108,
     height: 105,
+    // 2026-12-14 作者要求：以圆心为基准缩小 20%
+    renderScale: 0.8,
     content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.summon.white': {
@@ -243,6 +253,8 @@ export const ICONS: Record<string, IconDef> = {
     asset: 'enemy/icons/summon_white.png',
     width: 108,
     height: 105,
+    // 2026-12-14 作者要求：以圆心为基准缩小 20%
+    renderScale: 0.8,
     content: { x: 0, y: 0, width: 92, height: 94 },
   },
   'attack.vokar': {
@@ -275,6 +287,8 @@ export const ICONS: Record<string, IconDef> = {
     asset: 'enemy/icons/contraption_gear.png',
     width: 108,
     height: 105,
+    // 2026-12-14 作者要求：以圆心为基准缩小 20%
+    renderScale: 0.8,
     content: { x: 0, y: 0, width: 92, height: 94 },
   },
   web: {
