@@ -40,6 +40,7 @@ import { TIMING_ASSET, TIMING_LIMIT } from '../core/cards/template';
 import { INLINE_ICONS } from '../core/cards/inline-icons';
 import type { ActionBadge, ActionColorSet, ActionRecord } from '../core/action/types';
 import { downloadBlob, downloadText } from '../core/batch';
+import { applyCardTable, exportCardTableCsv, parseCardTableText, parseCardTableXlsx } from '../core/import/card-table';
 import TimingPicker from './TimingPicker';
 import type { Lang } from './i18n';
 
@@ -128,6 +129,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
   const previewRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const tableRef = useRef<HTMLInputElement>(null);
   const artRef = useRef<HTMLInputElement>(null);
 
   /**
@@ -609,6 +611,35 @@ export default function ActionWorkspace({ lang, t }: Props) {
     }
   };
 
+  const exportTable = () => {
+    const csv = exportCardTableCsv('action', records, lang);
+    downloadText(csv, `odyssey-action-table-${lang}.csv`, 'text/csv');
+  };
+  const importTable = async (file: File) => {
+    try {
+      const parsed = /\.(xlsx|xls)$/i.test(file.name)
+        ? await parseCardTableXlsx('action', await file.arrayBuffer())
+        : parseCardTableText('action', await file.text());
+      const applied = applyCardTable('action', parsed.rows, records);
+      setRecords(applied.records as ActionRecord[]);
+      const firstTouched = applied.records.find((record) =>
+        parsed.rows.some((row) => row.number === String((record as { number: string }).number)),
+      );
+      if (firstTouched) {
+        setSelectedId(firstTouched.id);
+        setDraft(clone(firstTouched));
+      }
+      setMessage(
+        lang === 'en'
+          ? `Table imported: ${applied.created} added, ${applied.updated} updated${applied.issues.length ? `, ${applied.issues.length} issue(s)` : ''}`
+          : `表格导入完成：新增 ${applied.created}、更新 ${applied.updated}${applied.issues.length ? `，${applied.issues.length} 条问题` : ''}`,
+      );
+      if (applied.issues.length) console.warn('表格导入问题', applied.issues);
+    } catch (error) {
+      setMessage(`${lang === 'en' ? 'Table import failed' : '表格导入失败'}：${(error as Error).message}`);
+    }
+  };
+
   const badge = draft.badge ?? DEFAULT_ACTION_BADGE;
 
   return (
@@ -638,6 +669,23 @@ export default function ActionWorkspace({ lang, t }: Props) {
         <div className="toolbar">
           <button onClick={exportProject}>{lang === 'en' ? 'Export project' : '导出项目'}</button>
           <button onClick={() => fileRef.current?.click()}>{lang === 'en' ? 'Load project' : '载入项目'}</button>
+          <button onClick={exportTable} title={lang === 'en' ? 'Export CSV (current language)' : '导出 CSV（按当前语言）'}>
+            {lang === 'en' ? 'Export table' : '导出表格'}
+          </button>
+          <button onClick={() => tableRef.current?.click()} title={lang === 'en' ? 'Import CSV / XLSX' : '导入 CSV / XLSX'}>
+            {lang === 'en' ? 'Import table' : '导入表格'}
+          </button>
+          <input
+            ref={tableRef}
+            type="file"
+            accept=".csv,.xlsx,.xls"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void importTable(file);
+              e.target.value = '';
+            }}
+          />
           <button disabled={busy} onClick={() => void exportBatch('trim')}>
             {lang === 'en' ? 'Batch trim ZIP' : '批量成品 ZIP'}
           </button>

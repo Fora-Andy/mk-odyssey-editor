@@ -4,6 +4,7 @@ import type { WheelEvent as ReactWheelEvent } from 'react';
 import { ImageAssetStore, assetUrl } from '../core/assets';
 import { getAllArt, putArt } from '../core/art-db';
 import { downloadText, downloadBlob } from '../core/batch';
+import { applyCardTable, exportCardTableCsv, parseCardTableText, parseCardTableXlsx } from '../core/import/card-table';
 import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from '../core/export-pair';
 import { canvasToJpegDataUrl } from '../core/export-jpeg';
 import { bodyFont, bodyScale, loadWebFonts, setFontLang } from '../core/fonts';
@@ -271,6 +272,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const [unitArtNonce, setUnitArtNonce] = useState(0);
   const previewRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const tableRef = useRef<HTMLInputElement>(null);
   const unitArtRef = useRef<HTMLInputElement>(null);
   const unitEffectRefs = useRef<Array<HTMLTextAreaElement | null>>([]);
   const [activeEffect, setActiveEffect] = useState(0);
@@ -964,8 +966,37 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     );
   };
 
-  const loadProject = async (file: File) => {
+  // 2026-12-14 表格导入 / 导出（双语表头；中英文取值都能识别）
+  const exportTable = () => {
+    const csv = exportCardTableCsv(kind, records, lang);
+    downloadText(csv, `odyssey-${kind}-table-${lang}.csv`, 'text/csv');
+  };
+  const importTable = async (file: File) => {
     try {
+      const parsed = /\.(xlsx|xls)$/i.test(file.name)
+        ? await parseCardTableXlsx(kind, await file.arrayBuffer())
+        : parseCardTableText(kind, await file.text());
+      const applied = applyCardTable(kind, parsed.rows, records);
+      setRecords(applied.records as AnyCard[]);
+      const firstTouched = applied.records.find((record) =>
+        parsed.rows.some((row) => row.number === String((record as { number: string }).number)),
+      );
+      if (firstTouched) {
+        setSelectedId(firstTouched.id);
+        setDraft(clone(firstTouched));
+      }
+      setMessage(
+        lang === 'en'
+          ? `Table imported: ${applied.created} added, ${applied.updated} updated${applied.issues.length ? `, ${applied.issues.length} issue(s)` : ''}`
+          : `表格导入完成：新增 ${applied.created}、更新 ${applied.updated}${applied.issues.length ? `，${applied.issues.length} 条问题` : ''}`,
+      );
+      if (applied.issues.length) console.warn('表格导入问题', applied.issues);
+    } catch (error) {
+      setMessage(`${lang === 'en' ? 'Table import failed' : '表格导入失败'}：${(error as Error).message}`);
+    }
+  };
+
+  const loadProject = async (file: File) => {    try {
       const parsed = JSON.parse(await file.text()) as unknown;
       if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('empty');
       const normalized = (parsed as AnyCard[]).map((record) => normalizeRecord(kind, record));
@@ -1027,6 +1058,25 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
           <button onClick={exportProject}>{lang === 'en' ? 'Export project' : '导出项目'}</button>
           <button onClick={() => fileRef.current?.click()}>{lang === 'en' ? 'Load project' : '载入项目'}</button>
         </div>
+        <div className="toolbar">
+          <button onClick={exportTable} title={lang === 'en' ? 'Export CSV (current language)' : '导出 CSV（按当前语言）'}>
+            {lang === 'en' ? 'Export table' : '导出表格'}
+          </button>
+          <button onClick={() => tableRef.current?.click()} title={lang === 'en' ? 'Import CSV / XLSX' : '导入 CSV / XLSX'}>
+            {lang === 'en' ? 'Import table' : '导入表格'}
+          </button>
+        </div>
+        <input
+          ref={tableRef}
+          type="file"
+          accept=".csv,.xlsx,.xls"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void importTable(file);
+            e.target.value = '';
+          }}
+        />
         <p className="hint">{hint}</p>
         <p className="hint">
           {lang === 'en'
