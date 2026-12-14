@@ -13,7 +13,7 @@ import { ARTIFACT_SAMPLES, SPELL_SAMPLES, UNIT_SAMPLES } from '../src/core/cards
 import { ICONS } from '../src/core/icons';
 import { allBakedAssets } from '../src/core/baked';
 import { allRenownAssets } from '../src/core/renown';
-import { ACTION_FRAME_ASSET, ACTION_FRAME_BACK_ASSET, ACTION_FRAME_PANEL_ASSET } from '../src/core/action/template';
+import { ACTION_FRAME_ASSET, ACTION_FRAME_BACK_ASSET, ACTION_FRAME_PANEL_ASSET, ADVANCED_ACTION_PANEL_ASSET } from '../src/core/action/template';
 import { ACTION_BADGE_ASSET } from '../src/core/action/template';
 import { LEVEL_BADGE_ASSET, SPELL_BACKGROUND_ASSET, TIMING_ASSET, artifactPsdLayerAssets, spellBaseAssets, spellNightAssets, unitPsdLayerAssets } from '../src/core/cards/template';
 import type { EnemyRecord } from '../src/core/types';
@@ -54,6 +54,8 @@ export function cardAssetPaths(actionRecords: readonly ActionRecord[] = ACTION_S
   for (const asset of Object.values(ACTION_FRAME_ASSET)) paths.add(asset);
   for (const asset of Object.values(ACTION_FRAME_BACK_ASSET)) paths.add(asset);
   for (const asset of Object.values(ACTION_FRAME_PANEL_ASSET)) paths.add(asset);
+  // 2026-12-14：补高级行动面板（之前夹具没载，高级行动渲染的 panel op 会缺）
+  for (const asset of Object.values(ADVANCED_ACTION_PANEL_ASSET)) paths.add(asset);
   for (const group of Object.values(ACTION_BADGE_ASSET)) for (const asset of Object.values(group)) paths.add(asset);
   for (const asset of Object.values(LEVEL_BADGE_ASSET)) paths.add(asset);
   for (const asset of Object.values(SPELL_BACKGROUND_ASSET)) paths.add(asset);
