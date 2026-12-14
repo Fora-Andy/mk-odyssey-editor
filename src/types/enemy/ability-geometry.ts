@@ -46,13 +46,6 @@ export const RIGHT_ABILITY_SLOT_ORDER: RightAbilitySlot[] = ['middle', 'bottom',
 export const RIGHT_ABILITY_HALF_ANGLE = 28;
 /** 三个槽的角度基准：top/middle/bottom = tilt-28 / tilt / tilt+28。 */
 export const RIGHT_ABILITY_TILT_DEFAULT = 8;
-/** 兼容导出：默认倾斜下的三槽角度（0=右、正=下、负=上）。 */
-export const RIGHT_ABILITY_ANGLES: Record<RightAbilitySlot, number> = {
-  top: RIGHT_ABILITY_TILT_DEFAULT - RIGHT_ABILITY_HALF_ANGLE,
-  middle: RIGHT_ABILITY_TILT_DEFAULT,
-  bottom: RIGHT_ABILITY_TILT_DEFAULT + RIGHT_ABILITY_HALF_ANGLE,
-};
-
 export function rightAbilityAngle(slot: RightAbilitySlot, tilt: number): number {
   if (slot === 'top') return tilt - RIGHT_ABILITY_HALF_ANGLE;
   if (slot === 'bottom') return tilt + RIGHT_ABILITY_HALF_ANGLE;
@@ -64,8 +57,6 @@ export const MIDDLE_AXIS_TOLERANCE = 0.5;
 export const ABILITY_COUNT_SCALE: Record<number, number> = { 1: 1, 2: 0.92, 3: 0.85 };
 /** 项与项之间允许的真实可见凸包重叠（软阴影／抗锯齿）。 */
 export const ABILITY_PAIR_OVERLAP = 0.03;
-/** 旧的最小面积跨区阈值；最终审计已改为“能力自身被遮挡比例”。 */
-export const ABILITY_CROSS_REGION_OVERLAP = 0.03;
 /** 最终画面里能力自身被护甲／防御／奖励遮住的上限（作者允许边缘被遮一点点）。 */
 export const ABILITY_CONTENT_OCCLUSION = 0.1;
 /** 求解器内部安全区预算：比最终审计更严，给实际内容留余量。 */

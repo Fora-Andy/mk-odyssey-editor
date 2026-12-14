@@ -112,10 +112,3 @@ export function findAttackSignature(record: EnemyRecord): AttackSignature | unde
     return true;
   });
 }
-
-/**
- * 65 单偷窃 + 屏障的跨区避障锚点（作者旧卡）。
- * ⚠ 2026-11-27 作者验收后：自动布局不再使用该偏轴锚点（中槽必须 y=230.5）；
- * 仅作为显式 legacy overrides 的参考值保留，见 `docs/修改施工单_敌人Token混合攻击与中轴续修_2026-11-27.md`。
- */
-export const STEAL_WITH_BARRIER_ANCHOR: LayoutBox = { x: 270, y: 277, width: 96, height: 96 };

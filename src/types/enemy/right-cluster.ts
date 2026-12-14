@@ -253,8 +253,3 @@ export function layoutRightDefenceCluster(
   CACHE.set(key, layout ?? null);
   return layout;
 }
-
-/** 单测/调试用：清掉缓存。 */
-export function clearRightDefenceCache(): void {
-  CACHE.clear();
-}

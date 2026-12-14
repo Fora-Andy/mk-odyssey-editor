@@ -129,7 +129,6 @@ export const GENERIC_VISIBLE_CENTERS: Record<number, Point[]> = {
 
 /** 数字字形覆盖容差仅吸收采样误差；主体外轮廓交叠不设缩小阈值。 */
 export const ATTACK_NUMBER_MAX_OVERLAP = 0.01;
-export const ATTACK_COMPONENT_MAX_OVERLAP = 0.01;
 /** 左侧攻击允许区域；圆界另外按真实凸包检查，不能用此矩形代替。 */
 export const GENERIC_ATTACK_REGION = { left: 0, top: 85, right: 230.5, bottom: 405 };
 

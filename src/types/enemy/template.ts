@@ -66,62 +66,6 @@ export interface Sector {
   end: number;
 }
 
-export const SECTORS: Record<'top' | 'right' | 'bottom' | 'left', Sector> = {
-  top: { start: -145, end: -35 },
-  right: { start: -35, end: 35 },
-  bottom: { start: 35, end: 145 },
-  left: { start: 145, end: 215 },
-};
-
-/** 在某个扇形区域内沿弧线均分图标；marginDeg 控制两端留白。 */
-export function sectorLayout(
-  count: number,
-  sector: Sector,
-  radius: number,
-  base: { width: number; height: number },
-  marginDeg = 6,
-) {
-  const n = Math.max(1, Math.min(4, count));
-  const scale = n === 1 ? 1 : n === 2 ? 1 : 0.95;
-  const w = base.width * scale;
-  const h = base.height * scale;
-  const cx0 = 230.5;
-  const cy0 = 230.5;
-  const start = sector.start + marginDeg;
-  const end = sector.end - marginDeg;
-  const step = n === 1 ? 0 : (end - start) / (n - 1);
-  const boxes: SlotBox[] = [];
-  for (let i = 0; i < n; i += 1) {
-    const rad = ((start + i * step) * Math.PI) / 180;
-    const cx = cx0 + Math.cos(rad) * radius;
-    const cy = cy0 + Math.sin(rad) * radius;
-    boxes.push({ x: cx - w / 2, y: cy - h / 2, width: w, height: h });
-  }
-  return boxes;
-}
-
-/** 沿圆形 token 的弧线排布：角度单位为度，0=右、90=下、180=左、-90=上。 */
-export function arcLayout(
-  count: number,
-  options: { cx: number; cy: number; radius: number; angle: number; span: number },
-  base: { width: number; height: number },
-) {
-  const n = Math.max(1, Math.min(4, count));
-  const scale = n === 1 ? 1 : n === 2 ? 1 : n === 3 ? 0.92 : 0.85;
-  const w = base.width * scale;
-  const h = base.height * scale;
-  const step = n === 1 ? 0 : options.span / (n - 1);
-  const start = options.angle - options.span / 2;
-  const boxes: SlotBox[] = [];
-  for (let i = 0; i < n; i += 1) {
-    const rad = ((start + i * step) * Math.PI) / 180;
-    const cx = options.cx + Math.cos(rad) * options.radius;
-    const cy = options.cy + Math.sin(rad) * options.radius;
-    boxes.push({ x: cx - w / 2, y: cy - h / 2, width: w, height: h });
-  }
-  return boxes;
-}
-
 export interface LayoutArea {
   x: number;
   y: number;
@@ -141,22 +85,6 @@ export function columnLayout(count: number, area: LayoutArea, base: { width: num
   const boxes: SlotBox[] = [];
   for (let i = 0; i < n; i += 1) {
     boxes.push({ x: area.x + (area.width - w) / 2, y: startY + i * (h + gap), width: w, height: h });
-  }
-  return boxes;
-}
-
-/** 水平等距排一行，按数量缩放到不重叠。 */
-export function rowLayout(count: number, area: LayoutArea, base: { width: number; height: number }) {
-  const n = Math.max(1, Math.min(8, count));
-  const scale = n <= 1 ? 1 : n === 2 ? 0.85 : n === 3 ? 0.72 : Math.max(0.4, 0.62 - (n - 4) * 0.05);
-  const w = base.width * scale;
-  const h = base.height * scale;
-  const gap = 6;
-  const total = n * w + (n - 1) * gap;
-  const startX = area.x + (area.width - total) / 2;
-  const boxes: SlotBox[] = [];
-  for (let i = 0; i < n; i += 1) {
-    boxes.push({ x: startX + i * (w + gap), y: area.y + (area.height - h) / 2, width: w, height: h });
   }
   return boxes;
 }
