@@ -40,6 +40,7 @@ import {
   unitMagicBgAsset,
   unitPriceAsset,
   unitStatusMarkerLayers,
+  UNIT_STATUS_MAX,
   enemyArmourAsset,
   unitArmourDrawRect,
   PORTRAIT_SIZE,
@@ -1339,7 +1340,7 @@ function unitPsdCardOps(
   });
 
   // 2026-12-14 特殊标记可多选：第 1 枚用固定坐标，之后往右排（纵坐标仍各自固定）
-  const statusMarkers = (record.statusMarkers ?? (record.statusMarker ? [record.statusMarker] : [])).slice(0, 3);
+  const statusMarkers = (record.statusMarkers ?? (record.statusMarker ? [record.statusMarker] : [])).slice(0, UNIT_STATUS_MAX);
   if (statusMarkers.length > 0) {
     const layers = unitStatusMarkerLayers(statusMarkers, record.tier);
     layers.forEach((layer, index) => {

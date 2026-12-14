@@ -479,6 +479,17 @@ export function unitStatusLayer(marker: UnitStatusMarker, tier: CardTier): UnitS
 export const UNIT_STATUS_GAP = 8;
 
 /**
+ * 一张卡上最多能放几个特殊标记。
+ *
+ * 固化说明（2026-12-14）：新增标记类型**不需要改这里**——只要
+ * ① `UnitStatusMarker` 加一个 id；② `UNIT_STATUS_MARKERS` 加一行；
+ * ③ `UNIT_STATUS_LABEL` 加中英文；④ `src/data/unit-status-layout.json` 加该 id 的
+ * `{ asset, x, y, width, height }`；⑤ 放好素材 PNG；⑥ schema 的枚举同步加一项。
+ * 摆放会自动接在「上一枚右边缘 + UNIT_STATUS_GAP」，纵坐标用它自己的 y。
+ */
+export const UNIT_STATUS_MAX = 3;
+
+/**
  * 2026-12-14 特殊标记可多选：第 1 枚沿用各自的固定坐标（作者 PSD 位置），
  * 之后的依次往右排（纵坐标仍是各自固定的 y），横坐标 = 上一枚右边缘 + 间距。
  */

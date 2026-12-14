@@ -9,6 +9,8 @@ import { unitCardOps } from '../src/core/cards/renderer';
 import { UNIT_SAMPLES } from '../src/core/cards/samples';
 import {
   UNIT_STATUS_GAP,
+  UNIT_STATUS_LABEL,
+  UNIT_STATUS_MARKERS,
   UNIT_STATUS_LAYOUT,
   unitPsdLayerAssets,
   unitStatusLayer,
@@ -68,5 +70,34 @@ describe('部队特殊标记多选（2026-12-14）', () => {
     expect(validateUnitRecord({ ...base, statusMarkers: ['x2', 'x2'] }).ok).toBe(false);
     expect(validateUnitRecord({ ...base, statusMarkers: ['x2', 'plus-minus', 'cannot-recruit', 'x2'] }).ok).toBe(false);
     expect(validateUnitRecord({ ...base, statusMarkers: ['nope'] }).ok).toBe(false);
+  });
+
+  it('固化：每个标记都在 UNIT_STATUS_MARKERS 里、都有布局和素材（新增图标只加数据）', async () => {
+    const { existsSync } = await import('node:fs');
+    for (const marker of UNIT_STATUS_MARKERS) {
+      for (const tier of ['basic', 'advanced'] as const) {
+        const layer = unitStatusLayer(marker, tier);
+        expect(layer.width).toBeGreaterThan(0);
+        expect(layer.height).toBeGreaterThan(0);
+        expect(existsSync(`public/assets/${layer.asset}`), `缺素材 ${layer.asset}`).toBe(true);
+      }
+      // 中文/英文标签齐全
+      expect(UNIT_STATUS_LABEL[marker].zh.length).toBeGreaterThan(0);
+      expect(UNIT_STATUS_LABEL[marker].en.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('固化：任意标记组合向右单调排列，间距恒为 UNIT_STATUS_GAP', () => {
+    const tiers = ['basic', 'advanced'] as const;
+    for (const tier of tiers) {
+      for (const [first, second] of [
+        ['x2', 'plus-minus'],
+        ['x2', 'cannot-recruit'],
+        ['plus-minus', 'cannot-recruit'],
+      ] as const) {
+        const layers = unitStatusMarkerLayers([first, second], tier);
+        expect(layers[1].x).toBe(layers[0].x + layers[0].width + UNIT_STATUS_GAP);
+      }
+    }
   });
 });
