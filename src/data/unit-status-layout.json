@@ -67,5 +67,19 @@
     "y": 59,
     "width": 112,
     "height": 111
+  },
+  "mana-recruit-gold": {
+    "asset": "unit/psd/status/mana-recruit-gold.png",
+    "x": 135,
+    "y": 59,
+    "width": 112,
+    "height": 111
+  },
+  "mana-recruit-black": {
+    "asset": "unit/psd/status/mana-recruit-black.png",
+    "x": 135,
+    "y": 59,
+    "width": 112,
+    "height": 111
   }
 }

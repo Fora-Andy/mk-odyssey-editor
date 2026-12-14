@@ -466,13 +466,18 @@ export const UNIT_EFFECT_DIVIDER = unitEffectDivider as {
 };
 export const MAX_UNIT_EFFECTS = 4;
 
-/** 2026-12-09 作者 PSD「魔力」图层：红 / 白 / 绿 / 蓝。 */
-export const UNIT_MAGIC_COLORS = ['red', 'white', 'green', 'blue'] as const satisfies readonly UnitMagicColor[];
+/**
+ * 2026-12-09 作者 PSD「魔力」图层：红 / 白 / 绿 / 蓝。
+ * 2026-12-14 晚补充：金 / 黑（图标来自「魔力招募」智能对象的同名组合）。
+ */
+export const UNIT_MAGIC_COLORS = ['red', 'white', 'green', 'blue', 'gold', 'black'] as const satisfies readonly UnitMagicColor[];
 export const UNIT_MAGIC_LABEL: Record<UnitMagicColor, { zh: string; en: string }> = {
   red: { zh: '红', en: 'Red' },
   white: { zh: '白', en: 'White' },
   green: { zh: '绿', en: 'Green' },
   blue: { zh: '蓝', en: 'Blue' },
+  gold: { zh: '金', en: 'Gold' },
+  black: { zh: '黑', en: 'Black' },
 };
 export const UNIT_MAGIC_LAYOUT = unitMagicLayout as {
   x: number;
@@ -509,6 +514,8 @@ export const UNIT_STATUS_MARKERS = [
   'mana-recruit-white',
   'mana-recruit-green',
   'mana-recruit-blue',
+  'mana-recruit-gold',
+  'mana-recruit-black',
   'mana-recruit-all',
 ] as const satisfies readonly UnitStatusMarker[];
 export const UNIT_STATUS_LABEL: Record<UnitStatusMarker, { zh: string; en: string }> = {
@@ -519,6 +526,8 @@ export const UNIT_STATUS_LABEL: Record<UnitStatusMarker, { zh: string; en: strin
   'mana-recruit-white': { zh: '魔力招募（白）', en: 'Mana Recruit (White)' },
   'mana-recruit-green': { zh: '魔力招募（绿）', en: 'Mana Recruit (Green)' },
   'mana-recruit-blue': { zh: '魔力招募（蓝）', en: 'Mana Recruit (Blue)' },
+  'mana-recruit-gold': { zh: '魔力招募（金）', en: 'Mana Recruit (Gold)' },
+  'mana-recruit-black': { zh: '魔力招募（黑）', en: 'Mana Recruit (Black)' },
   'mana-recruit-all': { zh: '魔力招募（全魔力）', en: 'Mana Recruit (All Mana)' },
 };
 export function unitStatusAsset(marker: UnitStatusMarker, tier: CardTier): string {
@@ -598,6 +607,10 @@ export const UNIT_MAGIC_BG = unitMagicBg as UnitMagicBgLayout;
  * 实际半宽还会被「相邻色带高度 × maxRatio」压住，保证每条带还留着实心区。
  */
 export const UNIT_MAGIC_BG_FADE = { length: 40, maxRatio: 0.45 } as const;
+/**
+ * 2026-12-14 晚：部队效果魔力颜色加了金/黑。金/黑的效果底色素材目前是 822×1122 全透明占位
+ * （`magic-bg/gold.png` / `black.png`，等于无色）；作者以后提供真实纹理时，直接覆盖这两个文件即可。
+ */
 export function unitMagicBgAsset(color: UnitMagicColor): string {
   return UNIT_MAGIC_BG.assets[color];
 }

@@ -29,6 +29,8 @@ const TOKENS = [
   { id: 'mana-recruit-white', layer: 'Mana Tokens - White', file: 'mana-recruit-white.png' },
   { id: 'mana-recruit-green', layer: 'Mana Tokens - Green', file: 'mana-recruit-green.png' },
   { id: 'mana-recruit-blue', layer: 'Mana Tokens - Blue', file: 'mana-recruit-blue.png' },
+  { id: 'mana-recruit-gold', layer: 'Mana Tokens - Gold', file: 'mana-recruit-gold.png' },
+  { id: 'mana-recruit-black', layer: 'Mana Tokens - Black', file: 'mana-recruit-black.png' },
   { id: 'mana-recruit-all', layer: 'Mana Tokens - All Mana', file: 'mana-recruit-all.png' },
 ];
 
@@ -69,10 +71,13 @@ const embedded = readPsd(Buffer.from(linked.data), {
 });
 const layerByName = new Map((embedded.children ?? []).map((layer) => [layer.name, layer]));
 for (const name of REQUIRED_LAYERS) {
-  if (!layerByName.get(name)?.canvas) {
+  const layer = layerByName.get(name);
+  if (!layer?.canvas) {
     console.error(`嵌入 PSB 缺少必有图层「${name}」`);
     process.exit(1);
   }
+  // 作者在调试新魔力时可能把`图层 1`隐藏；本导出按最初约定，必有图层始终纳入合成。
+  if (layer.hidden) console.log(`必有图层「${name}」在智能对象中为隐藏状态，仍强制纳入合成。`);
 }
 for (const token of TOKENS) {
   if (!layerByName.get(token.layer)?.canvas) {
@@ -117,4 +122,4 @@ for (const token of TOKENS) {
 }
 
 fs.writeFileSync(LAYOUT_PATH, `${JSON.stringify(layout, null, 2)}\n`, 'utf8');
-console.log(`已写出 5 张 PNG 到 ${OUT_DIR}，并更新 ${LAYOUT_PATH}`);
+console.log(`已写出 ${TOKENS.length} 张 PNG 到 ${OUT_DIR}，并更新 ${LAYOUT_PATH}`);

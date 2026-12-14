@@ -1,5 +1,5 @@
 /**
- * 2026-12-09 部队「魔力」图标（红/白/绿/蓝）：
+ * 2026-12-09 部队「魔力」图标（2026-12-14 起为红/白/绿/蓝/金/黑）：
  * - 与 effects 平行记录 effectMagic；
  * - 每条效果最多一个魔力图标，x=142 固定（2026-12-14 起改用作者 `魔力招募 拷贝` 参考层）；
  * - y 取该效果文字块中心，正文在图标右侧另起一列；
@@ -56,8 +56,8 @@ const measure = (text: string, size: number) => {
 };
 
 describe('部队魔力图标（2026-12-09）', () => {
-  it('四种颜色素材/标签齐全，布局按 `魔力招募 拷贝`：x=142、93×92', async () => {
-    expect(UNIT_MAGIC_COLORS).toEqual(['red', 'white', 'green', 'blue']);
+  it('六种颜色素材/标签齐全，布局按 `魔力招募 拷贝`：x=142、93×92', async () => {
+    expect(UNIT_MAGIC_COLORS).toEqual(['red', 'white', 'green', 'blue', 'gold', 'black']);
     expect(UNIT_MAGIC_LAYOUT.x).toBe(142);
     expect(UNIT_MAGIC_LAYOUT.y).toBe(906);
     expect(UNIT_MAGIC_LAYOUT.width).toBe(93);
@@ -68,6 +68,8 @@ describe('部队魔力图标（2026-12-09）', () => {
       const image = await loadImage(path.join('public/assets', unitMagicAsset(color)));
       expect([image.width, image.height]).toEqual([93, 92]);
     }
+    expect(UNIT_MAGIC_LABEL.gold).toEqual({ zh: '金', en: 'Gold' });
+    expect(UNIT_MAGIC_LABEL.black).toEqual({ zh: '黑', en: 'Black' });
     expect(UNIT_MAGIC_TEXT_LEFT).toBe(243);
     expect(UNIT_MAGIC_TEXT_WIDTH).toBe(510);
   });

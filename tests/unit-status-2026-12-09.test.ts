@@ -46,7 +46,7 @@ async function loadStore() {
 }
 
 describe('部队特殊标记（2026-12-09）', () => {
-  it('素材与位置：低级/高级感叹号 28×110，x2/+- 99×102，魔力招募五枚 112×111', () => {
+  it('素材与位置：低级/高级感叹号 28×110，x2/+- 99×102，魔力招募七枚 112×111', () => {
     expect(UNIT_STATUS_MARKERS).toEqual([
       'cannot-recruit',
       'x2',
@@ -55,6 +55,8 @@ describe('部队特殊标记（2026-12-09）', () => {
       'mana-recruit-white',
       'mana-recruit-green',
       'mana-recruit-blue',
+      'mana-recruit-gold',
+      'mana-recruit-black',
       'mana-recruit-all',
     ]);
     expect(UNIT_STATUS_LAYOUT['cannot-recruit'].x).toBe(200);
@@ -70,7 +72,7 @@ describe('部队特殊标记（2026-12-09）', () => {
     expect(unitStatusAsset('cannot-recruit', 'advanced')).toContain('high-exclaim');
     expect(unitStatusAsset('x2', 'basic')).toBe(unitStatusAsset('x2', 'advanced'));
     expect(unitStatusAsset('plus-minus', 'basic')).toBe(unitStatusAsset('plus-minus', 'advanced'));
-    for (const marker of ['mana-recruit-red', 'mana-recruit-white', 'mana-recruit-green', 'mana-recruit-blue', 'mana-recruit-all'] as const) {
+    for (const marker of ['mana-recruit-red', 'mana-recruit-white', 'mana-recruit-green', 'mana-recruit-blue', 'mana-recruit-gold', 'mana-recruit-black', 'mana-recruit-all'] as const) {
       expect(UNIT_STATUS_LAYOUT[marker]).toEqual({
         asset: `unit/psd/status/${marker}.png`,
         x: 135,

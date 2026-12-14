@@ -1,4 +1,4 @@
-/** 2026-12-14 魔力招募：作者智能对象的 5 个组合（红/白/绿/蓝/全魔力）作为特殊标记。 */
+/** 2026-12-14 魔力招募：作者智能对象的 7 个组合（红/白/绿/蓝/金/黑/全魔力）作为特殊标记。 */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,11 +23,13 @@ const MANA_MARKERS = [
   'mana-recruit-white',
   'mana-recruit-green',
   'mana-recruit-blue',
+  'mana-recruit-gold',
+  'mana-recruit-black',
   'mana-recruit-all',
 ] as const satisfies readonly UnitStatusMarker[];
 
 describe('魔力招募特殊标记（2026-12-14）', () => {
-  it('5 个组合图：112×111、位置 (135,59)、五张互不相同并进入预加载清单', async () => {
+  it('7 个组合图：112×111、位置 (135,59)、七张互不相同并进入预加载清单', async () => {
     const hashes = new Set<string>();
     for (const marker of MANA_MARKERS) {
       expect(UNIT_STATUS_MARKERS).toContain(marker);
@@ -47,8 +49,10 @@ describe('魔力招募特殊标记（2026-12-14）', () => {
       expect([image.width, image.height]).toEqual([112, 111]);
       hashes.add(createHash('sha256').update(fs.readFileSync(file)).digest('hex'));
     }
-    expect(hashes.size).toBe(5);
+    expect(hashes.size).toBe(7);
     expect(UNIT_STATUS_LABEL['mana-recruit-red']).toEqual({ zh: '魔力招募（红）', en: 'Mana Recruit (Red)' });
+    expect(UNIT_STATUS_LABEL['mana-recruit-gold']).toEqual({ zh: '魔力招募（金）', en: 'Mana Recruit (Gold)' });
+    expect(UNIT_STATUS_LABEL['mana-recruit-black']).toEqual({ zh: '魔力招募（黑）', en: 'Mana Recruit (Black)' });
     expect(UNIT_STATUS_LABEL['mana-recruit-all']).toEqual({ zh: '魔力招募（全魔力）', en: 'Mana Recruit (All Mana)' });
   });
 

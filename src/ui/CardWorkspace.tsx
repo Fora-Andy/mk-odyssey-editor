@@ -1577,9 +1577,6 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                               {UNIT_MAGIC_LABEL[color][lang]}
                             </option>
                           ))}
-                          <option value="future" disabled>
-                            {lang === 'en' ? 'Future (art pending)' : '后续功能（暂缺图）'}
-                          </option>
                         </select>
                       </label>
                       <button

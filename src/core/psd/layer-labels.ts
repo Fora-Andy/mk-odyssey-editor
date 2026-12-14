@@ -68,6 +68,8 @@ const EN: Record<string, string> = {
   '魔力招募（白）': 'Mana Recruit (White)',
   '魔力招募（绿）': 'Mana Recruit (Green)',
   '魔力招募（蓝）': 'Mana Recruit (Blue)',
+  '魔力招募（金）': 'Mana Recruit (Gold)',
+  '魔力招募（黑）': 'Mana Recruit (Black)',
   '魔力招募（全魔力）': 'Mana Recruit (All Mana)',
   // 召唤板块组名
   '01 地形': '01 Terrain',

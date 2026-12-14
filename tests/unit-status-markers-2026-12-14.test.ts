@@ -68,6 +68,7 @@ describe('部队特殊标记多选（2026-12-14）', () => {
     const base = { ...UNIT_SAMPLES[0], statusMarker: undefined };
     expect(validateUnitRecord({ ...base, statusMarkers: ['x2', 'plus-minus'] }).ok).toBe(true);
     expect(validateUnitRecord({ ...base, statusMarkers: ['mana-recruit-blue', 'mana-recruit-all'] }).ok).toBe(true);
+    expect(validateUnitRecord({ ...base, statusMarkers: ['mana-recruit-gold', 'mana-recruit-black'] }).ok).toBe(true);
     expect(validateUnitRecord({ ...base, statusMarkers: ['x2', 'x2'] }).ok).toBe(false);
     expect(validateUnitRecord({ ...base, statusMarkers: ['x2', 'plus-minus', 'cannot-recruit', 'x2'] }).ok).toBe(false);
     expect(validateUnitRecord({ ...base, statusMarkers: ['nope'] }).ok).toBe(false);

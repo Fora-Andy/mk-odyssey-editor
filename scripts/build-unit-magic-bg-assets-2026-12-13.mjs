@@ -180,6 +180,9 @@ if (!fs.existsSync(PSD)) {
   const bottom = Math.floor(Math.min(...Object.values(boxes).map((b) => b.y + b.height)));
   console.log(`色带盒（四色交集）：y ${top}..${bottom}`);
 
+  // 2026-12-14 晚：金/黑先以透明占位加入 assets；重跑本脚本时保留 JSON 里已有的其它颜色条目，
+  // 避免把 gold/black（以及后续作者提供的纹理）从数据里抹掉。
+  const existingMeta = fs.existsSync(META) ? JSON.parse(fs.readFileSync(META, 'utf8')) : null;
   const meta = {
     source: 'F:\\dsh\\MK\\mk民间扩展\\奥德赛\\物料\\基础部队效果魔力蒙版.psd',
     group: '魔力蒙版',
@@ -195,9 +198,9 @@ if (!fs.existsSync(PSD)) {
       groupMaskHeight: mh,
     },
     box: { top, bottom },
-    assets,
+    assets: { ...(existingMeta?.assets ?? {}), ...assets },
     ornaments: 'unit/psd/magic-bg/ornaments.png',
-    visibleBoxes: boxes,
+    visibleBoxes: { ...(existingMeta?.visibleBoxes ?? {}), ...boxes },
   };
   fs.writeFileSync(META, `${JSON.stringify(meta, null, 2)}\n`, 'utf8');
   console.log(`写出 ${META}`);

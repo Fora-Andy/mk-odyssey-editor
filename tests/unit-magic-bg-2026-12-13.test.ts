@@ -95,8 +95,8 @@ function recordWith(effects: string[], effectMagic: Array<string | null>): UnitR
 }
 
 describe('部队效果魔力底色（2026-12-13）', () => {
-  it('四色素材 + 装饰镂空齐全，都是整张 822×1122 画布', async () => {
-    expect(UNIT_MAGIC_COLORS).toEqual(['red', 'white', 'green', 'blue']);
+  it('六色素材（金/黑为当前透明占位）+ 装饰镂空齐全，都是整张 822×1122 画布', async () => {
+    expect(UNIT_MAGIC_COLORS).toEqual(['red', 'white', 'green', 'blue', 'gold', 'black']);
     for (const color of UNIT_MAGIC_COLORS) {
       expect(unitMagicBgAsset(color)).toBe(`unit/psd/magic-bg/${color}.png`);
       const image = await loadImage(path.join('public/assets', unitMagicBgAsset(color)));
@@ -105,7 +105,7 @@ describe('部队效果魔力底色（2026-12-13）', () => {
     expect(UNIT_MAGIC_BG.ornaments).toBe('unit/psd/magic-bg/ornaments.png');
     const ornaments = await loadImage(path.join('public/assets', UNIT_MAGIC_BG.ornaments));
     expect([ornaments.width, ornaments.height]).toEqual([822, 1122]);
-    expect(unitMagicBgAssets()).toHaveLength(5);
+    expect(unitMagicBgAssets()).toHaveLength(7);
   });
 
   it('色带盒落在对话框正文区内（比正文框更高，才能铺满整块）', () => {

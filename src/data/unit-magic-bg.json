@@ -20,7 +20,9 @@
     "red": "unit/psd/magic-bg/red.png",
     "white": "unit/psd/magic-bg/white.png",
     "green": "unit/psd/magic-bg/green.png",
-    "blue": "unit/psd/magic-bg/blue.png"
+    "blue": "unit/psd/magic-bg/blue.png",
+    "gold": "unit/psd/magic-bg/gold.png",
+    "black": "unit/psd/magic-bg/black.png"
   },
   "ornaments": "unit/psd/magic-bg/ornaments.png",
   "visibleBoxes": {

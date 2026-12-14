@@ -134,7 +134,7 @@ export const unitRecordSchema = z.object({
   bodyText: z.string(),
   effects: z.array(z.string()).min(1).max(4).optional(),
   effectMagic: z
-    .array(z.union([z.enum(['red', 'white', 'green', 'blue']), z.null()]))
+    .array(z.union([z.enum(['red', 'white', 'green', 'blue', 'gold', 'black']), z.null()]))
     .max(4)
     .optional(),
   statusMarker: z
@@ -146,6 +146,8 @@ export const unitRecordSchema = z.object({
       'mana-recruit-white',
       'mana-recruit-green',
       'mana-recruit-blue',
+      'mana-recruit-gold',
+      'mana-recruit-black',
       'mana-recruit-all',
     ])
     .optional(),
@@ -160,6 +162,8 @@ export const unitRecordSchema = z.object({
         'mana-recruit-white',
         'mana-recruit-green',
         'mana-recruit-blue',
+        'mana-recruit-gold',
+        'mana-recruit-black',
         'mana-recruit-all',
       ]),
     )

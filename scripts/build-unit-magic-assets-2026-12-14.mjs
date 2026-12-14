@@ -1,6 +1,6 @@
 /**
- * 2026-12-14 部队效果「魔力」图标（红/白/绿/蓝）：
- * 作者指定改用「魔力招募」智能对象里的 4 个基础颜色组合（排除紫/全魔力），
+ * 2026-12-14 部队效果「魔力」图标（红/白/绿/蓝，以及当晚补充的金/黑）：
+ * 作者指定改用「魔力招募」智能对象里的颜色组合（排除紫/全魔力），
  * 并以主 PSD 里的 `魔力招募 拷贝` 智能对象作为缩放和放置位置的标准。
  *
  * 做法：
@@ -24,20 +24,35 @@ const REFERENCE_LAYER = '魔力招募 拷贝';
 const OUT_DIR = path.join('public', 'assets', 'unit', 'psd', 'magic');
 const META = path.join('src', 'data', 'unit-magic-layout.json');
 const SOURCE_DIR = path.join('public', 'assets', 'unit', 'psd', 'status');
-const COLORS = ['red', 'white', 'green', 'blue'];
+const COLORS = ['red', 'white', 'green', 'blue', 'gold', 'black'];
 const SOURCE_SIZE = { width: 112, height: 111 };
+// 2026-12-14 作者提供 `魔力招募 拷贝` 时记录的参考值：图层框 (142,906) 93×92，
+// 内嵌 112×111 按 placedLayer.transform 等比缩放 0.828112。作者后来保存 PSD 时删掉了这个
+// 参考层；若 PSD 里找不到它，就沿用这次测绘的值，保证金/黑与之前红/白/绿/蓝图标同一缩放。
+const FALLBACK_REFERENCE = {
+  left: 142,
+  top: 906,
+  width: 93,
+  height: 92,
+  transform: [
+    141.85596432327839, 906.0010970927043,
+    234.60453736148395, 906.0010970927043,
+    234.60453736148395, 997.9215578716402,
+    141.8559643232784, 997.9215578716402,
+  ],
+};
 
 const psd = readPsd(fs.readFileSync(PSD), { skipCompositeImageData: true, skipThumbnail: true });
 const reference = psd.children?.find((node) => node.name === REFERENCE_LAYER);
-const transform = reference?.placedLayer?.transform;
-if (!reference || !transform) {
-  console.error(`找不到智能对象「${REFERENCE_LAYER}」的图层框/transform`);
-  process.exit(1);
+const hasReference = Boolean(reference?.placedLayer?.transform);
+const transform = hasReference ? reference.placedLayer.transform : FALLBACK_REFERENCE.transform;
+const left = hasReference ? reference.left ?? 0 : FALLBACK_REFERENCE.left;
+const top = hasReference ? reference.top ?? 0 : FALLBACK_REFERENCE.top;
+const width = hasReference ? (reference.right ?? left) - left : FALLBACK_REFERENCE.width;
+const height = hasReference ? (reference.bottom ?? top) - top : FALLBACK_REFERENCE.height;
+if (!hasReference) {
+  console.log(`PSD 中没有「${REFERENCE_LAYER}」参考层，沿用 2026-12-14 测绘的 (142,906) 93×92 / 0.828112。`);
 }
-const left = reference.left ?? 0;
-const top = reference.top ?? 0;
-const width = (reference.right ?? left) - left;
-const height = (reference.bottom ?? top) - top;
 const scaleX = (transform[2] - transform[0]) / SOURCE_SIZE.width;
 const scaleY = (transform[7] - transform[1]) / SOURCE_SIZE.height;
 if (Math.abs(scaleX - scaleY) > 1e-4) {
@@ -45,7 +60,7 @@ if (Math.abs(scaleX - scaleY) > 1e-4) {
   process.exit(1);
 }
 console.log(
-  `${REFERENCE_LAYER}: (${left},${top}) ${width}×${height}；源 112×111 缩放 ${scaleX.toFixed(6)}`,
+  `${hasReference ? REFERENCE_LAYER : '记录值'}: (${left},${top}) ${width}×${height}；源 112×111 缩放 ${scaleX.toFixed(6)}`,
 );
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
