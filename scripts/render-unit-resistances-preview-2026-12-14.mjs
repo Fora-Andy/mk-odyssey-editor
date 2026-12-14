@@ -1,5 +1,5 @@
 /**
- * 2026-12-14 部队抗性：真实 renderUnitCard 的 1/2/3 枚与新增图标验收图。
+ * 2026-12-14 部队抗性：作者 PSD 固定槽位（中→左→右）与移动后的 Armour 位置验收图。
  * 运行：node node_modules/vite-node/vite-node.mjs scripts/render-unit-resistances-preview-2026-12-14.mjs
  */
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ import {
 } from '../src/core/cards/template';
 import { loadCardStore } from '../tests/enemy-card-fixtures';
 
-const OUT = path.join('docs', '00_冲压预览', '2026-12-14_部队抗性');
+const OUT = path.join('docs', '00_冲压预览', '2026-12-14_部队抗性定位');
 fs.mkdirSync(OUT, { recursive: true });
 const store = await loadCardStore(unitPsdLayerAssets());
 const cases = [
@@ -33,7 +33,7 @@ const rendered = cases.map((item) => {
 });
 
 function makeSheet(detail) {
-  const crop = detail ? { x: 590, y: 400, width: 230, height: 250 } : { x: 0, y: 0, width: 822, height: 1122 };
+  const crop = detail ? { x: 590, y: 385, width: 232, height: 260 } : { x: 0, y: 0, width: 822, height: 1122 };
   const scale = detail ? 2 : 0.4;
   const cellW = Math.round(crop.width * scale);
   const cellH = Math.round(crop.height * scale);
@@ -46,10 +46,10 @@ function makeSheet(detail) {
   ctx.fillRect(0, 0, sheet.width, sheet.height);
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 22px sans-serif';
-  ctx.fillText(detail ? 'Unit resistances / armour detail' : 'Unit resistances / actual renderUnitCard / 2026-12-14', 12, 28);
+  ctx.fillText(detail ? 'Unit resistances / armour detail (author PSD slots)' : 'Unit resistances / actual renderUnitCard / 2026-12-14', 12, 28);
   ctx.fillStyle = '#c8c8c8';
   ctx.font = '15px sans-serif';
-  ctx.fillText('arc around armour; visible top >= 551; number bottom = 549; max 3', 12, 53);
+  ctx.fillText('fixed slots: middle, left, right; armour box (611,406) 157x147; max 3', 12, 53);
   rendered.forEach((item, index) => {
     const x = index * (cellW + gap);
     ctx.drawImage(item.canvas, crop.x, crop.y, crop.width, crop.height, x, header, cellW, cellH);
@@ -60,7 +60,7 @@ function makeSheet(detail) {
   return sheet;
 }
 
-fs.writeFileSync(path.join(OUT, '01_配图_抗性_1-2-3枚.png'), makeSheet(false).toBuffer('image/png'));
+fs.writeFileSync(path.join(OUT, '01_配图_抗性_固定槽位_1-2-3枚.png'), makeSheet(false).toBuffer('image/png'));
 fs.writeFileSync(path.join(OUT, '02_配图_护甲局部.png'), makeSheet(true).toBuffer('image/png'));
 fs.writeFileSync(
   path.join(OUT, '03_布局验收.json'),

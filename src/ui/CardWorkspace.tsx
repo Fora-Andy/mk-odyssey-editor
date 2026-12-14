@@ -1472,8 +1472,8 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                   </div>
                   <span className="hint">
                     {lang === 'en'
-                      ? 'Adaptive arc around the lower armour edge, without covering the number. Potion Resistance and Fortified City are included.'
-                      : '沿护甲下缘自适应环绕，轻微覆盖盾缘、不遮挡数字；包含耐药性与城防。'}
+                      ? 'Fixed template slots (middle → left → right) taken from the author PSD; positions and sizes no longer change with the count. Potion Resistance and Fortified City are included.'
+                      : '按作者 PSD 的固定槽位定位（中 → 左 → 右），位置和尺寸不随数量变化；包含耐药性与城防。'}
                   </span>
                 </div>
                 <p className="hint">

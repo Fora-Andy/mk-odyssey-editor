@@ -640,8 +640,12 @@ export function unitPsdLayerAssets(): string[] {
   ];
 }
 
-/** 护甲：作者 PSD 里 Armour 图层的可见区域（627,433 157×147）；数值用敌人图标的现成渲染图。 */
-export const UNIT_ARMOUR_BOX = { x: 627, y: 433, width: 157, height: 147 };
+/**
+ * 护甲：作者 PSD 里 Armour 图层的可见区域（alpha>8 口径）。
+ * 2026-12-14 作者把 `新基础部队.psd` 的「护甲/Armour」图层移到 (603,402) 173×159，
+ * 可见框随之变为 (611,406) 157×147；数值仍用敌人图标的现成渲染图。
+ */
+export const UNIT_ARMOUR_BOX = { x: 611, y: 406, width: 157, height: 147 };
 /** 敌人护甲图（enemy/baked/armour/<值>.png）的图片尺寸与可见内边距。 */
 export const ENEMY_ARMOUR_IMAGE = { width: 106, height: 102, insetX: 5, insetY: 7, visibleWidth: 96, visibleHeight: 90 };
 
@@ -678,28 +682,24 @@ export const UNIT_RESISTANCE_LABEL: Record<UnitResistance, { zh: string; en: str
   city: { zh: '城防', en: 'Fortified City' },
 };
 
-/** 护甲 1–29 的数字差异像素联合下缘（设计坐标，实测约 548.97，向上取整）。 */
-export const UNIT_ARMOUR_NUMBER_BOTTOM = 549;
+/**
+ * 护甲 1–29 的数字差异像素联合下缘（设计坐标，旧实测约 548.97）。
+ * 2026-12-14 护甲可见框整体上移 27px → 549 − 27 = 522。
+ */
+export const UNIT_ARMOUR_NUMBER_BOTTOM = 522;
+/**
+ * 部队抗性（2026-12-14 作者手工定位）：`新基础部队.psd` 的「护甲」组里有 3 枚
+ * `Resistence - Blue` 作定位标准（完整图层 82×75，可见框 alpha>8 为 77×70）。
+ * 顺序为中、左、右：1 枚 → 中；2 枚 → 中、左；3 枚 → 中、左、右。
+ * 位置与尺寸对 1–3 枚都固定（绝对定位），不再随数量变化。
+ */
 export const UNIT_RESISTANCE_LAYOUT = {
   max: 3,
-  minVisibleTop: 551,
-  armourBottom: UNIT_ARMOUR_BOX.y + UNIT_ARMOUR_BOX.height,
-  /** 按数量自适应可见尺寸，透明边不参与。 */
-  sizes: {
-    1: { width: 68, height: 64 },
-    2: { width: 62, height: 60 },
-    3: { width: 54, height: 54 },
-  },
-  /**
-   * 参考原版部队：徽章不旋转，沿护甲右下／下半缘环绕。
-   * 角度以护甲中心为原点，0° 向右、90° 向下；双枚保留原图左高右低的关系。
-   */
-  arc: {
-    centerY: UNIT_ARMOUR_BOX.y + UNIT_ARMOUR_BOX.height / 2,
-    radiusX: 86,
-    radiusY: 102,
-    angles: { 1: [80], 2: [122, 76], 3: [135, 90, 45] },
-  },
+  slots: [
+    { x: 669, y: 537, width: 77, height: 70 }, // 中（PSD 图层 666,533）
+    { x: 628, y: 512, width: 77, height: 70 }, // 左（PSD 图层 625,508）
+    { x: 697, y: 503, width: 77, height: 70 }, // 右（PSD 图层 694,499）
+  ],
 } as const;
 
 export interface UnitResistanceRect {
@@ -720,15 +720,11 @@ export function unitResistanceAssets(): string[] {
   return UNIT_RESISTANCES.map((id) => unitResistanceAsset(id));
 }
 
-/** 1 枚落在右下，2/3 枚沿盾缘成弧；不同素材按真实可见框等比缩放并对齐弧线上的锚点。 */
+/** 按作者 PSD 的 3 个绝对槽位依次放置（中→左→右）；不同素材按真实可见框等比缩放并对齐槽心。 */
 export function unitResistanceRects(ids: readonly UnitResistance[]): UnitResistanceRect[] {
   const selected = ids.filter((id) => UNIT_RESISTANCES.includes(id)).slice(0, UNIT_RESISTANCE_LAYOUT.max);
-  const count = selected.length as 0 | 1 | 2 | 3;
-  if (count === 0) return [];
-  const size = UNIT_RESISTANCE_LAYOUT.sizes[count];
-  const arc = UNIT_RESISTANCE_LAYOUT.arc;
-  const armorCenterX = UNIT_ARMOUR_BOX.x + UNIT_ARMOUR_BOX.width / 2;
   return selected.map((id, index) => {
+    const slot = UNIT_RESISTANCE_LAYOUT.slots[index];
     const iconId = UNIT_RESISTANCE_ICON_ID[id];
     const icon = ICONS[iconId];
     const measured = getIconShape(iconId);
@@ -739,12 +735,11 @@ export function unitResistanceRects(ids: readonly UnitResistance[]): UnitResista
     };
     const visibleWidth = shape.visible.right - shape.visible.left;
     const visibleHeight = shape.visible.bottom - shape.visible.top;
-    const scale = Math.min(size.width / visibleWidth, size.height / visibleHeight);
+    const scale = Math.min(slot.width / visibleWidth, slot.height / visibleHeight);
     const scaledVisibleWidth = visibleWidth * scale;
     const scaledVisibleHeight = visibleHeight * scale;
-    const radians = (arc.angles[count][index] * Math.PI) / 180;
-    const centerX = armorCenterX + arc.radiusX * Math.cos(radians);
-    const centerY = arc.centerY + arc.radiusY * Math.sin(radians);
+    const centerX = slot.x + slot.width / 2;
+    const centerY = slot.y + slot.height / 2;
     return {
       id,
       asset: unitResistanceAsset(id),

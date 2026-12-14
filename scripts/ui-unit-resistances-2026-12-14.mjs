@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CDP, newPage } from './cdp.mjs';
 
-const OUT = path.join('docs', '00_冲压预览', '2026-12-14_部队抗性');
+const OUT = path.join('docs', '00_冲压预览', '2026-12-14_部队抗性定位');
 const BASE_URL = process.env.UNIT_RESISTANCE_BASE_URL ?? 'http://127.0.0.1:5199/';
 fs.mkdirSync(OUT, { recursive: true });
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -67,6 +67,9 @@ export function cardAssetPaths(actionRecords: readonly ActionRecord[] = ACTION_S
   for (const asset of spellBaseAssets()) paths.add(asset);
   // 2026-12-14 部队基线原本只覆盖程序绘制兜底：把作者 PSD 素材也加载进来，基线才代表真实界面
   for (const asset of unitPsdLayerAssets()) paths.add(asset);
+  // 2026-12-14：部队护甲 1–29 实际用敌人烘焙护甲图（CardWorkspace 会按需加载）；
+  // 夹具之前漏载，基线与预览都画成了兜底 armour.png（里面是示例数字 2）。
+  for (let value = 1; value <= 29; value += 1) paths.add(`enemy/baked/armour/${value}.png`);
   for (const record of actionRecords) {
     for (const icon of record.icons ?? []) paths.add(icon.assetId);
     if (record.art?.assetId) paths.add(record.art.assetId);

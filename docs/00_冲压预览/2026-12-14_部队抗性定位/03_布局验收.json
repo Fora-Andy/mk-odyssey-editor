@@ -1,0 +1,244 @@
+{
+  "layout": {
+    "max": 3,
+    "slots": [
+      {
+        "x": 669,
+        "y": 537,
+        "width": 77,
+        "height": 70
+      },
+      {
+        "x": 628,
+        "y": 512,
+        "width": 77,
+        "height": 70
+      },
+      {
+        "x": 697,
+        "y": 503,
+        "width": 77,
+        "height": 70
+      }
+    ]
+  },
+  "cases": [
+    {
+      "key": "1-basic",
+      "rects": [
+        {
+          "id": "physical",
+          "asset": "enemy/icons/resist_physical.png",
+          "x": 668.3938547486033,
+          "y": 533.4804469273743,
+          "width": 76.25698324022346,
+          "height": 74.6927374301676,
+          "visible": {
+            "x": 671.1312849162011,
+            "y": 537,
+            "width": 72.73743016759776,
+            "height": 70,
+            "centerX": 707.5,
+            "centerY": 572
+          }
+        }
+      ]
+    },
+    {
+      "key": "2-basic",
+      "rects": [
+        {
+          "id": "ice",
+          "asset": "enemy/icons/resist_ice.png",
+          "x": 666.002994011976,
+          "y": 533.2275449101796,
+          "width": 81.73652694610777,
+          "height": 75.02994011976047,
+          "visible": {
+            "x": 669.3562874251497,
+            "y": 537,
+            "width": 76.2874251497006,
+            "height": 70,
+            "centerX": 707.5,
+            "centerY": 572
+          }
+        },
+        {
+          "id": "fire",
+          "asset": "enemy/icons/resist_fire.png",
+          "x": 626.03125,
+          "y": 507.625,
+          "width": 83.48958333333333,
+          "height": 80.20833333333333,
+          "visible": {
+            "x": 629.6770833333334,
+            "y": 512,
+            "width": 73.64583333333333,
+            "height": 70,
+            "centerX": 666.5,
+            "centerY": 547
+          }
+        }
+      ]
+    },
+    {
+      "key": "3-basic-original",
+      "rects": [
+        {
+          "id": "physical",
+          "asset": "enemy/icons/resist_physical.png",
+          "x": 668.3938547486033,
+          "y": 533.4804469273743,
+          "width": 76.25698324022346,
+          "height": 74.6927374301676,
+          "visible": {
+            "x": 671.1312849162011,
+            "y": 537,
+            "width": 72.73743016759776,
+            "height": 70,
+            "centerX": 707.5,
+            "centerY": 572
+          }
+        },
+        {
+          "id": "ice",
+          "asset": "enemy/icons/resist_ice.png",
+          "x": 625.002994011976,
+          "y": 508.22754491017963,
+          "width": 81.73652694610777,
+          "height": 75.02994011976047,
+          "visible": {
+            "x": 628.3562874251497,
+            "y": 512,
+            "width": 76.2874251497006,
+            "height": 70,
+            "centerX": 666.5,
+            "centerY": 547
+          }
+        },
+        {
+          "id": "fire",
+          "asset": "enemy/icons/resist_fire.png",
+          "x": 695.03125,
+          "y": 498.625,
+          "width": 83.48958333333333,
+          "height": 80.20833333333333,
+          "visible": {
+            "x": 698.6770833333334,
+            "y": 503,
+            "width": 73.64583333333333,
+            "height": 70,
+            "centerX": 735.5,
+            "centerY": 538
+          }
+        }
+      ]
+    },
+    {
+      "key": "3-basic-expanded",
+      "rects": [
+        {
+          "id": "fire",
+          "asset": "enemy/icons/resist_fire.png",
+          "x": 667.03125,
+          "y": 532.625,
+          "width": 83.48958333333333,
+          "height": 80.20833333333333,
+          "visible": {
+            "x": 670.6770833333334,
+            "y": 537,
+            "width": 73.64583333333333,
+            "height": 70,
+            "centerX": 707.5,
+            "centerY": 572
+          }
+        },
+        {
+          "id": "resistant",
+          "asset": "enemy/icons/def_resistant.png",
+          "x": 601.6578947368421,
+          "y": 481.7779605263158,
+          "width": 129.68421052631578,
+          "height": 129.68421052631578,
+          "visible": {
+            "x": 628,
+            "y": 512.4259868421053,
+            "width": 77,
+            "height": 69.14802631578947,
+            "centerX": 666.5,
+            "centerY": 547
+          }
+        },
+        {
+          "id": "city",
+          "asset": "enemy/icons/def_city.png",
+          "x": 685.0416666666666,
+          "y": 486.0833333333333,
+          "width": 102.08333333333334,
+          "height": 102.08333333333334,
+          "visible": {
+            "x": 712.4583333333334,
+            "y": 503,
+            "width": 46.083333333333336,
+            "height": 70,
+            "centerX": 735.5,
+            "centerY": 538
+          }
+        }
+      ]
+    },
+    {
+      "key": "3-advanced",
+      "rects": [
+        {
+          "id": "physical",
+          "asset": "enemy/icons/resist_physical.png",
+          "x": 668.3938547486033,
+          "y": 533.4804469273743,
+          "width": 76.25698324022346,
+          "height": 74.6927374301676,
+          "visible": {
+            "x": 671.1312849162011,
+            "y": 537,
+            "width": 72.73743016759776,
+            "height": 70,
+            "centerX": 707.5,
+            "centerY": 572
+          }
+        },
+        {
+          "id": "resistant",
+          "asset": "enemy/icons/def_resistant.png",
+          "x": 601.6578947368421,
+          "y": 481.7779605263158,
+          "width": 129.68421052631578,
+          "height": 129.68421052631578,
+          "visible": {
+            "x": 628,
+            "y": 512.4259868421053,
+            "width": 77,
+            "height": 69.14802631578947,
+            "centerX": 666.5,
+            "centerY": 547
+          }
+        },
+        {
+          "id": "city",
+          "asset": "enemy/icons/def_city.png",
+          "x": 685.0416666666666,
+          "y": 486.0833333333333,
+          "width": 102.08333333333334,
+          "height": 102.08333333333334,
+          "visible": {
+            "x": 712.4583333333334,
+            "y": 503,
+            "width": 46.083333333333336,
+            "height": 70,
+            "centerX": 735.5,
+            "centerY": 538
+          }
+        }
+      ]
+    }
+  ]
+}

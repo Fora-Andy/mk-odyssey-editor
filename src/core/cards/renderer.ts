@@ -1354,7 +1354,7 @@ function unitPsdCardOps(
     },
   });
 
-  // 抗性画在护甲之后：沿盾牌下缘环绕，可见顶部避开数字。
+  // 抗性画在护甲之后：按作者 PSD「护甲」组的 3 个绝对槽位（中/左/右）叠放。
   const psdResistances = unitResistanceOps(record, assets);
   ops.push(...psdResistances.ops);
   warnings.push(...psdResistances.warnings);
