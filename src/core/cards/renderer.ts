@@ -1259,7 +1259,7 @@ function unitPsdCardOps(
     }
   }
 
-  // 2026-12-13 招募地点：画在左侧竖幅上，位置由原版卡视觉回归得到（居中 x=108、间距 44、高度 46）
+  // 招募地点：实心形状限制在竖幅安全区，纵向槽位由 unitRecruitRects 统一计算
   const recruitIds = (record.recruits ?? []).slice(0, UNIT_RECRUIT_LAYOUT.max);
   if (recruitIds.length > 0) {
     const rects = unitRecruitRects(recruitIds, record.tier);
@@ -1698,7 +1698,7 @@ export function unitCardOps(
     box: paddedBox(UNIT_LAYOUT.banner, 4),
     draw: (ctx) => drawUnitBanner(ctx, frame.metal),
   });
-  // 2026-12-13 招募地点：画在左侧竖幅上（居中 x=108、单枚 y=428、间距 44、高度 46，视觉回归自原版卡）
+  // 招募地点：普通渲染与 PSD 导出共用同一套竖幅安全区和固定槽位
   {
     const recruitIds = (record.recruits ?? []).slice(0, UNIT_RECRUIT_LAYOUT.max);
     if (recruitIds.length > 0) {

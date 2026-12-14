@@ -1,0 +1,181 @@
+{
+  "layout": {
+    "centerX": {
+      "basic": 135,
+      "advanced": 132
+    },
+    "band": {
+      "basic": [
+        290,
+        470
+      ],
+      "advanced": [
+        290,
+        470
+      ]
+    },
+    "width": {
+      "basic": 48,
+      "advanced": 40
+    },
+    "height": 56,
+    "max": 3
+  },
+  "cases": [
+    {
+      "key": "1-basic",
+      "recruits": [
+        "village"
+      ],
+      "solid": [
+        {
+          "id": "village",
+          "centerX": 135,
+          "centerY": 380,
+          "x": 111.00000000000001,
+          "y": 359.36,
+          "width": 48,
+          "height": 41.28
+        }
+      ]
+    },
+    {
+      "key": "2-basic",
+      "recruits": [
+        "village",
+        "keep"
+      ],
+      "solid": [
+        {
+          "id": "village",
+          "centerX": 135,
+          "centerY": 335,
+          "x": 111.00000000000001,
+          "y": 314.36,
+          "width": 48,
+          "height": 41.28
+        },
+        {
+          "id": "keep",
+          "centerX": 135,
+          "centerY": 425,
+          "x": 119.44444444444444,
+          "y": 397,
+          "width": 31.11111111111111,
+          "height": 56
+        }
+      ]
+    },
+    {
+      "key": "3-basic-tall",
+      "recruits": [
+        "keep",
+        "monastery",
+        "mage-tower"
+      ],
+      "solid": [
+        {
+          "id": "keep",
+          "centerX": 135,
+          "centerY": 320,
+          "x": 119.44444444444444,
+          "y": 292,
+          "width": 31.11111111111111,
+          "height": 56
+        },
+        {
+          "id": "monastery",
+          "centerX": 135,
+          "centerY": 380,
+          "x": 116.50943396226415,
+          "y": 352,
+          "width": 36.9811320754717,
+          "height": 56
+        },
+        {
+          "id": "mage-tower",
+          "centerX": 135,
+          "centerY": 440,
+          "x": 122.03703703703704,
+          "y": 412,
+          "width": 25.925925925925924,
+          "height": 56
+        }
+      ]
+    },
+    {
+      "key": "3-basic-wide",
+      "recruits": [
+        "magic-glade",
+        "mine",
+        "city"
+      ],
+      "solid": [
+        {
+          "id": "magic-glade",
+          "centerX": 135,
+          "centerY": 320,
+          "x": 111,
+          "y": 299.1698113207547,
+          "width": 48,
+          "height": 41.660377358490564
+        },
+        {
+          "id": "mine",
+          "centerX": 135,
+          "centerY": 380,
+          "x": 111,
+          "y": 359.1698113207547,
+          "width": 48,
+          "height": 41.660377358490564
+        },
+        {
+          "id": "city",
+          "centerX": 135,
+          "centerY": 439.99999999999994,
+          "x": 110.99999999999999,
+          "y": 417.38461538461536,
+          "width": 48,
+          "height": 45.23076923076923
+        }
+      ]
+    },
+    {
+      "key": "3-advanced-tall",
+      "recruits": [
+        "keep",
+        "monastery",
+        "mage-tower"
+      ],
+      "solid": [
+        {
+          "id": "keep",
+          "centerX": 132,
+          "centerY": 320,
+          "x": 116.44444444444444,
+          "y": 292,
+          "width": 31.11111111111111,
+          "height": 56
+        },
+        {
+          "id": "monastery",
+          "centerX": 132,
+          "centerY": 380,
+          "x": 113.50943396226415,
+          "y": 352,
+          "width": 36.9811320754717,
+          "height": 56
+        },
+        {
+          "id": "mage-tower",
+          "centerX": 132,
+          "centerY": 440,
+          "x": 119.03703703703704,
+          "y": 412,
+          "width": 25.925925925925924,
+          "height": 56
+        }
+      ]
+    }
+  ]
+}

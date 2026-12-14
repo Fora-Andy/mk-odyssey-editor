@@ -4,7 +4,7 @@
     "scripts/export-recruit-locations-2026-12-13.ps1（Photoshop 烘焙，含外发光）",
     "scripts/build-unit-recruit-assets-2026-12-13.mjs（裁切 + 布局表）"
   ],
-  "note": "摆放位置由 32 张原版卡参考图做模板匹配回归得到，不采用 PSD 里的作者随手位置；斥候（多枚特殊摆放）不参与回归。",
+  "note": "2026-12-14 按作者卡竖幅设计坐标复核：实心形状限制在安全区内；纵向使用固定等分槽位，不随图标高度变化。",
   "layout": {
     "centerX": {
       "basic": 135,
@@ -12,16 +12,19 @@
     },
     "band": {
       "basic": [
-        312,
-        502
+        290,
+        470
       ],
       "advanced": [
-        312,
-        502
+        290,
+        470
       ]
     },
-    "width": 58,
-    "height": 74,
+    "width": {
+      "basic": 48,
+      "advanced": 40
+    },
+    "height": 56,
     "max": 3
   },
   "icons": {

@@ -301,10 +301,12 @@ export function unitRecruitAssets(): string[] {
 
 /**
  * 按选中数量算每个图标的绘制矩形（页面坐标）。
- * 1 枚居中；2/3 枚以同一中心上下对称、等间距。
  *
- * 位置与尺寸都以**作者 PSD 卡的左侧竖幅**为准（实测竖幅 x 169–212、中心 191、宽 44–47）：
- * 图标按「实心形状」缩放到竖幅宽度内（目标宽 width），并限制最大高度 height。
+ * 位置与尺寸以作者 PSD 卡左侧竖幅的**实心安全区**为准：
+ * - 基础 / 高级分别限制实心宽度，避免压到竖幅描边；
+ * - 纵向把 band 等分成固定槽位，1 枚居中，2 枚在 1/4、3/4，3 枚在 1/6、1/2、5/6；
+ * - 槽位只随数量变化，不随图标形状变化；替换图标不影响其它槽位，增删则按数量切换整套槽位。
+ * 外发光只影响 drawImage 的裁切宽高，不参与定位。
  */
 export function unitRecruitRects(
   ids: readonly UnitRecruitLocation[],
@@ -312,8 +314,9 @@ export function unitRecruitRects(
 ): Array<{ id: UnitRecruitLocation; x: number; y: number; width: number; height: number }> {
   const layout = UNIT_RECRUIT_LAYOUT;
   const centerX = tier === 'advanced' ? layout.centerX.advanced : layout.centerX.basic;
+  const maxWidth = tier === 'advanced' ? layout.width.advanced : layout.width.basic;
   const band = tier === 'advanced' ? layout.band.advanced : layout.band.basic;
-  const { height, width: maxWidth } = layout;
+  const { height } = layout;
   const count = ids.length;
   return ids.map((id, index) => {
     const icon = UNIT_RECRUIT_ICONS[id];
@@ -322,15 +325,11 @@ export function unitRecruitRects(
     const cropW = icon?.width || solidW;
     const cropH = icon?.height || solidH;
     const scale = Math.min(maxWidth / solidW, height / solidH);
-    const drawH = solidH * scale;
-    // 在竖幅直段区间内均分：1 枚居中，多枚均分（首尾各留半枚高度，避免压到上下装饰）
-    const top = band[0] + drawH / 2;
-    const bottom = band[1] - drawH / 2;
-    const centerYOfIcon = count === 1 ? (top + bottom) / 2 : top + ((bottom - top) * index) / (count - 1);
+    const centerY = band[0] + ((band[1] - band[0]) * (index + 0.5)) / count;
     return {
       id,
       x: centerX - (icon?.solidX ?? 0) * scale - (solidW * scale) / 2,
-      y: centerYOfIcon - (icon?.solidY ?? 0) * scale - (solidH * scale) / 2,
+      y: centerY - (icon?.solidY ?? 0) * scale - (solidH * scale) / 2,
       width: cropW * scale,
       height: cropH * scale,
     };

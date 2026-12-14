@@ -1,7 +1,7 @@
 /**
  * 2026-12-13 部队卡「招募地点」：
  * - 12 个图标由 Photoshop 烘焙导出（含外发光），裁到发光包围盒；
- * - 摆放位置由 32 张原版卡参考图做模板匹配回归：居中 x=108、单枚 y=428、间距 44、实心高度 46；
+ * - 2026-12-14：按竖幅实心安全区限制宽度和纵向区间，1/2/3 枚使用固定等分槽位；
  * - 数据 recruits 最多 3 个且互不重复；
  * - 渲染时画在左侧竖幅上（banner 之后、防御盾之前）。
  */
@@ -37,12 +37,12 @@ describe('部队招募地点（2026-12-13）', () => {
     }
   });
 
-  it('摆放公式：横向居中于竖幅，纵向在竖幅直段区间内均分', () => {
-    const centers = (rects: ReturnType<typeof unitRecruitRects>) =>
+  it('摆放公式：横向居中，纵向使用不随图标形状变化的固定等分槽位', () => {
+    const centers = (rects: ReturnType<typeof unitRecruitRects>, tier: 'basic' | 'advanced' = 'basic') =>
       rects.map((rect) => {
         const icon = UNIT_RECRUIT_ICONS[rect.id];
         const scale = Math.min(
-          UNIT_RECRUIT_LAYOUT.width / icon.solidWidth,
+          UNIT_RECRUIT_LAYOUT.width[tier] / icon.solidWidth,
           UNIT_RECRUIT_LAYOUT.height / icon.solidHeight,
         );
         return {
@@ -52,23 +52,50 @@ describe('部队招募地点（2026-12-13）', () => {
       });
 
     const band = UNIT_RECRUIT_LAYOUT.band.basic;
+    const slot = (index: number, count: number) => band[0] + ((band[1] - band[0]) * (index + 0.5)) / count;
     const one = centers(unitRecruitRects(['village']));
     expect(one).toHaveLength(1);
-    expect(one[0].x).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerX.basic, 1);
-    expect(one[0].y).toBeCloseTo((band[0] + band[1]) / 2, 1);
+    expect(one[0].x).toBeCloseTo(UNIT_RECRUIT_LAYOUT.centerX.basic, 6);
+    expect(one[0].y).toBeCloseTo(slot(0, 1), 6);
 
     const two = centers(unitRecruitRects(['village', 'keep']));
-    expect(two[0].y).toBeGreaterThan(band[0]);
-    expect(two[1].y).toBeLessThan(band[1]);
-    // 2 枚：首尾各留半枚高度，整体落在区间内（两枚高度不同，中点只做近似校验）
-    expect(Math.abs((two[0].y + two[1].y) / 2 - (band[0] + band[1]) / 2)).toBeLessThan(15);
+    two.forEach((point, index) => expect(point.y).toBeCloseTo(slot(index, 2), 8));
 
     const three = centers(unitRecruitRects(['village', 'keep', 'city']));
-    expect(three[0].y).toBeLessThan(three[1].y);
-    expect(three[1].y).toBeLessThan(three[2].y);
-    expect(three[0].y).toBeGreaterThanOrEqual(band[0]);
-    expect(three[2].y).toBeLessThanOrEqual(band[1]);
-    expect(Math.abs(three[1].y - (band[0] + band[1]) / 2)).toBeLessThan(10);
+    three.forEach((point, index) => expect(point.y).toBeCloseTo(slot(index, 3), 8));
+    // 换成三个最高图标，槽位仍完全一致；旧公式会随各枚高度漂移。
+    const tall = centers(unitRecruitRects(['keep', 'monastery', 'mage-tower']));
+    tall.forEach((point, index) => expect(point.y).toBeCloseTo(three[index].y, 8));
+  });
+
+  it('两种等级的实心形状都不横向压边，三个最高图标不重叠且落在安全区间内', () => {
+    for (const tier of ['basic', 'advanced'] as const) {
+      for (const id of UNIT_RECRUIT_LOCATIONS) {
+        const icon = UNIT_RECRUIT_ICONS[id];
+        const scale = Math.min(
+          UNIT_RECRUIT_LAYOUT.width[tier] / icon.solidWidth,
+          UNIT_RECRUIT_LAYOUT.height / icon.solidHeight,
+        );
+        expect(icon.solidWidth * scale).toBeLessThanOrEqual(UNIT_RECRUIT_LAYOUT.width[tier] + 1e-8);
+      }
+
+      const band = UNIT_RECRUIT_LAYOUT.band[tier];
+      const solidRects = unitRecruitRects(['keep', 'monastery', 'mage-tower'], tier).map((rect) => {
+        const icon = UNIT_RECRUIT_ICONS[rect.id];
+        const scale = Math.min(
+          UNIT_RECRUIT_LAYOUT.width[tier] / icon.solidWidth,
+          UNIT_RECRUIT_LAYOUT.height / icon.solidHeight,
+        );
+        return {
+          top: rect.y + icon.solidY * scale,
+          bottom: rect.y + (icon.solidY + icon.solidHeight) * scale,
+        };
+      });
+      expect(solidRects[0].top).toBeGreaterThanOrEqual(band[0]);
+      expect(solidRects[2].bottom).toBeLessThanOrEqual(band[1]);
+      expect(solidRects[1].top - solidRects[0].bottom).toBeGreaterThanOrEqual(4 - 1e-8);
+      expect(solidRects[2].top - solidRects[1].bottom).toBeGreaterThanOrEqual(4 - 1e-8);
+    }
   });
 
   it('素材进了部队 PSD 图层清单（界面会预加载）', () => {
