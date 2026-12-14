@@ -47,9 +47,9 @@ const LAYOUT = {
    */
   band: { basic: [312, 502], advanced: [312, 502] },
   /** 实心宽度上限（竖幅宽 39/31 留边） */
-  width: 72,
+  width: 58,
   /** 实心高度上限 */
-  height: 92,
+  height: 74,
   /** 最多几个 */
   max: 3,
 };
