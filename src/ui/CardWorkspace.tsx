@@ -1405,7 +1405,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                           unitDraft.statusMarkers ?? (unitDraft.statusMarker ? [unitDraft.statusMarker] : []);
                         const selected = current.includes(marker);
                         return (
-                          <label key={marker} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <label key={marker} className="check">
                             <input
                               type="checkbox"
                               checked={selected}
@@ -1444,7 +1444,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                       const selected = (unitDraft.resistances ?? []).includes(id);
                       const full = (unitDraft.resistances ?? []).length >= UNIT_RESISTANCE_LAYOUT.max;
                       return (
-                        <label key={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <label key={id} className="check">
                           <input
                             type="checkbox"
                             checked={selected}
@@ -1488,7 +1488,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                       const selected = (unitDraft.recruits ?? []).includes(id);
                       const full = (unitDraft.recruits ?? []).length >= UNIT_RECRUIT_LAYOUT.max;
                       return (
-                        <label key={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <label key={id} className="check">
                           <input
                             type="checkbox"
                             checked={selected}
