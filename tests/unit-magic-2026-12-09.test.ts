@@ -1,7 +1,7 @@
 /**
  * 2026-12-09 部队「魔力」图标（红/白/绿/蓝）：
  * - 与 effects 平行记录 effectMagic；
- * - 每条效果最多一个魔力图标，x=145 固定；
+ * - 每条效果最多一个魔力图标，x=142 固定（2026-12-14 起改用作者 `魔力招募 拷贝` 参考层）；
  * - y 取该效果文字块中心，正文在图标右侧另起一列；
  * - 后续功能暂缺图，仅保留禁用选项。
  */
@@ -56,17 +56,20 @@ const measure = (text: string, size: number) => {
 };
 
 describe('部队魔力图标（2026-12-09）', () => {
-  it('四种颜色素材/标签齐全，布局 x=145、86×85', () => {
+  it('四种颜色素材/标签齐全，布局按 `魔力招募 拷贝`：x=142、93×92', async () => {
     expect(UNIT_MAGIC_COLORS).toEqual(['red', 'white', 'green', 'blue']);
-    expect(UNIT_MAGIC_LAYOUT.x).toBe(145);
-    expect(UNIT_MAGIC_LAYOUT.width).toBe(86);
-    expect(UNIT_MAGIC_LAYOUT.height).toBe(85);
+    expect(UNIT_MAGIC_LAYOUT.x).toBe(142);
+    expect(UNIT_MAGIC_LAYOUT.y).toBe(906);
+    expect(UNIT_MAGIC_LAYOUT.width).toBe(93);
+    expect(UNIT_MAGIC_LAYOUT.height).toBe(92);
     for (const color of UNIT_MAGIC_COLORS) {
       expect(UNIT_MAGIC_LABEL[color].zh).toBeTruthy();
       expect(unitMagicAsset(color)).toBe(`unit/psd/magic/${color}.png`);
+      const image = await loadImage(path.join('public/assets', unitMagicAsset(color)));
+      expect([image.width, image.height]).toEqual([93, 92]);
     }
-    expect(UNIT_MAGIC_TEXT_LEFT).toBe(239);
-    expect(UNIT_MAGIC_TEXT_WIDTH).toBe(514);
+    expect(UNIT_MAGIC_TEXT_LEFT).toBe(243);
+    expect(UNIT_MAGIC_TEXT_WIDTH).toBe(510);
   });
 
   it('effectMagic 与 effects 平行，空效果过滤后仍对应正确颜色', () => {
@@ -81,7 +84,7 @@ describe('部队魔力图标（2026-12-09）', () => {
     ]);
   });
 
-  it('带魔力的效果文字列从 239 开始，宽 514；无魔力仍 205/548', () => {
+  it('带魔力的效果文字列从 243 开始，宽 510；无魔力仍 205/548', () => {
     const layout = layoutUnitEffects(['甲', '乙'], {
       width: (index) => (index === 0 ? UNIT_MAGIC_TEXT_WIDTH : UNIT_PSD_LAYOUT.text.width),
       left: (index) => (index === 0 ? UNIT_MAGIC_TEXT_LEFT : UNIT_PSD_LAYOUT.text.x),
@@ -92,8 +95,8 @@ describe('部队魔力图标（2026-12-09）', () => {
       dividerHeight: UNIT_EFFECT_DIVIDER.height,
       measure,
     });
-    expect(layout.effects[0].left).toBe(239);
-    expect(layout.effects[0].width).toBe(514);
+    expect(layout.effects[0].left).toBe(243);
+    expect(layout.effects[0].width).toBe(510);
     expect(layout.effects[1].left).toBe(205);
     expect(layout.effects[1].width).toBe(548);
   });
@@ -110,7 +113,7 @@ describe('部队魔力图标（2026-12-09）', () => {
     expect(warnings).toEqual([]);
     const magic = ops.filter((op) => op.key.startsWith('magic.'));
     expect(magic).toHaveLength(4);
-    expect(magic.map((op) => op.box!.x)).toEqual([141, 141, 141, 141]);
+    expect(magic.map((op) => op.box!.x)).toEqual([138, 138, 138, 138]);
     const ys = magic.map((op) => op.box!.y);
     expect(ys).toEqual([...ys].sort((a, b) => a - b));
     expect(magic.map((op) => op.name)).toEqual([
