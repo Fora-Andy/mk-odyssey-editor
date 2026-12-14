@@ -91,3 +91,8 @@ node scripts/ui-enemy-card-psd-2026-12-06.mjs
   IDAT 重压（zlib level 9）试点；6 个有收益试点文件合计 -4.95%，全量只读估算 293 个可处理文件
   约 -2.11%（2,308,695 字节）；3 个文件 IEND 后有尾随数据已跳过。**未修改任何素材；需作者确认后再推广。**
   见 `docs/施工单_无损压缩非敌人素材试点_2026-12-15.md`。
+- 敌人布局 JSON / chunk 分析（需放行，2026-12-15）：当前 EnemyWorkspace chunk 929,725 B
+  （gzip 122,724 B）；attack-digits（440,418 rendered）+ icon-alpha（298,358）约 80%，
+  另有 zod（132,830）与 overrides（36,922）；icon-shapes 实际在 csv 依赖 chunk（73,969 rendered）。
+  已评估异步 JSON、RLE 紧凑编码、压缩+解码方案，推荐同步 RLE（需放行 `src/types/enemy/**`）；
+  因未获放行**未改代码**。见 `docs/分析_敌人布局JSON_chunk_2026-12-15.md`。
