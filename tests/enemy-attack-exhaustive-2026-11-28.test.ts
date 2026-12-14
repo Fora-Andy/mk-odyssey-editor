@@ -1,29 +1,12 @@
 /** 作者规则：先规整、再尽可能大；只保护数字，完整外轮廓必须留在安全圆。 */
 import { describe, expect, it } from 'vitest';
-import { auditLayout, makeObstacles, sequences, SUMMON_COUNTS } from '../scripts/attack-audit-helpers';
-import { genericAttackLayout } from '../src/types/enemy/attack-geometry';
+import { defineExhaustiveScenario } from './enemy-attack-exhaustive-helpers';
+import { makeObstacles } from '../scripts/attack-audit-helpers';
 import { attackGlyphCoverageOf, attackGlyphOverlapRatio } from '../src/types/enemy/attack-collision';
 import { boxForVisibleCenter, visibleBoundsOf } from '../src/core/geometry';
 
-const inputs = (elements: ReturnType<typeof sequences>[number]) =>
-  elements.map((element, index) => ({ element, value: [2, 1, 1][index] }));
-
 describe('左侧攻击全组合：258 组 × 三种召唤场景', () => {
-  for (const summons of SUMMON_COUNTS) {
-    it(`${summons} 召唤：全部有序元素组合通过统一结构、红圈及数字检查`, () => {
-      const obstacles = makeObstacles(summons);
-      const failures: { combination: string; errors: string[] }[] = [];
-      let checked = 0;
-      for (const count of [1, 2, 3]) for (const elements of sequences(count)) {
-        const result = genericAttackLayout(inputs(elements), { obstacles });
-        const audit = auditLayout(elements, result, obstacles);
-        if (audit.errors.length) failures.push({ combination: elements.join('+'), errors: audit.errors });
-        checked++;
-      }
-      expect(checked).toBe(258);
-      expect(failures).toEqual([]);
-    }, 180_000);
-  }
+  defineExhaustiveScenario(0);
 });
 
 describe('数字像素坐标回归', () => {
