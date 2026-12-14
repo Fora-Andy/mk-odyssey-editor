@@ -526,11 +526,15 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             key={icon.id}
             type="button"
             className="mini"
-            title={`${icon.zh} {${icon.id}}`}
+            title={`${langCode === 'en' ? icon.en : icon.zh} {${icon.id}}`}
             onClick={() => insertIconIntoCardText(icon.id)}
             style={{ padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
           >
-            <img src={assetUrl(icon.asset)} alt={icon.zh} style={{ height: 16 }} />
+            <img
+              src={assetUrl(icon.asset)}
+              alt={langCode === 'en' ? icon.en : icon.zh}
+              style={{ height: 16 }}
+            />
             {langCode === 'en' ? icon.en : icon.zh}
           </button>
         ))}
@@ -1025,7 +1029,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       );
       if (applied.issues.length) console.warn('表格导入问题', applied.issues);
     } catch (error) {
-      setMessage(`${lang === 'en' ? 'Table import failed' : '表格导入失败'}：${(error as Error).message}`);
+      setMessage(`${lang === 'en' ? 'Table import failed: ' : '表格导入失败：'}${(error as Error).message}`);
     }
   };
 
@@ -1038,7 +1042,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       setDraft(clone(normalized[0]));
       setMessage(lang === 'en' ? 'Project loaded' : '项目已载入');
     } catch (error) {
-      setMessage(`${lang === 'en' ? 'Invalid project' : '项目文件无效'}：${(error as Error).message}`);
+      setMessage(`${lang === 'en' ? 'Invalid project: ' : '项目文件无效：'}${(error as Error).message}`);
     }
   };
 
@@ -1665,12 +1669,16 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                     <button
                       key={icon.id}
                       className="mini"
-                      title={`${icon.zh} {${icon.id}}`}
+                      title={`${lang === 'en' ? icon.en : icon.zh} {${icon.id}}`}
                       onClick={() => insertInlineIcon(icon.id)}
                       style={{ padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                     >
-                      <img src={assetUrl(icon.asset)} alt={icon.zh} style={{ height: 16 }} />
-                      {icon.zh}
+                      <img
+                        src={assetUrl(icon.asset)}
+                        alt={lang === 'en' ? icon.en : icon.zh}
+                        style={{ height: 16 }}
+                      />
+                      {lang === 'en' ? icon.en : icon.zh}
                     </button>
                   ))}
                 </div>

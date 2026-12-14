@@ -31,6 +31,7 @@ import type { EnemyRecord } from '../core/types';
 import { buildEnemyViewModel } from '../types/enemy/adapter';
 import EnemyForm from './EnemyForm';
 import { COLOR_LABEL as COLOR_LABEL_I18N, type Lang } from './i18n';
+import { localizeEnemyDiagnostic } from './enemy-i18n';
 
 export interface EnemyWorkspaceStatus {
   ready: boolean;
@@ -363,8 +364,11 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
   const exportPng = async (mode: 'cut' | 'bleed') => {
     const issues = buildEnemyViewModel(draft).vm.layoutIssues ?? [];
     if (issues.length > 0 && draft.layoutMode !== 'manual') {
+      const reasons = issues.map((issue) => localizeEnemyDiagnostic(issue.reason, lang));
       setMessage(
-        `未标定布局：${issues.map((i) => i.reason).join('；')}。请在属性中勾选“允许手工布局”后再导出`,
+        lang === 'en'
+          ? `Uncalibrated layout: ${reasons.join('; ')}. Enable "Allow manual layout export" in Properties before exporting.`
+          : `未标定布局：${issues.map((issue) => issue.reason).join('；')}。请在属性中勾选“允许手工布局”后再导出`,
       );
       return;
     }
@@ -390,9 +394,13 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
         },
       ]);
       downloadBlob(zip.data, `${draft.number}_${draft.name}_${mode}_jpg.zip`);
-      setMessage(`${t('msg.exported')} (${mode}, ${size.width}×${size.height}px, 300 DPI JPG, ${zip.total} 组正反)`);
+      setMessage(
+        lang === 'en'
+          ? `${t('msg.exported')} (${mode}, ${size.width}×${size.height}px, 300 DPI JPG, ${zip.total} front/back pairs)`
+          : `${t('msg.exported')} (${mode}, ${size.width}×${size.height}px, 300 DPI JPG, ${zip.total} 组正反)`,
+      );
     } catch (e) {
-      setMessage(`Export failed: ${(e as Error).message}`);
+      setMessage(`Export failed: ${localizeEnemyDiagnostic((e as Error).message, lang)}`);
     } finally {
       setBusy(false);
     }
@@ -409,7 +417,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
         `${t('msg.exported')} ${result.items.length} (${mode}, ${width}×${height}px)`,
       );
     } catch (e) {
-      setMessage(`Batch export failed: ${(e as Error).message}`);
+      setMessage(`Batch export failed: ${localizeEnemyDiagnostic((e as Error).message, lang)}`);
     } finally {
       setBusy(false);
     }
@@ -454,7 +462,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
           : `已导出 ${result.files.length} 个分层 PSD（跳过 ${result.skipped.length} 个）${result.skipped[0] ? `；首个原因：${result.skipped[0].reason}` : ''}`,
       );
     } catch (e) {
-      setMessage(`PSD batch export failed: ${(e as Error).message}`);
+      setMessage(`PSD batch export failed: ${localizeEnemyDiagnostic((e as Error).message, lang)}`);
     } finally {
       setBusy(false);
     }
@@ -473,7 +481,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
           : `已导出分层 PSD（${build.entries.length} 个图层，${ENEMY_PSD_PAGE.width}×${ENEMY_PSD_PAGE.height}，300 DPI）`,
       );
     } catch (e) {
-      setMessage(`PSD export failed: ${(e as Error).message}`);
+      setMessage(`PSD export failed: ${localizeEnemyDiagnostic((e as Error).message, lang)}`);
     } finally {
       setBusy(false);
     }
@@ -718,7 +726,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
         {warnings.length > 0 && (
           <ul className="warnings">
             {warnings.map((w) => (
-              <li key={w}>{w}</li>
+              <li key={w}>{localizeEnemyDiagnostic(w, lang)}</li>
             ))}
           </ul>
         )}

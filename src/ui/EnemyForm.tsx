@@ -2,7 +2,7 @@ import { ICONS, SECT_IDS } from '../core/icons';
 import { formatReputation, normalizeReputation, REPUTATION_VALUES } from '../core/reputation';
 import { normalizeResistances } from '../core/resistance';
 import type { EnemyRecord, AttackElement, SummonAttackType, SummonColor } from '../core/types';
-import { COLOR_LABEL, ELEMENT_LABEL, ICON_LABEL_EN, SUMMON_ATTACK_TYPE_LABEL, iconLabel, type Lang } from './i18n';
+import { COLOR_LABEL, ELEMENT_LABEL, SUMMON_ATTACK_TYPE_LABEL, iconLabel, type Lang } from './i18n';
 import {
   ATTACK_ABILITY_LIMIT,
   ATTACK_ABILITY_OPTIONS,
@@ -105,6 +105,7 @@ function Chips({
         if (!icon) return null;
         const active = selected.includes(id);
         const disabled = !active && limitReached;
+        const label = iconLabel(icon, lang);
         return (
           <button
             key={id}
@@ -112,9 +113,14 @@ function Chips({
             className={`chip ${active ? 'on' : ''}`}
             disabled={disabled}
             onClick={() => onToggle(id)}
-            title={disabled ? (limitTitle ?? `${id}（本侧三角槽位已满）`) : id}
+            title={
+              disabled
+                ? (limitTitle ??
+                  (lang === 'en' ? `${label} (this side’s triangle slots are full)` : `${label}（本侧三角槽位已满）`))
+                : label
+            }
           >
-            {lang === 'en' ? ICON_LABEL_EN[id] ?? icon.label : icon.label}
+            {label}
           </button>
         );
       })}
@@ -330,7 +336,9 @@ export default function EnemyForm({ record, lang, t, update, onArtFile }: Props)
         >
           + {t('form.addAttack')}
         </button>
-        {record.attacks.length >= 3 && <div className="hint">攻击最多 3 段</div>}
+        {record.attacks.length >= 3 && (
+          <div className="hint">{lang === 'en' ? 'At most 3 attack segments' : '攻击最多 3 段'}</div>
+        )}
 
         <div className="subhead">{t('form.abilities')}</div>
         <Chips

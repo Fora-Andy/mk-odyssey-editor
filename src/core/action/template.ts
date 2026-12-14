@@ -137,11 +137,14 @@ export const ACTION_HERO_LABEL: Record<ActionHero, { zh: string; en: string }> =
   coral: { zh: '珊瑚', en: 'Coral' },
 };
 
-export const ACTION_CHARACTER_LABEL: Record<ActionCharacter, { zh: string; en: string; hint: string }> = {
-  AAA: { zh: 'AAA', en: 'AAA', hint: '红／巨斧' },
-  BBB: { zh: 'BBB', en: 'BBB', hint: '白鹰／弓箭' },
-  CCC: { zh: 'CCC', en: 'CCC', hint: '蓝蛇／水波' },
-  DDD: { zh: 'DDD', en: 'DDD', hint: '绿树' },
+export const ACTION_CHARACTER_LABEL: Record<
+  ActionCharacter,
+  { zh: string; en: string; hint: string; hintEn: string }
+> = {
+  AAA: { zh: 'AAA', en: 'AAA', hint: '红／巨斧', hintEn: 'Red / battle axe' },
+  BBB: { zh: 'BBB', en: 'BBB', hint: '白鹰／弓箭', hintEn: 'White eagle / bow' },
+  CCC: { zh: 'CCC', en: 'CCC', hint: '蓝蛇／水波', hintEn: 'Blue snake / water wave' },
+  DDD: { zh: 'DDD', en: 'DDD', hint: '绿树', hintEn: 'Green tree' },
 };
 
 export const ACTION_LEVEL_LABEL: Record<ActionLevel, { zh: string; en: string }> = {

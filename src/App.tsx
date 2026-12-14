@@ -195,7 +195,7 @@ export default function App() {
         <div className="lang">
           <span className="muted">{t('lang.label')}</span>
           <button className={lang === 'zh' ? 'on' : ''} onClick={() => setLang('zh')}>
-            中文
+            {lang === 'en' ? 'Chinese' : '中文'}
           </button>
           <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>
             EN

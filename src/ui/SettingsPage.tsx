@@ -15,7 +15,9 @@ export default function SettingsPage({ lang, t, setLang }: Props) {
       <section>
         <h3>{t('settings.language')}</h3>
         <div className="row">
-          <button className={lang === 'zh' ? 'on' : ''} onClick={() => setLang('zh')}>中文</button>
+          <button className={lang === 'zh' ? 'on' : ''} onClick={() => setLang('zh')}>
+            {lang === 'en' ? 'Chinese' : '中文'}
+          </button>
           <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>English</button>
         </div>
       </section>
@@ -25,12 +27,17 @@ export default function SettingsPage({ lang, t, setLang }: Props) {
         <details className="dict">
           <summary>{lang === 'en' ? 'Field dictionary' : '字段字典'}</summary>
           <ul>
-            {FIELD_DICTIONARY.map((d) => (
-              <li key={d.field}>
-                <b>{d.field}</b>: {d.values}
-                {d.note ? ` (${d.note})` : ''}
-              </li>
-            ))}
+            {FIELD_DICTIONARY.map((d) => {
+              const field = lang === 'en' ? d.fieldEn : d.field;
+              const values = lang === 'en' ? d.valuesEn : d.values;
+              const note = lang === 'en' ? d.noteEn : d.note;
+              return (
+                <li key={d.field}>
+                  <b>{field}</b>: {values}
+                  {note ? ` (${note})` : ''}
+                </li>
+              );
+            })}
           </ul>
         </details>
       </section>

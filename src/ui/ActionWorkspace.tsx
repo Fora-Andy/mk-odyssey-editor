@@ -607,7 +607,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       setDraft(clone(normalized[0]));
       setMessage(lang === 'en' ? 'Project loaded' : '项目已载入');
     } catch (e) {
-      setMessage(`${lang === 'en' ? 'Invalid project' : '项目文件无效'}：${(e as Error).message}`);
+      setMessage(`${lang === 'en' ? 'Invalid project: ' : '项目文件无效：'}${(e as Error).message}`);
     }
   };
 
@@ -636,7 +636,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       );
       if (applied.issues.length) console.warn('表格导入问题', applied.issues);
     } catch (error) {
-      setMessage(`${lang === 'en' ? 'Table import failed' : '表格导入失败'}：${(error as Error).message}`);
+      setMessage(`${lang === 'en' ? 'Table import failed: ' : '表格导入失败：'}${(error as Error).message}`);
     }
   };
 
@@ -695,7 +695,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
         </div>
         <p className="hint">
           {lang === 'en'
-            ? 'Frames extracted from 基础行动 PSDs; text and art are drawn live.'
+            ? 'Frames extracted from the Basic Action PSDs; text and art are drawn live.'
             : '牌框从「基础行动」PSD 导出；文字与插画由渲染器实时排版。'}
         </p>
         <input
@@ -714,7 +714,9 @@ export default function ActionWorkspace({ lang, t }: Props) {
       <main className="stage">
         <div className="stage-head">
           <h2>{t('preview.title')}</h2>
-          <span className="muted">822 × 1122 · 成品 750 × 1050 · 300 DPI</span>
+          <span className="muted">
+            {lang === 'en' ? '822 × 1122 · trim 750 × 1050 · 300 DPI' : '822 × 1122 · 成品 750 × 1050 · 300 DPI'}
+          </span>
         </div>
         <div className="canvas-wrap">
           <canvas
@@ -920,7 +922,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
                         type="button"
                         key={character}
                         className={`badge-choice ${badge.character === character ? 'on' : ''}`}
-                        title={ACTION_CHARACTER_LABEL[character].hint}
+                        title={lang === 'en' ? ACTION_CHARACTER_LABEL[character].hintEn : ACTION_CHARACTER_LABEL[character].hint}
                         onClick={() => update((r) => { r.badge = { kind: 'character', character }; })}
                       >
                         <img
@@ -995,11 +997,15 @@ export default function ActionWorkspace({ lang, t }: Props) {
                     key={icon.id}
                     type="button"
                     className="mini"
-                    title={`${icon.zh} {${icon.id}}`}
+                    title={`${lang === 'en' ? icon.en : icon.zh} {${icon.id}}`}
                     onClick={() => insertIconIntoActionText(icon.id)}
                     style={{ padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                   >
-                    <img src={assetUrl(icon.asset)} alt={icon.zh} style={{ height: 16 }} />
+                    <img
+                      src={assetUrl(icon.asset)}
+                      alt={lang === 'en' ? icon.en : icon.zh}
+                      style={{ height: 16 }}
+                    />
                     {lang === 'en' ? icon.en : icon.zh}
                   </button>
                 ))}
