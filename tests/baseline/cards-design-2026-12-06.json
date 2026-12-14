@@ -1,6 +1,6 @@
 {
   "date": "2026-12-06",
-  "purpose": "敌人/卡牌分层 PSD 重构前的逐像素基线；把渲染器拆成共享 draw-ops 后必须完全一致。只有确认视觉变化是有意为之，才允许重跑 scripts/capture-enemy-card-baseline-2026-12-06.mjs 覆盖。",
+  "purpose": "卡牌（行动/法术/神器/部队）逐像素基线；有意改视觉后可用 --cards 只重捕这一份。",
   "hash": "sha256（RGBA 字节，含 alpha）",
   "cards": {
     "action": [
@@ -126,13 +126,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "a9a5fb0c69142748fab5fb688d9b39ab5b1815a95b4511d15daa2b0817a0b665",
+            "sha256": "081c1accb3949cec1aec376e8ccd504b2d4dc2a8e12b05fcdca5aeadc97359bf",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "30cc204cb393c92e8fa57c7f43f459c43c86c44c8fddfea6adccad8eba2d3139",
+            "sha256": "720635deb21ddae414cdb371581d7d94746c1ac5e567b963b4ff049ff8a9aa00",
             "warnings": []
           }
         }
@@ -162,13 +162,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "2819ebd0beb691bf07d9885742f1a08fba79730bc8d53384e28ed946684ad6d9",
+            "sha256": "f64e75e592970f9730729f95d741736beeb03b59fe32ac9f40ab3fd191dbec8a",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "2894ee23064e1ab8c809cf7eebb4ce0241d3171fcc6c754fa311a8c6b568e1a9",
+            "sha256": "23b9c01891f237aa39cce9413db7ccf959f126947a7b432b12b15b82b1862836",
             "warnings": []
           }
         }
@@ -198,13 +198,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "a6b67b43eba61344908e7515cf248a0466d95f8b6202f6affee94d85c4da435c",
+            "sha256": "bee6d26c21033b907902ecc8c55ab2b52963bf96817ed3c40c8e888e224c6881",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "47697feeddf7a791e1e48ba02f93c28fc1d949e16c03e4e7121977f5b5cb7f24",
+            "sha256": "8c31bec2106a09c2bd6706a8dfa5f67e8b24b3365080e19c85b4ade1a438e8ab",
             "warnings": []
           }
         }
@@ -235,13 +235,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "c092455cfd4b76e66a278d25fd8e80e62bb6bc24f6f0faea308b202589b2b72d",
+            "sha256": "631ae030c7e0257b5a39e7f035e2c1e066982e3af7ac9eedda56f16d630ef256",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "5da68a31b1ff6f1dcd905361aa65d62eef434f82f00912efd5bce1cfc4beeb35",
+            "sha256": "1d9882b2e6d96863c2df802b7e8a92c4ec5bfa4602f0dfe6affbea566862c357",
             "warnings": []
           }
         }
