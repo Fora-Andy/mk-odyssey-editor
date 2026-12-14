@@ -143,6 +143,11 @@ export const unitRecordSchema = z.object({
     .max(4)
     .optional(),
   statusMarker: z.enum(['cannot-recruit', 'x2', 'plus-minus']).optional(),
+  /** 2026-12-14：特殊标记可多选（最多 3 个、不重复）；按顺序从左往右排。 */
+  statusMarkers: z
+    .array(z.enum(['cannot-recruit', 'x2', 'plus-minus']))
+    .max(3)
+    .optional(),
   notes: z.string().optional(),
   quantity: z.number().int().min(1).max(99).optional(),
   /** 2026-12-06 瘴气符文：文本高亮区间 */
@@ -171,6 +176,9 @@ export const unitRecordSchema = z.object({
   .superRefine((value, ctx) => {
     if (value.recruits && new Set(value.recruits).size !== value.recruits.length) {
       ctx.addIssue({ code: 'custom', path: ['recruits'], message: '招募地点不能重复' });
+    }
+    if (value.statusMarkers && new Set(value.statusMarkers).size !== value.statusMarkers.length) {
+      ctx.addIssue({ code: 'custom', path: ['statusMarkers'], message: '特殊标记不能重复' });
     }
   });
 

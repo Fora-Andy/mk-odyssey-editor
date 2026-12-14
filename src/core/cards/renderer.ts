@@ -39,7 +39,7 @@ import {
   unitMagicAsset,
   unitMagicBgAsset,
   unitPriceAsset,
-  unitStatusLayer,
+  unitStatusMarkerLayers,
   enemyArmourAsset,
   unitArmourDrawRect,
   PORTRAIT_SIZE,
@@ -1338,15 +1338,19 @@ function unitPsdCardOps(
     },
   });
 
-  if (record.statusMarker) {
-    const marker = record.statusMarker;
-    const layer = unitStatusLayer(marker, record.tier);
-    const image = get(layer.asset);
-    if (!image) {
-      warnings.push(`缺少部队特殊标记素材：${layer.asset}`);
-    } else {
+  // 2026-12-14 特殊标记可多选：第 1 枚用固定坐标，之后往右排（纵坐标仍各自固定）
+  const statusMarkers = (record.statusMarkers ?? (record.statusMarker ? [record.statusMarker] : [])).slice(0, 3);
+  if (statusMarkers.length > 0) {
+    const layers = unitStatusMarkerLayers(statusMarkers, record.tier);
+    layers.forEach((layer, index) => {
+      const marker = statusMarkers[index];
+      const image = get(layer.asset);
+      if (!image) {
+        warnings.push(`缺少部队特殊标记素材：${layer.asset}`);
+        return;
+      }
       ops.push({
-        key: 'status-marker',
+        key: index === 0 ? 'status-marker' : `status-marker.${index}`,
         name: UNIT_STATUS_LABEL[marker].zh,
         group: '费用与等级',
         box: { x: layer.x - 4, y: layer.y - 4, width: layer.width + 8, height: layer.height + 8 },
@@ -1354,7 +1358,7 @@ function unitPsdCardOps(
           ctx.drawImage(image as never, layer.x, layer.y, layer.width, layer.height);
         },
       });
-    }
+    });
   }
 
   const title = UNIT_PSD_LAYOUT.title;

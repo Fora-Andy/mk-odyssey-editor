@@ -475,8 +475,29 @@ export function unitStatusLayer(marker: UnitStatusMarker, tier: CardTier): UnitS
   }
   return UNIT_STATUS_LAYOUT[marker];
 }
-export function unitStatusAssets(): string[] {
-  return [
+/** 多枚特殊标记之间的横向间距（设计像素）。 */
+export const UNIT_STATUS_GAP = 8;
+
+/**
+ * 2026-12-14 特殊标记可多选：第 1 枚沿用各自的固定坐标（作者 PSD 位置），
+ * 之后的依次往右排（纵坐标仍是各自固定的 y），横坐标 = 上一枚右边缘 + 间距。
+ */
+export function unitStatusMarkerLayers(
+  markers: readonly UnitStatusMarker[],
+  tier: CardTier,
+): UnitStatusLayer[] {
+  const out: UnitStatusLayer[] = [];
+  let cursor = Number.NEGATIVE_INFINITY;
+  markers.forEach((marker, index) => {
+    const layer = unitStatusLayer(marker, tier);
+    const x = index === 0 ? layer.x : cursor + UNIT_STATUS_GAP;
+    out.push({ ...layer, x });
+    cursor = x + layer.width;
+  });
+  return out;
+}
+
+export function unitStatusAssets(): string[] {  return [
     UNIT_STATUS_LAYOUT['cannot-recruit'].low.asset,
     UNIT_STATUS_LAYOUT['cannot-recruit'].high.asset,
     UNIT_STATUS_LAYOUT.x2.asset,

@@ -109,8 +109,10 @@ export interface UnitRecord {
   effects?: string[];
   /** 2026-12-09：与 effects 平行，每个效果对应的魔力颜色；null/缺省=无。 */
   effectMagic?: Array<UnitMagicColor | null>;
-  /** 2026-12-09：部队特殊标记；一次最多一个，低级/高级感叹号自动换色。 */
+  /** @deprecated 2026-12-14 起用 statusMarkers（可多选）；旧字段仍读，渲染时归一。 */
   statusMarker?: UnitStatusMarker;
+  /** 2026-12-14：部队特殊标记可多选，按勾选顺序从左往右排（纵坐标沿用各自的固定值）。 */
+  statusMarkers?: UnitStatusMarker[];
   notes?: string;
   /** 打印份数（导出时按份数重复，编号连续）；默认 1 */
   quantity?: number;

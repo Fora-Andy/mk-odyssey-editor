@@ -61,7 +61,6 @@ import type {
   TimingIcon,
   UnitMagicColor,
   UnitRecord,
-  UnitStatusMarker,
 } from '../core/cards/types';
 import type { Lang } from './i18n';
 
@@ -1337,27 +1336,45 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                       onChange={(e) => update((r) => ((r as UnitRecord).armour = Math.max(1, Math.min(29, Number(e.target.value) || 1))))}
                     />
                   </label>
-                  <label className="field">
-                    <span>{lang === 'en' ? 'Special marker' : '特殊标记'}</span>
-                    <select
-                      value={unitDraft.statusMarker ?? ''}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        update((record) => {
-                          const unit = record as UnitRecord;
-                          if (value) unit.statusMarker = value as UnitStatusMarker;
-                          else delete unit.statusMarker;
-                        });
-                      }}
-                    >
-                      <option value="">{lang === 'en' ? 'None' : '无'}</option>
-                      {UNIT_STATUS_MARKERS.map((marker) => (
-                        <option key={marker} value={marker}>
-                          {UNIT_STATUS_LABEL[marker][lang]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <div className="field">
+                    <span>{lang === 'en' ? 'Special markers (multi)' : '特殊标记（可多选）'}</span>
+                    <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                      {UNIT_STATUS_MARKERS.map((marker) => {
+                        const current =
+                          unitDraft.statusMarkers ?? (unitDraft.statusMarker ? [unitDraft.statusMarker] : []);
+                        const selected = current.includes(marker);
+                        return (
+                          <label key={marker} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <input
+                              type="checkbox"
+                              checked={selected}
+                              onChange={(event) => {
+                                const checked = event.target.checked;
+                                update((record) => {
+                                  const unit = record as UnitRecord;
+                                  const list0 = unit.statusMarkers ?? (unit.statusMarker ? [unit.statusMarker] : []);
+                                  const next = new Set(list0);
+                                  if (checked) next.add(marker);
+                                  else next.delete(marker);
+                                  // 保持固定顺序（从左到右），旧字段清掉
+                                  const list = UNIT_STATUS_MARKERS.filter((item) => next.has(item));
+                                  delete unit.statusMarker;
+                                  if (list.length) unit.statusMarkers = list;
+                                  else delete unit.statusMarkers;
+                                });
+                              }}
+                            />
+                            <span>{UNIT_STATUS_LABEL[marker][lang]}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <span className="hint">
+                      {lang === 'en'
+                        ? 'First marker keeps its fixed spot; each extra one is placed to the right at the same height.'
+                        : '第 1 枚用固定位置，之后每多勾一个就往右排、纵坐标不变。'}
+                    </span>
+                  </div>
                 </div>
                 <p className="hint">
                   {lang === 'en'
