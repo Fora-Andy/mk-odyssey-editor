@@ -700,6 +700,8 @@ export const UNIT_RESISTANCE_LAYOUT = {
     { x: 628, y: 512, width: 77, height: 70 }, // 左（PSD 图层 625,508）
     { x: 697, y: 503, width: 77, height: 70 }, // 右（PSD 图层 694,499）
   ],
+  /** 个别抗性的额外缩放（槽位与中心不变）：2026-12-14 作者选定耐药性 75%（选项 E）。 */
+  iconScale: { resistant: 0.75 } as Partial<Record<UnitResistance, number>>,
 } as const;
 
 export interface UnitResistanceRect {
@@ -735,7 +737,8 @@ export function unitResistanceRects(ids: readonly UnitResistance[]): UnitResista
     };
     const visibleWidth = shape.visible.right - shape.visible.left;
     const visibleHeight = shape.visible.bottom - shape.visible.top;
-    const scale = Math.min(slot.width / visibleWidth, slot.height / visibleHeight);
+    const scale = Math.min(slot.width / visibleWidth, slot.height / visibleHeight)
+      * (UNIT_RESISTANCE_LAYOUT.iconScale[id] ?? 1);
     const scaledVisibleWidth = visibleWidth * scale;
     const scaledVisibleHeight = visibleHeight * scale;
     const centerX = slot.x + slot.width / 2;

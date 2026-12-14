@@ -120,6 +120,12 @@ describe('部队抗性（2026-12-14）', () => {
         expect(rect.visible.height).toBeLessThanOrEqual(slot.height + 1e-8);
       });
     }
+    // 耐药性按作者选定 E（75%）单独缩小；槽位与中心不变。
+    expect(UNIT_RESISTANCE_LAYOUT.iconScale).toEqual({ resistant: 0.75 });
+    const potion = unitResistanceRects(['resistant'])[0];
+    expect([potion.visible.centerX, potion.visible.centerY]).toEqual(slotCenters[0]);
+    expect(potion.visible.width).toBeCloseTo(77 * 0.75, 6);
+    expect(potion.visible.height).toBeCloseTo((273 * 77 / 304) * 0.75, 6);
   });
 
   it('蓝抗（PSD 参考素材 resist.ice）的绘制框与参考图层 1:1 对齐', () => {
