@@ -96,3 +96,6 @@ node scripts/ui-enemy-card-psd-2026-12-06.mjs
   另有 zod（132,830）与 overrides（36,922）；icon-shapes 实际在 csv 依赖 chunk（73,969 rendered）。
   已评估异步 JSON、RLE 紧凑编码、压缩+解码方案，推荐同步 RLE（需放行 `src/types/enemy/**`）；
   因未获放行**未改代码**。见 `docs/分析_敌人布局JSON_chunk_2026-12-15.md`。
+- 敌人冻结区死代码分析（需放行，2026-12-15）：只读扫描得到 10 个零引用导出 + 整份
+  `src/types/enemy/ability-profiles.ts` 无引用；另有 38 个“仅自身文件使用”导出属另一张卡，本卡不动。
+  **未修改冻结区；需作者明确放行后才删除。** 见 `docs/分析_敌人冻结区死代码_2026-12-15.md`。
