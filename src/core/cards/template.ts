@@ -98,6 +98,34 @@ export function spellNightAssets(): string[] {
   return [SPELL_NIGHT_BASE_ASSET, ...Object.values(SPELL_NIGHT_PLATE_ASSET)];
 }
 
+/**
+ * 2026-12-14 双色 / 神圣的「底色」层。
+ * 作者这一版把法术模板改成了透明底（只含上下两个框 + 新阴影），所以底色单独出一张；
+ * 渲染时与黑夜一样是「底色 + 模板」两段叠放。
+ */
+export const SPELL_BASE_ASSET = {
+  'red-white': 'cards/spells/bg-red-white.png',
+  'red-green': 'cards/spells/bg-red-green.png',
+  'blue-white': 'cards/spells/bg-blue-white.png',
+  'blue-green': 'cards/spells/bg-blue-green.png',
+  holy: 'cards/spells/bg-holy.png',
+} as const;
+
+export function spellBaseAsset(
+  category: SpellCategory,
+  color?: SpellColorChoice,
+): string | undefined {
+  if (category === 'holy') return SPELL_BASE_ASSET.holy;
+  if (category === 'dual' && color && color in SPELL_BASE_ASSET) {
+    return SPELL_BASE_ASSET[color as keyof typeof SPELL_BASE_ASSET];
+  }
+  return undefined;
+}
+
+export function spellBaseAssets(): string[] {
+  return Object.values(SPELL_BASE_ASSET);
+}
+
 export function spellBackgroundAsset(
   category: SpellCategory,
   color?: SpellColorChoice,

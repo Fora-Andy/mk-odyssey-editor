@@ -16,7 +16,7 @@ import {
   CARD_LEVELS,
   LEVEL_BADGE_ASSET,
   PORTRAIT_SIZE,
-  SPELL_BACKGROUND_ASSET,
+  SPELL_BACKGROUND_ASSET, spellBaseAssets,
   SPELL_COLORS,
   SPELL_LAYOUT,
   SPELL_SIZE,
@@ -58,7 +58,7 @@ async function levelAssets() {
 
 async function spellAssets() {
   const map = new Map<string, unknown>();
-  for (const asset of Object.values(SPELL_BACKGROUND_ASSET)) {
+  for (const asset of [...Object.values(SPELL_BACKGROUND_ASSET), ...spellBaseAssets()]) {
     map.set(asset, await loadImage(path.join('public/assets', asset)));
   }
   for (const asset of Object.values(TIMING_ASSET)) {
@@ -154,7 +154,7 @@ describe('卡牌工作室：四类卡牌', () => {
     expect(Object.keys(SPELL_BACKGROUND_ASSET)).toEqual([
       'red-white', 'red-green', 'blue-white', 'blue-green', 'holy',
     ]);
-    for (const asset of Object.values(SPELL_BACKGROUND_ASSET)) {
+    for (const asset of [...Object.values(SPELL_BACKGROUND_ASSET), ...spellBaseAssets()]) {
       const img = await loadImage(path.join('public/assets', asset));
       expect(img.width).toBe(822);
       expect(img.height).toBe(1122);

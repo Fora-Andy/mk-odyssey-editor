@@ -15,6 +15,7 @@ import {
   SPELL_LAYOUT,
   SPELL_NIGHT_BASE_ASSET,
   SPELL_SIZE,
+  spellBaseAsset,
   spellNightPlateAsset,
   SPELL_TRIM,
   TIMING_ASSET,
@@ -369,16 +370,32 @@ export function spellCardOps(
       },
     });
   } else if (background) {
+    // 2026-12-14：双色/神圣模板改成透明底后，底色单独一张 → 先底色、再模板（与黑夜同构）
+    const baseAsset = spellBaseAsset(record.category, record.color);
+    const base = baseAsset ? assets?.get(baseAsset) : undefined;
+    if (baseAsset && !base) warnings.push(`缺少法术底色素材：${baseAsset}`);
     ops.push({
       key: 'background',
-      name: '背景',
+      name: base ? '背景（底色）' : '背景',
       group: '背景',
       required: true,
       box: PAGE_FULL_BOX,
       draw: (ctx) => {
-        ctx.drawImage(background as never, 0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
+        if (base) ctx.drawImage(base as never, 0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
       },
     });
+    if (base) {
+      ops.push({
+        key: 'spell-plate',
+        name: '背景（模板）',
+        group: '背景',
+        required: true,
+        box: PAGE_FULL_BOX,
+        draw: (ctx) => {
+          ctx.drawImage(background as never, 0, 0, SPELL_SIZE.width, SPELL_SIZE.height);
+        },
+      });
+    }
   } else {
     if (backgroundAsset) warnings.push(`法术背景板未加载：${backgroundAsset}`);
     ops.push({

@@ -48,6 +48,7 @@ import {
   normalizeSpellTimings,
   unitPsdLayerAssets,
   artifactPsdLayerAssets,
+  spellBaseAssets,
   spellNightAssets,
   spellColorLabel,
 } from '../core/cards/template';
@@ -294,7 +295,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
           CARD_TEMPLATE_PAGE_ASSET,
         ]
       : kind === 'spell'
-        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...spellNightAssets(), ...timingAssets, ...INLINE_ICONS.map((icon) => icon.asset), CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
+        ? [...Object.values(SPELL_BACKGROUND_ASSET), ...spellBaseAssets(), ...spellNightAssets(), ...timingAssets, ...INLINE_ICONS.map((icon) => icon.asset), CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
         : kind === 'artifact'
           ? [...artifactPsdLayerAssets(), ...timingAssets, ...INLINE_ICONS.map((icon) => icon.asset), CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET]
           : [...timingAssets, ...INLINE_ICONS.map((icon) => icon.asset), CARD_BACK_ASSET, CARD_TEMPLATE_PAGE_ASSET];
