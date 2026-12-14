@@ -7,7 +7,6 @@
  *  - `00 模板原图`（`Template-Circle Tiles 1.26.psd` 的隐藏整页 `模板` 层）置顶、正片叠底。
  */
 
-import type { Layer } from 'ag-psd';
 import type { EnemyRecord } from './types';
 import { COLOR_HEX } from './design';
 import { CIRCLE_CUT_CLIP_RADIUS, CIRCLE_TEMPLATE } from './template-bleed';
@@ -122,9 +121,4 @@ export function enemyPsdFileName(record: EnemyRecord): string {
 
 export function writeEnemyPsd(build: EnemyPsdBuild, module: PsdWriterModule): Uint8Array {
   return writePsdBytes(build, module);
-}
-
-/** PSD 里的模板层（测试/报告用） */
-export function enemyTemplateLayer(build: EnemyPsdBuild): Layer | undefined {
-  return (build.psd.children ?? []).at(-1);
 }

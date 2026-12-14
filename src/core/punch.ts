@@ -52,13 +52,6 @@ export function punchGeometry(mode: PunchMode, dpi: number = DEFAULT_DPI): Punch
   return { mode, dpi, size: punchSizePx(mode, dpi), scale: designScaleFor(dpi) };
 }
 
-/** 可绘制的目标（浏览器 canvas / OffscreenCanvas / @napi-rs/canvas） */
-export interface DrawTarget {
-  width: number;
-  height: number;
-  getContext(type: '2d'): CanvasRenderingContext2D | null;
-}
-
 export interface PunchRenderOptions {
   dpi?: number;
   mode?: PunchMode;

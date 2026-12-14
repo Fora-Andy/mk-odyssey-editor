@@ -47,8 +47,6 @@ export const LOCATION_LAYOUT_CANVAS = DATA.canvas;
 export const LOCATION_LAYOUT_HEX_CENTER = DATA.hexCenter;
 /** 作者基准：地点 id → 摆放参数 */
 export const LOCATION_PLACEMENTS: Record<string, LocationPlacement> = DATA.locations;
-/** 数据来源与生成时间（界面/诊断用） */
-export const LOCATION_LAYOUT_SOURCE = { file: DATA.source, generatedAt: DATA.generatedAt } as const;
 
 export function locationPlacement(id: string): LocationPlacement | undefined {
   return LOCATION_PLACEMENTS[id];

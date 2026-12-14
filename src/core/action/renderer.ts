@@ -35,10 +35,6 @@ export interface ActionAssetStore {
   get(path: string): unknown;
 }
 
-export interface ActionRenderResult {
-  warnings: string[];
-}
-
 /**
  * 行动卡大图：覆盖整张卡，以标题牌中心为中线向下羽化到透明；
  * 之后由「下部 UI 文本框」盖在它上面，所以大图既不会盖住文字，也不会在文本框外露边。

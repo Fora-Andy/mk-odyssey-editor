@@ -10,7 +10,6 @@
  */
 import { parseCsv, parseCsvTable } from './csv';
 import { UNIT_RECRUIT_LABEL } from '../cards/template';
-import type { TimingIcon } from '../cards/types';
 
 export type CardTableKind = 'action' | 'spell' | 'artifact' | 'unit';
 export type TableLang = 'zh' | 'en';
@@ -327,32 +326,6 @@ export async function parseCardTableXlsx(kind: CardTableKind, data: ArrayBuffer)
     return out;
   });
   return parseCardTableRows(kind, rows);
-}
-
-/** 取值解析辅助：导出给界面用 */
-export const CARD_TABLE_DICTS = {
-  tier: TIER_DICT,
-  color: COLOR_DICT,
-  colorSet: COLOR_SET_DICT,
-  timing: TIMING_DICT,
-  category: CATEGORY_DICT,
-  effectMode: EFFECT_MODE_DICT,
-  magic: MAGIC_DICT,
-  status: STATUS_DICT,
-  recruit: RECRUIT_DICT,
-};
-
-export function splitTableList(value: string): string[] {
-  return splitList(value);
-}
-
-export function lookupDict(dict: Dict, value: string): string | undefined {
-  return pick(value, dict);
-}
-
-/** 供 UI 判断某个 timing 是否合法 */
-export function isTimingIcon(value: string): value is TimingIcon {
-  return value in TIMING_DICT;
 }
 
 /* ------------------------------------------------------------------ */

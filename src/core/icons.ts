@@ -74,8 +74,6 @@ export const SECT_IDS = [
   'sect.apocalypse',
   'sect.unknown',
 ] as const;
-export type SectId = (typeof SECT_IDS)[number];
-
 export const ICONS: Record<string, IconDef> = {
   armour: {
     id: 'armour',

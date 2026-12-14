@@ -18,7 +18,6 @@ import {
   summonLayerSpecs,
   summonLegacyLayer,
   type SummonAssetStore,
-  type SummonLayerSpec,
 } from './layers';
 import { renderSummonDesign } from './renderer';
 
@@ -67,27 +66,6 @@ export function pagePointToDesign(x: number, y: number): { x: number; y: number 
     x: CX + Math.cos(rad) * dx - Math.sin(rad) * dy,
     y: CY + Math.sin(rad) * dx + Math.cos(rad) * dy,
   };
-}
-
-/** 把一个「设计画布坐标」的图层（含 clip 前的原始素材/占位色）画到页面画布上 */
-export function drawDesignLayerOnPage(ctx: CanvasRenderingContext2D, layer: SummonLayerSpec): void {
-  withPageTransform(ctx, () => {
-    if (layer.fill) {
-      ctx.fillStyle = layer.fill;
-      ctx.fillRect(0, 0, DESIGN.width, DESIGN.height);
-    } else if (layer.image) {
-      drawTransform(
-        ctx,
-        layer.image,
-        layer.x,
-        layer.y,
-        layer.width,
-        layer.height,
-        layer.rotationDeg,
-        layer.mirror,
-      );
-    }
-  });
 }
 
 /**

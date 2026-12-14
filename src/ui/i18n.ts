@@ -273,12 +273,6 @@ export const SUMMON_ATTACK_TYPE_LABEL: Record<string, { zh: string; en: string }
   white: { zh: '白', en: 'White' },
 };
 
-export const VARIANT_LABEL: Record<string, { zh: string; en: string }> = {
-  none: { zh: '单甲', en: 'Single' },
-  escape: { zh: '遁逸', en: 'Escape' },
-  weakness: { zh: '弱点', en: 'Weakness' },
-};
-
 /**
  * 图标英文名。基准：
  * - 官方《Mage Knight Ultimate Edition》英文规则书 "ENEMY TOKEN ABILITIES" 页

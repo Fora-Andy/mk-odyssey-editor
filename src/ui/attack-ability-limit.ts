@@ -25,8 +25,6 @@ export const ATTACK_ABILITY_OPTIONS = [
   'def.barrier',
 ] as const;
 
-export type AttackAbilityId = (typeof ATTACK_ABILITY_OPTIONS)[number];
-
 /** 当前记录里、计入右侧三槽的攻击能力（只算表单可选项，不含黑夜之子等防御归类项）。 */
 export function selectedAttackAbilityIds(
   record: Pick<EnemyRecord, 'attackAbilities' | 'defence'>,

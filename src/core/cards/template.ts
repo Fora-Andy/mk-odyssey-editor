@@ -26,12 +26,10 @@ import unitRecruitLayout from '../../data/unit-recruit-layout.json';
 /** 行动/神器/部队为竖版 822×1122，成品 750×1050（与现有行动卡一致）。 */
 export const PORTRAIT_SIZE = { width: 822, height: 1122 };
 export const PORTRAIT_TRIM = { x: 36, y: 36, width: 750, height: 1050 };
-export const PORTRAIT_SAFE = { x: 72, y: 68, width: 680, height: 985 };
 
 /** 法术卡现在使用作者额外法术扩模板：竖版 822×1122，成品 750×1050。 */
 export const SPELL_SIZE = { width: 822, height: 1122 };
 export const SPELL_TRIM = { x: 36, y: 36, width: 750, height: 1050 };
-export const SPELL_SAFE = { x: 72, y: 36, width: 678, height: 1050 };
 
 /* ---------- 颜色 ---------- */
 
@@ -204,11 +202,6 @@ export function normalizeSpellTimings(record: {
   };
 }
 
-export const ACTION_TIER_LABEL: Record<CardTier, { zh: string; en: string }> = {
-  basic: { zh: '基础行动', en: 'Basic Action' },
-  advanced: { zh: '高级行动', en: 'Advanced Action' },
-};
-
 export const UNIT_TIER_LABEL: Record<CardTier, { zh: string; en: string }> = {
   basic: { zh: '基本部队', en: 'Basic Unit' },
   advanced: { zh: '高级部队', en: 'Advanced Unit' },
@@ -229,9 +222,6 @@ export const LEVEL_BADGE_ASSET: Record<CardLevel, string> = {
   4: 'action/badges/level/4.png',
   5: 'action/badges/level/5.png',
 };
-/** 官方等级图标原生高度（宽 48–124px）。 */
-export const LEVEL_BADGE_HEIGHT = 93;
-
 export function levelBadgeAsset(level: CardLevel): string {
   return LEVEL_BADGE_ASSET[level];
 }
@@ -801,20 +791,5 @@ export const UNIT_LAYOUT = {
   title: { x: 156, y: 546, width: 566, height: 64 },
   body: { x: 78, y: 622, width: 666, height: 430, radius: 10 },
   text: { x: 112, y: 664, width: 598, height: 366 },
-  number: { x: 742, y: 1068 },
-};
-
-/* ---------- 高级行动排版（竖版；第一期用程序占位框） ---------- */
-
-export const ADVANCED_ACTION_LAYOUT = {
-  frame: { x: 10, y: 10, width: 802, height: 1102, radius: 24 },
-  art: { x: 18, y: 18, width: 786, height: 512, radius: 14 },
-  title: { x: 100, y: 546, width: 622, height: 64 },
-  body: { x: 70, y: 622, width: 682, height: 430, radius: 10 },
-  text1: { x: 106, y: 662, width: 610, height: 128 },
-  medallion: { x: 411, y: 822, radius: 40 },
-  text2: { x: 106, y: 862, width: 610, height: 140 },
-  icons: { x: 50, y: 46, width: 90, gap: 8 },
-  rank: { x: 738, y: 88, size: 70 },
   number: { x: 742, y: 1068 },
 };

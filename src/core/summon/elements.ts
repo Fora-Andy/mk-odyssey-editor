@@ -181,8 +181,6 @@ export const LOCATION_IDS = [
   '要塞', '迷城', '迷宫', '遗迹', '金字塔', '难民营', '魔法林地',
 ] as const;
 
-export type LocationId = (typeof LOCATION_IDS)[number];
-
 export function locationAsset(id: string): string {
   return `summon/locations/${id}.png`;
 }

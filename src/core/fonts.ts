@@ -14,6 +14,8 @@
  *
  * 语言跟编辑器右上角语言一致：`setFontLang(lang)` 后，所有 renderer 都按当前语言取字体栈。
  */
+import { assetUrl } from './asset-url';
+
 export type FontLang = 'zh' | 'en';
 
 export const FONT_FAMILIES = {
@@ -59,7 +61,6 @@ const TITLE_ZH = `"STSong", "SimSun", serif`;
 const TITLE_EN = `"${FONT_FAMILIES.bangle}", "STSong", "SimSun", serif`;
 const BODY_ZH = `"SimHei", "Microsoft YaHei", "Noto Sans SC", sans-serif`;
 const BODY_EN = `"${FONT_FAMILIES.moolboran}", "${FONT_FAMILIES.faber}", "SimHei", "Microsoft YaHei", sans-serif`;
-const EMPHASIS_EN = `"${FONT_FAMILIES.faber}", "${FONT_FAMILIES.moolboran}", "SimHei", "Microsoft YaHei", sans-serif`;
 
 /**
  * 字体完全按**界面语言**选（2026-12-01 修订）：
@@ -74,11 +75,6 @@ export function titleFont(lang: FontLang = currentLang): string {
 /** 卡面正文/效果文字：中文 SimHei，英文 MoolBoran。 */
 export function bodyFont(lang: FontLang = currentLang): string {
   return lang === 'en' ? BODY_EN : BODY_ZH;
-}
-
-/** 卡面强调小字（英文用 FaberSansPro，中文仍用黑体）。 */
-export function emphasisFont(lang: FontLang = currentLang): string {
-  return lang === 'en' ? EMPHASIS_EN : BODY_ZH;
 }
 
 /** 数字/徽记：两种语言都用 Bangle（作者自己的卡面数字就是它）。 */
@@ -124,8 +120,6 @@ export function loadWebFonts(): Promise<void> {
   if (webFontsPromise) return webFontsPromise;
   webFontsPromise = (async () => {
     if (typeof document === 'undefined' || typeof FontFace === 'undefined' || !document.fonts) return;
-    // 延迟 import，避免 Node 测试把浏览器模块带进来
-    const { assetUrl } = await import('./assets');
     await Promise.all(
       BUNDLED_FONTS.map(async ({ family, file }) => {
         try {

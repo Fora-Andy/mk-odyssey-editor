@@ -1,8 +1,7 @@
 import type { AssetStore } from './renderer';
+import { assetUrl } from './asset-url';
 
-export function assetUrl(path: string): string {
-  return `${import.meta.env.BASE_URL}assets/${path}`;
-}
+export { assetUrl };
 
 /** 浏览器端图片资产库：按需加载并缓存。 */
 export class ImageAssetStore implements AssetStore {

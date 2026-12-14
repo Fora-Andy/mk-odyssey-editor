@@ -53,13 +53,3 @@ export const SUMMON_MM = {
  * 实测 +30° 正好对应作者给的 伏击示意图.png。导出不转，保持模板方向。
  */
 export const SUMMON_PREVIEW_ROTATION_DEG = 30;
-
-/**
- * 预览：只截板块周围一块（页面仍是整页，导出不受影响），
- * 让板块在预览里足够大，方便看方向和参考线。
- */
-export const SUMMON_PREVIEW_SCALE = 1.2;
-export const SUMMON_PREVIEW = {
-  width: 1120,
-  height: 1080,
-} as const;

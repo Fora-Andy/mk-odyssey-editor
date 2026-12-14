@@ -32,14 +32,6 @@ export const HIGHLIGHT_STYLE = {
   heightRatio: 1.15,
 } as const;
 
-/** 与渲染器一致的段落拆分：空行分段、去首尾空白、丢掉空段。 */
-export function splitParagraphs(text: string): string[] {
-  return text
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-}
-
 export interface TextLine {
   /** 这一行的文字 */
   text: string;
@@ -148,46 +140,6 @@ export function drawHighlightRect(ctx: CanvasRenderingContext2D, rect: Highlight
   ctx.setLineDash([...HIGHLIGHT_STYLE.dash]);
   ctx.stroke();
   ctx.restore();
-}
-
-export interface ParagraphGeometry {
-  /** 段落文字（已 trim） */
-  text: string;
-  /** 段落在卡面上的左上角 */
-  left: number;
-  top: number;
-  maxWidth: number;
-  lineHeight: number;
-  fontSize: number;
-  /** 段落总行数 */
-  lineCount: number;
-}
-
-/**
- * 把鼠标/触摸点换算成「第几段、段内第几个字符」。
- * 点不在任何一行上时返回 null。
- */
-export function hitTestParagraph(
-  geometry: ParagraphGeometry,
-  x: number,
-  y: number,
-  measure: (text: string) => number,
-): { index: number; lineIndex: number } | null {
-  const lines = layoutLines(geometry.text, geometry.maxWidth, measure);
-  const relativeY = y - geometry.top;
-  if (relativeY < 0) return null;
-  const lineIndex = Math.floor(relativeY / geometry.lineHeight);
-  if (lineIndex < 0 || lineIndex >= lines.length) return null;
-  const line = lines[lineIndex];
-  let index = line.start;
-  let cursor = 0;
-  for (const char of line.text) {
-    const width = measure(char);
-    if (x < geometry.left + cursor + width / 2) break;
-    cursor += width;
-    index += 1;
-  }
-  return { index, lineIndex };
 }
 
 /** 从两个字符下标得到规范化的区间（含拖动方向）。 */

@@ -50,7 +50,3 @@ export function renownDigitRect(
 export function allRenownAssets(): string[] {
   return Object.values(RENOWN.values);
 }
-
-export function renownValues(): string[] {
-  return Object.keys(RENOWN.values);
-}

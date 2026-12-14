@@ -11,7 +11,6 @@ import {
   ARTIFACT_TITLE,
   artifactPanelAsset,
   CARD_COLORS,
-  SPELL_COLORS,
   SPELL_LAYOUT,
   SPELL_NIGHT_BASE_ASSET,
   SPELL_SIZE,
@@ -2044,4 +2043,3 @@ export function renderCardTrim(
   };
 }
 
-export { SPELL_COLORS };

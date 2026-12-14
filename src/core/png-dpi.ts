@@ -6,8 +6,6 @@
  */
 
 export const PNG_DPI = 300;
-/** 300 DPI = 300 / 0.0254 = 11811.02 像素/米（四舍五入） */
-export const PNG_PIXELS_PER_METER = Math.round(PNG_DPI / 0.0254);
 
 const SIG = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const CRC_TABLE = (() => {
@@ -111,15 +109,6 @@ export function readPngDpiBytes(input: Uint8Array): number | undefined {
   return undefined;
 }
 
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = '';
-  const block = 0x8000;
-  for (let i = 0; i < bytes.length; i += block) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + block));
-  }
-  return btoa(binary);
-}
-
 function base64ToBytes(base64: string): Uint8Array {
   const binary = atob(base64);
   const out = new Uint8Array(binary.length);
@@ -128,12 +117,6 @@ function base64ToBytes(base64: string): Uint8Array {
 }
 
 const PNG_DATA_PREFIX = 'data:image/png;base64,';
-
-export function withPngDpiDataUrl(dataUrl: string, dpi: number = PNG_DPI): string {
-  if (!dataUrl.startsWith(PNG_DATA_PREFIX)) return dataUrl;
-  const bytes = base64ToBytes(dataUrl.slice(PNG_DATA_PREFIX.length));
-  return PNG_DATA_PREFIX + bytesToBase64(withPngDpiBytes(bytes, dpi));
-}
 
 export function readPngDpiDataUrl(dataUrl: string): number | undefined {
   if (!dataUrl.startsWith(PNG_DATA_PREFIX)) return undefined;

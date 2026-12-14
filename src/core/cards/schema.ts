@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { SPELL_COLORS } from './template';
-import type { SpellCategory, SpellColorChoice } from './types';
 
 const spellColorSchema = z.enum([
   'red',
@@ -17,12 +16,6 @@ export const timingIconSchema = z.enum(['round', 'combat', 'heal', 'influence', 
 
 export function hasUniqueTimings(timings: readonly string[]): boolean {
   return new Set(timings).size === timings.length;
-}
-
-export function isSpellColorValid(category: SpellCategory, color: SpellColorChoice | undefined): boolean {
-  if (category === 'holy') return color == null;
-  if (!color) return false;
-  return (SPELL_COLORS[category] as readonly string[]).includes(color);
 }
 
 export const textHighlightSchema = z.object({

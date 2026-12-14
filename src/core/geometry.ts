@@ -345,23 +345,6 @@ export function shapeCoveredRatio(shape: VisibleBounds, other: VisibleBounds): n
   return Math.min(1, polygonArea(inter) / area);
 }
 
-/** 可见形状与矩形（如名望数字）的交集面积占形状面积的比例。 */
-export function shapeRectOverlapRatio(bounds: VisibleBounds, rect: Box): number {
-  const corners: Point[] = [
-    { x: rect.x, y: rect.y },
-    { x: rect.x + rect.width, y: rect.y },
-    { x: rect.x + rect.width, y: rect.y + rect.height },
-    { x: rect.x, y: rect.y + rect.height },
-  ];
-  // 保证裁剪多边形方向与 clipPolygon 的“左侧为内”一致（顺时针输入）
-  const clip = corners;
-  const inter = clipPolygon(bounds.hull, clip);
-  if (inter.length < 3) return 0;
-  const area = polygonArea(bounds.hull);
-  if (area <= 0) return 0;
-  return Math.min(1, polygonArea(inter) / area);
-}
-
 /**
  * 数字保护区被可见形状覆盖的比例：交集面积 / 保护区面积。
  *

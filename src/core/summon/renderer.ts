@@ -33,7 +33,6 @@ export {
   EDGE_ANGLES,
   HEX_SIZE,
   MARKER_TRIM_MARGIN,
-  MARKER_WIDTH_RATIO,
   edgeMidpoint,
   markerDrawRect,
 } from './geometry';

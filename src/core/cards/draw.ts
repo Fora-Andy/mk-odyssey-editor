@@ -4,13 +4,6 @@ import { titleFont } from '../fonts';
 import { drawHighlightRect, highlightRectsCentered, HIGHLIGHT_STYLE } from './highlight';
 import { layoutRichText } from './inline-icons';
 
-export interface RectLike {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
 export function roundRectPath(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -607,33 +600,6 @@ export function drawHolyMedallion(ctx: CanvasRenderingContext2D, cx: number, cy:
   ctx.textBaseline = 'middle';
   ctx.font = `700 ${Math.round(radius * 0.7)}px ${titleFont()}`;
   ctx.fillText('圣', cx, cy + 2);
-  ctx.restore();
-}
-
-/** 左上角时机/使用小圆图标。 */
-export function drawIconBadge(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  label: string,
-  color = '#e0c983',
-): void {
-  ctx.save();
-  ctx.fillStyle = 'rgba(18, 14, 10, 0.72)';
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = color;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.round(radius * 0.95)}px ${titleFont()}`;
-  ctx.fillText(label, cx, cy + 1);
   ctx.restore();
 }
 

@@ -62,14 +62,3 @@ export async function getAllArt(): Promise<Record<string, string>> {
   db.close();
   return result;
 }
-
-export async function deleteArt(id: string): Promise<void> {
-  const db = await openDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).delete(id);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
-  db.close();
-}

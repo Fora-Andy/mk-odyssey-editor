@@ -83,10 +83,6 @@ export function splitUnitEffectsForUi(bodyText: string | undefined): string[] {
   return bodyText.split(/\n\s*\n/);
 }
 
-export function joinUnitEffects(effects: readonly string[]): string {
-  return effects.map((text) => text.trim()).join('\n\n');
-}
-
 export interface LayoutUnitEffectsOptions {
   /** 每条效果的可用宽度；带魔力图标的效果会用较窄的列 */
   width: number | ((index: number) => number);

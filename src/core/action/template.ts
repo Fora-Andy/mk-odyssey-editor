@@ -1,25 +1,13 @@
 /** 基础行动卡模板：几何按 `白I.psd` 的 Layer 1 实测。 */
 
-import type { ActionBadge, ActionCharacter, ActionCharacterId, ActionColorSet, ActionHero, ActionLevel } from './types';
+import type { ActionBadge, ActionCharacter, ActionColorSet, ActionHero, ActionLevel } from './types';
 import { ACTION_CHARACTER_IDS, ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE } from './types';
-import { CARD_COLORS, LEVEL_BADGE_ASSET } from '../cards/template';
+import { LEVEL_BADGE_ASSET } from '../cards/template';
 
 export const ACTION_TIER_LABEL = {
   basic: { zh: '基础行动', en: 'Basic Action' },
   advanced: { zh: '高级行动', en: 'Advanced Action' },
 } as const;
-
-/** 高级行动占位版的颜色徽章；基础行动仍使用 8 套牌框。 */
-export const ACTION_COLOR_HEX: Record<ActionColorSet, { primary: string; secondary?: string }> = {
-  green: { primary: CARD_COLORS.green.hex },
-  blue: { primary: CARD_COLORS.blue.hex },
-  white: { primary: CARD_COLORS.white.hex },
-  red: { primary: CARD_COLORS.red.hex },
-  'blue-green': { primary: CARD_COLORS.blue.hex, secondary: CARD_COLORS.green.hex },
-  'blue-white': { primary: CARD_COLORS.blue.hex, secondary: CARD_COLORS.white.hex },
-  'red-white': { primary: CARD_COLORS.red.hex, secondary: CARD_COLORS.white.hex },
-  'red-green': { primary: CARD_COLORS.red.hex, secondary: CARD_COLORS.green.hex },
-};
 
 export const ACTION_SIZE = { width: 822, height: 1122 };
 
@@ -29,8 +17,6 @@ export const ACTION_TRIM = { x: 36, y: 36, width: 750, height: 1050 };
 /** 安全线（红色虚线） */
 export const ACTION_SAFE = { x: 72, y: 68, width: 680, height: 985 };
 
-/** 大图完整覆盖上半部（含上半部 UI 框，按作者参考卡）；下半部 UI 面板压在它上面。 */
-export const ACTION_ART = { x: 0, y: 0, width: 822, height: 1122, radius: 0 };
 /**
  * 大图渐隐：中线固定=标题牌中心（作者红线 604），对称上下各 26px。
  * 起点 578 = 标题牌雕花边框上沿（大图在这里还是 100%，主图区域不出现半透明），
@@ -111,13 +97,6 @@ export const ACTION_TITLE = { x: 411, y: 604 };
 export const ACTION_BASIC = { x: 411, y: 719 };
 export const ACTION_POWER = { x: 411, y: 956 };
 
-/** 等级 I/II 的位置与字号（高级行动旧版使用；基础行动已改为右上角标图片）。 */
-export const ACTION_RANK = {
-  I: { x: 78, y: 118, size: 96 },
-  II: { x: 740, y: 122, size: 96 },
-  font: 'Bangle Normal',
-};
-
 /* ---------- 基础行动右上角标 ---------- */
 
 /** 白I.psd 中 4 个纹章层的设计坐标。 */
@@ -185,10 +164,6 @@ export function actionBadgeLabel(badge: ActionBadge = DEFAULT_ACTION_BADGE, lang
   const heroLabel = ACTION_HERO_LABEL[badge.character as ActionHero];
   if (heroLabel) return `${lang === 'en' ? 'Lv.1' : '1 级'} · ${heroLabel[lang]}`;
   return `${lang === 'en' ? 'Lv.1' : '1 级'} · ${ACTION_CHARACTER_LABEL[badge.character as ActionCharacter][lang]}`;
-}
-
-export function isActionHero(character: ActionCharacterId): character is ActionHero {
-  return (ACTION_HEROES as readonly string[]).includes(character);
 }
 
 export const ACTION_TIMING = { x: 50, y: 46, width: 90, gap: 8 };

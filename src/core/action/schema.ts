@@ -76,8 +76,6 @@ export const actionRecordSchema = z.object({
   }
 });
 
-export type ActionRecordInput = z.infer<typeof actionRecordSchema>;
-
 export function validateActionRecord(value: unknown) {
   const parsed = actionRecordSchema.safeParse(value);
   if (!parsed.success) {
