@@ -67,7 +67,7 @@ node scripts/ui-enemy-card-psd-2026-12-06.mjs
   x 固定、y 按效果区域中心自适应；字段 `effectActions` 与 effects 平行；效果编辑区改为
   上层魔力+行动下拉、下层文本框；文字列按最右图标+8 动态起排。见
   `docs/施工单_部队行动图标_2026-12-14.md`。注意：冰火格挡 PSD x=167；四个魔力收获图层
-  目前共用同一智能对象，作者确认这张是「魔力收获白」；`mana-gain-green` 已改用作者原图
-  （`data/action-sources/mana-gain-green.png`）按 PSD transform 8.626103% 缩放后生成，
-  蓝/红待补（`UNIT_ACTION_PENDING`，编辑器下拉禁用并标「待补图」）；影响力是栅格层，仍作为一个选项。
+  目前共用同一智能对象，作者确认这张是「魔力收获白」；`mana-gain-green/red/blue` 已改用作者原图
+  （`data/action-sources/mana-gain-{green,red,blue}.png`）按 PSD transform 8.626103% 缩放后生成；
+  影响力是栅格层，仍作为一个选项。
 - 分层 PSD 已覆盖敌人/行动/法术/神器/部队/召唤。

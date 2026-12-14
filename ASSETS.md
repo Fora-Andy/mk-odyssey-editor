@@ -28,7 +28,7 @@
 
 `public/assets/unit/psd/status/{low-exclaim,high-exclaim,x2,plus-minus}.png` 从同一 PSD 的 `低级部队！/高级部队！/x2/+-` 图层导出；不属于 MIT，仅用于部队特殊标记。
 
-`data/action-sources/mana-gain-green.png` 是作者提供的「魔力收获绿」原图（1366×1151），仅用于按 PSD `魔力收获绿` 智能对象的 transform 缩放生成 `public/assets/unit/psd/action/mana-gain-green.png`；不属于 MIT。
+`data/action-sources/mana-gain-{green,red,blue}.png` 是作者提供的魔力收获绿/红/蓝原图（各 1366×1151），仅用于按 PSD 对应智能对象的 transform 缩放生成 `public/assets/unit/psd/action/mana-gain-{green,red,blue}.png`；不属于 MIT。
 
 `public/assets/enemy/template-page.png` 从作者 `敌人/Template-Circle Tiles 1.26.psd` 的隐藏整页 `模板` 图层导出；`public/assets/cards/template-page.png` 从作者 `卡牌/卡牌模板.psd` 最上层 `Layer 1` 导出。两个模板原图仅用于分层 PSD 最上方的正片叠底参考层。
 

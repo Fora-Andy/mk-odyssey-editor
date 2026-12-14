@@ -16,7 +16,6 @@ import {
   UNIT_ACTION_ICONS,
   UNIT_ACTION_LABEL,
   UNIT_ACTION_LAYOUT,
-  UNIT_ACTION_PENDING,
   UNIT_PSD_LAYOUT,
   unitActionAsset,
   unitActionAssets,
@@ -26,6 +25,26 @@ import {
 import { unitEffectEntries } from '../src/core/cards/unit-effects';
 import type { UnitRecord } from '../src/core/cards/types';
 import { loadCardStore } from './enemy-card-fixtures';
+
+async function visibleChannelSums(asset: string) {
+  const image = await loadImage(path.join('public/assets', asset));
+  const canvas = createCanvas(image.width, image.height);
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, image.width, image.height).data;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let samples = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] <= 8) continue;
+    r += pixels[i];
+    g += pixels[i + 1];
+    b += pixels[i + 2];
+    samples += 1;
+  }
+  return { r, g, b, samples };
+}
 
 describe('部队行动图标（2026-12-14 晚）', () => {
   it('28 个图标：素材/布局/中英文标签齐全，尺寸与布局一致', async () => {
@@ -50,30 +69,14 @@ describe('部队行动图标（2026-12-14 晚）', () => {
       width: 68,
       height: 59,
     });
-    // 作者说明当前这张共用图是「魔力收获白」；绿由原图按 PSD 缩放生成，蓝/红待补。
-    expect(UNIT_ACTION_PENDING).toEqual(['mana-gain-blue', 'mana-gain-red']);
-    for (const id of UNIT_ACTION_PENDING) {
-      expect(UNIT_ACTION_LABEL[id].zh).toContain('魔力收获');
-      expect(UNIT_ACTION_LAYOUT[id]).toBeDefined();
-    }
-    // 绿色图标确实来自原图（绿色通道明显高于蓝色通道），不是白色共用图。
-    const greenImage = await loadImage(
-      path.join('public/assets', UNIT_ACTION_LAYOUT['mana-gain-green'].asset),
-    );
-    const probe = createCanvas(greenImage.width, greenImage.height);
-    probe.getContext('2d').drawImage(greenImage, 0, 0);
-    const pixels = probe.getContext('2d').getImageData(0, 0, greenImage.width, greenImage.height).data;
-    let greenSum = 0;
-    let blueSum = 0;
-    let samples = 0;
-    for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i + 3] <= 8) continue;
-      greenSum += pixels[i + 1];
-      blueSum += pixels[i + 2];
-      samples += 1;
-    }
-    expect(samples).toBeGreaterThan(0);
-    expect(greenSum).toBeGreaterThan(blueSum * 1.5);
+    // 绿/红/蓝三张确实来自各自原图（按 PSD 缩放），不是 PSD 里共用的白色图。
+    const green = await visibleChannelSums(UNIT_ACTION_LAYOUT['mana-gain-green'].asset);
+    expect(green.samples).toBeGreaterThan(0);
+    expect(green.g).toBeGreaterThan(green.b * 1.5);
+    const red = await visibleChannelSums(UNIT_ACTION_LAYOUT['mana-gain-red'].asset);
+    expect(red.r).toBeGreaterThan(red.g * 1.5);
+    const blue = await visibleChannelSums(UNIT_ACTION_LAYOUT['mana-gain-blue'].asset);
+    expect(blue.b).toBeGreaterThan(blue.r * 1.2);
     // 作者 PSD 里原样的特殊位置：冰火格挡在左边（与其它多数图标不同）
     expect(UNIT_ACTION_LAYOUT['ice-fire-block'].x).toBe(167);
     expect(UNIT_ACTION_LAYOUT.influence).toMatchObject({ x: 222, y: 643, width: 104, height: 91 });

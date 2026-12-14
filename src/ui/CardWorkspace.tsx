@@ -30,7 +30,6 @@ import {
   TIMING_LIMIT,
   UNIT_ACTION_ICONS,
   UNIT_ACTION_LABEL,
-  UNIT_ACTION_PENDING,
   UNIT_EFFECT_DIVIDER,
   UNIT_LEVEL_LABEL,
   UNIT_MAGIC_COLORS,
@@ -1613,15 +1612,11 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                             }}
                           >
                             <option value="">{lang === 'en' ? 'None' : '无'}</option>
-                            {UNIT_ACTION_ICONS.map((action) => {
-                              const pending = UNIT_ACTION_PENDING.includes(action);
-                              return (
-                                <option key={action} value={action} disabled={pending}>
-                                  {UNIT_ACTION_LABEL[action][lang]}
-                                  {pending ? (lang === 'en' ? ' (art pending)' : '（待补图）') : ''}
-                                </option>
-                              );
-                            })}
+                            {UNIT_ACTION_ICONS.map((action) => (
+                              <option key={action} value={action}>
+                                {UNIT_ACTION_LABEL[action][lang]}
+                              </option>
+                            ))}
                           </select>
                         </label>
                         <button

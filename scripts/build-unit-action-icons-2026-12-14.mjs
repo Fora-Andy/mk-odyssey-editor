@@ -19,11 +19,13 @@ const GROUP = '行动图标';
 const OUT_DIR = path.join('public', 'assets', 'unit', 'psd', 'action');
 const META = path.join('src', 'data', 'unit-action-layout.json');
 
-// 2026-12-14 晚：作者提供了「魔力收获绿」的原图（1366×1151）。PSD 里这一层目前还是白色共用图，
-// 但智能对象的位置/缩放都在。绿色图标改用原图按该层的 placedLayer.transform 缩放后，裁到图层框：
+// 2026-12-14 晚：作者提供了「魔力收获绿/红/蓝」的原图（1366×1151）。PSD 里这些层目前共用白色图，
+// 但智能对象的位置/缩放都在。这三色图标改用原图按各层的 placedLayer.transform 缩放后，裁到图层框：
 // 这样不用在 PSD 里重新找缩放比，也能和白色图层逐像素对齐。原图保存在 data/action-sources/。
 const SOURCE_OVERRIDES = {
   'mana-gain-green': path.join('data', 'action-sources', 'mana-gain-green.png'),
+  'mana-gain-red': path.join('data', 'action-sources', 'mana-gain-red.png'),
+  'mana-gain-blue': path.join('data', 'action-sources', 'mana-gain-blue.png'),
 };
 
 // 顺序按 PSD 组内 children（图层记录从底到顶）；id 用稳定的英文键。
