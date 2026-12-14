@@ -30,7 +30,7 @@ export const CARD_TEMPLATE_LAYER_NAME = '00 模板原图';
 
 type CreateCanvas = (w: number, h: number) => any;
 
-export interface CardPsdBuild extends BuiltPsd {
+interface CardPsdBuild extends BuiltPsd {
   warnings: string[];
 }
 
@@ -61,7 +61,7 @@ export function buildActionPsd(record: ActionRecord, assets: ActionAssetStore, c
   return { ...built, warnings };
 }
 
-export function buildSpellPsd(record: SpellRecord, assets: CardAssetStore, createCanvas: CreateCanvas): CardPsdBuild {
+function buildSpellPsd(record: SpellRecord, assets: CardAssetStore, createCanvas: CreateCanvas): CardPsdBuild {
   const { ops, warnings } = spellCardOps(record, createCanvas, assets);
   assertNoWarnings('法术卡', warnings);
   const rendered = renderSpellCard(record, createCanvas, assets);
@@ -76,7 +76,7 @@ export function buildSpellPsd(record: SpellRecord, assets: CardAssetStore, creat
   return { ...built, warnings };
 }
 
-export function buildArtifactPsd(record: ArtifactRecord, assets: CardAssetStore, createCanvas: CreateCanvas): CardPsdBuild {
+function buildArtifactPsd(record: ArtifactRecord, assets: CardAssetStore, createCanvas: CreateCanvas): CardPsdBuild {
   const { ops, warnings } = artifactCardOps(record, createCanvas, assets);
   assertNoWarnings('神器卡', warnings);
   const rendered = renderArtifactCard(record, createCanvas, assets);

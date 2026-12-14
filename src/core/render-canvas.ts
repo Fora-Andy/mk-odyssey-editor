@@ -18,7 +18,7 @@ export const domCanvasFactory: CanvasFactory = (width, height) => {
   return canvas;
 };
 
-export interface DesignRender {
+interface DesignRender {
   canvas: any;
   warnings: string[];
 }
@@ -36,7 +36,7 @@ export function renderDesign(
   return { canvas, warnings: [...adapterWarnings, ...renderWarnings] };
 }
 
-export interface PunchRender {
+interface PunchRender {
   canvas: any;
   dataUrl: string;
   warnings: string[];
@@ -62,7 +62,7 @@ export function renderPunch(
   return { canvas, dataUrl, warnings, size: geo.size };
 }
 
-export interface BleedPageRender {
+interface BleedPageRender {
   canvas: any;
   dataUrl: string;
   warnings: string[];

@@ -44,9 +44,9 @@ interface ImageLike {
 }
 
 /** PSD 根组的 id；`SUMMON_LAYER_GROUPS` 的数组顺序就是从 05 到 01（PSD 面板从上到下）。 */
-export type SummonLayerGroupId = 'trait' | 'lower' | 'middle' | 'marker' | 'terrain';
+type SummonLayerGroupId = 'trait' | 'lower' | 'middle' | 'marker' | 'terrain';
 
-export interface SummonLayerGroupDef {
+interface SummonLayerGroupDef {
   id: SummonLayerGroupId;
   /** Photoshop 里的根组名（含序号） */
   name: string;
@@ -54,7 +54,7 @@ export interface SummonLayerGroupDef {
   psdIndex: number;
 }
 
-export const SUMMON_LAYER_GROUPS: readonly SummonLayerGroupDef[] = [
+const SUMMON_LAYER_GROUPS: readonly SummonLayerGroupDef[] = [
   { id: 'trait', name: '05 地点特性', psdIndex: 0 },
   { id: 'lower', name: '04 下侧墙', psdIndex: 1 },
   { id: 'middle', name: '03 地点与左右墙', psdIndex: 2 },
@@ -96,7 +96,7 @@ export interface SummonLayerSpec {
   legacy?: boolean;
 }
 
-export interface SummonLayerList {
+interface SummonLayerList {
   /** Canvas 从底到顶的绘制顺序 */
   layers: SummonLayerSpec[];
   warnings: string[];
@@ -352,7 +352,7 @@ export function summonLegacyLayer(record: SummonTileRecord, assets: SummonAssetS
   };
 }
 
-export interface SummonPsdGroupPlan {
+interface SummonPsdGroupPlan {
   /** PSD 根组名（含序号） */
   name: string;
   /**
@@ -362,7 +362,7 @@ export interface SummonPsdGroupPlan {
   layers: SummonLayerSpec[];
 }
 
-export interface SummonPsdLayerTree {
+interface SummonPsdLayerTree {
   /** 写进 PSD 的根组顺序 = 图层记录顺序 = 从底到顶（01 地形 → 05 地点特性） */
   groups: SummonPsdGroupPlan[];
   /** 没有 group 的图层（旧版整图）；同样是存储顺序 */

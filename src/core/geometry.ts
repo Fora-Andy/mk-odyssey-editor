@@ -26,7 +26,7 @@ export interface Point {
   y: number;
 }
 
-export interface IconShape {
+interface IconShape {
   /** 素材画布像素 */
   width: number;
   height: number;
@@ -46,7 +46,7 @@ const SHAPES = shapesJson as unknown as Record<string, IconShape>;
 export const DESIGN_CENTER = DESIGN_SIZE / 2;
 export const CUT_RADIUS = CUT_DIAMETER_PX / 2;
 /** 抗锯齿 / 外发光安全边距（施工单建议初始 3px，图面验收后锁定） */
-export const SAFE_INSET = 3;
+const SAFE_INSET = 3;
 export const SAFE_RADIUS = CUT_RADIUS - SAFE_INSET;
 /** “贴圆”验收容差：最外侧可见点到裁切圆的剩余间隙（施工单建议 2–4px） */
 export const HUG_GAP_TARGET = SAFE_INSET;
@@ -90,7 +90,7 @@ export function visibleBoundsOf(iconId: string, box: Box): VisibleBounds | undef
   return visibleBoundsOfShape(shape, draw);
 }
 
-export function visibleBoundsOfShape(shape: IconShape, draw: Box): VisibleBounds {
+function visibleBoundsOfShape(shape: IconShape, draw: Box): VisibleBounds {
   const sx = draw.width / shape.width;
   const sy = draw.height / shape.height;
   const left = draw.x + shape.visible.left * sx;
@@ -130,7 +130,7 @@ export function boxForVisibleCenter(
 }
 
 /** 可见内容凸包点到设计画布圆心的最大距离。 */
-export function maxCircleDistance(bounds: VisibleBounds): number {
+function maxCircleDistance(bounds: VisibleBounds): number {
   let max = 0;
   for (const p of bounds.hull) {
     const d = Math.hypot(p.x - DESIGN_CENTER, p.y - DESIGN_CENTER);
@@ -154,7 +154,7 @@ export function isInsideSafeCircle(bounds: VisibleBounds): boolean {
   return maxCircleDistance(bounds) <= SAFE_RADIUS + 1e-6;
 }
 
-export interface CircleHugResult {
+interface CircleHugResult {
   box: Box;
   center: Point;
   /** 可见中心到设计画布圆心的距离 */

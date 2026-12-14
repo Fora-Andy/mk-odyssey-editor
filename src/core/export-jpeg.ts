@@ -10,7 +10,7 @@
 
 export const EXPORT_DPI = 300;
 /** 高清但不至于让 ZIP 爆炸；canvas 的 JPEG 编码是 libjpeg 级质量 */
-export const JPEG_QUALITY = 0.95;
+const JPEG_QUALITY = 0.95;
 
 function readU16(bytes: Uint8Array, offset: number): number {
   return (bytes[offset] << 8) | bytes[offset + 1];

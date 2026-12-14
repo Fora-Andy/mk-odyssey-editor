@@ -4,14 +4,14 @@ import { z } from 'zod';
 import type { EnemyRecord } from './types';
 import { normalizeRecordReputation } from './reputation';
 
-export const enemyColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'wreckage']);
-export const summonColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'blue', 'white']);
-export const summonAttackTypeSchema = z.enum(['contraption', 'green', 'brown', 'purple', 'gray', 'red', 'white']);
+const enemyColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'wreckage']);
+const summonColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'blue', 'white']);
+const summonAttackTypeSchema = z.enum(['contraption', 'green', 'brown', 'purple', 'gray', 'red', 'white']);
 /** @deprecated 旧两字段模型；仅用于载入旧项目。 */
-export const summonAttackColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'white']);
-export const summonAttackKindSchema = z.enum(['contraption']);
-export const attackElementSchema = z.enum(['physical', 'ice', 'fire', 'poison', 'mental', 'attribute', 'coldfire', 'summon', 'vokar']);
-export const armourVariantSchema = z.enum(['none', 'escape', 'weakness']);
+const summonAttackColorSchema = z.enum(['green', 'brown', 'purple', 'gray', 'red', 'white']);
+const summonAttackKindSchema = z.enum(['contraption']);
+const attackElementSchema = z.enum(['physical', 'ice', 'fire', 'poison', 'mental', 'attribute', 'coldfire', 'summon', 'vokar']);
+const armourVariantSchema = z.enum(['none', 'escape', 'weakness']);
 
 const attackSchema = z.object({
   element: attackElementSchema,
@@ -142,7 +142,7 @@ export const enemyRecordSchema = z.object({
   }
 });
 
-export interface ValidationIssue {
+interface ValidationIssue {
   path: string;
   message: string;
 }

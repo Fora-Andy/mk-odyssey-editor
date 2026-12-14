@@ -6,7 +6,7 @@
  */
 export const SUMMON_COLORS = ['green', 'brown', 'blue'] as const;
 
-export type SummonTileColor = (typeof SUMMON_COLORS)[number];
+type SummonTileColor = (typeof SUMMON_COLORS)[number];
 
 export const SUMMON_COLOR_LABEL: Record<SummonTileColor, { zh: string; en: string }> = {
   green: { zh: '绿', en: 'Green' },
@@ -27,7 +27,7 @@ export function normalizeSummonColor(color: string | undefined): SummonTileColor
   return LEGACY_COLOR_MAP[color ?? ''] ?? 'green';
 }
 
-export interface SummonTileArt {
+interface SummonTileArt {
   assetId: string;
   dataUrl?: string;
   offsetX?: number;

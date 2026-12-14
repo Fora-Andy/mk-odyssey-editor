@@ -9,8 +9,8 @@
  *  - 板块图（作者 PSD 里的板块本体）居中放进这个六边形，不旋转、不裁页。
  */
 
-export const SUMMON_DPI = 300;
-export const MM_PER_INCH = 25.4;
+const SUMMON_DPI = 300;
+const MM_PER_INCH = 25.4;
 
 function ptToPx(pt: number, dpi: number = SUMMON_DPI): number {
   return Math.round((pt / 72) * dpi);

@@ -20,7 +20,7 @@ export const SUMMON_TOKENS = [
   { value: 'blue:1', label: '蓝 1', en: 'Blue 1' },
 ];
 
-export type EnemyFormUpdate = (mutate: (r: EnemyRecord) => void) => void;
+type EnemyFormUpdate = (mutate: (r: EnemyRecord) => void) => void;
 
 export interface EnemyFormProps {
   record: EnemyRecord;

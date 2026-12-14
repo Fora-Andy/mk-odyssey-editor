@@ -35,7 +35,7 @@ export const SPELL_TRIM = { x: 36, y: 36, width: 750, height: 1050 };
 
 /* ---------- 颜色 ---------- */
 
-export interface CardColorSpec {
+interface CardColorSpec {
   zh: string;
   en: string;
   /** 主色（徽章、边框强调）。 */
@@ -53,7 +53,7 @@ export const CARD_COLORS: Record<SpellColor, CardColorSpec> = {
   white: { zh: '白', en: 'White', hex: '#e8e2d0', light: '#fffdf4', dark: '#8b8269' },
 };
 
-export const DUAL_COLORS: Record<DualColor, { parts: [SpellColor, SpellColor]; zh: string; en: string }> = {
+const DUAL_COLORS: Record<DualColor, { parts: [SpellColor, SpellColor]; zh: string; en: string }> = {
   'red-white': { parts: ['red', 'white'], zh: '红白', en: 'Red-White' },
   'red-green': { parts: ['red', 'green'], zh: '红绿', en: 'Red-Green' },
   'blue-white': { parts: ['blue', 'white'], zh: '蓝白', en: 'Blue-White' },
@@ -103,7 +103,7 @@ export function spellNightAssets(): string[] {
  * 作者这一版把法术模板改成了透明底（只含上下两个框 + 新阴影），所以底色单独出一张；
  * 渲染时与黑夜一样是「底色 + 模板」两段叠放。
  */
-export const SPELL_BASE_ASSET = {
+const SPELL_BASE_ASSET = {
   'red-white': 'cards/spells/bg-red-white.png',
   'red-green': 'cards/spells/bg-red-green.png',
   'blue-white': 'cards/spells/bg-blue-white.png',
@@ -449,8 +449,8 @@ export const ARTIFACT_LAYOUT = {
 
 /* ---------- 部队排版（竖版） ---------- */
 
-export type UnitPricePart = 'single' | 'tens' | 'units';
-export interface UnitPriceRect {
+type UnitPricePart = 'single' | 'tens' | 'units';
+interface UnitPriceRect {
   x: number;
   y: number;
   width: number;
@@ -495,7 +495,7 @@ export function unitMagicAssets(): string[] {
 }
 
 /** 2026-12-14 晚：部队效果「行动图标」（作者 PSD「行动图标」组）。 */
-export interface UnitActionLayer {
+interface UnitActionLayer {
   asset: string;
   x: number;
   y: number;
@@ -672,7 +672,7 @@ export function unitStatusAssets(): string[] {
  * 导出时转成 `ornaments.png` 的镂空 alpha，渲染时把本 tier 的牌框按它盖回去，
  * 否则底色会糊掉藤蔓和标题牌。
  */
-export interface UnitMagicBgLayout {
+interface UnitMagicBgLayout {
   box: { top: number; bottom: number };
   assets: Record<UnitMagicColor, string>;
   ornaments: string;
@@ -754,7 +754,7 @@ export function unitPsdLayerAssets(): string[] {
  */
 export const UNIT_ARMOUR_BOX = { x: 611, y: 406, width: 157, height: 147 };
 /** 敌人护甲图（enemy/baked/armour/<值>.png）的图片尺寸与可见内边距。 */
-export const ENEMY_ARMOUR_IMAGE = { width: 106, height: 102, insetX: 5, insetY: 7, visibleWidth: 96, visibleHeight: 90 };
+const ENEMY_ARMOUR_IMAGE = { width: 106, height: 102, insetX: 5, insetY: 7, visibleWidth: 96, visibleHeight: 90 };
 
 export function enemyArmourAsset(value: number): string {
   return `enemy/baked/armour/${value}.png`;
@@ -774,7 +774,7 @@ export function unitArmourDrawRect(): { x: number; y: number; width: number; hei
 /* ---------- 部队抗性（2026-12-14） ---------- */
 
 export const UNIT_RESISTANCES: readonly UnitResistance[] = ['physical', 'ice', 'fire', 'resistant', 'city'];
-export const UNIT_RESISTANCE_ICON_ID: Record<UnitResistance, string> = {
+const UNIT_RESISTANCE_ICON_ID: Record<UnitResistance, string> = {
   physical: 'resist.physical',
   ice: 'resist.ice',
   fire: 'resist.fire',
@@ -811,7 +811,7 @@ export const UNIT_RESISTANCE_LAYOUT = {
   iconScale: { resistant: 0.75 } as Partial<Record<UnitResistance, number>>,
 } as const;
 
-export interface UnitResistanceRect {
+interface UnitResistanceRect {
   id: UnitResistance;
   asset: string;
   x: number;
@@ -822,7 +822,7 @@ export interface UnitResistanceRect {
   visible: { x: number; y: number; width: number; height: number; centerX: number; centerY: number };
 }
 
-export function unitResistanceAsset(id: UnitResistance): string {
+function unitResistanceAsset(id: UnitResistance): string {
   return ICONS[UNIT_RESISTANCE_ICON_ID[id]].asset;
 }
 export function unitResistanceAssets(): string[] {
@@ -885,7 +885,7 @@ export const UNIT_MAGIC_TEXT_LEFT = UNIT_MAGIC_LAYOUT.x + UNIT_MAGIC_LAYOUT.widt
 export const UNIT_MAGIC_TEXT_WIDTH =
   UNIT_PSD_LAYOUT.text.x + UNIT_PSD_LAYOUT.text.width - UNIT_MAGIC_TEXT_LEFT;
 
-export interface UnitEffectTextColumn {
+interface UnitEffectTextColumn {
   left: number;
   width: number;
 }

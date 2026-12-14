@@ -12,7 +12,7 @@ export type ActionColorSet =
   | 'red-white'
   | 'red-green';
 
-export type ActionRank = 'I' | 'II';
+type ActionRank = 'I' | 'II';
 
 /** 基础行动右上角角标：无 / 角色（1级） / 等级（2–5级共用卡） / 英雄盾徽，四者互斥。 */
 export type ActionCharacter = 'AAA' | 'BBB' | 'CCC' | 'DDD';
@@ -27,7 +27,7 @@ export type ActionHero =
   | 'braevalar'
   | 'coral';
 /** “角色”合并了官方 8 英雄与旧 AAA–DDD 占位；旧数据仍可渲染。 */
-export type ActionCharacterId = ActionHero | ActionCharacter;
+type ActionCharacterId = ActionHero | ActionCharacter;
 export type ActionBadge =
   | { kind: 'none' }
   | { kind: 'character'; character: ActionCharacterId }
@@ -49,7 +49,7 @@ export const ACTION_CHARACTER_IDS: ActionCharacterId[] = [...ACTION_HEROES, ...A
 /** 无角标是默认项，放在第一位。 */
 export const DEFAULT_ACTION_BADGE: ActionBadge = { kind: 'none' };
 
-export interface ActionArt {
+interface ActionArt {
   assetId: string;
   dataUrl?: string;
   offsetX?: number;
@@ -62,7 +62,7 @@ export interface ActionArt {
   height?: number;
 }
 
-export interface ActionIcon {
+interface ActionIcon {
   assetId: string;
   x: number;
   y: number;

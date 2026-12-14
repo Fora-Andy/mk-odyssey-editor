@@ -18,7 +18,7 @@
 
 import layout from '../../data/summon-location-layout.json';
 
-export interface LocationPlacement {
+interface LocationPlacement {
   /** 图片中心在设计画布中的 x */
   x: number;
   /** 图片中心在设计画布中的 y */

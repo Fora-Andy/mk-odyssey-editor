@@ -24,8 +24,8 @@ import { renderSummonDesign } from './renderer';
 export const SUMMON_PAGE_ROTATION_DEG = SUMMON_PREVIEW_ROTATION_DEG >= 0 ? 30 : -30;
 /** 模板整页尺寸（与 `template.ts` 的 SUMMON_PAGE 一致） */
 export const PAGE = { width: SUMMON_PAGE.width, height: SUMMON_PAGE.height } as const;
-export const PAGE_CX = PAGE.width / 2;
-export const PAGE_CY = PAGE.height / 2;
+const PAGE_CX = PAGE.width / 2;
+const PAGE_CY = PAGE.height / 2;
 /** 模板原图素材：`模板.pdf` 按 300 DPI 渲染的整页 PNG（3665×2527） */
 export const SUMMON_TEMPLATE_PAGE_ASSET = 'summon/template-page.png';
 

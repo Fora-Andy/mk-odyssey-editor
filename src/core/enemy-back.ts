@@ -11,10 +11,10 @@ import { CIRCLE_CUT_CLIP_RADIUS, CIRCLE_TEMPLATE } from './template-bleed';
 import { COLOR_HEX, DESIGN_SIZE } from './design';
 import { designScaleFor, punchSizePx, type PunchMode } from './punch';
 
-export type SpiderBackColor = 'red' | 'brown' | 'green';
+type SpiderBackColor = 'red' | 'brown' | 'green';
 
 /** 只有这三种颜色允许勾「蜘蛛网」 */
-export const SPIDER_COLORS: SpiderBackColor[] = ['red', 'brown', 'green'];
+const SPIDER_COLORS: SpiderBackColor[] = ['red', 'brown', 'green'];
 
 export function isSpiderBackColor(color: string): color is SpiderBackColor {
   return (SPIDER_COLORS as string[]).includes(color);
@@ -26,7 +26,7 @@ export function enemyBackAsset(color: string, spiderWeb: boolean): string {
   return `back/enemy/${color}.png`;
 }
 
-export interface BackCanvasSize {
+interface BackCanvasSize {
   width: number;
   height: number;
 }

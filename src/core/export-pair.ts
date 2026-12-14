@@ -12,7 +12,7 @@ import { dataUrlBase64, EXPORT_DPI, withJpegDpiDataUrl } from './export-jpeg';
 
 export const CARD_BACK_ASSET = 'back/card-back.png';
 
-export interface ExportCanvasSize {
+interface ExportCanvasSize {
   width: number;
   height: number;
 }
@@ -30,7 +30,7 @@ export interface FrontBackItem {
   copies?: number;
 }
 
-export interface FrontBackFile {
+interface FrontBackFile {
   index: number;
   key?: string;
   number: string;
@@ -66,7 +66,7 @@ export function backDataUrl(
   return withJpegDpiDataUrl(canvas.toDataURL('image/jpeg', 0.95), dpi);
 }
 
-export function sanitizeFileName(name: string): string {
+function sanitizeFileName(name: string): string {
   return name
     .replace(/[\\/:*?"<>|]/g, '_')
     .replace(/[\u0000-\u001f]/g, '')
@@ -98,7 +98,7 @@ export function expandItems(items: FrontBackItem[]): { item: FrontBackItem; inde
   return out;
 }
 
-export interface FrontBackZipResult {
+interface FrontBackZipResult {
   data: Uint8Array;
   files: FrontBackFile[];
   total: number;

@@ -21,13 +21,13 @@ export const PRIVATE_SEED_EVENT = 'mk-art-updated';
 const MANIFEST_URL = `${import.meta.env.BASE_URL}import/manifest.json`;
 const ART_MARKER_KEY = 'mk-odyssey-card-generator/private-seed-manifest';
 
-export interface PrivateManifestFile {
+interface PrivateManifestFile {
   name: string;
   size: number;
   mtime: string;
 }
 
-export interface PrivateManifest {
+interface PrivateManifest {
   files: PrivateManifestFile[];
 }
 
@@ -44,7 +44,7 @@ const KINDS = {
   units: { key: 'mk-odyssey-card-generator/units-v1', file: 'units.json', samples: UNIT_SAMPLES.map((record) => record.id) },
 } as const satisfies Record<string, KindConfig>;
 
-export type PrivateKind = keyof typeof KINDS;
+type PrivateKind = keyof typeof KINDS;
 
 function safeGet(key: string): string | null {
   try {
@@ -131,7 +131,7 @@ function manifestKey(manifest: PrivateManifest): string {
   return JSON.stringify(manifest.files.map((file) => [file.name, file.size, file.mtime]));
 }
 
-export interface PrivateSeedResult {
+interface PrivateSeedResult {
   /** 没有个人数据（线上 / 未提供 manifest）时为 null */
   manifest: PrivateManifest | null;
   /** 本次实际写入草稿的类别 */

@@ -26,7 +26,7 @@ import type { Lang } from '../i18n';
 export const STORAGE_KEY = 'mk-odyssey-card-generator/summon-tiles-v2';
 
 export const TERRAINS = Object.keys(TERRAIN_LABEL) as TerrainId[];
-export const EDGE_NAMES = {
+const EDGE_NAMES = {
   zh: ['右', '右下', '左下', '左', '左上', '右上'],
   en: ['Right', 'Lower-right', 'Lower-left', 'Left', 'Upper-left', 'Upper-right'],
 };
@@ -79,11 +79,11 @@ export function edgeLabelOf(edge: number, lang: Lang): string {
 }
 
 /** 某条边、某种墙对应的作者 PSD 素材（弹层缩略图与图例共用） */
-export function wallAssetFor(edge: number, id: WallId): string | undefined {
+function wallAssetFor(edge: number, id: WallId): string | undefined {
   return id === 'wall' ? cityWallPlacement(edge)?.asset : elementWallPlacement(id, edge)?.asset;
 }
 
-export function markerAssetFor(id: string): string | undefined {
+function markerAssetFor(id: string): string | undefined {
   return MARKER_ASSET[id as MarkerId];
 }
 

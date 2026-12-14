@@ -4,7 +4,7 @@ import { titleFont } from '../fonts';
 import { drawHighlightRect, highlightRectsCentered, HIGHLIGHT_STYLE } from './highlight';
 import { layoutRichText } from './inline-icons';
 
-export function roundRectPath(
+function roundRectPath(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -22,7 +22,7 @@ export function roundRectPath(
   ctx.closePath();
 }
 
-export function fillRoundRect(
+function fillRoundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -141,7 +141,7 @@ export function drawPlaceholderArt(
 }
 
 /** 一行文字及其在原文中的字符区间（供文本框高亮/命中测试使用）。 */
-export interface WrappedLine {
+interface WrappedLine {
   text: string;
   /** 在原文里的起始下标（含） */
   start: number;
@@ -153,7 +153,7 @@ export interface WrappedLine {
  * 与 `wrapLines` **完全同一套规则**的断行，但带回字符下标。
  * 高亮框和鼠标命中必须用这个，否则会和实际绘制错位。
  */
-export function wrapLinesWithIndices(
+function wrapLinesWithIndices(
   text: string,
   maxWidth: number,
   measure: (value: string) => number,
@@ -183,7 +183,7 @@ export function wrapLinesWithIndices(
   return lines;
 }
 
-export function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   return wrapLinesWithIndices(text, maxWidth, (value) => ctx.measureText(value).width).map((line) => line.text);
 }
 
@@ -226,7 +226,7 @@ export function measureLeftText(
 }
 
 /** 居中多行文本；返回使用的字号。 */
-export interface CenteredTextOptions {
+interface CenteredTextOptions {
   /** 白色外发光：先画一层浅色发光，再压深色字。 */
   glow?: { color: string; blur: number };
   /** 限制在文字框内，避免溢出。 */
@@ -254,7 +254,7 @@ export interface CenteredTextOptions {
  * 居中文本的排版结果（字号已按框高缩到合适值）。
  * `drawCenteredText` 与界面上的「拖选命中测试」都用它，保证两边算法完全一致。
  */
-export interface CenteredLayout {
+interface CenteredLayout {
   size: number;
   lineHeight: number;
   lines: WrappedLine[];
@@ -373,7 +373,7 @@ export function drawCenteredText(
   return size;
 }
 
-export interface RichCenteredOptions extends CenteredTextOptions {
+interface RichCenteredOptions extends CenteredTextOptions {
   /** 行内图标取图：返回已加载的图片；缺图时该图标位置留空 */
   icon?: (id: string) => { width: number; height: number } | undefined;
 }

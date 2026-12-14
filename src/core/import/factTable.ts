@@ -16,7 +16,7 @@ const BUILT_OVERRIDES = overridesJson as Record<
   { number: string; overrides: PlacementOverride[]; unresolved: string[] }
 >;
 
-export interface ImportIssue {
+interface ImportIssue {
   row: number; // 1-based 数据行号（不含表头）
   number: string;
   name: string;
@@ -128,7 +128,7 @@ function noteIcon(ctx: RowContext, iconId: string, field: string): void {
 }
 
 /** 攻击段：物理2 / 火焰1+寒冰1 / 瘴气1(去除1手牌创伤)+控偶 */
-export function parseAttackLine(ctx: RowContext, raw: string): AttackEntry[] {
+function parseAttackLine(ctx: RowContext, raw: string): AttackEntry[] {
   const text = raw.trim();
   if (!text || text === '—') return [];
   const segments = text.split(/\s*\+\s*/);
@@ -259,7 +259,7 @@ export function parseAttackAbilities(ctx: RowContext, raw: string): string[] {
   return globalAbilities;
 }
 
-export function parseSummons(ctx: RowContext, raw: string): SummonEntry[] {
+function parseSummons(ctx: RowContext, raw: string): SummonEntry[] {
   const text = raw.trim();
   if (!text || text === '—') return [];
   const summons: SummonEntry[] = [];

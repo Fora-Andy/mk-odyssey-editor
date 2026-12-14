@@ -61,7 +61,7 @@ function wrapDesignOp(op: DrawOp): DrawOp {
   };
 }
 
-export interface EnemyPsdBuild extends BuiltPsd {
+interface EnemyPsdBuild extends BuiltPsd {
   warnings: string[];
 }
 

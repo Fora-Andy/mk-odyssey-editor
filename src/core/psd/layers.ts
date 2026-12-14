@@ -23,7 +23,7 @@ export interface PsdWriterModule {
   writePsdUint8Array(psd: Psd, options?: { noBackground?: boolean; generateThumbnail?: boolean; invalidateTextLayers?: boolean }): Uint8Array;
 }
 
-export interface DrawBox {
+interface DrawBox {
   x: number;
   y: number;
   width: number;
@@ -73,7 +73,7 @@ export interface DrawOp {
   draw(ctx: CanvasRenderingContext2D): void;
 }
 
-export interface TemplateLayerInput {
+interface TemplateLayerInput {
   /** 图层名，例如 `00 模板原图` */
   name: string;
   /** 整页模板原图（尺寸必须等于 PSD 页面） */
@@ -81,7 +81,7 @@ export interface TemplateLayerInput {
   blendMode?: 'normal' | 'multiply';
 }
 
-export interface PsdEntry {
+interface PsdEntry {
   group?: string;
   name: string;
   key: string;
@@ -289,7 +289,7 @@ function textLayerFromOp(op: DrawOp, raster: { canvas: any; left: number; top: n
   };
 }
 
-export interface BuildPsdInput {
+interface BuildPsdInput {
   width: number;
   height: number;
   /** Canvas 从底到顶 */

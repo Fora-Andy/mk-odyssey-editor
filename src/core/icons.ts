@@ -5,14 +5,14 @@
  * offsetX/offsetY 是相对图标中心、已含 baseline 修正的锚点偏移，同样按 refWidth 缩放。
  */
 
-export interface NumberShadow {
+interface NumberShadow {
   color: string;
   blur: number;
   dx: number;
   dy: number;
 }
 
-export interface NumberGradient {
+interface NumberGradient {
   stops: { offset: number; color: string }[];
   angle?: number;
 }

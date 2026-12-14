@@ -45,7 +45,7 @@ export function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
-export interface CsvTable {
+interface CsvTable {
   header: string[];
   rows: Record<string, string>[];
 }

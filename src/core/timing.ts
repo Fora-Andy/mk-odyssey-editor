@@ -2,11 +2,11 @@
 import type { TimingIcon } from './cards/types';
 import { TIMING_ASSET } from './cards/template';
 
-export interface TimingAssetStore {
+interface TimingAssetStore {
   get(path: string): unknown;
 }
 
-export interface TimingStackLayout {
+interface TimingStackLayout {
   x: number;
   y: number;
   /** 纵向列宽；图标按原始尺寸居中，不做缩放。 */
@@ -23,7 +23,7 @@ function drawNative(
   ctx.drawImage(image as never, cx - image.width / 2, cy - image.height / 2, image.width, image.height);
 }
 
-export function drawTimingAt(
+function drawTimingAt(
   ctx: CanvasRenderingContext2D,
   timing: TimingIcon,
   cx: number,

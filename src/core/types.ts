@@ -15,12 +15,12 @@ export type AttackElement = 'physical' | 'ice' | 'fire' | 'poison' | 'mental' | 
 /** 召唤攻击的“类型”是同一层级：控偶 / 绿 / 棕 / 紫 / 灰 / 红 / 白。 */
 export type SummonAttackType = 'contraption' | 'green' | 'brown' | 'purple' | 'gray' | 'red' | 'white';
 /** @deprecated 旧的“颜色 + 类型”两字段模型，仅用于旧项目迁移。 */
-export type SummonAttackColor = Exclude<SummonAttackType, 'contraption'>;
+type SummonAttackColor = Exclude<SummonAttackType, 'contraption'>;
 /** @deprecated 旧的“颜色 + 类型”两字段模型。 */
-export type SummonAttackKind = 'contraption';
+type SummonAttackKind = 'contraption';
 
 /** 单甲 / 遁逸（高低两值） / 弱点（高低两值） */
-export type ArmourVariant = 'none' | 'escape' | 'weakness';
+type ArmourVariant = 'none' | 'escape' | 'weakness';
 
 export interface AttackEntry {
   element: AttackElement;
@@ -38,14 +38,14 @@ export interface AttackEntry {
   summonKind?: SummonAttackKind;
 }
 
-export interface ArmourSpec {
+interface ArmourSpec {
   value: number;
   variant: ArmourVariant;
   /** 遁逸/弱点的第二个数值（低值或高值，按卡面语义记录） */
   second?: number;
 }
 
-export interface DefenceSpec {
+interface DefenceSpec {
   /** 抗性 icon id，有序 */
   resistances: string[];
   cityDefence?: number;
@@ -55,7 +55,7 @@ export interface DefenceSpec {
   abilities: string[];
 }
 
-export interface RewardSpec {
+interface RewardSpec {
   renown?: number;
   reputation?: number;
   infamy?: number;
@@ -69,7 +69,7 @@ export interface SummonEntry {
   count: number;
 }
 
-export interface ArtSpec {
+interface ArtSpec {
   /** 资产 id（public/assets 下的相对路径，或 upload:<id>） */
   assetId: string;
   /** 上传图片的 dataURL（原型阶段随项目保存） */
@@ -93,7 +93,7 @@ export interface PlacementOverride {
 }
 
 /** 卡片专属装饰/复合图标（如瘴气攻击旁的创伤+箭头） */
-export interface DecorationSpec {
+interface DecorationSpec {
   iconId: string;
   x: number;
   y: number;
@@ -103,7 +103,7 @@ export interface DecorationSpec {
   opacity?: number;
 }
 
-export interface OutputSpec {
+interface OutputSpec {
   fileName?: string;
   enabled: boolean;
 }

@@ -86,7 +86,7 @@ const EN: Record<string, string> = {
   '00 模板原图': '00 Template original',
 };
 
-export function isEnglish(): boolean {
+function isEnglish(): boolean {
   return getFontLang() === 'en';
 }
 

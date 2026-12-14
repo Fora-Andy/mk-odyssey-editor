@@ -8,7 +8,7 @@
  * 图标素材直接复用敌人图标的现成渲染图（public/assets/enemy/icons/），不另做一套。
  */
 
-export interface InlineIcon {
+interface InlineIcon {
   id: string;
   zh: string;
   en: string;
@@ -34,11 +34,11 @@ export const INLINE_ICONS: InlineIcon[] = [
   { id: 'ice', zh: '寒冰', en: 'Ice', asset: 'enemy/icons/resist_ice.png', ratio: 0.62 },
 ];
 
-export function inlineIcon(id: string): InlineIcon | undefined {
+function inlineIcon(id: string): InlineIcon | undefined {
   return INLINE_ICONS.find((icon) => icon.id === id);
 }
 
-export interface RichTextSegment {
+interface RichTextSegment {
   kind: 'text' | 'icon';
   /** 原文里的字符区间 [start, end)（图标 token 也算字符） */
   start: number;
@@ -70,7 +70,7 @@ export function parseRichText(text: string): RichTextSegment[] {
   return segments;
 }
 
-export interface RichTextItem {
+interface RichTextItem {
   kind: 'text' | 'icon';
   start: number;
   end: number;
@@ -81,7 +81,7 @@ export interface RichTextItem {
   icon?: InlineIcon;
 }
 
-export interface RichTextLine {
+interface RichTextLine {
   items: RichTextItem[];
   start: number;
   end: number;
@@ -147,7 +147,7 @@ export function layoutRichText(
   return { lines, iconHeight };
 }
 
-export interface RichRect {
+interface RichRect {
   x: number;
   y: number;
   width: number;

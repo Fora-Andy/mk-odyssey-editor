@@ -11,7 +11,7 @@ import terrainLayout from '../../data/summon-terrain-layout.json';
 
 export type TerrainId = 'plain' | 'forest' | 'hills' | 'mountain' | 'lake' | 'desert' | 'waste' | 'swamp';
 export type MarkerId = 'green0' | 'green1' | 'brown0' | 'brown1' | 'blue0' | 'blue1';
-export type ElementWallId = 'ice' | 'fire' | 'wind';
+type ElementWallId = 'ice' | 'fire' | 'wind';
 export type WallId = 'wall' | ElementWallId;
 
 export const TERRAIN_LABEL: Record<TerrainId, { zh: string; en: string }> = {
@@ -26,7 +26,7 @@ export const TERRAIN_LABEL: Record<TerrainId, { zh: string; en: string }> = {
 };
 
 /** 地形图层摆放（作者 PSD「地形」组，生成脚本 `scripts/build-summon-terrains.mjs`） */
-export interface TerrainPlacement {
+interface TerrainPlacement {
   asset: string;
   x: number;
   y: number;
@@ -84,7 +84,7 @@ export const WALL_IDS = ['wall', 'ice', 'fire', 'wind'] as const;
  *  - 上方两条边（左上 4、右上 5）：只允许「蓝1 / 绿1 / 棕1」三种召唤标记，
  *    表示该边召唤另一个蓝／绿／棕六角格。
  */
-export const WALL_EDGES = [0, 1, 2, 3] as const;
+const WALL_EDGES = [0, 1, 2, 3] as const;
 export const SUMMON_EDGES = [4, 5] as const;
 export const EDGE_IDS = [0, 1, 2, 3, 4, 5] as const;
 /** 兼容旧名字：下方四条可放墙的边。 */
@@ -94,7 +94,7 @@ export const EDITABLE_WALL_EDGES = WALL_EDGES;
 export const SUMMON_MARKER_IDS = ['blue1', 'green1', 'brown1'] as const;
 
 export type SummonMarkerId = (typeof SUMMON_MARKER_IDS)[number];
-export type EdgeKind = 'wall' | 'summon';
+type EdgeKind = 'wall' | 'summon';
 
 export function edgeKind(edge: number): EdgeKind | null {
   if ((WALL_EDGES as readonly number[]).includes(edge)) return 'wall';
@@ -123,7 +123,7 @@ export const WALL_LABEL: Record<WallId, { zh: string; en: string }> = {
   wind: { zh: '风墙', en: 'Wind wall' },
 };
 
-export interface ElementWallPlacement {
+interface ElementWallPlacement {
   asset: string;
   x: number;
   y: number;

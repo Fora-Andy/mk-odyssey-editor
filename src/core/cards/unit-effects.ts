@@ -11,14 +11,14 @@
 import { layoutRichText, type RichTextLayout } from './inline-icons';
 import type { UnitActionIcon, UnitMagicColor } from './types';
 
-export interface UnitEffectEntry {
+interface UnitEffectEntry {
   text: string;
   magic?: UnitMagicColor;
   /** 2026-12-14 晚：效果文字左侧的行动图标（可选）。 */
   action?: UnitActionIcon;
 }
 
-export interface UnitEffectBlock {
+interface UnitEffectBlock {
   text: string;
   layout: RichTextLayout;
   /** 文本块顶部 */
@@ -31,14 +31,14 @@ export interface UnitEffectBlock {
   height: number;
 }
 
-export interface UnitEffectDivider {
+interface UnitEffectDivider {
   /** 分割线顶部 y（x 由模板固定） */
   y: number;
   /** 等分线中心 y（= y + 高度/2） */
   centerY: number;
 }
 
-export interface UnitEffectsLayout {
+interface UnitEffectsLayout {
   fontSize: number;
   lineHeight: number;
   effects: UnitEffectBlock[];
@@ -88,7 +88,7 @@ export function splitUnitEffectsForUi(bodyText: string | undefined): string[] {
   return bodyText.split(/\n\s*\n/);
 }
 
-export interface LayoutUnitEffectsOptions {
+interface LayoutUnitEffectsOptions {
   /** 每条效果的可用宽度；带魔力图标的效果会用较窄的列 */
   width: number | ((index: number) => number);
   /** 每条效果文字左边界；默认 0（由调用方叠加） */
@@ -172,7 +172,7 @@ export function layoutUnitEffects(
 }
 
 /** 一条渐隐区（卡面像素坐标，线性 0↔1）。 */
-export interface UnitMagicBandFade {
+interface UnitMagicBandFade {
   start: number;
   end: number;
 }

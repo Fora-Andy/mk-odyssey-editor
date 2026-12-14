@@ -8,12 +8,12 @@
 import JSZip from 'jszip';
 import { PSD_DPI } from './layers';
 
-export interface PsdZipFile {
+interface PsdZipFile {
   fileName: string;
   bytes: Uint8Array;
 }
 
-export interface PsdZipOptions<T> {
+interface PsdZipOptions<T> {
   /** 'enemy' / 'action' / 'spell' / ...，写进 manifest */
   kind: string;
   page: { width: number; height: number };
@@ -24,7 +24,7 @@ export interface PsdZipOptions<T> {
   yieldToUi?: () => Promise<void>;
 }
 
-export interface PsdZipResult {
+interface PsdZipResult {
   data: Uint8Array;
   files: { fileName: string; bytes: number }[];
   skipped: { number: string; title: string; reason: string }[];

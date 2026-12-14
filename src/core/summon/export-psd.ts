@@ -46,14 +46,14 @@ export const SUMMON_TEMPLATE_LAYER_NAME = '00 模板原图';
 type CreateCanvas = (w: number, h: number) => any;
 
 /** 只依赖写 PSD 所需的那个函数；浏览器传 `await import('ag-psd')`，测试传具名导入。 */
-export interface PsdWriterModule {
+interface PsdWriterModule {
   writePsdUint8Array(
     psd: Psd,
     options?: { noBackground?: boolean; generateThumbnail?: boolean },
   ): Uint8Array;
 }
 
-export interface SummonPsdEntry {
+interface SummonPsdEntry {
   /** 所属根组（Photoshop 面板中的组名）；模板原图 / 旧版整图没有组 */
   group?: string;
   name: string;
@@ -70,7 +70,7 @@ export interface SummonPsdEntry {
   blendMode: 'normal' | 'multiply';
 }
 
-export interface SummonPsdBuild {
+interface SummonPsdBuild {
   psd: Psd;
   /** 实际写出的图层，按 **Photoshop 面板从上到下**（PSD 记录本身是从底到顶） */
   entries: SummonPsdEntry[];

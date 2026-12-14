@@ -13,7 +13,7 @@ const RESISTANCE_ALIASES: Record<string, string> = {
   'resist.arcane': 'arcane',
 };
 
-export function normalizeResistanceId(id: string): string {
+function normalizeResistanceId(id: string): string {
   return RESISTANCE_ALIASES[id] ?? id;
 }
 

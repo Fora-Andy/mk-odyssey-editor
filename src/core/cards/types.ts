@@ -75,7 +75,7 @@ export interface ArtifactRecord {
   quantity?: number;
 }
 
-export interface UnitArt {
+interface UnitArt {
   assetId: string;
   dataUrl?: string;
   offsetX?: number;

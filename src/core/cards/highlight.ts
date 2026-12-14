@@ -32,7 +32,7 @@ export const HIGHLIGHT_STYLE = {
   heightRatio: 1.15,
 } as const;
 
-export interface TextLine {
+interface TextLine {
   /** 这一行的文字 */
   text: string;
   /** 这一行在段落文本里的起始下标（含） */
@@ -70,7 +70,7 @@ export function layoutLines(text: string, maxWidth: number, measure: (text: stri
   return lines;
 }
 
-export interface HighlightRect {
+interface HighlightRect {
   x: number;
   y: number;
   width: number;

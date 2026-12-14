@@ -26,7 +26,7 @@ export function downloadActionTable(records: ActionRecord[], lang: Lang): void {
   downloadText(csv, `odyssey-action-table-${lang}.csv`, 'text/csv');
 }
 
-export interface ActionTableImportResult {
+interface ActionTableImportResult {
   records: ActionRecord[];
   created: number;
   updated: number;

@@ -14,13 +14,13 @@ export function sanitizeFileName(name: string): string {
     .trim();
 }
 
-export interface ExportNaming {
+interface ExportNaming {
   mode: PunchMode;
   dpi: number;
 }
 
 /** 实际导出画布尺寸：裁切 378×378，出血使用 1791×1199 的 Circle Tiles 模板页。 */
-export function exportPixelSize(
+function exportPixelSize(
   mode: PunchMode,
   dpi: number = DEFAULT_DPI,
 ): { width: number; height: number } {

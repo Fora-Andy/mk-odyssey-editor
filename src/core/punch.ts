@@ -25,7 +25,7 @@ export const DEFAULT_DPI = 300;
 
 export type PunchMode = 'cut' | 'bleed';
 
-export interface PunchGeometry {
+interface PunchGeometry {
   mode: PunchMode;
   dpi: number;
   /** 输出正方形边长（px） */
@@ -34,7 +34,7 @@ export interface PunchGeometry {
   scale: number;
 }
 
-export function mmToPx(mm: number, dpi: number): number {
+function mmToPx(mm: number, dpi: number): number {
   return (mm / 25.4) * dpi;
 }
 
@@ -52,7 +52,7 @@ export function punchGeometry(mode: PunchMode, dpi: number = DEFAULT_DPI): Punch
   return { mode, dpi, size: punchSizePx(mode, dpi), scale: designScaleFor(dpi) };
 }
 
-export interface PunchRenderOptions {
+interface PunchRenderOptions {
   dpi?: number;
   mode?: PunchMode;
   /** 出血版是否填充底色（默认不填，保留设计图四边） */

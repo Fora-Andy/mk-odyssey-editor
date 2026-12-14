@@ -14,7 +14,7 @@ import { SUMMON_HEX } from './template';
  * 标记随边旋转后，沿边法线方向的半厚度正好等于缩放后图片高度的一半，
  * 所以中心离六边形中心最远只能到「裁切边心距 − 半高 − 安全边」。
  */
-export const MARKER_WIDTH_RATIO = 0.1;
+const MARKER_WIDTH_RATIO = 0.1;
 /** 裁切六边形（青色冲压线）的边心距：与 cutHexPoints 的竖向半径一致。 */
 export const CUT_APOTHEM = (SUMMON_HEX.cutWidth / 2) * (Math.sqrt(3) / 2);
 /** 标记边缘离裁切线至少留 8px ≈ 0.68mm，避免冲压误差把标记切掉。 */

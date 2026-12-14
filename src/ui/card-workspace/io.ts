@@ -134,7 +134,7 @@ export function exportTableFile(kind: CardKind, records: AnyCard[], lang: Lang):
   downloadText(csv, `odyssey-${kind}-table-${lang}.csv`, 'text/csv');
 }
 
-export interface ImportTableResult {
+interface ImportTableResult {
   records: AnyCard[];
   firstTouched: AnyCard | undefined;
   message: string;

@@ -5,7 +5,7 @@ import type { ActionAssetStore } from './renderer';
 import type { ActionRecord } from './types';
 import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas, type FrontBackItem } from '../export-pair';
 
-export interface ActionBatchManifest {
+interface ActionBatchManifest {
   version: 2;
   mode: 'trim' | 'bleed';
   size: number;

@@ -21,7 +21,7 @@ export function renownHeight(): number {
 }
 
 /** 数字图原图宽度（高度统一为 63），用于计算实际可见数字区。 */
-export function renownWidth(value: string | undefined): number | undefined {
+function renownWidth(value: string | undefined): number | undefined {
   if (value == null || value === '') return undefined;
   return RENOWN.widths?.[value];
 }

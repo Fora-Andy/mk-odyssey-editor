@@ -6,7 +6,7 @@
  */
 
 export const REPUTATION_VALUES = [-3, -2, -1, 1, 2, 3] as const;
-export type ReputationValue = (typeof REPUTATION_VALUES)[number];
+type ReputationValue = (typeof REPUTATION_VALUES)[number];
 
 export function normalizeReputation(value: unknown): ReputationValue | undefined {
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;

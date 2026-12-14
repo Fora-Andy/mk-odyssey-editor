@@ -16,7 +16,7 @@
  */
 import { assetUrl } from './asset-url';
 
-export type FontLang = 'zh' | 'en';
+type FontLang = 'zh' | 'en';
 
 export const FONT_FAMILIES = {
   /** 拉丁标题（作者的免费替代，ITC Benguiat Pro Book 是商业字体） */
@@ -29,7 +29,7 @@ export const FONT_FAMILIES = {
   faber: 'Faber Sans Pro 85',
 } as const;
 
-export interface BundledFont {
+interface BundledFont {
   family: string;
   /** 相对 public/assets 的路径 */
   file: string;

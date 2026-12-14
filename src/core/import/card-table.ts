@@ -11,12 +11,12 @@
 import { parseCsv, parseCsvTable } from './csv';
 import { UNIT_ACTION_LABEL, UNIT_RECRUIT_LABEL } from '../cards/template';
 
-export type CardTableKind = 'action' | 'spell' | 'artifact' | 'unit';
-export type TableLang = 'zh' | 'en';
-export type TableRow = Record<string, string>;
+type CardTableKind = 'action' | 'spell' | 'artifact' | 'unit';
+type TableLang = 'zh' | 'en';
+type TableRow = Record<string, string>;
 
 /** 列定义：key 是内部字段名，zh/en 是表头文字 */
-export interface TableColumn {
+interface TableColumn {
   key: string;
   zh: string;
   en: string;
@@ -175,7 +175,7 @@ const UNIT_COLUMNS: TableColumn[] = [
   { key: 'notes', zh: '备注', en: 'Notes' },
 ];
 
-export const CARD_TABLE_COLUMNS: Record<CardTableKind, TableColumn[]> = {
+const CARD_TABLE_COLUMNS: Record<CardTableKind, TableColumn[]> = {
   action: ACTION_COLUMNS,
   spell: SPELL_COLUMNS,
   artifact: ARTIFACT_COLUMNS,
@@ -194,7 +194,7 @@ function labelsOfList(dict: Dict, ids: readonly string[] | undefined, lang: Tabl
 }
 
 /** 记录 → 表格行（按当前语言把枚举值翻成文字） */
-export function cardRecordToRow(kind: CardTableKind, record: any, lang: TableLang): TableRow {
+function cardRecordToRow(kind: CardTableKind, record: any, lang: TableLang): TableRow {
   const row: TableRow = {};
   row.number = String(record.number ?? '');
   row.title = String(record.title ?? '');
@@ -267,7 +267,7 @@ export interface CardTableIssue {
   message: string;
 }
 
-export interface CardTableParseResult {
+interface CardTableParseResult {
   /** 已按内部字段名整理好的行（键是 key，不是表头文字） */
   rows: TableRow[];
   issues: CardTableIssue[];
@@ -278,7 +278,7 @@ export interface CardTableParseResult {
 }
 
 /** 把一行「表头文字 → 值」映射成「内部 key → 值」（中英文表头都认） */
-export function cardTableRowToKeys(kind: CardTableKind, raw: TableRow): { row: TableRow; unknown: string[] } {
+function cardTableRowToKeys(kind: CardTableKind, raw: TableRow): { row: TableRow; unknown: string[] } {
   const byHeader = new Map<string, string>();
   for (const col of CARD_TABLE_COLUMNS[kind]) {
     byHeader.set(col.zh, col.key);
@@ -300,7 +300,7 @@ export function cardTableRowToKeys(kind: CardTableKind, raw: TableRow): { row: T
 }
 
 /** 把表格行解析成「该卡种可用的部分字段」+ 问题列表 */
-export function parseCardTableRows(kind: CardTableKind, rawRows: TableRow[]): CardTableParseResult {
+function parseCardTableRows(kind: CardTableKind, rawRows: TableRow[]): CardTableParseResult {
   const rows: TableRow[] = [];
   const issues: CardTableIssue[] = [];
   const unknownSet = new Set<string>();
@@ -320,7 +320,7 @@ export function parseCardTableRows(kind: CardTableKind, rawRows: TableRow[]): Ca
 }
 
 /** 从 CSV 文本解析 */
-export function parseCardTableCsv(kind: CardTableKind, text: string): CardTableParseResult {
+function parseCardTableCsv(kind: CardTableKind, text: string): CardTableParseResult {
   const table = parseCsvTable(text);
   if (!table.header.length) return { rows: [], issues: [], recognized: [], unknown: [] };
   return parseCardTableRows(kind, table.rows);
@@ -350,7 +350,7 @@ export async function parseCardTableXlsx(kind: CardTableKind, data: ArrayBuffer)
 /* 导入 → 记录                                                         */
 /* ------------------------------------------------------------------ */
 
-export interface CardTableApplyResult {
+interface CardTableApplyResult {
   /** 合并后的完整列表 */
   records: any[];
   created: number;

@@ -20,7 +20,7 @@ import type { ArtifactRecord, CardKind, SpellRecord, UnitRecord } from '../../co
 import { CARD_BACK_ASSET } from '../../core/export-pair';
 import type { AnyCard } from './model';
 
-export const CARD_KIND_LABEL = {
+const CARD_KIND_LABEL = {
   spell: { zh: '法术卡', en: 'Spell Cards' },
   artifact: { zh: '神器卡', en: 'Artifact Cards' },
   unit: { zh: '部队卡', en: 'Unit Cards' },

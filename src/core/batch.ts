@@ -10,12 +10,12 @@ import { CIRCLE_TEMPLATE } from './template-bleed';
 import type { EnemyRecord } from './types';
 import { buildEnemyViewModel } from '../types/enemy/adapter';
 
-export interface BatchOptions {
+interface BatchOptions {
   mode: PunchMode;
   dpi: number;
 }
 
-export interface BatchResult {
+interface BatchResult {
   data: Uint8Array;
   manifest: ExportManifest;
   items: ExportItem[];

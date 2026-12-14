@@ -10,7 +10,7 @@ import { PROJECT_VERSION, STORAGE_KEY } from './app-constants';
 export { PROJECT_VERSION, STORAGE_KEY };
 
 /** 2026-11-29 起从攻击能力中删除的误录入项。 */
-export const DEPRECATED_ATTACK_ABILITIES = new Set(['ability.heal', 'ability.chase']);
+const DEPRECATED_ATTACK_ABILITIES = new Set(['ability.heal', 'ability.chase']);
 
 /**
  * 2026-12-08 声誉图标统一为 71×78 槽位；更早的逐卡覆盖是 94×96。
@@ -110,7 +110,7 @@ export function migrateEnemyRecord(record: EnemyRecord): EnemyRecord {
   };
 }
 
-export interface ProjectFile {
+interface ProjectFile {
   version: number;
   savedAt: string;
   records: EnemyRecord[];
@@ -121,7 +121,7 @@ export function serializeProject(records: EnemyRecord[], savedAt: string = new D
   return JSON.stringify(file, null, 2);
 }
 
-export type ParseProjectResult =
+type ParseProjectResult =
   | { ok: true; project: ProjectFile }
   | { ok: false; error: string };
 

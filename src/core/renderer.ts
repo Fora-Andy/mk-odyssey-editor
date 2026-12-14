@@ -16,11 +16,11 @@ export interface AssetStore {
   get(path: string): CanvasImageSource | undefined;
 }
 
-export interface RenderResult {
+interface RenderResult {
   warnings: string[];
 }
 
-export type EnemyDrawOp = DrawOp;
+type EnemyDrawOp = DrawOp;
 
 function quoteFamily(family: string): string {
   return family
@@ -79,7 +79,7 @@ function drawNumber(
   ctx.restore();
 }
 
-export interface RenderOptions {
+interface RenderOptions {
   /** 是否绘制底图（默认 true） */
   drawBase?: boolean;
   /** 离屏画布工厂（羽化遮罩需要；浏览器/Node 传入） */
