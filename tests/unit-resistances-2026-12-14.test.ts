@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import path from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { renderUnitCard, unitCardOps } from '../src/core/cards/renderer';
+import { buildUnitPsd } from '../src/core/cards/export-psd';
 import { UNIT_SAMPLES } from '../src/core/cards/samples';
 import { validateUnitRecord } from '../src/core/cards/schema';
 import {
@@ -140,5 +141,28 @@ describe('部队抗性（2026-12-14）', () => {
     // 所有 1–29 数字的联合下缘为 549；比较到 550（开区间）即可覆盖全部数字。
     expect(changedPixels(before, after, { x: 650, y: 460, width: 110, height: 90 })).toBe(0);
     expect(changedPixels(before, after, { x: 615, y: 560, width: 180, height: 20 })).toBeGreaterThan(100);
+  });
+
+  it('最终 PSD 导出：三枚图标实际进入“抗性”组且各有独立图层', async () => {
+    const store = await loadCardStore(unitPsdLayerAssets());
+    const build = buildUnitPsd(
+      { ...UNIT_SAMPLES[0], resistances: ['physical', 'resistant', 'city'] },
+      store,
+      create,
+    );
+    expect(build.warnings).toEqual([]);
+    expect(build.groups).toContain('抗性');
+    const entries = build.entries.filter((entry) => entry.group === '抗性');
+    expect(entries).toHaveLength(3);
+    expect(entries.map((entry) => entry.name)).toEqual(
+      expect.arrayContaining(['抗性·物理抗性', '抗性·耐药性', '抗性·城防']),
+    );
+    expect(entries.every((entry) => entry.top > UNIT_ARMOUR_NUMBER_BOTTOM)).toBe(true);
+    const group = build.psd.children?.find((layer) => layer.name === '抗性');
+    expect(group?.children?.map((layer) => layer.name)).toEqual([
+      '抗性·物理抗性',
+      '抗性·耐药性',
+      '抗性·城防',
+    ]);
   });
 });

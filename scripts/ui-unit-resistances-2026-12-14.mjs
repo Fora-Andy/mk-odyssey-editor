@@ -27,7 +27,7 @@ const record = {
 
 const version = await (await fetch('http://127.0.0.1:9333/json/version')).json();
 const browserCdp = new CDP(version.webSocketDebuggerUrl);
-const page = await newPage('http://127.0.0.1:5199/');
+const page = await newPage(BASE_URL);
 const cdp = new CDP(page.webSocketDebuggerUrl);
 const errors = [];
 
