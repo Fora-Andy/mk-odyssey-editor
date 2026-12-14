@@ -77,3 +77,7 @@ node scripts/ui-enemy-card-psd-2026-12-06.mjs
   敌人警告与布局原因均已补英文；敌人冻结区未改，英文诊断由 `src/ui/enemy-i18n.ts` 显示时翻译。
   作者数据（卡面文字/记录名/地点名）不翻译；旧敌人事实表导入语法仍为中文白名单。
   见 `docs/施工单_英文界面补全_2026-12-15.md`。
+- 超大文件拆分（2026-12-15）：`core/cards/renderer.ts` 改为薄门面，实现移至 `core/cards/render/`；
+  `CardWorkspace` / `ActionWorkspace` / `SummonWorkspace` / `EnemyForm` 拆为 `ui/card-workspace/`、
+  `ui/action/`、`ui/summon-workspace/`、`ui/enemy-form/` 子模块。纯重构，74 文件 / 660 项测试通过，
+  敌人冻结检查通过。见 `docs/施工单_拆分超大文件_2026-12-15.md`。
