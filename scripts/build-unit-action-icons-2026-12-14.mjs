@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { initializeCanvas, readPsd } from 'ag-psd';
-import { createCanvas, ImageData as CanvasImageData } from '@napi-rs/canvas';
+import { createCanvas, loadImage, ImageData as CanvasImageData } from '@napi-rs/canvas';
 
 initializeCanvas(createCanvas, (w, h) => new CanvasImageData(w, h));
 
@@ -18,6 +18,13 @@ const PSD = String.raw`F:\dsh\MK\mk民间扩展\奥德赛\卡牌\新部队\新�
 const GROUP = '行动图标';
 const OUT_DIR = path.join('public', 'assets', 'unit', 'psd', 'action');
 const META = path.join('src', 'data', 'unit-action-layout.json');
+
+// 2026-12-14 晚：作者提供了「魔力收获绿」的原图（1366×1151）。PSD 里这一层目前还是白色共用图，
+// 但智能对象的位置/缩放都在。绿色图标改用原图按该层的 placedLayer.transform 缩放后，裁到图层框：
+// 这样不用在 PSD 里重新找缩放比，也能和白色图层逐像素对齐。原图保存在 data/action-sources/。
+const SOURCE_OVERRIDES = {
+  'mana-gain-green': path.join('data', 'action-sources', 'mana-gain-green.png'),
+};
 
 // 顺序按 PSD 组内 children（图层记录从底到顶）；id 用稳定的英文键。
 const ICONS = [
@@ -76,15 +83,52 @@ for (const [id, layerName] of ICONS) {
     process.exit(1);
   }
   const file = `${id}.png`;
-  fs.writeFileSync(path.join(OUT_DIR, file), layer.canvas.toBuffer('image/png'));
+  const override = SOURCE_OVERRIDES[id];
+  let outputCanvas = layer.canvas;
+  if (override) {
+    const transform = layer.placedLayer?.transform;
+    if (!transform) {
+      console.error(`图层「${layerName}」是原图覆盖项，但 PSD 里没有智能对象 transform`);
+      process.exit(1);
+    }
+    const source = await loadImage(override);
+    if (source.width !== layer.placedLayer.width || source.height !== layer.placedLayer.height) {
+      console.error(
+        `原图 ${override} 尺寸 ${source.width}×${source.height} 与 PSD 智能对象 ${layer.placedLayer.width}×${layer.placedLayer.height} 不一致`,
+      );
+      process.exit(1);
+    }
+    const targetWidth = (layer.right ?? layer.left) - layer.left;
+    const targetHeight = (layer.bottom ?? layer.top) - layer.top;
+    const canvas = createCanvas(targetWidth, targetHeight);
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.save();
+    // placedLayer.transform 是原图坐标 → 卡面坐标；减去图层框左上角后画进 61×77 画布。
+    ctx.translate(transform[0] - layer.left, transform[1] - layer.top);
+    ctx.scale(
+      (transform[2] - transform[0]) / source.width,
+      (transform[7] - transform[1]) / source.height,
+    );
+    ctx.drawImage(source, 0, 0);
+    ctx.restore();
+    outputCanvas = canvas;
+    const scaleX = (transform[2] - transform[0]) / source.width;
+    const scaleY = (transform[7] - transform[1]) / source.height;
+    console.log(
+      `${id}: 使用原图 ${override}，按 PSD transform 缩放 ${(scaleX * 100).toFixed(6)}% / ${(scaleY * 100).toFixed(6)}%，裁到图层框 (${layer.left},${layer.top}) ${targetWidth}×${targetHeight}`,
+    );
+  }
+  fs.writeFileSync(path.join(OUT_DIR, file), outputCanvas.toBuffer('image/png'));
   layout[id] = {
     asset: `unit/psd/action/${file}`,
     x: layer.left,
     y: layer.top,
-    width: layer.canvas.width,
-    height: layer.canvas.height,
+    width: outputCanvas.width,
+    height: outputCanvas.height,
   };
-  console.log(`${id}: ${layerName} → (${layer.left},${layer.top}) ${layer.canvas.width}×${layer.canvas.height}`);
+  console.log(`${id}: ${layerName} → (${layer.left},${layer.top}) ${outputCanvas.width}×${outputCanvas.height}`);
 }
 fs.writeFileSync(META, `${JSON.stringify(layout, null, 2)}\n`, 'utf8');
 console.log(`已写出 ${ICONS.length} 张行动图标到 ${OUT_DIR}，并更新 ${META}`);

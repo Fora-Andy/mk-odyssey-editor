@@ -50,12 +50,30 @@ describe('部队行动图标（2026-12-14 晚）', () => {
       width: 68,
       height: 59,
     });
-    // 作者说明当前这张共用图是「魔力收获白」，绿/蓝/红待补；三者仍保留布局/标签/素材。
-    expect(UNIT_ACTION_PENDING).toEqual(['mana-gain-green', 'mana-gain-blue', 'mana-gain-red']);
+    // 作者说明当前这张共用图是「魔力收获白」；绿由原图按 PSD 缩放生成，蓝/红待补。
+    expect(UNIT_ACTION_PENDING).toEqual(['mana-gain-blue', 'mana-gain-red']);
     for (const id of UNIT_ACTION_PENDING) {
       expect(UNIT_ACTION_LABEL[id].zh).toContain('魔力收获');
       expect(UNIT_ACTION_LAYOUT[id]).toBeDefined();
     }
+    // 绿色图标确实来自原图（绿色通道明显高于蓝色通道），不是白色共用图。
+    const greenImage = await loadImage(
+      path.join('public/assets', UNIT_ACTION_LAYOUT['mana-gain-green'].asset),
+    );
+    const probe = createCanvas(greenImage.width, greenImage.height);
+    probe.getContext('2d').drawImage(greenImage, 0, 0);
+    const pixels = probe.getContext('2d').getImageData(0, 0, greenImage.width, greenImage.height).data;
+    let greenSum = 0;
+    let blueSum = 0;
+    let samples = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] <= 8) continue;
+      greenSum += pixels[i + 1];
+      blueSum += pixels[i + 2];
+      samples += 1;
+    }
+    expect(samples).toBeGreaterThan(0);
+    expect(greenSum).toBeGreaterThan(blueSum * 1.5);
     // 作者 PSD 里原样的特殊位置：冰火格挡在左边（与其它多数图标不同）
     expect(UNIT_ACTION_LAYOUT['ice-fire-block'].x).toBe(167);
     expect(UNIT_ACTION_LAYOUT.influence).toMatchObject({ x: 222, y: 643, width: 104, height: 91 });

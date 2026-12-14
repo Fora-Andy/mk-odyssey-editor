@@ -538,7 +538,6 @@ export const UNIT_ACTION_ICONS = [
  * 绿/蓝/红三张以后另给。先在下拉里禁用这三项（数据/布局/素材仍保留，补图后从这里移除即可启用）。
  */
 export const UNIT_ACTION_PENDING: readonly UnitActionIcon[] = [
-  'mana-gain-green',
   'mana-gain-blue',
   'mana-gain-red',
 ];
