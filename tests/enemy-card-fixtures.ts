@@ -15,7 +15,7 @@ import { allBakedAssets } from '../src/core/baked';
 import { allRenownAssets } from '../src/core/renown';
 import { ACTION_FRAME_ASSET, ACTION_FRAME_BACK_ASSET, ACTION_FRAME_PANEL_ASSET } from '../src/core/action/template';
 import { ACTION_BADGE_ASSET } from '../src/core/action/template';
-import { LEVEL_BADGE_ASSET, SPELL_BACKGROUND_ASSET, TIMING_ASSET, artifactPsdLayerAssets, spellNightAssets } from '../src/core/cards/template';
+import { LEVEL_BADGE_ASSET, SPELL_BACKGROUND_ASSET, TIMING_ASSET, artifactPsdLayerAssets, spellNightAssets, unitPsdLayerAssets } from '../src/core/cards/template';
 import type { EnemyRecord } from '../src/core/types';
 import type { ActionRecord } from '../src/core/action/types';
 import type { ArtifactRecord, SpellRecord, UnitRecord } from '../src/core/cards/types';
@@ -62,6 +62,8 @@ export function cardAssetPaths(actionRecords: readonly ActionRecord[] = ACTION_S
   for (const asset of artifactPsdLayerAssets()) paths.add(asset);
   // 2026-12-13 起黑夜法术用作者通用底纹 + 每色面板
   for (const asset of spellNightAssets()) paths.add(asset);
+  // 2026-12-14 部队基线原本只覆盖程序绘制兜底：把作者 PSD 素材也加载进来，基线才代表真实界面
+  for (const asset of unitPsdLayerAssets()) paths.add(asset);
   for (const record of actionRecords) {
     for (const icon of record.icons ?? []) paths.add(icon.assetId);
     if (record.art?.assetId) paths.add(record.art.assetId);
