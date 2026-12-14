@@ -60,12 +60,6 @@ export const ENEMY_TEMPLATE: EnemyTemplateDef = {
   },
 };
 
-/** 四个可用区域：以圆心为起点的扇形（角度 0=右、90=下、180=左、-90=上）。 */
-export interface Sector {
-  start: number;
-  end: number;
-}
-
 export interface LayoutArea {
   x: number;
   y: number;
