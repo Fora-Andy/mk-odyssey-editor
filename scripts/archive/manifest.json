@@ -1,0 +1,415 @@
+{
+  "createdAt": "2026-12-15",
+  "approvedBy": "author",
+  "count": 68,
+  "entries": [
+    {
+      "old": "scripts/diag-2026-11-27.ts",
+      "new": "scripts/archive/2026-11/diag-2026-11-27.ts",
+      "month": "2026-11",
+      "kind": "诊断/检查"
+    },
+    {
+      "old": "scripts/diagnose-2026-11-27-attack-alignment.ts",
+      "new": "scripts/archive/2026-11/diagnose-2026-11-27-attack-alignment.ts",
+      "month": "2026-11",
+      "kind": "诊断/检查"
+    },
+    {
+      "old": "scripts/diagnose-2026-11-27-component-compatibility.ts",
+      "new": "scripts/archive/2026-11/diagnose-2026-11-27-component-compatibility.ts",
+      "month": "2026-11",
+      "kind": "诊断/检查"
+    },
+    {
+      "old": "scripts/evidence-2026-11-28-right-ability-final.ts",
+      "new": "scripts/archive/2026-11/evidence-2026-11-28-right-ability-final.ts",
+      "month": "2026-11",
+      "kind": "诊断/检查"
+    },
+    {
+      "old": "scripts/inspect-2026-11-27-component-regressions.ts",
+      "new": "scripts/archive/2026-11/inspect-2026-11-27-component-regressions.ts",
+      "month": "2026-11",
+      "kind": "诊断/检查"
+    },
+    {
+      "old": "scripts/inspect-2026-11-28-feedback-overlap.ts",
+      "new": "scripts/archive/2026-11/inspect-2026-11-28-feedback-overlap.ts",
+      "month": "2026-11",
+      "kind": "诊断/检查"
+    },
+    {
+      "old": "scripts/render-2026-11-27-attack-alignment-evidence.ts",
+      "new": "scripts/archive/2026-11/render-2026-11-27-attack-alignment-evidence.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-2026-11-27-axis-evidence.ts",
+      "new": "scripts/archive/2026-11/render-2026-11-27-axis-evidence.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-2026-11-27-component-compatibility-evidence.ts",
+      "new": "scripts/archive/2026-11/render-2026-11-27-component-compatibility-evidence.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-2026-11-27-defence-triangle-evidence.ts",
+      "new": "scripts/archive/2026-11/render-2026-11-27-defence-triangle-evidence.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-2026-11-27-evidence.ts",
+      "new": "scripts/archive/2026-11/render-2026-11-27-evidence.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-2026-11-27-footprint-evidence.ts",
+      "new": "scripts/archive/2026-11/render-2026-11-27-footprint-evidence.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-2026-11-27-region-rules-evidence.ts",
+      "new": "scripts/archive/2026-11/render-2026-11-27-region-rules-evidence.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-2026-11-28-feedback-repro.ts",
+      "new": "scripts/archive/2026-11/render-2026-11-28-feedback-repro.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-2026-11-28-three-region-evidence.ts",
+      "new": "scripts/archive/2026-11/render-2026-11-28-three-region-evidence.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-action-art-fade-evidence-2026-11-29.ts",
+      "new": "scripts/archive/2026-11/render-action-art-fade-evidence-2026-11-29.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-action-badges-2026-11-28.ts",
+      "new": "scripts/archive/2026-11/render-action-badges-2026-11-28.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-card-tabs-2026-11-28.ts",
+      "new": "scripts/archive/2026-11/render-card-tabs-2026-11-28.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-city-no-city-size-evidence-2026-11-29.ts",
+      "new": "scripts/archive/2026-11/render-city-no-city-size-evidence-2026-11-29.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-guard-no-city-evidence-2026-11-29.ts",
+      "new": "scripts/archive/2026-11/render-guard-no-city-evidence-2026-11-29.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-reputation-2026-12-08.mjs",
+      "new": "scripts/archive/2026-12/render-reputation-2026-12-08.mjs",
+      "month": "2026-12",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-sect-icons-2026-11-29.ts",
+      "new": "scripts/archive/2026-11/render-sect-icons-2026-11-29.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-selfdestruct-summon-attack-evidence-2026-11-29.ts",
+      "new": "scripts/archive/2026-11/render-selfdestruct-summon-attack-evidence-2026-11-29.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-skill-icon-update-2026-11-29.ts",
+      "new": "scripts/archive/2026-11/render-skill-icon-update-2026-11-29.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-spell-timings-2026-11-30.ts",
+      "new": "scripts/archive/2026-11/render-spell-timings-2026-11-30.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-template-bleed-evidence-2026-11-29.ts",
+      "new": "scripts/archive/2026-11/render-template-bleed-evidence-2026-11-29.ts",
+      "month": "2026-11",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-unit-effects-2026-12-08.mjs",
+      "new": "scripts/archive/2026-12/render-unit-effects-2026-12-08.mjs",
+      "month": "2026-12",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-unit-magic-2026-12-09.mjs",
+      "new": "scripts/archive/2026-12/render-unit-magic-2026-12-09.mjs",
+      "month": "2026-12",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-unit-magic-bg-2026-12-13.mjs",
+      "new": "scripts/archive/2026-12/render-unit-magic-bg-2026-12-13.mjs",
+      "month": "2026-12",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-unit-price-2026-12-08.mjs",
+      "new": "scripts/archive/2026-12/render-unit-price-2026-12-08.mjs",
+      "month": "2026-12",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-unit-recruit-layout-preview-2026-12-14.mjs",
+      "new": "scripts/archive/2026-12/render-unit-recruit-layout-preview-2026-12-14.mjs",
+      "month": "2026-12",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-unit-resistances-preview-2026-12-14.mjs",
+      "new": "scripts/archive/2026-12/render-unit-resistances-preview-2026-12-14.mjs",
+      "month": "2026-12",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/render-unit-status-2026-12-09.mjs",
+      "new": "scripts/archive/2026-12/render-unit-status-2026-12-09.mjs",
+      "month": "2026-12",
+      "kind": "Render/证据"
+    },
+    {
+      "old": "scripts/ui-acceptance-2026-11-27.mjs",
+      "new": "scripts/archive/2026-11/ui-acceptance-2026-11-27.mjs",
+      "month": "2026-11",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-action-advanced-2026-12-13.mjs",
+      "new": "scripts/archive/2026-12/ui-action-advanced-2026-12-13.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-action-art-fade-2026-11-29.mjs",
+      "new": "scripts/archive/2026-11/ui-action-art-fade-2026-11-29.mjs",
+      "month": "2026-11",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-action-drag-highlight-2026-12-13.mjs",
+      "new": "scripts/archive/2026-12/ui-action-drag-highlight-2026-12-13.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-artifact-template-2026-12-13.mjs",
+      "new": "scripts/archive/2026-12/ui-artifact-template-2026-12-13.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-attack-alignment-acceptance-2026-11-27.mjs",
+      "new": "scripts/archive/2026-11/ui-attack-alignment-acceptance-2026-11-27.mjs",
+      "month": "2026-11",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-axis-acceptance-2026-11-27.mjs",
+      "new": "scripts/archive/2026-11/ui-axis-acceptance-2026-11-27.mjs",
+      "month": "2026-11",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-card-drag-highlight-2026-12-13.mjs",
+      "new": "scripts/archive/2026-12/ui-card-drag-highlight-2026-12-13.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-cards-dropdown-2026-12-05.mjs",
+      "new": "scripts/archive/2026-12/ui-cards-dropdown-2026-12-05.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-preview-size-2026-12-13.mjs",
+      "new": "scripts/archive/2026-12/ui-preview-size-2026-12-13.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-private-seed-2026-12-04.mjs",
+      "new": "scripts/archive/2026-12/ui-private-seed-2026-12-04.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-reputation-2026-12-08.mjs",
+      "new": "scripts/archive/2026-12/ui-reputation-2026-12-08.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-rich-text-2026-12-13.mjs",
+      "new": "scripts/archive/2026-12/ui-rich-text-2026-12-13.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-right-ability-final-2026-11-28.mjs",
+      "new": "scripts/archive/2026-11/ui-right-ability-final-2026-11-28.mjs",
+      "month": "2026-11",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-spell-night-2026-12-13.mjs",
+      "new": "scripts/archive/2026-12/ui-spell-night-2026-12-13.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-spell-timings-2026-11-30.mjs",
+      "new": "scripts/archive/2026-11/ui-spell-timings-2026-11-30.mjs",
+      "month": "2026-11",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-summon-city-walls-2026-12-04.mjs",
+      "new": "scripts/archive/2026-12/ui-summon-city-walls-2026-12-04.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-summon-edges-2026-12-04.mjs",
+      "new": "scripts/archive/2026-12/ui-summon-edges-2026-12-04.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-summon-element-walls-2026-12-04.mjs",
+      "new": "scripts/archive/2026-12/ui-summon-element-walls-2026-12-04.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-summon-locations-2026-12-03.mjs",
+      "new": "scripts/archive/2026-12/ui-summon-locations-2026-12-03.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-summon-psd-2026-12-05.mjs",
+      "new": "scripts/archive/2026-12/ui-summon-psd-2026-12-05.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-summon-traits-2026-12-04.mjs",
+      "new": "scripts/archive/2026-12/ui-summon-traits-2026-12-04.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-three-region-acceptance-2026-11-28.mjs",
+      "new": "scripts/archive/2026-11/ui-three-region-acceptance-2026-11-28.mjs",
+      "month": "2026-11",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-unit-effects-2026-12-08.mjs",
+      "new": "scripts/archive/2026-12/ui-unit-effects-2026-12-08.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-unit-magic-2026-12-09.mjs",
+      "new": "scripts/archive/2026-12/ui-unit-magic-2026-12-09.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-unit-magic-bg-2026-12-13.mjs",
+      "new": "scripts/archive/2026-12/ui-unit-magic-bg-2026-12-13.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-unit-price-2026-12-08.mjs",
+      "new": "scripts/archive/2026-12/ui-unit-price-2026-12-08.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-unit-recruits-2026-12-13.mjs",
+      "new": "scripts/archive/2026-12/ui-unit-recruits-2026-12-13.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-unit-resistances-2026-12-14.mjs",
+      "new": "scripts/archive/2026-12/ui-unit-resistances-2026-12-14.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/ui-unit-status-2026-12-09.mjs",
+      "new": "scripts/archive/2026-12/ui-unit-status-2026-12-09.mjs",
+      "month": "2026-12",
+      "kind": "UI 验收"
+    },
+    {
+      "old": "scripts/verify-2026-11-27-attack-alignment.ts",
+      "new": "scripts/archive/2026-11/verify-2026-11-27-attack-alignment.ts",
+      "month": "2026-11",
+      "kind": "verify"
+    },
+    {
+      "old": "scripts/verify-2026-11-27-axis.ts",
+      "new": "scripts/archive/2026-11/verify-2026-11-27-axis.ts",
+      "month": "2026-11",
+      "kind": "verify"
+    },
+    {
+      "old": "scripts/verify-2026-11-27.ts",
+      "new": "scripts/archive/2026-11/verify-2026-11-27.ts",
+      "month": "2026-11",
+      "kind": "verify"
+    },
+    {
+      "old": "scripts/verify-2026-11-28-ability-progressive.ts",
+      "new": "scripts/archive/2026-11/verify-2026-11-28-ability-progressive.ts",
+      "month": "2026-11",
+      "kind": "verify"
+    },
+    {
+      "old": "scripts/verify-2026-11-28-left-combinations.ts",
+      "new": "scripts/archive/2026-11/verify-2026-11-28-left-combinations.ts",
+      "month": "2026-11",
+      "kind": "verify"
+    }
+  ]
+}

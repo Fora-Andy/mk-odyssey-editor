@@ -1,5 +1,7 @@
 # 脚本说明（资产提取管线）
 
+> 2026-12-15：作者已确认，首批 68 个历史验收/证据脚本已归档到 `scripts/archive/2026-11/` 与 `scripts/archive/2026-12/`。下文中对应命令路径已改为归档路径；完整迁移索引见 `scripts/archive/README.md`（旧→新映射见 `scripts/archive/manifest.json`）。当前 capture / 检查 / 预览 / 素材构建脚本仍在 `scripts/`。
+
 ## 1. 扫描 PSD 布局
 
 ```powershell
@@ -102,8 +104,8 @@ npx vite-node scripts/measure-icon-shapes.ts
 ## 11. 三区域返修自检与验收图
 
 ```powershell
-npx vite-node scripts/verify-2026-11-27.ts
-npx vite-node scripts/render-2026-11-27-evidence.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-27.ts
+npx vite-node scripts/archive/2026-11/render-2026-11-27-evidence.ts
 ```
 
 - `verify`：按真实 PNG 的 alpha 像素检查右侧能力是否在裁切圆内、贴边间隙、
@@ -112,7 +114,7 @@ npx vite-node scripts/render-2026-11-27-evidence.ts
   作者 PSD 对照图、攻击区放大图、新顺序图、双召唤放大图、通用 1/2/3 段攻击与
   1/2/3 项能力诊断图（含裁切圆/安全圆/可见凸包辅助线）。
 
-`scripts/diag-2026-11-27.ts` 只做盘点：从作者 overrides（PSD quad）归纳各元素
+`scripts/archive/2026-11/diag-2026-11-27.ts` 只做盘点：从作者 overrides（PSD quad）归纳各元素
 参考尺寸、右侧能力尺寸众数与召唤位置，输出到
 `F:\dsh\MK\_analysis\card_generator\fix-2026-11-27\author-geometry-summary.json`。
 
@@ -125,7 +127,7 @@ npm run dev -- --port 5199 --strictPort
 & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu `
   --remote-debugging-port=9333 --user-data-dir="…\chrome-profile" about:blank
 # 终端 C
-node scripts/ui-acceptance-2026-11-27.mjs
+node scripts/archive/2026-11/ui-acceptance-2026-11-27.mjs
 ```
 
 `scripts/cdp.mjs` 是极简 CDP 客户端（Node 24 自带 WebSocket）。验收脚本会新建无覆盖
@@ -139,9 +141,9 @@ node scripts/ui-acceptance-2026-11-27.mjs
 ## 13. 混合攻击解叠 + 水平中轴续修（2026-11-27 第二轮）
 
 ```powershell
-npx vite-node scripts/verify-2026-11-27-axis.ts
-npx vite-node scripts/render-2026-11-27-axis-evidence.ts
-node scripts/ui-axis-acceptance-2026-11-27.mjs
+npx vite-node scripts/archive/2026-11/verify-2026-11-27-axis.ts
+npx vite-node scripts/archive/2026-11/render-2026-11-27-axis-evidence.ts
+node scripts/archive/2026-11/ui-axis-acceptance-2026-11-27.mjs
 ```
 
 - `verify-*-axis`：真实 alpha 像素检查五种混合攻击的可见重叠、数字保护区覆盖，
@@ -159,9 +161,9 @@ node scripts/ui-axis-acceptance-2026-11-27.mjs
 ## 14. 双段共线与安全圆返修（2026-11-27 第三轮）
 
 ```powershell
-npx vite-node scripts/verify-2026-11-27-attack-alignment.ts
-npx vite-node scripts/render-2026-11-27-attack-alignment-evidence.ts
-node scripts/ui-attack-alignment-acceptance-2026-11-27.mjs
+npx vite-node scripts/archive/2026-11/verify-2026-11-27-attack-alignment.ts
+npx vite-node scripts/archive/2026-11/render-2026-11-27-attack-alignment-evidence.ts
+node scripts/archive/2026-11/ui-attack-alignment-acceptance-2026-11-27.mjs
 ```
 
 - `verify-*-attack-alignment`：用最终烘焙 PNG 的真实 alpha 像素检查 36 种双段、
@@ -182,9 +184,9 @@ UI 脚本需要临时启动 5199 开发服务和 9333 独立 headless Chrome；�
 ## 15. 跨组件自适应布局返修（2026-11-27 第四轮）
 
 ```powershell
-npx vite-node scripts/diagnose-2026-11-27-component-compatibility.ts
-npx vite-node scripts/inspect-2026-11-27-component-regressions.ts
-npx vite-node scripts/render-2026-11-27-component-compatibility-evidence.ts
+npx vite-node scripts/archive/2026-11/diagnose-2026-11-27-component-compatibility.ts
+npx vite-node scripts/archive/2026-11/inspect-2026-11-27-component-regressions.ts
+npx vite-node scripts/archive/2026-11/render-2026-11-27-component-compatibility-evidence.ts
 ```
 
 - `diagnose-*-component-compatibility`：复现三段攻击与无／单／双召唤的冲突，输出修复前后图和布局数据。
@@ -199,11 +201,11 @@ npx vite-node scripts/render-2026-11-27-component-compatibility-evidence.ts
 
 ```powershell
 npx vitest run tests/enemy-region-rules-2026-11-27.test.ts tests/adapter.test.ts tests/import.test.ts
-npx vite-node scripts/render-2026-11-27-region-rules-evidence.ts
+npx vite-node scripts/archive/2026-11/render-2026-11-27-region-rules-evidence.ts
 npm test
 npm run build
-npx vite-node scripts/verify-2026-11-27-axis.ts
-npx vite-node scripts/verify-2026-11-27-attack-alignment.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-27-axis.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-27-attack-alignment.ts
 ```
 
 - `defence-layout.ts`：护甲左右分类白名单、各三个固定槽、真实可见尺寸校准；左侧仅城防／无城防／贪婪／自爆／黑夜之子，其余防御在右。屏障由适配器归一到全局攻击能力，不再放顶部。
@@ -219,11 +221,11 @@ npx vite-node scripts/verify-2026-11-27-attack-alignment.ts
 
 ```powershell
 npx vitest run tests/enemy-defence-triangle-2026-11-27.test.ts tests/enemy-region-rules-2026-11-27.test.ts tests/adapter.test.ts
-npx vite-node scripts/render-2026-11-27-defence-triangle-evidence.ts
+npx vite-node scripts/archive/2026-11/render-2026-11-27-defence-triangle-evidence.ts
 npm test
 npm run build
-npx vite-node scripts/verify-2026-11-27-axis.ts
-npx vite-node scripts/verify-2026-11-27-attack-alignment.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-27-axis.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-27-attack-alignment.ts
 ```
 
 - `defence-layout.ts`：左右三角簇、共享右侧队列与容量、遁逸专用双槽、整簇安全圆／护甲数字约束求解。右侧顺序为抗性 → 守卫 → 其它右防御；普通最多 3 项，遁逸最多 2 项。
@@ -238,11 +240,11 @@ npx vite-node scripts/verify-2026-11-27-attack-alignment.ts
 
 ```powershell
 npx vitest run tests/enemy-footprint-2026-11-27.test.ts tests/enemy-region-rules-2026-11-27.test.ts
-npx vite-node scripts/render-2026-11-27-footprint-evidence.ts
+npx vite-node scripts/archive/2026-11/render-2026-11-27-footprint-evidence.ts
 npm test
 npm run build
-npx vite-node scripts/verify-2026-11-27-axis.ts
-npx vite-node scripts/verify-2026-11-27-attack-alignment.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-27-axis.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-27-attack-alignment.ts
 ```
 
 - `ability-geometry.ts`：1／2／3 项分别采用 1.00／0.88／0.72 基准尺度；以实际可见中心求等距位置，越界或严重遮挡时整组同步收小。中槽 0°、`y=230.5` 不变。
@@ -257,13 +259,13 @@ npx vite-node scripts/verify-2026-11-27-attack-alignment.ts
 
 ```powershell
 npx vitest run tests/enemy-footprint-2026-11-27.test.ts tests/enemy-left-defence-independence-2026-11-28.test.ts tests/enemy-region-rules-2026-11-27.test.ts tests/enemy-mixed-axis-2026-11-27.test.ts
-npx vite-node scripts/render-2026-11-28-three-region-evidence.ts
-node scripts/ui-three-region-acceptance-2026-11-28.mjs
+npx vite-node scripts/archive/2026-11/render-2026-11-28-three-region-evidence.ts
+node scripts/archive/2026-11/ui-three-region-acceptance-2026-11-28.mjs
 npm test
 npm run build
-npx vite-node scripts/verify-2026-11-28-left-combinations.ts
-npx vite-node scripts/verify-2026-11-27-axis.ts
-npx vite-node scripts/verify-2026-11-27-attack-alignment.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-28-left-combinations.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-27-axis.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-27-attack-alignment.ts
 ```
 
 - `adapter.ts`：护甲及左右防御不再是左侧攻击的障碍；右侧能力在真实底部奖励框确定后求解，接收护甲、防御、名望和奖励轮廓。声誉／派系／蛛网层级为 `80／75／65`。
@@ -279,9 +281,9 @@ npx vite-node scripts/verify-2026-11-27-attack-alignment.ts
 ## 20. 右侧能力统一尺度 + 倾斜对称模板（2026-11-28 二期）
 
 ```powershell
-npx vite-node scripts/evidence-2026-11-28-right-ability-final.ts
-npx vite-node scripts/verify-2026-11-28-ability-progressive.ts
-node scripts/ui-right-ability-final-2026-11-28.mjs
+npx vite-node scripts/archive/2026-11/evidence-2026-11-28-right-ability-final.ts
+npx vite-node scripts/archive/2026-11/verify-2026-11-28-ability-progressive.ts
+node scripts/archive/2026-11/ui-right-ability-final-2026-11-28.mjs
 npm test
 npm run build
 ```
@@ -310,11 +312,11 @@ node node_modules/vite-node/vite-node.mjs scripts/preview-summon-city-walls.mjs
 node node_modules/vite-node/vite-node.mjs scripts/preview-summon-traits.mjs
 node node_modules/vite-node/vite-node.mjs scripts/preview-summon-edges.mjs
 node scripts/serve-dist.mjs 5199
-node scripts/ui-summon-locations-2026-12-03.mjs
-node scripts/ui-summon-element-walls-2026-12-04.mjs
-node scripts/ui-summon-city-walls-2026-12-04.mjs
-node scripts/ui-summon-traits-2026-12-04.mjs
-node scripts/ui-summon-edges-2026-12-04.mjs
+node scripts/archive/2026-12/ui-summon-locations-2026-12-03.mjs
+node scripts/archive/2026-12/ui-summon-element-walls-2026-12-04.mjs
+node scripts/archive/2026-12/ui-summon-city-walls-2026-12-04.mjs
+node scripts/archive/2026-12/ui-summon-traits-2026-12-04.mjs
+node scripts/archive/2026-12/ui-summon-edges-2026-12-04.mjs
 ```
 
 - `build-summon-*.mjs` 只读作者 PSD：地形/地点/元素墙/城墙/特性各自输出素材与 `src/data/summon-*-layout.json`；地形来自 `image_已置入地形.psd` 的「地形」组（森林、湖是智能对象），其余来自 `image_已置入地形与地点.psd`；**不要**再跑地点提取脚本去读新版同名 PSD（该 PSD 已换成墙工作版本，不含「地点」组）。
@@ -330,14 +332,14 @@ node scripts/ui-summon-edges-2026-12-04.mjs
 node node_modules/typescript/bin/tsc -b --force
 node node_modules/vite/bin/vite.js build
 node scripts/serve-dist.mjs 5199
-node scripts/ui-private-seed-2026-12-04.mjs
+node scripts/archive/2026-12/ui-private-seed-2026-12-04.mjs
 ```
 
 - 个人数据仍放在仓库外 `F:\dsh\MK\odyssey-private\import\`（`enemies-project.json` / `actions.json` / `spells.json` / `units.json` / `action-art.json`，当前 82 / 62 / 40 / 30 + 62 张插画）。
 - `scripts/private-import.mjs`：生成 manifest、只放行这 5 个文件名；`vite.config.ts` 的 `mk-private-import` 插件在 dev / preview 提供 `/import/manifest.json` 与 `/import/<文件>.json`；`scripts/serve-dist.mjs` 在本地预览 dist 时提供同样的路由。线上静态站点没有这些路由。
 - `src/core/private-seed.ts` + `src/main.tsx`：渲染前只补「没动过」的草稿（localStorage 为空、仍是内置示例或损坏），已有编辑不覆盖；覆盖前备份到 `<storageKey>:pre-seed-backup`。插画写 IndexedDB 后派发 `mk-art-updated`，行动卡工作台据此重绘。
 - `tests/private-seed-2026-12-04.test.ts`：判定逻辑（不覆盖已有草稿、形态校验）。
-- `scripts/ui-private-seed-2026-12-04.mjs`：真实浏览器三个场景（自动装载 82/62/40/30 + 62 插画；改名后刷新保留；拦截 `/import/*.json` 模拟线上 → 示例 5/2/9/2、插画 0）。证据在 `docs/00_冲压预览/2026-12-04_个人数据自动载入/`。
+- `scripts/archive/2026-12/ui-private-seed-2026-12-04.mjs`：真实浏览器三个场景（自动装载 82/62/40/30 + 62 插画；改名后刷新保留；拦截 `/import/*.json` 模拟线上 → 示例 5/2/9/2、插画 0）。证据在 `docs/00_冲压预览/2026-12-04_个人数据自动载入/`。
 - 注意：`npm run deploy` 会 build 本机 dist，但个人 JSON 不在 `public/`、不进 dist，不会被带上线；不要把它们复制进 `public/` 或 `src/data/`。
 
 ## 23. 召唤板块分层 PSD（2026-12-05）
@@ -353,7 +355,7 @@ node node_modules/vite-node/vite-node.mjs scripts/render-summon-psd-2026-12-05.m
 node node_modules/vitest/vitest.mjs run tests/summon-design-baseline-2026-12-05.test.ts tests/summon-psd-2026-12-05.test.ts
 # 真实浏览器（先 dist 5199 + headless Chrome 9333）
 node scripts/serve-dist.mjs 5199 /
-node scripts/ui-summon-psd-2026-12-05.mjs
+node scripts/archive/2026-12/ui-summon-psd-2026-12-05.mjs
 ```
 
 - **唯一图层清单**是 `src/core/summon/layers.ts` 的 `summonLayerSpecs`：元素选择、设计坐标、尺寸、旋转、Canvas 从底到顶顺序、PSD 组归属都在这里。`renderer.ts` 和 `export-psd.ts` 只能遍历它；**禁止**在 PSD 导出里另抄地点坐标、墙坐标、标记公式或特性参数，否则会出现「编辑器一个位置、PSD 另一个位置」的双轨问题。
@@ -373,7 +375,7 @@ node scripts/ui-summon-psd-2026-12-05.mjs
 node node_modules/typescript/bin/tsc -b --force
 node node_modules/vite/bin/vite.js build
 node scripts/serve-dist.mjs 5199
-node scripts/ui-cards-dropdown-2026-12-05.mjs
+node scripts/archive/2026-12/ui-cards-dropdown-2026-12-05.mjs
 ```
 
 - 修复：`.tab-dropdown` 的 `onMouseLeave` 会在鼠标穿过按钮与菜单之间 6px 空隙时触发，导致菜单提前收起；现在 `onMouseLeave` 延迟 180ms 收起，并给 `.tab-menu` 加了透明悬停桥（`::before`）盖住空隙。
@@ -411,12 +413,12 @@ node node_modules/vite-node/vite-node.mjs scripts/ui-enemy-card-psd-2026-12-06.m
 
 ```powershell
 # 证据图：六张图标 + 同一敌人 -3..+3 预览
-node node_modules/vite-node/vite-node.mjs scripts/render-reputation-2026-12-08.mjs
+node node_modules/vite-node/vite-node.mjs scripts/archive/2026-12/render-reputation-2026-12-08.mjs
 # 自动测试
 node node_modules/vitest/vitest.mjs run tests/reputation-2026-12-08.test.ts tests/adapter.test.ts tests/schema.test.ts tests/storage.test.ts
 # 浏览器（先 dist 5199 + headless Chrome 9333）
 node scripts/serve-dist.mjs 5199 /
-node node_modules/vite-node/vite-node.mjs scripts/ui-reputation-2026-12-08.mjs
+node node_modules/vite-node/vite-node.mjs scripts/archive/2026-12/ui-reputation-2026-12-08.mjs
 ```
 
 - 合法值只有 -3/-2/-1/+1/+2/+3；`src/core/reputation.ts` 的 `normalizeReputation` / `normalizeRecordReputation` 负责 0→无、越界→边界。
@@ -434,12 +436,12 @@ node node_modules/vite-node/vite-node.mjs scripts/ui-reputation-2026-12-08.mjs
 # 从作者 PSD「影响力价格」组重新导出 28 张数字 + 位置表
 node node_modules/vite-node/vite-node.mjs scripts/build-unit-price-assets-2026-12-08.mjs
 # 证据图
-node node_modules/vite-node/vite-node.mjs scripts/render-unit-price-2026-12-08.mjs
+node node_modules/vite-node/vite-node.mjs scripts/archive/2026-12/render-unit-price-2026-12-08.mjs
 # 自动测试
 node node_modules/vitest/vitest.mjs run tests/unit-psd-layers-2026-12-06.test.ts tests/enemy-card-psd-2026-12-06.test.ts
 # 浏览器（先 dist 5199 + headless Chrome 9333）
 node scripts/serve-dist.mjs 5199 /
-node node_modules/vite-node/vite-node.mjs scripts/ui-unit-price-2026-12-08.mjs
+node node_modules/vite-node/vite-node.mjs scripts/archive/2026-12/ui-unit-price-2026-12-08.mjs
 ```
 
 - 来源：`新部队/新基础部队.psd` 的 `影响力价格` 组：`10以内（居中）` 1–9、`十位` 1–9、`个位` 0–9。
@@ -455,12 +457,12 @@ node node_modules/vite-node/vite-node.mjs scripts/ui-unit-price-2026-12-08.mjs
 # 从作者 PSD 导出「效果分割线」图层
 node node_modules/vite-node/vite-node.mjs scripts/build-unit-effect-divider-2026-12-08.mjs
 # 证据图（1–4 条效果）
-node node_modules/vite-node/vite-node.mjs scripts/render-unit-effects-2026-12-08.mjs
+node node_modules/vite-node/vite-node.mjs scripts/archive/2026-12/render-unit-effects-2026-12-08.mjs
 # 自动测试
 node node_modules/vitest/vitest.mjs run tests/unit-effects-2026-12-08.test.ts tests/unit-psd-layers-2026-12-06.test.ts tests/enemy-card-psd-2026-12-06.test.ts
 # 浏览器（先 dist 5199 + headless Chrome 9333）
 node scripts/serve-dist.mjs 5199 /
-node node_modules/vite-node/vite-node.mjs scripts/ui-unit-effects-2026-12-08.mjs
+node node_modules/vite-node/vite-node.mjs scripts/archive/2026-12/ui-unit-effects-2026-12-08.mjs
 ```
 
 - 来源：`新部队/新基础部队.psd` 的 `效果分割线`，x=264、389×19 固定；y 自适应。
@@ -476,12 +478,12 @@ node node_modules/vite-node/vite-node.mjs scripts/ui-unit-effects-2026-12-08.mjs
 # 从 PSD 导出 4 个魔力图层
 node node_modules/vite-node/vite-node.mjs scripts/build-unit-magic-assets-2026-12-09.mjs
 # 证据图
-node node_modules/vite-node/vite-node.mjs scripts/render-unit-magic-2026-12-09.mjs
+node node_modules/vite-node/vite-node.mjs scripts/archive/2026-12/render-unit-magic-2026-12-09.mjs
 # 自动测试
 node node_modules/vitest/vitest.mjs run tests/unit-magic-2026-12-09.test.ts tests/unit-effects-2026-12-08.test.ts tests/unit-psd-layers-2026-12-06.test.ts
 # 浏览器（先 dist 5199 + headless Chrome 9333）
 node scripts/serve-dist.mjs 5199 /
-node node_modules/vite-node/vite-node.mjs scripts/ui-unit-magic-2026-12-09.mjs
+node node_modules/vite-node/vite-node.mjs scripts/archive/2026-12/ui-unit-magic-2026-12-09.mjs
 ```
 
 - 来源：`新部队/新基础部队.psd` 的 `元素红/白/绿/蓝`，x=145、86×85。
@@ -496,12 +498,12 @@ node node_modules/vite-node/vite-node.mjs scripts/ui-unit-magic-2026-12-09.mjs
 # 从 PSD 导出 4 个部队特殊标记
 node node_modules/vite-node/vite-node.mjs scripts/build-unit-status-assets-2026-12-09.mjs
 # 证据
-node node_modules/vite-node/vite-node.mjs scripts/render-unit-status-2026-12-09.mjs
+node node_modules/vite-node/vite-node.mjs scripts/archive/2026-12/render-unit-status-2026-12-09.mjs
 # 自动测试
 node node_modules/vitest/vitest.mjs run tests/unit-status-2026-12-09.test.ts tests/reputation-2026-12-08.test.ts
 # 浏览器（先 dist 5199 + headless Chrome 9333）
 node scripts/serve-dist.mjs 5199 /
-node node_modules/vite-node/vite-node.mjs scripts/ui-unit-status-2026-12-09.mjs
+node node_modules/vite-node/vite-node.mjs scripts/archive/2026-12/ui-unit-status-2026-12-09.mjs
 ```
 
 - 来源：`新部队/新基础部队.psd` 的 `低级部队！/高级部队！/x2/+-`；感叹号按 tier 换色。
