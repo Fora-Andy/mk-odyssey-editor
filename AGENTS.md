@@ -81,3 +81,7 @@ node scripts/ui-enemy-card-psd-2026-12-06.mjs
   `CardWorkspace` / `ActionWorkspace` / `SummonWorkspace` / `EnemyForm` 拆为 `ui/card-workspace/`、
   `ui/action/`、`ui/summon-workspace/`、`ui/enemy-form/` 子模块。纯重构，74 文件 / 660 项测试通过，
   敌人冻结检查通过。见 `docs/施工单_拆分超大文件_2026-12-15.md`。
+- 模块导出收紧（2026-12-15）：TypeScript Language Service 扫描 `src/tests/scripts`（含 `.mjs`），
+  156 个仅同文件使用的 `export` 收紧为内部声明（48 个文件），553 个有外部引用的导出保持不变；
+  未触碰敌人冻结区。74 文件 / 660 项测试、`tsc -b`、`build`、`check:enemy-freeze` 通过。
+  见 `docs/施工单_收紧模块导出_2026-12-15.md`。
