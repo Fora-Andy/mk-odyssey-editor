@@ -292,6 +292,29 @@ export const UNIT_RECRUIT_ICONS = unitRecruitLayout.icons as Record<
 export const UNIT_RECRUIT_LAYOUT = unitRecruitLayout.layout;
 export const UNIT_RECRUIT_LOCATIONS = Object.keys(UNIT_RECRUIT_ICONS) as UnitRecruitLocation[];
 
+/**
+ * 招募地点的中英文名（英文取自官方规则书 / 项目术语表）：
+ * - City / Keep / Mage Tower / Monastery / Magical Glade / Mine / Dungeon / Tomb /
+ *   Village / Oasis：基础游戏与终极版规则书原词；
+ * - Refugee Camp：Lost Legion 扩展（官方英文名）；
+ * - Occupied Site：终极版规则书 `Occupied Sites`（作者扩展里的「侵占地点」）。
+ * 项目术语表：`F:\dsh\MK\奥德赛\英文版\术语表.md`。
+ */
+export const UNIT_RECRUIT_LABEL: Record<UnitRecruitLocation, { zh: string; en: string }> = {
+  occupation: { zh: '侵占地点', en: 'Occupied Site' },
+  tomb: { zh: '墓穴', en: 'Tomb' },
+  keep: { zh: '要塞', en: 'Keep' },
+  monastery: { zh: '修道院', en: 'Monastery' },
+  'magic-glade': { zh: '魔法林地', en: 'Magical Glade' },
+  'refugee-camp': { zh: '难民营', en: 'Refugee Camp' },
+  oasis: { zh: '绿洲', en: 'Oasis' },
+  mine: { zh: '矿山', en: 'Mine' },
+  city: { zh: '城市', en: 'City' },
+  dungeon: { zh: '地下城', en: 'Dungeon' },
+  'mage-tower': { zh: '法师塔', en: 'Mage Tower' },
+  village: { zh: '乡村', en: 'Village' },
+};
+
 export function unitRecruitAsset(id: UnitRecruitLocation): string {
   return `unit/psd/recruit/${id}.png`;
 }

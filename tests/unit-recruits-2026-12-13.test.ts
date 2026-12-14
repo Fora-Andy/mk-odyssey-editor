@@ -12,6 +12,7 @@ import { unitCardOps } from '../src/core/cards/renderer';
 import { UNIT_SAMPLES } from '../src/core/cards/samples';
 import {
   UNIT_RECRUIT_ICONS,
+  UNIT_RECRUIT_LABEL,
   UNIT_RECRUIT_LAYOUT,
   UNIT_RECRUIT_LOCATIONS,
   unitPsdLayerAssets,
@@ -96,6 +97,18 @@ describe('部队招募地点（2026-12-13）', () => {
       expect(solidRects[1].top - solidRects[0].bottom).toBeGreaterThanOrEqual(4 - 1e-8);
       expect(solidRects[2].top - solidRects[1].bottom).toBeGreaterThanOrEqual(4 - 1e-8);
     }
+  });
+
+  it('每个地点都有中英文名（英文取自官方规则书 / 项目术语表）', () => {
+    for (const id of UNIT_RECRUIT_LOCATIONS) {
+      expect(UNIT_RECRUIT_LABEL[id].zh.length).toBeGreaterThan(0);
+      expect(UNIT_RECRUIT_LABEL[id].en.length).toBeGreaterThan(0);
+      // 英文名必须是拉丁字母（防止漏翻成中文）
+      expect(/^[A-Za-z' -]+$/.test(UNIT_RECRUIT_LABEL[id].en)).toBe(true);
+    }
+    expect(UNIT_RECRUIT_LABEL['refugee-camp'].en).toBe('Refugee Camp');
+    expect(UNIT_RECRUIT_LABEL['mage-tower'].en).toBe('Mage Tower');
+    expect(UNIT_RECRUIT_LABEL['magic-glade'].en).toBe('Magical Glade');
   });
 
   it('素材进了部队 PSD 图层清单（界面会预加载）', () => {

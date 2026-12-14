@@ -35,7 +35,7 @@ import {
   UNIT_MAGIC_TEXT_WIDTH,
   UNIT_PSD_ASSET,
   UNIT_PSD_LAYOUT,
-  UNIT_RECRUIT_ICONS,
+  UNIT_RECRUIT_LABEL,
   UNIT_RECRUIT_LAYOUT,
   UNIT_RECRUIT_LOCATIONS,
   UNIT_STATUS_LABEL,
@@ -1409,7 +1409,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
                               });
                             }}
                           />
-                          <span>{UNIT_RECRUIT_ICONS[id]?.zh ?? id}</span>
+                          <span>{UNIT_RECRUIT_LABEL[id]?.[lang] ?? id}</span>
                         </label>
                       );
                     })}

@@ -1363,6 +1363,10 @@ function unitPsdCardOps(
   }
 
   const title = UNIT_PSD_LAYOUT.title;
+  // 2026-12-14 与其它卡牌统一：标题字号 42（原来 34 会在标题牌里显得小一圈）。
+  // 标题牌只有 50 高，而 drawCenteredText 的换行约束是 lineHeight=1.38×字号，
+  // 所以这里用一个更高的绘制框（以牌面中心为基准）保住 42 号字不被自动缩小。
+  const unitTitleSize = Math.round(42 * titleScale());
   ops.push({
     key: 'title',
     name: '标题',
@@ -1371,12 +1375,12 @@ function unitPsdCardOps(
     text: {
       content: record.title,
       fontName: psTitleFont(),
-      fontSize: 34,
-      lineHeight: 40,
+      fontSize: unitTitleSize,
+      lineHeight: Math.round(unitTitleSize * 1.2),
       color: '#2b2118',
       align: 'center',
       anchorX: title.x + title.width / 2,
-      anchorY: title.y + title.height / 2 + 34 * 0.36,
+      anchorY: title.y + title.height / 2 + unitTitleSize * 0.36,
       fauxBold: getFontLang() === 'zh',
     },
     draw: (ctx) => {
@@ -1384,13 +1388,13 @@ function unitPsdCardOps(
         ctx,
         record.title,
         title.x + title.width / 2,
-        title.y,
+        title.y + title.height / 2 - 32,
         title.width - 20,
-        title.height - 8,
+        64,
         titleFont(),
         '#2b2118',
-        Math.round(34 * titleScale()),
-        22,
+        unitTitleSize,
+        unitTitleSize,
         getFontLang() === 'zh' ? '400' : '700',
         { boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
       );
@@ -1754,14 +1758,16 @@ export function unitCardOps(
 
   // 标题
   const unitMeasure = createCanvas(8, 8).getContext('2d') as CanvasRenderingContext2D;
+  // 2026-12-14 与其它卡牌统一：标题 42 号（原 38 偏小）。标题牌 64 高，按中心给 64 的绘制框。
+  const unitCardTitleSize = Math.round(42 * titleScale());
   const unitTitleLayout = measureCenteredText(
     unitMeasure,
     record.title,
     UNIT_LAYOUT.title.width - 40,
-    UNIT_LAYOUT.title.height - 10,
+    64,
     titleFont(),
-    Math.round(38 * titleScale()),
-    22,
+    unitCardTitleSize,
+    unitCardTitleSize,
     getFontLang() === 'zh' ? '400' : '700',
   );
   const unitTitleText: PsdTextSpec = {
@@ -1773,7 +1779,7 @@ export function unitCardOps(
     align: 'center',
     anchorX: UNIT_LAYOUT.title.x + UNIT_LAYOUT.title.width / 2,
     anchorY:
-      UNIT_LAYOUT.title.y + 6 + unitTitleLayout.top + unitTitleLayout.lineHeight / 2 + unitTitleLayout.size * 0.36,
+      UNIT_LAYOUT.title.y + UNIT_LAYOUT.title.height / 2 - 32 + unitTitleLayout.top + unitTitleLayout.lineHeight / 2 + unitTitleLayout.size * 0.36,
     fauxBold: getFontLang() === 'zh',
   };
   ops.push({
@@ -1797,13 +1803,13 @@ export function unitCardOps(
         ctx,
         record.title,
         UNIT_LAYOUT.title.x + UNIT_LAYOUT.title.width / 2,
-        UNIT_LAYOUT.title.y + 6,
+        UNIT_LAYOUT.title.y + UNIT_LAYOUT.title.height / 2 - 32,
         UNIT_LAYOUT.title.width - 40,
-        UNIT_LAYOUT.title.height - 10,
+        64,
         titleFont(),
         '#2b2118',
-        Math.round(38 * titleScale()),
-        22,
+        unitCardTitleSize,
+        unitCardTitleSize,
         getFontLang() === 'zh' ? '400' : '700',
         { boldStrokeFactor: getFontLang() === 'zh' ? 0.05 : undefined },
       );
