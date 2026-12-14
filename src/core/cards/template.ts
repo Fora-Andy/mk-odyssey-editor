@@ -533,6 +533,15 @@ export const UNIT_ACTION_ICONS = [
   'ranged-ice-fire-attack',
   'ranged-attack',
 ] as const satisfies readonly UnitActionIcon[];
+/**
+ * 2026-12-14 晚：作者说明当前 PSD 里这四层共用的一张图是「魔力收获白」，
+ * 绿/蓝/红三张以后另给。先在下拉里禁用这三项（数据/布局/素材仍保留，补图后从这里移除即可启用）。
+ */
+export const UNIT_ACTION_PENDING: readonly UnitActionIcon[] = [
+  'mana-gain-green',
+  'mana-gain-blue',
+  'mana-gain-red',
+];
 export const UNIT_ACTION_LABEL: Record<UnitActionIcon, { zh: string; en: string }> = {
   attack: { zh: '攻击', en: 'Attack' },
   'ice-attack': { zh: '寒冰攻击', en: 'Ice Attack' },

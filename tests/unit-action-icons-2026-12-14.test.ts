@@ -16,6 +16,7 @@ import {
   UNIT_ACTION_ICONS,
   UNIT_ACTION_LABEL,
   UNIT_ACTION_LAYOUT,
+  UNIT_ACTION_PENDING,
   UNIT_PSD_LAYOUT,
   unitActionAsset,
   unitActionAssets,
@@ -49,6 +50,12 @@ describe('部队行动图标（2026-12-14 晚）', () => {
       width: 68,
       height: 59,
     });
+    // 作者说明当前这张共用图是「魔力收获白」，绿/蓝/红待补；三者仍保留布局/标签/素材。
+    expect(UNIT_ACTION_PENDING).toEqual(['mana-gain-green', 'mana-gain-blue', 'mana-gain-red']);
+    for (const id of UNIT_ACTION_PENDING) {
+      expect(UNIT_ACTION_LABEL[id].zh).toContain('魔力收获');
+      expect(UNIT_ACTION_LAYOUT[id]).toBeDefined();
+    }
     // 作者 PSD 里原样的特殊位置：冰火格挡在左边（与其它多数图标不同）
     expect(UNIT_ACTION_LAYOUT['ice-fire-block'].x).toBe(167);
     expect(UNIT_ACTION_LAYOUT.influence).toMatchObject({ x: 222, y: 643, width: 104, height: 91 });
