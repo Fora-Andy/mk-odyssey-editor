@@ -11,8 +11,10 @@ import {
 } from '../../core/cards/highlight';
 import type { TextHighlight } from '../../core/cards/highlight';
 import { richTextRects } from '../../core/cards/inline-icons';
+import { drawPreviewGuides } from '../../core/preview-guides';
 import { artifactTextBlock, spellTextBlock } from '../../core/cards/renderer';
 import {
+  UNIT_ART_FADE,
   UNIT_EFFECT_DIVIDER,
   UNIT_PSD_ASSET,
   UNIT_PSD_LAYOUT,
@@ -33,6 +35,7 @@ interface UseCardPreviewArgs {
   assetStore: ImageAssetStore;
   assetsReady: boolean;
   unitArtNonce: number;
+  showGuides: boolean;
   update: (mutate: (record: AnyCard) => void) => void;
   setWarnings: (warnings: string[]) => void;
 }
@@ -49,6 +52,7 @@ export function useCardPreview({
   assetStore,
   assetsReady,
   unitArtNonce,
+  showGuides,
   update,
   setWarnings,
 }: UseCardPreviewArgs) {
@@ -210,8 +214,16 @@ export function useCardPreview({
         ctx.restore();
       }
     }
+    // 参考线：仅在预览显示，不进入任何导出。行动卡原有的参考线样式已抽出共用。
+    if (showGuides && kind !== 'spell') {
+      drawPreviewGuides(ctx, {
+        size: config.size,
+        trim: config.trim,
+        fade: kind === 'unit' ? UNIT_ART_FADE : undefined,
+      });
+    }
     setWarnings(rendered.warnings);
-  }, [config, draft, kind, assetsReady, lang, selection, cardSelection, unitArtNonce]);
+  }, [config, draft, kind, assetsReady, lang, selection, cardSelection, unitArtNonce, showGuides]);
 
   const toPreviewDesignPoint = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = event.currentTarget;

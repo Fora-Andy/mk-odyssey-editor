@@ -4,6 +4,7 @@ import type { ImageAssetStore } from '../../core/assets';
 import { bodyFont } from '../../core/fonts';
 import { measureActionBodyText, renderActionCard } from '../../core/action/renderer';
 import { highlightRectsCentered, hitTestCentered } from '../../core/cards/highlight';
+import { drawPreviewGuides } from '../../core/preview-guides';
 import {
   ACTION_ART_FADE,
   ACTION_ART_FADE_CENTER,
@@ -75,31 +76,11 @@ export default function ActionPreviewCanvas({
       }
     }
     if (showGuides) {
-      ctx.save();
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([8, 6]);
-      // 成品裁切线
-      ctx.strokeStyle = 'rgba(255, 0, 0, 0.9)';
-      ctx.strokeRect(ACTION_TRIM.x, ACTION_TRIM.y, ACTION_TRIM.width, ACTION_TRIM.height);
-      // 出血外边界
-      ctx.strokeStyle = 'rgba(255, 0, 200, 0.8)';
-      ctx.strokeRect(1, 1, ACTION_SIZE.width - 2, ACTION_SIZE.height - 2);
-      // 大图渐隐带：中线=标题牌中心，两侧为渐隐起止
-      ctx.setLineDash([2, 8]);
-      ctx.strokeStyle = 'rgba(255, 214, 64, 0.55)';
-      for (const y of [ACTION_ART_FADE.start, ACTION_ART_FADE.end]) {
-        ctx.beginPath();
-        ctx.moveTo(0, y + 0.5);
-        ctx.lineTo(ACTION_SIZE.width, y + 0.5);
-        ctx.stroke();
-      }
-      ctx.setLineDash([4, 8]);
-      ctx.strokeStyle = 'rgba(255, 214, 64, 0.95)';
-      ctx.beginPath();
-      ctx.moveTo(0, ACTION_ART_FADE_CENTER + 0.5);
-      ctx.lineTo(ACTION_SIZE.width, ACTION_ART_FADE_CENTER + 0.5);
-      ctx.stroke();
-      ctx.restore();
+      drawPreviewGuides(ctx, {
+        size: ACTION_SIZE,
+        trim: ACTION_TRIM,
+        fade: { ...ACTION_ART_FADE, center: ACTION_ART_FADE_CENTER },
+      });
     }
   }, [draft, ready, showGuides, store, assetNonce, lang]);
 

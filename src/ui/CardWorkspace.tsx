@@ -44,6 +44,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const [message, setMessage] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [showGuides, setShowGuides] = useState(true);
   const assetStore = useMemo(() => new ImageAssetStore(), []);
   const [unitArtNonce, setUnitArtNonce] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -86,6 +87,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     assetStore,
     assetsReady,
     unitArtNonce,
+    showGuides,
     update,
     setWarnings,
   });
@@ -287,6 +289,12 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
           <button disabled={!assetsReady || busy} onClick={() => void exportPsdBatch()}>
             {lang === 'en' ? 'Batch layered PSD' : '批量分层 PSD'}
           </button>
+          {kind !== 'spell' && (
+            <label className="check">
+              <input type="checkbox" checked={showGuides} onChange={(e) => setShowGuides(e.target.checked)} />
+              {lang === 'en' ? 'Guides' : '参考线'}
+            </label>
+          )}
           <span className="spacer" />
           <span className="muted">{message}</span>
         </div>
