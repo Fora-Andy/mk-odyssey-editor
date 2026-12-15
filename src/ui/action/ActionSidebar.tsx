@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { actionBadgeLabel, DEFAULT_ACTION_BADGE } from '../../core/action/template';
+import { actionBadgeLabel, actionRankLabel, DEFAULT_ACTION_BADGE } from '../../core/action/template';
 import type { ActionRecord } from '../../core/action/types';
 import type { Lang } from '../i18n';
 
@@ -53,7 +53,7 @@ export default function ActionSidebar({
             <span className="name">{r.title}</span>
             <span className="muted">
               {(r.tier ?? 'basic') === 'advanced'
-                ? (lang === 'en' ? `Advanced · ${r.rank}` : `高级 · ${r.rank}`)
+                ? `${lang === 'en' ? 'Advanced' : '高级'} · ${actionRankLabel(r.rank, lang)}`
                 : actionBadgeLabel(r.badge ?? DEFAULT_ACTION_BADGE, lang)}
             </span>
           </li>

@@ -54,6 +54,12 @@ function pickUnitTier(value: string): string | undefined {
   const short = value.trim().replace(/部队$/, '').replace(/\s+Unit$/i, '');
   return pick(short, UNIT_TIER_DICT) ?? pick(short, TIER_DICT) ?? (short === '基本' ? 'basic' : undefined);
 }
+/** 行动卡等级：无 / I / II（I、II 使用与部队一致的等级徽标）。 */
+const ACTION_RANK_DICT: Dict = {
+  none: { zh: '无', en: 'None' },
+  I: { zh: 'I', en: 'I' },
+  II: { zh: 'II', en: 'II' },
+};
 const COLOR_DICT: Dict = {
   red: { zh: '红', en: 'Red' },
   green: { zh: '绿', en: 'Green' },
@@ -214,7 +220,7 @@ function cardRecordToRow(kind: CardTableKind, record: any, lang: TableLang): Tab
   if (kind === 'action') {
     row.tier = labelOf(TIER_DICT, record.tier ?? 'basic', lang);
     row.colorSet = labelOf(COLOR_SET_DICT, record.colorSet, lang);
-    row.rank = String(record.rank ?? '');
+    row.rank = labelOf(ACTION_RANK_DICT, record.rank ?? 'none', lang);
     row.timings = labelsOfList(TIMING_DICT, record.timings, lang);
     row.basicText = String(record.basicText ?? '');
     row.powerText = String(record.powerText ?? '');
@@ -441,7 +447,11 @@ export function applyCardTable(
         if (colorSet) r.colorSet = colorSet;
         else issues.push({ row: rowNo, column: 'colorSet', message: `无法识别的颜色组「${row.colorSet}」` });
       }
-      if (row.rank) r.rank = row.rank.trim().toUpperCase();
+      if (row.rank) {
+        const rank = pick(row.rank, ACTION_RANK_DICT);
+        if (rank) r.rank = rank;
+        else issues.push({ row: rowNo, column: 'rank', message: `无法识别的等级「${row.rank}」` });
+      }
       if (row.timings) {
         const timings = listValues(row.timings, TIMING_DICT, 'timings', issues, rowNo);
         if (timings) r.timings = timings;

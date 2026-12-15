@@ -1,8 +1,8 @@
 /** 基础行动卡模板：几何按 `白I.psd` 的 Layer 1 实测。 */
 
-import type { ActionBadge, ActionCharacter, ActionColorSet, ActionHero, ActionLevel } from './types';
+import type { ActionBadge, ActionCharacter, ActionColorSet, ActionHero, ActionLevel, ActionRank } from './types';
 import { ACTION_CHARACTER_IDS, ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE } from './types';
-import { LEVEL_BADGE_ASSET } from '../cards/template';
+import { LEVEL_BADGE_ASSET, UNIT_LAYOUT } from '../cards/template';
 
 export const ACTION_TIER_LABEL = {
   basic: { zh: '基础行动', en: 'Basic Action' },
@@ -125,6 +125,30 @@ export const ACTION_BADGE_KIND_LABEL = {
   character: { zh: '角色', en: 'Character' },
   level: { zh: '等级', en: 'Level' },
 } as const;
+
+/** 高级行动等级：无 / I / II。 */
+export const ACTION_RANKS: ActionRank[] = ['none', 'I', 'II'];
+export const ACTION_RANK_LABEL: Record<ActionRank, { zh: string; en: string }> = {
+  none: { zh: '无', en: 'None' },
+  I: { zh: 'I', en: 'I' },
+  II: { zh: 'II', en: 'II' },
+};
+/** I/II 与部队 1/2 级共用同一套官方等级素材。 */
+export const ACTION_RANK_ASSET: Record<'I' | 'II', string> = {
+  I: LEVEL_BADGE_ASSET[1],
+  II: LEVEL_BADGE_ASSET[2],
+};
+/**
+ * 2026-12-15 作者反馈：高级行动等级的 I/II 要跟部队一致。
+ * 直接引用部队等级角标的中心/高度/最大宽度，避免两套坐标以后漂移。
+ */
+export const ACTION_RANK_LAYOUT = UNIT_LAYOUT.level;
+export function actionRankAsset(rank: ActionRank): string | undefined {
+  return rank === 'none' ? undefined : ACTION_RANK_ASSET[rank];
+}
+export function actionRankLabel(rank: ActionRank, lang: 'zh' | 'en' = 'zh'): string {
+  return ACTION_RANK_LABEL[rank][lang];
+}
 
 export const ACTION_HERO_LABEL: Record<ActionHero, { zh: string; en: string }> = {
   arythea: { zh: '爱莉希雅', en: 'Arythea' },

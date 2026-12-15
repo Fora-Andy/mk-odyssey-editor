@@ -59,7 +59,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
   const store = useMemo(() => new ImageAssetStore(), []);
 
   /**
-   * 只加载当前卡片用得到的素材：当前颜色套的底色+文本框、当前角标、时机图标、小图标。
+   * 只加载当前卡片用得到的素材：当前颜色套的底色+文本框、当前角标、高级行动等级、时机图标、小图标。
    * 以前是 8 套牌框（含合并牌框）一次全拉 ~33MB，慢网络下预览要等几十秒。
    */
   const badgeAssetKey = actionBadgeAsset(draft.badge ?? DEFAULT_ACTION_BADGE) ?? '';
@@ -74,7 +74,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
     return () => {
       alive = false;
     };
-  }, [store, draft.colorSet, draft.tier, badgeAssetKey]);
+  }, [store, draft.colorSet, draft.tier, draft.rank, badgeAssetKey]);
 
   // 卡面字体跟编辑器语言走
   useEffect(() => {
@@ -185,7 +185,12 @@ export default function ActionWorkspace({ lang, t }: Props) {
     setBusy(true);
     setMessage(lang === 'en' ? 'Exporting…' : '批量导出中…');
     try {
-      await store.load(INLINE_ICONS.map((icon) => icon.asset));
+      await store.load([
+        ...INLINE_ICONS.map((icon) => icon.asset),
+        // 批量导出可能包含多种颜色/等级；一次补齐所有行动角标与 1–5 级素材，
+        // 避免高级行动 rank I/II 的等级徽标因未预览过而缺失。
+        ...Object.values(ACTION_BADGE_ASSET).flatMap((group) => Object.values(group)),
+      ]);
       const result = await buildActionBatch(records, store, mode, (w, h) => {
         const c = document.createElement('canvas');
         c.width = w;

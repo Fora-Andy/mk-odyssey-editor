@@ -16,6 +16,7 @@ import {
   ACTION_FRAME_BACK_ASSET,
   ACTION_FRAME_PANEL_ASSET,
   ACTION_PANEL_OFFSET,
+  ACTION_RANK_LAYOUT,
   ADVANCED_ACTION_PANEL_ASSET,
   ADVANCED_ACTION_PANEL_OFFSET,
   ACTION_POWER,
@@ -27,6 +28,7 @@ import {
   ACTION_TITLE,
   DEFAULT_ACTION_BADGE,
   actionBadgeAsset,
+  actionRankAsset,
 } from './template';
 import { drawTimingStack } from '../timing';
 import { TIMING_ASSET } from '../cards/template';
@@ -336,9 +338,10 @@ export function actionCardOps(
     });
   }
 
-  // 右上角标：无 / 角色 / 等级；只有角色/等级才绘制 PNG。
+  // 右上角标：基础行动用 badge（无 / 角色 / 等级）；高级行动只由 rank 控制，
+  // 避免旧记录里残留的 badge 和新的等级徽标叠在一起。
   const badge = record.badge ?? DEFAULT_ACTION_BADGE;
-  if (badge.kind !== 'none') {
+  if (!advanced && badge.kind !== 'none') {
     const badgeAsset = actionBadgeAsset(badge);
     const badgeImage = badgeAsset ? assets.get(badgeAsset) : undefined;
     if (badgeImage) {
@@ -373,6 +376,43 @@ export function actionCardOps(
       });
     } else if (badgeAsset) {
       warnings.push(`缺少行动角标：${badgeAsset}`);
+    }
+  }
+
+  // 高级行动等级：无 / I / II。I/II 沿用部队 1/2 级同一张官方等级徽标，
+  // 位置、高度也用部队的同一套坐标（ACTION_RANK_LAYOUT 直接引用 UNIT_LAYOUT.level）。
+  if (advanced) {
+    const rank = record.rank ?? 'none';
+    const rankAsset = actionRankAsset(rank);
+    if (rankAsset) {
+      const rankImage = assets.get(rankAsset) as { width: number; height: number } | undefined;
+      if (rankImage && rankImage.width > 0 && rankImage.height > 0) {
+        ops.push({
+          key: 'rank',
+          name: '等级',
+          group: '时机与角标',
+          box: {
+            x: ACTION_RANK_LAYOUT.x - ACTION_RANK_LAYOUT.maxWidth / 2 - 10,
+            y: ACTION_RANK_LAYOUT.y - ACTION_RANK_LAYOUT.height / 2 - 10,
+            width: ACTION_RANK_LAYOUT.maxWidth + 20,
+            height: ACTION_RANK_LAYOUT.height + 20,
+          },
+          draw: (ctx) => {
+            const height = ACTION_RANK_LAYOUT.height;
+            const scale = height / rankImage.height;
+            const width = rankImage.width * scale;
+            ctx.drawImage(
+              rankImage as never,
+              ACTION_RANK_LAYOUT.x - width / 2,
+              ACTION_RANK_LAYOUT.y - height / 2,
+              width,
+              height,
+            );
+          },
+        });
+      } else {
+        warnings.push(`缺少行动等级角标：${rankAsset}`);
+      }
     }
   }
 

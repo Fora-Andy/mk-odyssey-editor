@@ -18,6 +18,8 @@
 
 - 群测包：`release/OdysseyEditor-1.0-win64.zip`。解压后双击 `OdysseyEditor.exe`，
   打开独立程序窗口，不需要浏览器；测试者数据保存在 `%APPDATA%\OdysseyEditor`。
+- 桌面版在“设置 → 界面缩放（桌面版）”提供 90%–200% 缩放，也可以用 Ctrl + 加号 / 减号 / 0 调整；
+  大屏首次启动默认 125%，缩放设置会记住。
 - 该 ZIP 只包含公开示例与素材，不含作者个人数据；窗口显示版本 1.0（内部版本 1.0.0）。
 - 重新打包：`npm run desktop:build`（先构建网页，再用 Electron 打包到
   `release/desktop-package/win-unpacked`）；配置在 `electron-builder.yml`，

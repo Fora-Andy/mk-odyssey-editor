@@ -4,6 +4,7 @@ import {
   ACTION_FRAME_PANEL_ASSET,
   ACTION_ICON_ASSETS,
   ADVANCED_ACTION_PANEL_ASSET,
+  actionRankAsset,
 } from '../../core/action/template';
 import { INLINE_ICONS } from '../../core/cards/inline-icons';
 import { TIMING_ASSET } from '../../core/cards/template';
@@ -26,6 +27,10 @@ export function actionPreviewAssetPaths(record: ActionRecord, badgeAssetKey: str
     CARD_TEMPLATE_PAGE_ASSET,
   ];
   if (badgeAssetKey) assets.push(badgeAssetKey);
+  if ((record.tier ?? 'basic') === 'advanced') {
+    const rankAsset = actionRankAsset(record.rank ?? 'none');
+    if (rankAsset) assets.push(rankAsset);
+  }
   assets.push(CARD_BACK_ASSET);
   return assets;
 }

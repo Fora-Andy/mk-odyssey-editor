@@ -1,10 +1,12 @@
 import type { ImageAssetStore } from '../../core/assets';
 import {
   ACTION_COLOR_LABEL,
+  ACTION_RANK_LABEL,
+  ACTION_RANKS,
   ACTION_TIER_LABEL,
   DEFAULT_ACTION_BADGE,
 } from '../../core/action/template';
-import type { ActionColorSet, ActionRecord } from '../../core/action/types';
+import type { ActionColorSet, ActionRank, ActionRecord } from '../../core/action/types';
 import { TIMING_LIMIT } from '../../core/cards/template';
 import TimingPicker from '../TimingPicker';
 import type { Lang } from '../i18n';
@@ -81,9 +83,12 @@ export default function ActionPropertiesPanel({ lang, t, draft, update, save, st
             {(draft.tier ?? 'basic') === 'advanced' && (
               <label className="field">
                 <span>{lang === 'en' ? 'Rank' : '等级'}</span>
-                <select value={draft.rank} onChange={(e) => update((r) => (r.rank = e.target.value as 'I' | 'II'))}>
-                  <option value="I">I</option>
-                  <option value="II">II</option>
+                <select value={draft.rank} onChange={(e) => update((r) => (r.rank = e.target.value as ActionRank))}>
+                  {ACTION_RANKS.map((rank) => (
+                    <option key={rank} value={rank}>
+                      {ACTION_RANK_LABEL[rank][lang]}
+                    </option>
+                  ))}
                 </select>
               </label>
             )}
@@ -91,8 +96,8 @@ export default function ActionPropertiesPanel({ lang, t, draft, update, save, st
           {(draft.tier ?? 'basic') === 'advanced' && (
             <p className="hint">
               {lang === 'en'
-                ? 'Advanced actions use the author’s own “Advanced Action” panel (carved frame + title plate + mana medallion, baked in). The background is shared with the basic action of the same colour.'
-                : '高级行动使用作者「高级行动」组导出的面板（雕花边框 + 标题牌 + 魔力徽章已烘焙进去）；底色与同色基础行动共用。'}
+                ? 'Advanced actions use the author’s own “Advanced Action” panel (carved frame + title plate + mana medallion, baked in). Rank can be None / I / II; I and II use the same level badge as units and are drawn at the top-right.'
+                : '高级行动使用作者「高级行动」组导出的面板（雕花边框 + 标题牌 + 魔力徽章已烘焙进去）；底色与同色基础行动共用。等级可选无 / I / II，I/II 使用与部队一致的等级徽标并绘在右上角。'}
             </p>
           )}
         </fieldset>

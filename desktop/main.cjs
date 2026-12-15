@@ -9,7 +9,7 @@
  */
 'use strict';
 
-const { app, BrowserWindow, Menu, dialog, protocol, screen, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, screen, session, shell } = require('electron');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
 const path = require('node:path');
@@ -19,6 +19,12 @@ const APP_TITLE = '奥德赛卡牌生成器 1.0';
 const APP_PROTOCOL = 'odyssey';
 const APP_HOST = 'app';
 const APP_URL = `${APP_PROTOCOL}://${APP_HOST}/`;
+
+const ZOOM_MIN = 0.8;
+const ZOOM_MAX = 2;
+const ZOOM_DEFAULT = 1;
+const ZOOM_STEP = 0.05;
+const ZOOM_EVENT = 'odyssey:zoom-changed';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -65,9 +71,78 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 let mainWindow = null;
+let zoomFactor = ZOOM_DEFAULT;
 
 function distRoot() {
   return path.resolve(app.getAppPath(), 'dist');
+}
+
+function clampZoom(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return ZOOM_DEFAULT;
+  return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(numeric * 100) / 100));
+}
+
+function desktopSettingsFile() {
+  return path.join(app.getPath('userData'), 'desktop-settings.json');
+}
+
+function loadDesktopZoom(fallback = ZOOM_DEFAULT) {
+  try {
+    const raw = fsSync.readFileSync(desktopSettingsFile(), 'utf8');
+    const parsed = JSON.parse(raw);
+    const loaded = Number(parsed?.zoom);
+    if (Number.isFinite(loaded)) return clampZoom(loaded);
+  } catch {
+    /* 第一次运行或文件损坏：使用调用方的默认值 */
+  }
+  return fallback;
+}
+
+/** 首次运行的默认缩放：大屏窗口默认放大一档，小屏保持 100%。用户仍可随时改。 */
+function defaultDesktopZoom() {
+  try {
+    const { width, height } = screen.getPrimaryDisplay().workAreaSize;
+    return width >= 1500 && height >= 900 ? 1.25 : ZOOM_DEFAULT;
+  } catch {
+    return ZOOM_DEFAULT;
+  }
+}
+
+function saveDesktopZoom(factor) {
+  try {
+    fsSync.mkdirSync(app.getPath('userData'), { recursive: true });
+    fsSync.writeFileSync(desktopSettingsFile(), JSON.stringify({ zoom: factor }, null, 2));
+  } catch (error) {
+    console.error('[odyssey] failed to save desktop zoom:', error);
+  }
+}
+
+function applyDesktopZoom() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  try {
+    mainWindow.webContents.setZoomFactor(zoomFactor);
+  } catch (error) {
+    console.error('[odyssey] failed to apply desktop zoom:', error);
+  }
+}
+
+function broadcastDesktopZoom() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  try {
+    mainWindow.webContents.send(ZOOM_EVENT, zoomFactor);
+  } catch {
+    /* 窗口正在关闭时忽略 */
+  }
+}
+
+/** 只由主进程写入缩放；渲染层通过 preload API 请求。 */
+function setDesktopZoom(value) {
+  zoomFactor = clampZoom(value);
+  applyDesktopZoom();
+  saveDesktopZoom(zoomFactor);
+  broadcastDesktopZoom();
+  return zoomFactor;
 }
 
 async function serveDist(request) {
@@ -186,6 +261,7 @@ function createWindow() {
     backgroundColor: '#191511',
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -195,6 +271,8 @@ function createWindow() {
   });
 
   mainWindow.once('ready-to-show', () => {
+    // 首帧显示前应用保存的缩放，避免先小后大的闪烁。
+    applyDesktopZoom();
     mainWindow?.show();
   });
   // 页面 document.title 不覆盖桌面包标题（保留版本号）。
@@ -228,7 +306,25 @@ function createWindow() {
     } else if (input.key === 'F11') {
       event.preventDefault();
       mainWindow?.setFullScreen(!mainWindow.isFullScreen());
+    } else if ((input.control || input.meta) && !input.alt) {
+      // 与浏览器一致：Ctrl + 加号 / 减号 / 0 调整界面缩放（桌面版还会记住）。
+      let nextZoom;
+      if (input.key === '+' || input.key === '=' || input.code === 'NumpadAdd') {
+        nextZoom = zoomFactor + ZOOM_STEP;
+      } else if (input.key === '-' || input.key === '_' || input.code === 'NumpadSubtract') {
+        nextZoom = zoomFactor - ZOOM_STEP;
+      } else if (input.key === '0' || input.code === 'Numpad0') {
+        nextZoom = ZOOM_DEFAULT;
+      }
+      if (nextZoom !== undefined) {
+        event.preventDefault();
+        setDesktopZoom(nextZoom);
+      }
     }
+  });
+
+  mainWindow.webContents.on('did-finish-load', () => {
+    applyDesktopZoom();
   });
 
   mainWindow.webContents.on('did-fail-load', (_event, code, description, url) => {
@@ -249,6 +345,9 @@ if (!gotSingleInstanceLock) {
   });
 
   app.whenReady().then(async () => {
+    zoomFactor = loadDesktopZoom(defaultDesktopZoom());
+    ipcMain.handle('odyssey:zoom:get', () => zoomFactor);
+    ipcMain.handle('odyssey:zoom:set', (_event, factor) => setDesktopZoom(factor));
     Menu.setApplicationMenu(null);
     registerDownloadSaving();
     protocol.handle(APP_PROTOCOL, serveDist);

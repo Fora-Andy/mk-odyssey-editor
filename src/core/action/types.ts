@@ -12,7 +12,8 @@ export type ActionColorSet =
   | 'red-white'
   | 'red-green';
 
-type ActionRank = 'I' | 'II';
+/** 高级行动的右上角等级：无 / I / II；I、II 使用与部队一致的等级徽标。 */
+export type ActionRank = 'none' | 'I' | 'II';
 
 /** 基础行动右上角角标：无 / 角色（1级） / 等级（2–5级共用卡） / 英雄盾徽，四者互斥。 */
 export type ActionCharacter = 'AAA' | 'BBB' | 'CCC' | 'DDD';
@@ -76,8 +77,9 @@ export interface ActionRecord {
   number: string;
   title: string;
   colorSet: ActionColorSet;
+  /** 高级行动右上角等级；无 = 不绘制，I/II 使用与部队一致的等级徽标（基础行动不绘制 rank）。 */
   rank: ActionRank;
-  /** 基础行动右上角标；角色=1级，等级=2–5级。高级行动仍用 rank。 */
+  /** 基础行动右上角标；角色=1级，等级=2–5级。高级行动不使用此字段。 */
   badge?: ActionBadge;
   /** 左上角时机，最多 5 个不同项，从上到下排列。 */
   timings?: TimingIcon[];

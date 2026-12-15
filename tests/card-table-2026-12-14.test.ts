@@ -116,6 +116,24 @@ describe('卡牌表格导入 / 导出（2026-12-14）', () => {
     expect(enOut).toContain('Elite');
   });
 
+  it('行动等级 无 / I / II 可导出并导回', () => {
+    const noneRecord = { ...ACTION_SAMPLES[1], rank: 'none' as const };
+    const zh = exportCardTableCsv('action', [noneRecord], 'zh');
+    const zhApplied = applyCardTable('action', parseCardTableText('action', zh).rows, []);
+    expect(zhApplied.records[0].rank).toBe('none');
+
+    const en = exportCardTableCsv('action', [noneRecord], 'en');
+    expect(en).toContain('None');
+    const enApplied = applyCardTable('action', parseCardTableText('action', en).rows, []);
+    expect(enApplied.records[0].rank).toBe('none');
+
+    const csv = '\uFEFF编号,标题,类型,颜色组,等级,时机,基础效果,强力效果,份数,备注\r\n' +
+      'A-R,导回无等级,高级,蓝,无,战斗,,,1,\r\n';
+    const applied = applyCardTable('action', parseCardTableText('action', csv).rows, []);
+    expect(applied.records[0].rank).toBe('none');
+    expect(applied.issues.some((i) => i.column === 'rank')).toBe(false);
+  });
+
   it('未知表头与非法取值会报出来，不静默吞掉', () => {
     const csv = '\uFEFF编号,标题,类型,乱七八糟,颜色组,等级,时机,基础效果,强力效果,份数,备注\r\n' +
       'A1,卡,不存在的类型,x,红色,III,乱写,a,b,1,\r\n';

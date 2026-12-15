@@ -66,9 +66,10 @@ describe('高级行动面板（2026-12-13）', () => {
     expect(advancedPanel!.box).toMatchObject({ x: 0, y: 0, width: 822, height: 1122 });
   });
 
-  it('两种 tier 的其它图层序列一致，只有 panel 的落位不同', async () => {
+  it('两种 tier 的其它图层序列一致（等级由 rank 单独测试），只有 panel 的落位不同', async () => {
     const store = await loadStore();
-    const sample = ACTION_SAMPLES[0];
+    // 本测试只比较面板接线；rank 改为无，避免高级行动额外的等级图层干扰序列比较。
+    const sample = { ...ACTION_SAMPLES[0], rank: 'none' as const };
     const basic = actionCardOps({ ...sample, tier: 'basic' }, store, (w, h) => createCanvas(w, h));
     const advanced = actionCardOps({ ...sample, tier: 'advanced' }, store, (w, h) => createCanvas(w, h));
     expect(advanced.ops.map((op) => op.key)).toEqual(basic.ops.map((op) => op.key));

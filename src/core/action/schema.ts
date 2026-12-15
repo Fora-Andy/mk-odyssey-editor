@@ -47,7 +47,7 @@ export const actionRecordSchema = z.object({
   number: z.string().min(1),
   title: z.string().min(1),
   colorSet: colorSetSchema,
-  rank: z.enum(['I', 'II']),
+  rank: z.enum(['none', 'I', 'II']),
   badge: badgeSchema.optional(),
   /** 左上角时机，最多 5 个，从上到下排列。 */
   timings: z.array(timingIconSchema).max(5).default([]),
