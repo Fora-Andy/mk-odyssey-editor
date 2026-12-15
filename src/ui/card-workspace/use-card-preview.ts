@@ -10,7 +10,7 @@ import {
   selectionRange,
 } from '../../core/cards/highlight';
 import type { TextHighlight } from '../../core/cards/highlight';
-import { richTextRects } from '../../core/cards/inline-icons';
+import { richTextLineBoxes, richTextRects } from '../../core/cards/inline-icons';
 import { drawPreviewGuides } from '../../core/preview-guides';
 import { artifactTextBlock, spellTextBlock } from '../../core/cards/renderer';
 import {
@@ -102,6 +102,7 @@ export function useCardPreview({
       left: effect.left,
       top: effect.top,
       lineHeight: layout.lineHeight,
+      lineBoxes: richTextLineBoxes(effect.layout, layout.lineHeight),
       fontSize: layout.fontSize,
       padX: HIGHLIGHT_STYLE.padX,
     });
@@ -111,7 +112,12 @@ export function useCardPreview({
     for (let index = 0; index < layout.effects.length; index += 1) {
       const effect = layout.effects[index];
       if (y < effect.top - 4 || y > effect.top + effect.height + 4) continue;
-      const lineIndex = Math.max(0, Math.min(effect.layout.lines.length - 1, Math.floor((y - effect.top) / layout.lineHeight)));
+      const lineBoxes = richTextLineBoxes(effect.layout, layout.lineHeight);
+      const relY = y - effect.top;
+      const found = lineBoxes.findIndex((box) => relY >= box.top && relY < box.top + box.height);
+      const lineIndex = found >= 0
+        ? found
+        : Math.max(0, Math.min(effect.layout.lines.length - 1, relY < 0 ? 0 : effect.layout.lines.length - 1));
       const line = effect.layout.lines[lineIndex];
       let indexAt = line ? line.end : 0;
       if (line) {

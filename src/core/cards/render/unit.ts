@@ -52,7 +52,7 @@ import {
 } from '../draw';
 import { layoutUnitEffects, unitEffectEntries, unitMagicBgBands } from '../unit-effects';
 import { drawHighlightRect, HIGHLIGHT_STYLE } from '../highlight';
-import { richTextRects } from '../inline-icons';
+import { richTextLineBoxes, richTextRects } from '../inline-icons';
 import type { UnitRecord } from '../types';
 import { drawFrame, paddedBox, PAGE_FULL_BOX } from './shared';
 import type { CanvasFactory, CardAssetStore, CardRenderResult } from './shared';
@@ -591,7 +591,8 @@ function unitPsdCardOps(
       const highlights = (record.highlights ?? []).filter((highlight) => highlight.field === 'bodyText');
       bodyLayout.effects.forEach((effect, paragraphIndex) => {
         const size = bodyLayout.fontSize;
-        const lineHeight = bodyLayout.lineHeight;
+        const baseLineHeight = bodyLayout.lineHeight;
+        const lineBoxes = richTextLineBoxes(effect.layout, baseLineHeight);
         ctx.font = `400 ${size}px ${bodyFont()}`;
         ctx.fillStyle = '#2a2119';
         ctx.imageSmoothingQuality = 'high';
@@ -600,7 +601,8 @@ function unitPsdCardOps(
           const rects = richTextRects(effect.layout, highlight.start, highlight.end, {
             left: effect.left,
             top: effect.top,
-            lineHeight,
+            lineHeight: baseLineHeight,
+            lineBoxes,
             fontSize: size,
             padX: HIGHLIGHT_STYLE.padX,
           });
@@ -609,10 +611,11 @@ function unitPsdCardOps(
           }
         }
         effect.layout.lines.forEach((line, lineIndex) => {
-          const lineTop = effect.top + lineIndex * lineHeight;
+          const lineBox = lineBoxes[lineIndex];
+          const lineTop = effect.top + lineBox.top;
           for (const item of line.items) {
             if (item.kind === 'text') {
-              ctx.fillText(item.text, effect.left + item.x, lineTop + lineHeight / 2);
+              ctx.fillText(item.text, effect.left + item.x, lineTop + lineBox.height / 2);
               continue;
             }
             if (!item.icon) continue;
@@ -624,7 +627,7 @@ function unitPsdCardOps(
             ctx.drawImage(
               image as never,
               effect.left + item.x,
-              lineTop + (lineHeight - effect.layout.iconHeight) / 2,
+              lineTop + (lineBox.height - effect.layout.iconHeight) / 2,
               item.width,
               effect.layout.iconHeight,
             );

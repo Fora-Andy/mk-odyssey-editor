@@ -495,6 +495,8 @@ export function actionCardOps(
             16,
             '400',
             {
+              // 富文本正文沿用行动卡的默认行距（与 PSD / 拖选测量同一比例）。
+              lineHeight: ACTION_TEXT.body.lineHeight / ACTION_TEXT.body.size,
               highlights: highlights.map((h) => ({ start: h.start, end: h.end })),
               icon: (id) => {
                 const icon = INLINE_ICONS.find((item) => item.id === id);

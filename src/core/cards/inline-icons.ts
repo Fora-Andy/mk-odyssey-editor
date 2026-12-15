@@ -175,6 +175,33 @@ export function layoutRichText(
   return { lines, iconHeight, hasIcons };
 }
 
+/**
+ * 2026-12-15 作者反馈：有图标的文本块不应让所有行都跟着图标撑高。
+ * 只有包含图标的那一行需要至少 `iconHeight` 的行高，其余行保持正文默认行高；
+ * 这样图标行与上下行的间距会稍大，而不会浪费其他行的空间。
+ */
+export interface RichTextLineBox {
+  /** 相对段落顶部 */
+  top: number;
+  height: number;
+}
+
+export function richTextLineBoxes(layout: RichTextLayout, baseLineHeight: number): RichTextLineBox[] {
+  let top = 0;
+  return layout.lines.map((line) => {
+    const hasIcon = line.items.some((item) => item.kind === 'icon');
+    const height = hasIcon ? Math.max(baseLineHeight, layout.iconHeight) : baseLineHeight;
+    const box = { top, height };
+    top += height;
+    return box;
+  });
+}
+
+/** 多行文本按「仅图标行加高」后的总高度。 */
+export function richTextHeight(layout: RichTextLayout, baseLineHeight: number): number {
+  return richTextLineBoxes(layout, baseLineHeight).reduce((sum, box) => sum + box.height, 0);
+}
+
 interface RichRect {
   x: number;
   y: number;
@@ -187,13 +214,25 @@ export function richTextRects(
   layout: RichTextLayout,
   start: number,
   end: number,
-  options: { left: number; top: number; lineHeight: number; fontSize: number; padX?: number },
+  options: {
+    left: number;
+    top: number;
+    lineHeight: number;
+    /** 可选：与 layout.lines 一一对应的逐行行框；传入后忽略统一 lineHeight 的等距排法 */
+    lineBoxes?: readonly RichTextLineBox[];
+    fontSize: number;
+    padX?: number;
+  },
 ): RichRect[] {
-  const { left, top, lineHeight, fontSize } = options;
+  const { left, top, lineHeight, fontSize, lineBoxes } = options;
   const padX = options.padX ?? 0;
   const rects: RichRect[] = [];
   const boxHeight = Math.round(fontSize * 1.15);
-  const yOf = (lineIndex: number) => top + lineIndex * lineHeight + (lineHeight - boxHeight) / 2;
+  const yOf = (lineIndex: number) => {
+    const lineTop = lineBoxes?.[lineIndex]?.top ?? lineIndex * lineHeight;
+    const lineBoxHeight = lineBoxes?.[lineIndex]?.height ?? lineHeight;
+    return top + lineTop + (lineBoxHeight - boxHeight) / 2;
+  };
   layout.lines.forEach((line, lineIndex) => {
     let runStartX: number | null = null;
     let runEndX = 0;

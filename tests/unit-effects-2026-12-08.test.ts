@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createCanvas } from '@napi-rs/canvas';
-import { inlineIconMinHeight } from '../src/core/cards/inline-icons';
+import { inlineIconMinHeight, richTextLineBoxes } from '../src/core/cards/inline-icons';
 import { unitRecordSchema } from '../src/core/cards/schema';
 import { UNIT_SAMPLES } from '../src/core/cards/samples';
 import {
@@ -126,7 +126,7 @@ describe('部队效果块 / 效果分割线', () => {
     expect(long.totalHeight).toBeLessThanOrEqual(380);
   });
 
-  it('行内图标：缩字后图标仍保留最小高度，行高不少于图标高度', () => {
+  it('行内图标：缩字后图标仍保留最小高度，图标所在行高不少于图标高度', () => {
     const layout = layoutUnitEffects(
       ['一二三四五六七八九十{heavy}一二三四五六七八九十'],
       {
@@ -143,7 +143,27 @@ describe('部队效果块 / 效果分割线', () => {
     expect(effect.layout.hasIcons).toBe(true);
     expect(effect.layout.iconHeight).toBeGreaterThanOrEqual(inlineIconMinHeight(26));
     expect(effect.layout.iconHeight).toBeGreaterThan(layout.fontSize);
-    expect(layout.lineHeight).toBeGreaterThanOrEqual(effect.layout.iconHeight);
+    const boxes = richTextLineBoxes(effect.layout, layout.lineHeight);
+    expect(Math.max(...boxes.map((box) => box.height))).toBeGreaterThanOrEqual(effect.layout.iconHeight);
+    expect(layout.lineHeight).toBeLessThan(effect.layout.iconHeight);
+  });
+
+  it('只有含图标的行加高，其他行保持默认行高（4 行不比全段等高浪费）', () => {
+    const layout = layoutUnitEffects(['第一行\n第二行{heavy}\n第三行\n第四行', '格挡3。'], {
+      width: 400,
+      top: 0,
+      maxHeight: 380,
+      startSize: 26,
+      startLineHeight: 35,
+      dividerHeight: UNIT_EFFECT_DIVIDER.height,
+      measure: (text, size) => text.length * size,
+    });
+    const effect = layout.effects[0];
+    expect(layout.fontSize).toBe(26);
+    expect(layout.lineHeight).toBe(35);
+    const boxes = richTextLineBoxes(effect.layout, layout.lineHeight);
+    expect(boxes.map((box) => box.height)).toEqual([35, 52, 35, 35]);
+    expect(effect.height).toBe(157);
   });
 
   it('分割线素材固定 389×19、x=264', () => {

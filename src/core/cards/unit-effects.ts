@@ -8,7 +8,7 @@
  *  - 4 条：各 1/4，分割线在 1/4、1/2、3/4。
  * 每条效果在自己的等分区域内垂直居中；字号按区域高度自适应缩小。
  */
-import { inlineIconMinHeight, layoutRichText, type RichTextLayout } from './inline-icons';
+import { inlineIconMinHeight, layoutRichText, richTextHeight, type RichTextLayout } from './inline-icons';
 import type { UnitActionIcon, UnitMagicColor } from './types';
 
 interface UnitEffectEntry {
@@ -40,6 +40,7 @@ interface UnitEffectDivider {
 
 interface UnitEffectsLayout {
   fontSize: number;
+  /** 普通文本行的默认行高；含图标的行可能更高，用 `richTextLineBoxes()` 取逐行行框。 */
   lineHeight: number;
   effects: UnitEffectBlock[];
   dividers: UnitEffectDivider[];
@@ -131,6 +132,7 @@ export function layoutUnitEffects(
   const minIconHeight = inlineIconMinHeight(options.startSize);
 
   for (; fontSize >= minSize; fontSize -= 1) {
+    lineHeight = Math.max(1, Math.round(fontSize * ratio));
     layouts = effects.map((text, index) =>
       layoutRichText(text, {
         maxWidth: widthAt(index),
@@ -139,13 +141,8 @@ export function layoutUnitEffects(
         minIconHeight,
       }),
     );
-    // 图标有最小高度；缩字阶段若图标高于正文行高，等分区域里的行高跟着图片走。
-    const iconHeight = layouts.reduce(
-      (max, layout) => (layout.hasIcons ? Math.max(max, layout.iconHeight) : max),
-      0,
-    );
-    lineHeight = Math.max(Math.max(1, Math.round(fontSize * ratio)), iconHeight);
-    heights = layouts.map((layout) => layout.lines.length * lineHeight);
+    // 只有含图标的行加高；其他行保持当前字号下的默认行高。
+    heights = layouts.map((layout) => richTextHeight(layout, lineHeight));
     if (heights.every((height) => height <= availableHeight)) break;
   }
   if (fontSize < minSize) fontSize = minSize;

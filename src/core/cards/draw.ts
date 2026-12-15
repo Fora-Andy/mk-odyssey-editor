@@ -2,7 +2,7 @@
 
 import { titleFont } from '../fonts';
 import { drawHighlightRect, highlightRectsCentered, HIGHLIGHT_STYLE } from './highlight';
-import { inlineIconMinHeight, layoutRichText } from './inline-icons';
+import { inlineIconMinHeight, layoutRichText, richTextLineBoxes } from './inline-icons';
 
 function roundRectPath(
   ctx: CanvasRenderingContext2D,
@@ -402,6 +402,7 @@ export function drawRichCenteredText(
   options: RichCenteredOptions = {},
 ): number {
   const minIconHeight = inlineIconMinHeight(startSize);
+  const lineHeightFactor = options.lineHeight ?? 1.38;
   let size = startSize;
   let layout = layoutRichText(text, {
     maxWidth,
@@ -409,11 +410,8 @@ export function drawRichCenteredText(
     measure: (v) => ctx.measureText(v).width,
     minIconHeight,
   });
-  let lineHeight = Math.max(
-    Math.round(size * (options.lineHeight ?? 1.38)),
-    layout.hasIcons ? layout.iconHeight : 0,
-  );
-  // 图标有最小高度；缩字到放不下时行高会被图标撑开（字段适应图片，而不是压扁图片）。
+  let lineBoxes = richTextLineBoxes(layout, Math.round(size * lineHeightFactor));
+  // 只有含图标的行才加高；其余行保持默认行高，避免整段都按图标高度留空。
   for (let candidate = startSize; candidate >= minSize; candidate -= 1) {
     size = candidate;
     ctx.font = `${weight} ${size}px ${fontFamily}`;
@@ -423,11 +421,11 @@ export function drawRichCenteredText(
       measure: (v) => ctx.measureText(v).width,
       minIconHeight,
     });
-    lineHeight = Math.max(
-      Math.round(size * (options.lineHeight ?? 1.38)),
-      layout.hasIcons ? layout.iconHeight : 0,
-    );
-    if (layout.lines.length * lineHeight <= maxHeight) break;
+    lineBoxes = richTextLineBoxes(layout, Math.round(size * lineHeightFactor));
+    const totalHeight = lineBoxes.length
+      ? lineBoxes[lineBoxes.length - 1].top + lineBoxes[lineBoxes.length - 1].height
+      : 0;
+    if (totalHeight <= maxHeight) break;
   }
   ctx.save();
   ctx.imageSmoothingQuality = 'high';
@@ -439,7 +437,7 @@ export function drawRichCenteredText(
   ctx.font = `${weight} ${size}px ${fontFamily}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const total = layout.lines.length * lineHeight;
+  const total = lineBoxes.length ? lineBoxes[lineBoxes.length - 1].top + lineBoxes[lineBoxes.length - 1].height : 0;
   const blockTop = top + Math.max(0, (maxHeight - total) / 2);
 
   // 高亮先画（文字压在上面）：每行要补上该行的居中偏移
@@ -448,7 +446,8 @@ export function drawRichCenteredText(
     const boxHeight = Math.round(size * HIGHLIGHT_STYLE.heightRatio);
     layout.lines.forEach((line, lineIndex) => {
       const lineLeft = cx - line.width / 2;
-      const y = blockTop + lineIndex * lineHeight + (lineHeight - boxHeight) / 2;
+      const box = lineBoxes[lineIndex];
+      const y = blockTop + box.top + (box.height - boxHeight) / 2;
       let runStart: number | null = null;
       let runEnd = 0;
       const flush = () => {
@@ -486,7 +485,8 @@ export function drawRichCenteredText(
 
   layout.lines.forEach((line, lineIndex) => {
     const lineLeft = cx - line.width / 2;
-    const y = blockTop + lineIndex * lineHeight + lineHeight / 2;
+    const box = lineBoxes[lineIndex];
+    const y = blockTop + box.top + box.height / 2;
     for (const item of line.items) {
       if (item.kind === 'text') {
         ctx.fillStyle = color;

@@ -49,6 +49,25 @@ describe('行内图标 / 瘴气符文（功能牌，2026-12-13）', () => {
     expect(iconItem!.width).toBeCloseTo(layout.iconHeight * ratio, 3);
   });
 
+  it('只有含图标的行加高，四行文本仍可按原字号放下', () => {
+    const canvas = createCanvas(600, 300);
+    const size = drawRichCenteredText(
+      ctx2d(canvas),
+      '第一行\n第二行{poison}\n第三行\n第四行',
+      300,
+      0,
+      500,
+      170,
+      'Microsoft YaHei',
+      '#000',
+      26,
+      16,
+      '400',
+      { icon: () => iconImage() },
+    );
+    expect(size).toBe(26);
+  });
+
   it('drawCenteredText 只给 icon 取图器时才切富文本；否则保持原路径', () => {
     const withIcon = createCanvas(400, 200);
     const sizeRich = drawCenteredText(
