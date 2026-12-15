@@ -32,6 +32,8 @@
 
 `public/assets/enemy/template-page.png` 从作者 `敌人/Template-Circle Tiles 1.26.psd` 的隐藏整页 `模板` 图层导出；`public/assets/cards/template-page.png` 从作者 `卡牌/卡牌模板.psd` 最上层 `Layer 1` 导出。两个模板原图仅用于分层 PSD 最上方的正片叠底参考层。
 
+`public/assets/back/unit-regular.png` 与 `public/assets/back/unit-elite.png` 为作者于 2026-12-15 提供的普通部队 / 精英部队卡背，原样保存，不属于 MIT。
+
 - **这些素材不适用 MIT License**，本仓库不对其授予商业使用、单独转载或再分发许可。
 - 素材随仓库提供，只是为了 `git clone` 后能直接运行编辑器和测试；仅供个人、非商业的同人制作/学习使用。
 - 相关权利归原权利人所有。请勿将素材单独打包售卖、商用、二次上传到其他平台，或用于任何商业产品。

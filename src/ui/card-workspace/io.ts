@@ -6,10 +6,10 @@ import {
   SPELL_BACKGROUND_ASSET,
   TIMING_ASSET,
 } from '../../core/cards/template';
-import type { CardKind } from '../../core/cards/types';
+import type { CardKind, UnitRecord } from '../../core/cards/types';
 import { downloadBlob, downloadText } from '../../core/download';
 import { canvasToJpegDataUrl } from '../../core/export-jpeg';
-import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from '../../core/export-pair';
+import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, cardBackAssetFor, drawBackCanvas } from '../../core/export-pair';
 import {
   applyCardTable,
   exportCardTableCsv,
@@ -45,7 +45,11 @@ export async function exportCardImage({
   const canvas = (face as { canvas: any }).canvas;
   const size = { width: canvas.width, height: canvas.height };
   const frontData = canvasToJpegDataUrl(canvas);
-  const back = assetStore.get(CARD_BACK_ASSET) as unknown as { width: number; height: number } | undefined;
+  const backPath = cardBackAssetFor(kind, kind === 'unit' ? (draft as UnitRecord).tier : undefined);
+  const back = (
+    assetStore.get(backPath) ??
+    (backPath !== CARD_BACK_ASSET ? assetStore.get(CARD_BACK_ASSET) : undefined)
+  ) as unknown as { width: number; height: number } | undefined;
   const backData = back ? backDataUrl(drawBackCanvas(createCanvas, size, back as never)) : frontData;
   const zip = await buildFrontBackZip([
     {

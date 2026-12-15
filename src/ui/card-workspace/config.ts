@@ -17,7 +17,7 @@ import {
   unitPsdLayerAssets,
 } from '../../core/cards/template';
 import type { ArtifactRecord, CardKind, SpellRecord, UnitRecord } from '../../core/cards/types';
-import { CARD_BACK_ASSET } from '../../core/export-pair';
+import { CARD_BACK_ASSET, UNIT_BACK_ASSETS } from '../../core/export-pair';
 import type { AnyCard } from './model';
 
 const CARD_KIND_LABEL = {
@@ -43,6 +43,8 @@ export function previewAssetPaths(kind: CardKind): string[] {
         ...Array.from({ length: 29 }, (_, index) => `enemy/baked/armour/${index + 1}.png`),
         ...INLINE_ICONS.map((icon) => icon.asset),
         CARD_BACK_ASSET,
+        UNIT_BACK_ASSETS.basic,
+        UNIT_BACK_ASSETS.advanced,
         CARD_TEMPLATE_PAGE_ASSET,
       ]
     : kind === 'spell'

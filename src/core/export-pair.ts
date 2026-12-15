@@ -3,14 +3,30 @@
  * 打包成 ZIP 时分成「正面 / 背面」两个文件夹，编号连续。
  *
  * 背面图来源：
- *  - 功能牌（行动 / 法术 / 神器 / 部队）：作者固定的背面 `assets/back/card-back.png`；
- *  - 敌人 token：同上一张占位（作者尚未制作 token 背面）。
+ *  - 部队卡：2026-12-15 起按 tier 使用普通部队（Regular，银色）与精英部队（Elite，金色）专属卡背；
+ *  - 行动 / 法术 / 神器：作者固定的通用背面 `assets/back/card-back.png`；
+ *  - 敌人 token：按颜色 / 蜘蛛网选择背面，见 `enemy-back.ts`。
  */
 
 import JSZip from 'jszip';
+import type { CardKind, CardTier } from './cards/types';
 import { dataUrlBase64, EXPORT_DPI, withJpegDpiDataUrl } from './export-jpeg';
 
 export const CARD_BACK_ASSET = 'back/card-back.png';
+/** 部队两档专属卡背（内部 token 仍为 basic / advanced）。 */
+export const UNIT_BACK_ASSETS: Record<CardTier, string> = {
+  basic: 'back/unit-regular.png',
+  advanced: 'back/unit-elite.png',
+};
+
+export function unitBackAsset(tier: CardTier): string {
+  return UNIT_BACK_ASSETS[tier];
+}
+
+/** 卡牌工作室单张正反面导出用：部队按 tier 选专属卡背，其余用通用卡背。 */
+export function cardBackAssetFor(kind: CardKind, tier?: CardTier): string {
+  return kind === 'unit' && tier ? unitBackAsset(tier) : CARD_BACK_ASSET;
+}
 
 interface ExportCanvasSize {
   width: number;
