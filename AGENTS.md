@@ -1,7 +1,8 @@
 # AGENTS：接手本项目先读这里
 
 **当前稳定标记：`v1.0.1`（2026-12-15，发布说明 `docs/发布说明_v1.0.1.md`）；上一稳定 `v1.0.0`；更早 `v2026-12-14-stable`；敌人冻结继续用 `v2026-12-13-enemy-freeze`。**
-**Windows 桌面测试版 1.0 群测包已由作者确认视为独立发布版本并冻结（2026-12-15）：ZIP SHA-256 `E9505F2D…4B09317`，源码提交 `8d1bb4e`；后续小修改不再重新打包，桌面包不要自动跟着 main 重打。**
+**Windows 桌面版 1.0 已按作者授权完成最终重建发布（2026-12-15）：ZIP 300,773,185 字节，SHA-256 `74C7B2B3…1575D0`，源码标签 `desktop-1.0`；包含第一次群测包之后的全部修复。旧群测包（`8d1bb4e`，`E9505F2D…4B09317`）已归档。Gitee main 与标签已推送；Gitee 发行版页面创建/附件上传仍待 Gitee 写入令牌。**
+**浏览器在线预览已暂停（2026-12-15）：Netlify API 显示 credits 300/0，但生产部署仍返回 HTTP 403；公开链接已从 README 与文档撤下，详见 `docs/在线预览_静态部署.md`。**
 **本轮英文补全 + 看板开工前冻结：`v2026-12-15-pre-i18n`（annotated tag，提交 `5c91110`，73 文件 / 657 项）。**
 **v1.0.1（2026-12-15）：修复行内图标——行动卡预载与空白、全部图标按素材真实宽高比等比缩放、最小高度 80% 基准字号并撑开行高；发布说明 `docs/发布说明_v1.0.1.md`，施工单 `docs/施工单_行内图标修复_2026-12-15.md`。**
 **v1.0.1 之后 main（未发版）：部队卡 / 神器卡预览参考线（`src/core/preview-guides.ts`）、神器插画（导入 / 拖动缩放 / 标题牌渐隐）、行内图标按作者选 D 放大到 ×2.00 且改为逐行行距（仅含图标行加高）、导出内容全量中英文（动态 PSD 层名 / 占位文字 / ZIP 文件夹 / 表格）、Windows 桌面测试版 1.0（Electron EXE / 群测 ZIP，不经过浏览器；已按群测反馈加入界面缩放和高级行动 无/I/II 等级）、1.0 冻结后的敌人编辑器调整（护甲仅普通/遁逸候选、删除稀缺、耐药性图标 70%、残骸奖励图标修复、攻击图标按类型放大：瘴气/精神/沃卡里 +15%，火焰/寒冰/冰火/召唤 +25%）、全局编辑快捷键（Ctrl+Z 撤销 / Ctrl+Y 或 Ctrl+Shift+Z 重做 / Ctrl+S 保存，行动/法术/神器/部队/敌人/召唤）；施工单 `docs/施工单_部队神器参考线_2026-12-15.md`、`docs/施工单_神器插画_2026-12-15.md`、`docs/施工单_行内图标方案D_2026-12-15.md`、`docs/施工单_行内图标行距_2026-12-15.md`、`docs/施工单_导出全量中英文检查_2026-12-15.md`、`docs/施工单_桌面缩放与高级行动等级_2026-12-15.md`、`docs/施工单_敌人反馈选项与耐药性_2026-12-15.md`、`docs/施工单_残骸奖励图标修复_2026-12-15.md`、`docs/施工单_编辑撤销与保存快捷键_2026-12-15.md`、`docs/施工单_攻击图标放大比例_2026-12-15.md`、`docs/发布说明_桌面测试版1.0_2026-12-15.md`。**
@@ -109,15 +110,16 @@ node scripts/ui-enemy-card-psd-2026-12-06.mjs
   正反面文件夹、敌人分色目录、召唤批量目录及 `manifest.folders` 按语言输出（英文 `Front`/`Back`、`Enemies/<Color>`、`Tiles`）；
   行动/法术/神器/部队表格 CSV 复核通过。**仍未翻**：作者数据、机器键、旧敌人事实表 CSV/XLSX 模板、失败时的
   warning/skipped 原始诊断、含作者标题的 PSD/ZIP 文件名。见 `docs/施工单_导出全量中英文检查_2026-12-15.md`。
-- Windows 桌面测试版 1.0（2026-12-15，main，未打 tag）：Electron 45.7.0 Windows x64；
+- Windows 桌面测试版 1.0（2026-12-15 最终发布，tag `desktop-1.0`）：Electron 45.7.0 Windows x64；
   `desktop/main.cjs` 用固定自定义协议 `odyssey://app/` 加载 `dist`（不启动本地服务器、不依赖浏览器），
   `userData` 固定到 `%APPDATA%\OdysseyEditor`，localStorage / IndexedDB 重启保留；导出走“另存为”；
   首页规则书 PDF 从 `app.asar.unpacked` 用系统默认 PDF 阅读器打开。第一批群测反馈后已加：
   `desktop/preload.cjs` + 主进程 `odyssey:zoom:*` IPC，`<userData>/desktop-settings.json` 持久化界面缩放；
   设置页 90%–200%，默认大屏 125% / 小屏 100%，Ctrl+加号/减号/0 可调；高级行动 rank 改为 `none/I/II`，
   I/II 使用 `LEVEL_BADGE_ASSET[1/2]` 与 `UNIT_LAYOUT.level`（见施工单 `docs/施工单_桌面缩放与高级行动等级_2026-12-15.md`）。
-  群测包：`release/OdysseyEditor-1.0-win64.zip`（296,145,569 字节，SHA-256
-  `E9505F2D…4B09317`，窗口显示 1.0、EXE 文件版本 1.0.0；仓库代码版本仍 1.0.1）。
+  最终包：`release/OdysseyEditor-1.0-win64.zip`（300,773,185 字节，SHA-256
+  `74C7B2B3…1575D0`，窗口显示 1.0、EXE 文件版本 1.0.0；仓库代码版本仍 1.0.1）。
+  旧群测包：`release/archive/OdysseyEditor-1.0-win64_8d1bb4e.zip`。
   包内**不含**个人数据，未签名（SmartScreen 提示）。
   构建配置：`electron-builder.yml`、`desktop/builder-before-build.cjs`、`npm run desktop:build`；
   验收、本机构建绕行与限制见 `docs/发布说明_桌面测试版1.0_2026-12-15.md`。

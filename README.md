@@ -16,43 +16,34 @@
 
 ## Windows 桌面测试版（1.0）
 
-- 群测包：`release/OdysseyEditor-1.0-win64.zip`。解压后双击 `OdysseyEditor.exe`，
-  打开独立程序窗口，不需要浏览器；测试者数据保存在 `%APPDATA%\OdysseyEditor`。
+- 1.0 最终发布包：`release/OdysseyEditor-1.0-win64.zip`（300,773,185 字节；SHA-256
+  `74C7B2B3F81A0AB01518FBF11DF9CEB469417C4C1EC868A5E4300A36DF1575D0`）。
+  2026-12-15 最终重建，包含后续全部修复；Gitee 标签 `desktop-1.0`。
+- 解压后双击 `OdysseyEditor.exe`，打开独立程序窗口，不需要浏览器；测试者数据保存在
+  `%APPDATA%\OdysseyEditor`。
 - 桌面版在“设置 → 界面缩放（桌面版）”提供 90%–200% 缩放，也可以用 Ctrl + 加号 / 减号 / 0 调整；
   大屏首次启动默认 125%，缩放设置会记住。
 - 该 ZIP 只包含公开示例与素材，不含作者个人数据；窗口显示版本 1.0（内部版本 1.0.0）。
+- 旧群测包已归档为 `release/archive/OdysseyEditor-1.0-win64_8d1bb4e.zip`，不用于本次发布。
 - 重新打包：`npm run desktop:build`（先构建网页，再用 Electron 打包到
   `release/desktop-package/win-unpacked`）；配置在 `electron-builder.yml`，
   详细验收和未签名提示见 [桌面测试版 1.0 发布说明](docs/发布说明_桌面测试版1.0_2026-12-15.md)。
 
-## ▶ 在线预览（不用克隆、不用编译）
+## ▶ 在线预览（暂时撤下）
 
-**[https://neon-entremet-cbf9e4.netlify.app/](https://neon-entremet-cbf9e4.netlify.app/)** ← 点开即用
-
-纯前端应用：渲染 / 素材 / 导出全在浏览器里完成，数据只写本机（localStorage + IndexedDB），**不上传任何东西**。
-托管在 Netlify（Gitee Pages 已于 2024-05 下线，[官方回复](https://gitee.com/oschina/git-osc/issues/I9K4ST)，
-所以仓库介绍页只能放外部链接）。
-
-首屏已按需加载：进编辑器只下 ~4 MB（敌人）/~3 MB（行动卡），毒攻击那套 94 MB 的烘焙贴图改成用到才拉。
+在线预览链接已撤下：2026-12-15 检查时 Netlify 账户额度显示未用尽（300 credits / 0 used），
+但生产部署接口仍返回 HTTP 403，当前 1.0 无法上线。请使用 Windows 桌面版，或按下方说明在本机构建。
 
 自己构建 / 本地预览：
 
 ```powershell
 npm install
-npm run build                    # 产出 dist/（约 81 MB，主要是 public/assets）
+npm run build                    # 产出 dist/
 node scripts/serve-dist.mjs      # 本地自检：http://127.0.0.1:8080/
 ```
 
-`vite.config.ts` 已设 `base: './'`，构建产物放根目录或任意子路径都能跑。更新线上版本：
-
-```powershell
-npx netlify-cli@latest login     # 只需一次
-npx netlify-cli@latest link      # 只需一次，选中 neon-entremet-cbf9e4
-npm run deploy                   # 以后每次发布就这一条（增量上传，通常只传 1–2 MB）
-```
-
-其他托管方式（Cloudflare Pages / Vercel / GitHub Pages / 内网）、子路径、离线、
-把链接写进 Gitee 介绍页的细节见 [docs/在线预览_静态部署.md](docs/在线预览_静态部署.md)。
+`vite.config.ts` 已设 `base: './'`，构建产物放根目录或任意子路径都能跑。
+其他托管方式和 Netlify 历史部署记录见 [docs/在线预览_静态部署.md](docs/在线预览_静态部署.md)（Netlify 当前不可用）。
 
 📖 **[奥德赛规则书 1.1](public/docs/odyssey-rulebook-1.1.pdf)**（仓库内 PDF；编辑器主页也可直接打开） · [raw PDF](https://gitee.com/fora/mk-odyssey-editor/raw/main/public/docs/odyssey-rulebook-1.1.pdf)
 
