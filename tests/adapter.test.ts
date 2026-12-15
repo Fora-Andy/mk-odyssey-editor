@@ -6,7 +6,7 @@ import {
   SAFE_RADIUS,
   visibleBoundsOf,
 } from '../src/core/geometry';
-import type { AttackEntry, Placement } from '../src/core/types';
+import type { AttackEntry, EnemyRecord, Placement } from '../src/core/types';
 
 /** 可见内容中心 y（右侧槽位顺序判定用）。 */
 function visibleCenterY(placement: Placement): number {
@@ -673,6 +673,48 @@ describe('2026-11-27 三区域返修：右侧能力与双召唤', () => {
     expect(vm.layoutIssues ?? []).toHaveLength(0);
     const sect = vm.placements.find((p) => p.key === 'sect')!;
     expect([sect.x, sect.y, sect.width, sect.height]).toEqual([234, 285, 112, 112]);
+  });
+});
+
+describe('残骸奖励布局', () => {
+  function wreckageRecord(rewards: EnemyRecord['rewards']): EnemyRecord {
+    return {
+      ...GHOST,
+      id: 'enemy-wreckage-test',
+      number: '990',
+      name: '残骸奖励测试',
+      color: 'wreckage',
+      attacks: [{ element: 'fire', value: 3, abilities: [] }],
+      attackAbilities: [],
+      topAttacks: [],
+      topAbilities: [],
+      summons: [],
+      rewards,
+      overrides: [],
+      art: undefined,
+    };
+  }
+
+  it('残骸选择派系后，派系图标进入布局', () => {
+    const { vm, warnings } = buildEnemyViewModel(wreckageRecord({ renown: -1, sect: 'sect.dark' }));
+    const sect = vm.placements.find((p) => p.key === 'sect');
+    expect(sect).toMatchObject({ iconId: 'sect.dark', z: 75 });
+    expect(vm.placements.find((p) => p.key === 'renown')).toMatchObject({
+      iconId: 'reward.renown.wreckage',
+      value: '-1',
+    });
+    expect(warnings).toEqual([]);
+  });
+
+  it('残骸同时选择声誉和派系时，两个图标都出现且声誉在上层', () => {
+    const { vm, warnings } = buildEnemyViewModel(
+      wreckageRecord({ renown: -1, reputation: 2, sect: 'sect.dark' }),
+    );
+    const byKey = Object.fromEntries(vm.placements.map((p) => [p.key, p]));
+    expect(byKey.reputation).toMatchObject({ iconId: 'reward.reputation.2', value: '2', z: 80 });
+    expect(byKey.sect).toMatchObject({ iconId: 'sect.dark', z: 75 });
+    expect(byKey.reputation.z).toBeGreaterThan(byKey.sect.z);
+    expect(warnings).toEqual([]);
   });
 });
 

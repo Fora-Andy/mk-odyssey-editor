@@ -92,10 +92,19 @@ function buildWreckageViewModel(
   warnings: string[],
   layoutIssues: LayoutIssue[],
 ): AdapterResult {
-  // 1) 常规布局（左右侧的攻击/攻击能力）：颜色换成绿色避免递归进入残骸分支
-  const base = buildEnemyViewModel({ ...record, color: 'green' }, { skipRightCluster: true });
+  // 1) 常规布局（左右侧的攻击/攻击能力）：颜色换成绿色避免递归进入残骸分支。
+  //    残骸的奖励区域仍使用常规敌人名望右侧的奖励位置，因此声誉/派系/蛛网不能从
+  //    base 里滤掉；只删除随后会被替换的护甲、防御、名望与假城防槽位。
+  const base = buildEnemyViewModel(
+    {
+      ...record,
+      color: 'green',
+      rewards: { ...record.rewards, renown: record.rewards.renown ?? 0 },
+    },
+    { skipRightCluster: true },
+  );
   const placements = base.vm.placements.filter(
-    (p) => !/^(armour|armour\.second|def\.\d+|resist\.\d+|renown|reward\.renown|reputation|sect|web|fakeCity)/.test(p.key),
+    (p) => !/^(armour|armour\.second|def\.\d+|resist\.\d+|renown|reward\.renown|fakeCity)/.test(p.key),
   );
   // 2) 残骸名望：蓝旗，底部中央，1/0/-1
   placements.push({
@@ -161,7 +170,8 @@ function buildWreckageViewModel(
       placements: placements.sort((a, b) => a.z - b.z),
       layoutIssues,
     },
-    warnings: [...base.warnings, ...warnings],
+    // 普通名望已被残骸蓝旗替换；base 中针对普通名望数字的保护提示不再适用。
+    warnings: [...base.warnings.filter((w) => !w.includes('遮挡名望数字')), ...warnings],
   };
 }
 export interface BuildEnemyViewModelOptions {
