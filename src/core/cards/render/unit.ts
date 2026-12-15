@@ -798,7 +798,7 @@ export function unitCardOps(
         UNIT_LAYOUT.art.height,
         UNIT_LAYOUT.art.radius,
         record.tier === 'advanced' ? '#6d5626' : '#445064',
-        record.tier === 'advanced' ? '高级部队插画占位' : '基本部队插画占位',
+        record.tier === 'advanced' ? '精英部队插画占位' : '普通部队插画占位',
       ),
   });
 

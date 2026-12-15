@@ -144,7 +144,7 @@ export const ARTIFACT_SAMPLES: ArtifactRecord[] = [
   },
 ];
 
-/** 部队示例：基本（银）与高级（金）；费用/等级/防御为占位字段。 */
+/** 部队示例：普通（银）与精英（金）；费用/等级/防御为占位字段。 */
 export const UNIT_SAMPLES: UnitRecord[] = [
   {
     schemaVersion: 1,
@@ -156,7 +156,7 @@ export const UNIT_SAMPLES: UnitRecord[] = [
     level: 1,
     defence: 4,
     bodyText: '移动力2。\n本回合中森林、丘陵和沼泽的移动费用降低1点，最低至0。\n\n格挡3。',
-    notes: '基本部队示例（文字为占位）',
+    notes: '普通部队示例（文字为占位）',
   },
   {
     schemaVersion: 1,
@@ -168,6 +168,6 @@ export const UNIT_SAMPLES: UnitRecord[] = [
     level: 2,
     defence: 6,
     bodyText: '格挡5。\n相邻的友方部队获得格挡+1。\n\n重整：弃置一张创伤卡牌。',
-    notes: '高级部队示例（文字为占位）',
+    notes: '精英部队示例（文字为占位）',
   },
 ];

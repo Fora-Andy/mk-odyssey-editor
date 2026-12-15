@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACTION_CHARACTER_LABEL } from '../src/core/action/template';
 import { INLINE_ICONS } from '../src/core/cards/inline-icons';
+import { UNIT_TIER_LABEL } from '../src/core/cards/template';
 import { ICONS } from '../src/core/icons';
 import { FIELD_DICTIONARY } from '../src/core/import/template';
 import { localizeEnemyDiagnostic } from '../src/ui/enemy-i18n';
@@ -32,6 +33,8 @@ describe('英文界面补全（2026-12-15）', () => {
       expect(iconLabel(ICONS[id], 'en')).not.toMatch(/[\u4e00-\u9fff]/);
       expect(ICON_LABEL_EN[id]?.length).toBeGreaterThan(0);
     }
+    expect(UNIT_TIER_LABEL.basic).toEqual({ zh: '普通部队', en: 'Regular Unit' });
+    expect(UNIT_TIER_LABEL.advanced).toEqual({ zh: '精英部队', en: 'Elite Unit' });
   });
 
   it('敌人诊断/布局原因有英文翻译，中文界面保持原文', () => {

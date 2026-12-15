@@ -132,6 +132,10 @@ export interface UnitRecord {
   id: string;
   number: string;
   title: string;
+  /**
+   * 部队类型：basic = 普通部队（Regular Unit，银色卡背）/ advanced = 精英部队（Elite Unit，金色卡背）。
+   * token 保留 basic/advanced 以兼容旧项目数据。
+   */
   tier: CardTier;
   /** 左上圆形费用；参考卡为 5 等数字。 */
   cost: number;

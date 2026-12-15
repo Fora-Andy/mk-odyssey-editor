@@ -204,9 +204,13 @@ export function normalizeSpellTimings(record: {
   };
 }
 
+/**
+ * 2026-12-15 官方口径：普通部队（银色卡背）/ 精英部队（金色卡背）。
+ * 内部 token 仍保留 basic / advanced，兼容既有项目数据。
+ */
 export const UNIT_TIER_LABEL: Record<CardTier, { zh: string; en: string }> = {
-  basic: { zh: '基本部队', en: 'Basic Unit' },
-  advanced: { zh: '高级部队', en: 'Advanced Unit' },
+  basic: { zh: '普通部队', en: 'Regular Unit' },
+  advanced: { zh: '精英部队', en: 'Elite Unit' },
 };
 
 export const UNIT_TIER_FRAME: Record<CardTier, { metal: string; edge: string; glow: string }> = {

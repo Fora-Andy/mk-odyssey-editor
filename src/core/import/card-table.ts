@@ -43,6 +43,17 @@ const TIER_DICT: Dict = {
   basic: { zh: '基础', en: 'Basic' },
   advanced: { zh: '高级', en: 'Advanced' },
 };
+/** 部队两档官方口径：普通部队 / 精英部队（Regular / Elite）。内部仍使用 basic/advanced。 */
+const UNIT_TIER_DICT: Dict = {
+  basic: { zh: '普通', en: 'Regular' },
+  advanced: { zh: '精英', en: 'Elite' },
+};
+
+/** 部队类型导入：认官方新词、内部 id，也兼容旧表的 基础/高级、基本、Basic/Advanced。 */
+function pickUnitTier(value: string): string | undefined {
+  const short = value.trim().replace(/部队$/, '').replace(/\s+Unit$/i, '');
+  return pick(short, UNIT_TIER_DICT) ?? pick(short, TIER_DICT) ?? (short === '基本' ? 'basic' : undefined);
+}
 const COLOR_DICT: Dict = {
   red: { zh: '红', en: 'Red' },
   green: { zh: '绿', en: 'Green' },
@@ -221,7 +232,7 @@ function cardRecordToRow(kind: CardTableKind, record: any, lang: TableLang): Tab
     row.basicText = String(record.basicText ?? '');
     row.powerText = String(record.powerText ?? '');
   } else if (kind === 'unit') {
-    row.tier = labelOf(TIER_DICT, record.tier ?? 'basic', lang);
+    row.tier = labelOf(UNIT_TIER_DICT, record.tier ?? 'basic', lang);
     row.cost = record.cost != null ? String(record.cost) : '';
     row.level = record.level != null ? String(record.level) : '';
     row.armour = record.armour != null ? String(record.armour) : record.defence != null ? String(record.defence) : '';
@@ -492,7 +503,7 @@ export function applyCardTable(
       }
     } else if (kind === 'unit') {
       if (row.tier) {
-        const tier = pick(row.tier, TIER_DICT);
+        const tier = pickUnitTier(row.tier);
         if (tier) r.tier = tier;
         else issues.push({ row: rowNo, column: 'tier', message: `无法识别的类型「${row.tier}」` });
       }

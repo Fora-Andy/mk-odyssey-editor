@@ -293,8 +293,8 @@ export default function UnitFields({
       </div>
       <p className="hint">
         {lang === 'en'
-          ? 'Basic units load the silver PSD layers, advanced the gold ones; armour 1–29 uses the enemy-token armour images. Units have 1–4 effects; the author divider separates adjacent effects and text shrinks when needed.'
-          : '基本部队载入作者银色 PSD 图层，高级部队载入金色图层；护甲 1–29 使用敌人图标的护甲渲染图。部队效果 1–4 条，自动用作者「效果分割线」隔开；文本过高时自动缩小。'}
+          ? 'Regular units load the silver PSD layers, elite units the gold ones; armour 1–29 uses the enemy-token armour images. Units have 1–4 effects; the author divider separates adjacent effects and text shrinks when needed.'
+          : '普通部队载入作者银色 PSD 图层，精英部队载入金色图层；护甲 1–29 使用敌人图标的护甲渲染图。部队效果 1–4 条，自动用作者「效果分割线」隔开；文本过高时自动缩小。'}
       </p>
       <div className="field">
         <span>{lang === 'en' ? 'Recruit locations (max 3)' : '招募地点（最多 3 个）'}</span>

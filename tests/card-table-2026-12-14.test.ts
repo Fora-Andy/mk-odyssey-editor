@@ -90,9 +90,9 @@ describe('卡牌表格导入 / 导出（2026-12-14）', () => {
     expect(created.basicText).toBe('效果X');
   });
 
-  it('部队：效果 / 魔力 / 招募地点 / 特殊标记 中英文都认', () => {
-    const en = 'Number,Title,Type,Cost,Level,Armour,Effect 1,Effect 2,Effect 3,Effect 4,Magic 1,Magic 2,Magic 3,Magic 4,Recruit locations,Special markers,Quantity,Notes\r\n' +
-      'U-T,Test Unit,Basic,5,2,3,Atk 1,Block 2,,,Red,White,,,Village / Keep,x2 / +-,1,\r\n';
+  it('部队：官方普通/精英类型、效果 / 魔力 / 招募地点 / 特殊标记 中英文都认，旧表仍兼容', () => {
+    const header = 'Number,Title,Type,Cost,Level,Armour,Effect 1,Effect 2,Effect 3,Effect 4,Magic 1,Magic 2,Magic 3,Magic 4,Recruit locations,Special markers,Quantity,Notes\r\n';
+    const en = header + 'U-T,Test Unit,Regular,5,2,3,Atk 1,Block 2,,,Red,White,,,Village / Keep,x2 / +-,1,\r\n';
     const parsed = parseCardTableText('unit', en);
     const applied = applyCardTable('unit', parsed.rows, []);
     expect(applied.created).toBe(1);
@@ -105,6 +105,15 @@ describe('卡牌表格导入 / 导出（2026-12-14）', () => {
     expect(u.effectMagic.slice(0, 2)).toEqual(['red', 'white']);
     expect(u.recruits).toEqual(['village', 'keep']);
     expect(u.statusMarkers).toEqual(['x2', 'plus-minus']);
+
+    const legacy = parseCardTableText('unit', header + 'U-L,Legacy Unit,Basic,5,2,3,,,,,,,,,,,,\r\n');
+    expect(applyCardTable('unit', legacy.rows, []).records[0].tier).toBe('basic');
+    const zh = exportCardTableCsv('unit', UNIT_SAMPLES, 'zh');
+    expect(zh).toContain('普通');
+    expect(zh).toContain('精英');
+    const enOut = exportCardTableCsv('unit', UNIT_SAMPLES, 'en');
+    expect(enOut).toContain('Regular');
+    expect(enOut).toContain('Elite');
   });
 
   it('未知表头与非法取值会报出来，不静默吞掉', () => {
