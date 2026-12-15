@@ -3,7 +3,7 @@
 **当前稳定标记：`v1.0.1`（2026-12-15，发布说明 `docs/发布说明_v1.0.1.md`）；上一稳定 `v1.0.0`；更早 `v2026-12-14-stable`；敌人冻结继续用 `v2026-12-13-enemy-freeze`。**
 **本轮英文补全 + 看板开工前冻结：`v2026-12-15-pre-i18n`（annotated tag，提交 `5c91110`，73 文件 / 657 项）。**
 **v1.0.1（2026-12-15）：修复行内图标——行动卡预载与空白、全部图标按素材真实宽高比等比缩放、最小高度 80% 基准字号并撑开行高；发布说明 `docs/发布说明_v1.0.1.md`，施工单 `docs/施工单_行内图标修复_2026-12-15.md`。**
-**v1.0.1 之后 main（未发版）：部队卡 / 神器卡预览参考线（`src/core/preview-guides.ts`）、神器插画（导入 / 拖动缩放 / 标题牌渐隐）、行内图标按作者选 D 放大到 ×2.00 且改为逐行行距（仅含图标行加高）、导出内容全量中英文（动态 PSD 层名 / 占位文字 / ZIP 文件夹 / 表格）；施工单 `docs/施工单_部队神器参考线_2026-12-15.md`、`docs/施工单_神器插画_2026-12-15.md`、`docs/施工单_行内图标方案D_2026-12-15.md`、`docs/施工单_行内图标行距_2026-12-15.md`、`docs/施工单_导出全量中英文检查_2026-12-15.md`。**
+**v1.0.1 之后 main（未发版）：部队卡 / 神器卡预览参考线（`src/core/preview-guides.ts`）、神器插画（导入 / 拖动缩放 / 标题牌渐隐）、行内图标按作者选 D 放大到 ×2.00 且改为逐行行距（仅含图标行加高）、导出内容全量中英文（动态 PSD 层名 / 占位文字 / ZIP 文件夹 / 表格）、Windows 桌面测试版 1.0（Electron EXE / 群测 ZIP，不经过浏览器）；施工单 `docs/施工单_部队神器参考线_2026-12-15.md`、`docs/施工单_神器插画_2026-12-15.md`、`docs/施工单_行内图标方案D_2026-12-15.md`、`docs/施工单_行内图标行距_2026-12-15.md`、`docs/施工单_导出全量中英文检查_2026-12-15.md`、`docs/发布说明_桌面测试版1.0_2026-12-15.md`。**
 **v1.0.0（2026-12-15）：普通/精英部队官方术语已同步、两张专属卡背已接入；发布说明 `docs/发布说明_v1.0.md`。**
 
 **敌人部分已冻结。** 完整交接：`docs/项目说明与交接_2026-12-11.md`；
@@ -48,6 +48,7 @@
 npm test
 npm run build
 npm run check:enemy-freeze
+npm run desktop:build
 node scripts/serve-dist.mjs 5199 /
 node node_modules/vite-node/vite-node.mjs scripts/render-enemy-card-psd-2026-12-06.mjs
 node scripts/ui-enemy-card-psd-2026-12-06.mjs
@@ -72,6 +73,14 @@ node scripts/ui-enemy-card-psd-2026-12-06.mjs
   正反面文件夹、敌人分色目录、召唤批量目录及 `manifest.folders` 按语言输出（英文 `Front`/`Back`、`Enemies/<Color>`、`Tiles`）；
   行动/法术/神器/部队表格 CSV 复核通过。**仍未翻**：作者数据、机器键、旧敌人事实表 CSV/XLSX 模板、失败时的
   warning/skipped 原始诊断、含作者标题的 PSD/ZIP 文件名。见 `docs/施工单_导出全量中英文检查_2026-12-15.md`。
+- Windows 桌面测试版 1.0（2026-12-15，main，未打 tag）：Electron 45.7.0 Windows x64；
+  `desktop/main.cjs` 用固定自定义协议 `odyssey://app/` 加载 `dist`（不启动本地服务器、不依赖浏览器），
+  `userData` 固定到 `%APPDATA%\OdysseyEditor`，localStorage / IndexedDB 重启保留；导出走“另存为”；
+  首页规则书 PDF 从 `app.asar.unpacked` 用系统默认 PDF 阅读器打开。群测包：
+  `release/OdysseyEditor-1.0-win64.zip`（296,142,711 字节，SHA-256 `B6DD04A5…C6697D3E`，窗口显示 1.0、
+  EXE 文件版本 1.0.0；仓库代码版本仍 1.0.1）。包内**不含**个人数据，未签名（SmartScreen 提示）。
+  构建配置：`electron-builder.yml`、`desktop/builder-before-build.cjs`、`npm run desktop:build`；
+  验收、本机构建绕行与限制见 `docs/发布说明_桌面测试版1.0_2026-12-15.md`。
 - 神器插画（2026-12-15，v1.0.1 之后 main，未发版）：`ArtifactRecord.art` 接入；神器页支持导入 / 移除、
   预览拖动、滚轮缩放；全幅铺满、位于正文面板下层、按标题牌中心渐隐（`ARTIFACT_ART_FADE` 563/608/585.5）；
   存 IndexedDB（`artifact-art:*`）；有插画时 PSD 的牌框 / 插画 / 面板同在 `牌框与插画` 组；

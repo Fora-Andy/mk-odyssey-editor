@@ -14,6 +14,15 @@
 > 最新开发交接：[交接_2026-12-15_英文补全与任务看板推进.md](docs/交接_2026-12-15_英文补全与任务看板推进.md)。
 > 当前覆盖：敌人 Token、行动 / 法术 / 神器 / 部队卡、召唤板块、分层 PSD、个人数据本地注入。
 
+## Windows 桌面测试版（1.0）
+
+- 群测包：`release/OdysseyEditor-1.0-win64.zip`。解压后双击 `OdysseyEditor.exe`，
+  打开独立程序窗口，不需要浏览器；测试者数据保存在 `%APPDATA%\OdysseyEditor`。
+- 该 ZIP 只包含公开示例与素材，不含作者个人数据；窗口显示版本 1.0（内部版本 1.0.0）。
+- 重新打包：`npm run desktop:build`（先构建网页，再用 Electron 打包到
+  `release/desktop-package/win-unpacked`）；配置在 `electron-builder.yml`，
+  详细验收和未签名提示见 [桌面测试版 1.0 发布说明](docs/发布说明_桌面测试版1.0_2026-12-15.md)。
+
 ## ▶ 在线预览（不用克隆、不用编译）
 
 **[https://neon-entremet-cbf9e4.netlify.app/](https://neon-entremet-cbf9e4.netlify.app/)** ← 点开即用

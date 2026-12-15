@@ -1,6 +1,7 @@
 node_modules/
 dist/
 tmp/
+release/
 tests/output/
 
 # 开发证据图体积过大，不随仓库发布；保留对应说明 Markdown
