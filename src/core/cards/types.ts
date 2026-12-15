@@ -50,11 +50,26 @@ export interface SpellRecord {
   quantity?: number;
 }
 
+/** 神器插画：导入图 + 拖动/缩放偏移；可选 x/y/width/height 支持作者整幅 PSD 图层。 */
+interface ArtifactArt {
+  assetId: string;
+  dataUrl?: string;
+  offsetX?: number;
+  offsetY?: number;
+  scale?: number;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}
+
 export interface ArtifactRecord {
   schemaVersion: 1;
   id: string;
   number: string;
   title: string;
+  /** 2026-12-15：可选插画，铺满全卡、位于正文面板下层，并在标题牌附近渐隐。 */
+  art?: ArtifactArt;
   /** 神器左上角时机，最多 5 个，从上到下排列。 */
   timings: TimingIcon[];
   /** @deprecated 旧版“手”图标；载入时迁移到 timings 的 heal。 */

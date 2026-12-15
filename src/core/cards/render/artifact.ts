@@ -5,10 +5,12 @@ import { bodyFont, bodyScale, getFontLang, titleFont, titleScale } from '../../f
 import type { DrawOp, PsdTextSpec } from '../../psd/layers';
 import { psBodyFont, psCardNumberFont, psTitleFont } from '../../psd/text';
 import {
+  ARTIFACT_ART_FADE,
   ARTIFACT_LAYOUT,
   ARTIFACT_PSD_ASSET,
   ARTIFACT_PSD_LAYOUT,
   ARTIFACT_TITLE,
+  PORTRAIT_SIZE,
   artifactPanelAsset,
   TIMING_ASSET,
 } from '../template';
@@ -44,6 +46,72 @@ export function artifactTextBlock(
   };
 }
 
+/**
+ * 2026-12-15：神器插画。与行动卡同一套做法：铺满全卡、放在正文面板下面，
+ * 围绕标题牌中心渐隐；之后由面板/标题/正文盖住。
+ */
+function drawFadedArtifactArt(
+  ctx: CanvasRenderingContext2D,
+  record: ArtifactRecord,
+  assets: CardAssetStore | undefined,
+  createCanvas: CanvasFactory,
+  warnings: string[],
+): boolean {
+  const art = assets?.get(record.art?.assetId ?? '') as { width: number; height: number } | undefined;
+  if (!art || !art.width || !art.height) {
+    if (record.art?.assetId) warnings.push(`缺少插画资产：${record.art.assetId}`);
+    return false;
+  }
+
+  const layer = createCanvas(PORTRAIT_SIZE.width, PORTRAIT_SIZE.height);
+  const lctx = layer.getContext('2d') as CanvasRenderingContext2D;
+  const scale = record.art?.scale ?? 1;
+  const offsetX = record.art?.offsetX ?? 0;
+  const offsetY = record.art?.offsetY ?? 0;
+  if (
+    typeof record.art?.x === 'number' &&
+    typeof record.art?.y === 'number' &&
+    typeof record.art?.width === 'number' &&
+    typeof record.art?.height === 'number'
+  ) {
+    // 作者整幅 PSD 插画层：按图层边界 1:1 摆放（scale / offset 作为相对微调）。
+    lctx.drawImage(
+      art as never,
+      record.art.x + offsetX,
+      record.art.y + offsetY,
+      record.art.width * scale,
+      record.art.height * scale,
+    );
+  } else {
+    const cover = Math.max(PORTRAIT_SIZE.width / art.width, PORTRAIT_SIZE.height / art.height) * scale;
+    const width = art.width * cover;
+    const height = art.height * cover;
+    lctx.drawImage(
+      art as never,
+      (PORTRAIT_SIZE.width - width) / 2 + offsetX,
+      (PORTRAIT_SIZE.height - height) / 2 + offsetY,
+      width,
+      height,
+    );
+  }
+
+  const mask = createCanvas(PORTRAIT_SIZE.width, PORTRAIT_SIZE.height);
+  const mctx = mask.getContext('2d') as CanvasRenderingContext2D;
+  const { start, end } = ARTIFACT_ART_FADE;
+  mctx.fillStyle = '#000';
+  mctx.fillRect(0, 0, PORTRAIT_SIZE.width, start);
+  const gradient = mctx.createLinearGradient(0, start, 0, end);
+  gradient.addColorStop(0, 'rgba(0,0,0,1)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  mctx.fillStyle = gradient;
+  mctx.fillRect(0, start, PORTRAIT_SIZE.width, end - start);
+  lctx.globalCompositeOperation = 'destination-in';
+  lctx.drawImage(mask as never, 0, 0);
+  lctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(layer, 0, 0);
+  return true;
+}
+
 function drawArtifactTimings(
   ctx: CanvasRenderingContext2D,
   record: ArtifactRecord,
@@ -65,13 +133,18 @@ export function artifactCardOps(
   // 2026-12-13：改用作者 `卡牌模板.psd`「神器」组导出的木纹底 + 两种文本框。
   const mode: 'dual' | 'single' = record.effectMode === 'single' ? 'single' : 'dual';
   const layout = ARTIFACT_PSD_LAYOUT;
+  const artImage = record.art?.assetId ? get(record.art.assetId) : undefined;
+  const hasArt = Boolean(record.art?.assetId && artImage);
+  if (record.art?.assetId && !artImage) warnings.push(`缺少插画资产：${record.art.assetId}`);
+  // 插画夹在木纹与正文面板之间；三者的 PSD 根组必须连续，沿用行动卡的「牌框与插画」。
+  const frameGroup = hasArt ? '牌框与插画' : '牌框';
 
   const wood = get(ARTIFACT_PSD_ASSET.wood);
   if (wood) {
     ops.push({
       key: 'frame',
       name: '底纹（PSD）',
-      group: '牌框',
+      group: frameGroup,
       required: true,
       box: PAGE_FULL_BOX,
       draw: (ctx) => {
@@ -83,10 +156,22 @@ export function artifactCardOps(
     ops.push({
       key: 'frame',
       name: '牌框',
-      group: '牌框',
+      group: frameGroup,
       required: true,
       box: PAGE_FULL_BOX,
       draw: (ctx) => drawFrame(ctx, 822, 1122, '#251f19', '#b08b4e', '#e2c983'),
+    });
+  }
+
+  if (hasArt) {
+    ops.push({
+      key: 'art',
+      name: '插画',
+      group: frameGroup,
+      box: PAGE_FULL_BOX,
+      draw: (ctx) => {
+        drawFadedArtifactArt(ctx, record, assets, createCanvas, warnings);
+      },
     });
   }
 
@@ -96,7 +181,7 @@ export function artifactCardOps(
     ops.push({
       key: 'panel',
       name: mode === 'single' ? '文本框（单效果）' : '文本框（双效果）',
-      group: '牌框',
+      group: frameGroup,
       required: true,
       box: PAGE_FULL_BOX,
       draw: (ctx) => {

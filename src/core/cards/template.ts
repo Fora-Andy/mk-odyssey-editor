@@ -415,6 +415,16 @@ export const ARTIFACT_PSD_LAYOUT = {
   number: { x: 760, y: 1082 },
 } as const;
 
+/**
+ * 2026-12-15：神器插画渐隐带，与行动 / 部队同套逻辑，围绕标题牌中心。
+ * 标题牌 y=564..607 → 渐隐带 563..608（中线 585.5）。
+ */
+export const ARTIFACT_ART_FADE = {
+  start: ARTIFACT_PSD_LAYOUT.title.y - 1,
+  end: ARTIFACT_PSD_LAYOUT.title.y + ARTIFACT_PSD_LAYOUT.title.height + 1,
+  center: ARTIFACT_PSD_LAYOUT.title.y + ARTIFACT_PSD_LAYOUT.title.height / 2,
+} as const;
+
 export function artifactPanelAsset(mode: 'dual' | 'single' = 'dual'): string {
   return mode === 'single' ? ARTIFACT_PSD_ASSET.panelSingle : ARTIFACT_PSD_ASSET.panelDual;
 }

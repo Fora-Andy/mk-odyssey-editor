@@ -9,8 +9,8 @@ export function workspaceHint(kind: CardKind, lang: Lang): string {
   }
   if (kind === 'artifact') {
     return lang === 'en'
-      ? 'Portrait 822×1122. Top = artwork placeholder; title; two effect blocks; up to 5 timings at the top-left.'
-      : '竖版 822×1122。上＝插画占位；标题牌；两段效果；左上角最多 5 个时机；右下编号。';
+      ? 'Portrait 822×1122. Top = optional imported artwork (otherwise wood texture); title; two effect blocks; up to 5 timings at the top-left.'
+      : '竖版 822×1122。上＝可选插画（未导入时为木纹）；标题牌；两段效果；左上角最多 5 个时机；右下编号。';
   }
   return lang === 'en'
     ? 'Portrait 822×1122. Top = artwork; cost circle; rank; banner; defence shield; title; body.'
@@ -25,8 +25,8 @@ export function layoutZonesNote(kind: CardKind, lang: Lang): string {
   }
   if (kind === 'artifact') {
     return lang === 'en'
-      ? 'Zones: author wood-texture plate, up to 5 timings at the top-left, title plaque and one or two effect blocks (both baked into the author panel), number.'
-      : '分区：作者木纹底 + 文本框面板（雕花角 / 标题牌 / 分隔线都已烘焙在面板里）、左上角最多 5 个时机、右下编号；双效果模板有上下两段，单效果模板整段一块。';
+      ? 'Zones: author wood-texture plate with optional artwork above the panel, up to 5 timings at the top-left, title plaque and one or two effect blocks (both baked into the author panel), number.'
+      : '分区：作者木纹底 + 可选插画（在正文面板下方渐隐）、文本框面板（雕花角 / 标题牌 / 分隔线都已烘焙在面板里）、左上角最多 5 个时机、右下编号；双效果模板有上下两段，单效果模板整段一块。';
   }
   return lang === 'en'
     ? 'Zones: artwork, cost circle, rank, vertical banner, defence shield, title plaque, body, number.'

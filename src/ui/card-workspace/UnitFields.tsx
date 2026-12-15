@@ -22,6 +22,7 @@ import {
 import type { UnitActionIcon, UnitMagicColor, UnitRecord } from '../../core/cards/types';
 import { splitUnitEffectsForUi, unitEffectEntries } from '../../core/cards/unit-effects';
 import type { Lang } from '../i18n';
+import { cardArtPrefix } from './art-keys';
 import type { UpdateCard } from './model';
 import { UnitInlineIconRow } from './text-tools';
 
@@ -112,7 +113,7 @@ export default function UnitFields({
       const dataUrl = String(reader.result ?? '');
       const img = new Image();
       img.onload = () => {
-        const key = `unit-art:${unit.id}:${Date.now()}`;
+        const key = `${cardArtPrefix('unit')}${unit.id}:${Date.now()}`;
         assetStore.put(key, img);
         void putArt(key, dataUrl);
         update((r) => {

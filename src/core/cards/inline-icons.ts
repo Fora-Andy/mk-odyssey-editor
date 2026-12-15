@@ -18,8 +18,14 @@ interface InlineIcon {
 }
 
 /**
- * 图标至少保留到这一比例（相对卡片基准正文字号），避免多效果/长文本缩字时
- * 图标一起被缩到看不清。行高会随这个最小高度按需撑开。
+ * 2026-12-15 作者选定方案 D：行内图标整体为基准大小的 200%（×2.00）。
+ * 正文字号不随图标放大而改变；行高由图标高度自动撑开。
+ */
+export const INLINE_ICON_SCALE = 2;
+
+/**
+ * 图标至少保留到这一比例（相对当前图标大小 = 字号 × INLINE_ICON_SCALE），
+ * 避免多效果/长文本缩字时图标一起缩到看不清。当前最低 = 基准字号的 160%。
  */
 export const INLINE_ICON_MIN_SCALE = 0.8;
 
@@ -40,9 +46,9 @@ export const INLINE_ICONS: InlineIcon[] = [
   { id: 'ice', zh: '寒冰', en: 'Ice', asset: 'enemy/icons/resist_ice.png', ratio: 1.0894 },
 ];
 
-/** 某个基准字号下，行内图标允许的最小高度（像素）。 */
+/** 某个基准字号下，行内图标允许的最小高度（像素）；当前 = 基准字号 × 2.00 × 0.8。 */
 export function inlineIconMinHeight(baseFontSize: number): number {
-  return Math.max(1, Math.round(baseFontSize * INLINE_ICON_MIN_SCALE));
+  return Math.max(1, Math.round(baseFontSize * INLINE_ICON_SCALE * INLINE_ICON_MIN_SCALE));
 }
 
 function inlineIcon(id: string): InlineIcon | undefined {
@@ -127,7 +133,7 @@ export function layoutRichText(
   const { maxWidth, fontSize, measure } = options;
   const iconHeight = Math.max(
     1,
-    Math.round(fontSize * (options.iconScale ?? 1)),
+    Math.round(fontSize * (options.iconScale ?? INLINE_ICON_SCALE)),
     Math.round(options.minIconHeight ?? 0),
   );
   const lines: RichTextLine[] = [];

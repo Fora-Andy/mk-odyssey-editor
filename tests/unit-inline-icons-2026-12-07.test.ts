@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import {
+  INLINE_ICON_SCALE,
   INLINE_ICONS,
   inlineIconMinHeight,
   layoutRichText,
@@ -32,7 +33,18 @@ describe('行内图标（2026-12-07）', () => {
     }
   });
 
-  it('字号缩小时图标仍不低于基准字号的 80%，宽度按实际比例', () => {
+  it('当前方案 D：字号 ×2 为图标高度（最小为基准字号的 160%）', () => {
+    expect(INLINE_ICON_SCALE).toBe(2);
+    expect(inlineIconMinHeight(26)).toBe(42);
+    const layout = layoutRichText('{fast}', {
+      maxWidth: 500,
+      fontSize: 20,
+      measure: (text) => text.length * 10,
+    });
+    expect(layout.iconHeight).toBe(40);
+  });
+
+  it('字号缩小时图标仍不低于基准字号的 160%，宽度按实际比例', () => {
     const layout = layoutRichText('{heavy}', {
       maxWidth: 500,
       fontSize: 16,
@@ -40,7 +52,7 @@ describe('行内图标（2026-12-07）', () => {
       minIconHeight: inlineIconMinHeight(26),
     });
     expect(layout.hasIcons).toBe(true);
-    expect(layout.iconHeight).toBe(21);
+    expect(layout.iconHeight).toBe(42);
     const icon = layout.lines[0].items[0];
     const heavy = INLINE_ICONS.find((item) => item.id === 'heavy')!;
     expect(icon.width).toBeCloseTo(layout.iconHeight * heavy.ratio, 3);
@@ -57,13 +69,13 @@ describe('行内图标（2026-12-07）', () => {
 
   it('layoutRichText：图标不拆分、放不下时整体换行', () => {
     const measure = (text: string) => text.length * 10;
-    const layout = layoutRichText('abcd{poison}ef', { maxWidth: 45, fontSize: 20, measure });
-    expect(layout.iconHeight).toBe(20);
+    const layout = layoutRichText('abcd{poison}ef', { maxWidth: 60, fontSize: 20, measure });
+    expect(layout.iconHeight).toBe(40);
     expect(layout.lines).toHaveLength(2);
     expect(layout.lines[0].items.map((item) => item.text).join('')).toBe('abcd');
     const iconItem = layout.lines[1].items[0];
     expect(iconItem.kind).toBe('icon');
-    expect(iconItem.width).toBeCloseTo(20 * POISON.ratio, 3);
+    expect(iconItem.width).toBeCloseTo(40 * POISON.ratio, 3);
     expect(iconItem.end - iconItem.start).toBe('{poison}'.length);
     expect(layout.lines[1].items.map((item) => item.text).join('')).toBe('{poison}ef');
   });
@@ -78,7 +90,7 @@ describe('行内图标（2026-12-07）', () => {
     const iconRects = richTextRects(layout, 2, 10, { left: 100, top: 50, lineHeight: 30, fontSize: 20 });
     expect(iconRects).toHaveLength(1);
     expect(iconRects[0].x).toBeCloseTo(100 + 20, 3);
-    expect(iconRects[0].width).toBeCloseTo(20 * POISON.ratio, 3);
+    expect(iconRects[0].width).toBeCloseTo(40 * POISON.ratio, 3);
   });
 
   it('渲染器把图标画进正文（与无图标版本有差异）', async () => {

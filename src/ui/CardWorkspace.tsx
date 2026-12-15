@@ -28,7 +28,7 @@ import SpellFields from './card-workspace/SpellFields';
 import { useCardTextTools } from './card-workspace/text-tools';
 import UnitFields from './card-workspace/UnitFields';
 import { useCardPreview } from './card-workspace/use-card-preview';
-import { usePreviewAssets, useUnitArtAssets } from './card-workspace/use-preview-assets';
+import { usePreviewAssets, useCardArtAssets } from './card-workspace/use-preview-assets';
 import type { Lang } from './i18n';
 
 interface Props {
@@ -46,7 +46,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const [busy, setBusy] = useState(false);
   const [showGuides, setShowGuides] = useState(true);
   const assetStore = useMemo(() => new ImageAssetStore(), []);
-  const [unitArtNonce, setUnitArtNonce] = useState(0);
+  const [cardArtNonce, setCardArtNonce] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const tableRef = useRef<HTMLInputElement>(null);
 
@@ -86,13 +86,13 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     config,
     assetStore,
     assetsReady,
-    unitArtNonce,
+    cardArtNonce,
     showGuides,
     update,
     setWarnings,
   });
 
-  useUnitArtAssets(kind, assetStore, setUnitArtNonce);
+  useCardArtAssets(kind, assetStore, setCardArtNonce);
 
   const select = (id: string) => {
     const found = records.find((record) => record.id === id);
@@ -189,6 +189,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const spellDraft = draft as SpellRecord;
   const artifactDraft = draft as ArtifactRecord;
   const unitDraft = draft as UnitRecord;
+  const artDraggable = (kind === 'unit' || kind === 'artifact') && Boolean((draft as UnitRecord | ArtifactRecord).art);
 
   return (
     <div className="workspace">
@@ -268,7 +269,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             ref={previewRef}
             width={config.size.width}
             height={config.size.height}
-            className="preview"
+            className={`preview${artDraggable ? ' art-drag' : ''}`}
             onPointerDown={onPreviewPointerDown}
             onPointerMove={onPreviewPointerMove}
             onPointerUp={onPreviewPointerUp}
@@ -345,7 +346,14 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             )}
 
             {kind === 'artifact' && (
-              <ArtifactFields lang={lang} artifact={artifactDraft} update={update} textTools={textTools} />
+              <ArtifactFields
+                lang={lang}
+                artifact={artifactDraft}
+                assetStore={assetStore}
+                update={update}
+                setMessage={setMessage}
+                textTools={textTools}
+              />
             )}
 
             {kind === 'unit' && (

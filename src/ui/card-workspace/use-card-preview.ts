@@ -14,6 +14,7 @@ import { richTextRects } from '../../core/cards/inline-icons';
 import { drawPreviewGuides } from '../../core/preview-guides';
 import { artifactTextBlock, spellTextBlock } from '../../core/cards/renderer';
 import {
+  ARTIFACT_ART_FADE,
   UNIT_ART_FADE,
   UNIT_EFFECT_DIVIDER,
   UNIT_PSD_ASSET,
@@ -34,7 +35,7 @@ interface UseCardPreviewArgs {
   config: CardWorkspaceConfig;
   assetStore: ImageAssetStore;
   assetsReady: boolean;
-  unitArtNonce: number;
+  cardArtNonce: number;
   showGuides: boolean;
   update: (mutate: (record: AnyCard) => void) => void;
   setWarnings: (warnings: string[]) => void;
@@ -51,7 +52,7 @@ export function useCardPreview({
   config,
   assetStore,
   assetsReady,
-  unitArtNonce,
+  cardArtNonce,
   showGuides,
   update,
   setWarnings,
@@ -63,7 +64,7 @@ export function useCardPreview({
   const previewRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<{ paragraph: number; anchor: number; focus: number } | null>(null);
   const cardDragRef = useRef<{ field: CardTextField; anchor: number; focus: number } | null>(null);
-  const unitArtDragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
+  const cardArtDragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
   const measureCtx = useMemo(() => {
     if (typeof document === 'undefined') return null;
     return document.createElement('canvas').getContext('2d');
@@ -219,11 +220,11 @@ export function useCardPreview({
       drawPreviewGuides(ctx, {
         size: config.size,
         trim: config.trim,
-        fade: kind === 'unit' ? UNIT_ART_FADE : undefined,
+        fade: kind === 'unit' ? UNIT_ART_FADE : kind === 'artifact' ? ARTIFACT_ART_FADE : undefined,
       });
     }
     setWarnings(rendered.warnings);
-  }, [config, draft, kind, assetsReady, lang, selection, cardSelection, unitArtNonce, showGuides]);
+  }, [config, draft, kind, assetsReady, lang, selection, cardSelection, cardArtNonce, showGuides]);
 
   const toPreviewDesignPoint = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = event.currentTarget;
@@ -234,21 +235,32 @@ export function useCardPreview({
     };
   };
   const onPreviewPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
-    if ((kind === 'spell' || kind === 'artifact') && event.button === 0) {
+    if (kind === 'spell' || kind === 'artifact') {
+      if (event.button !== 0) return;
       const { x, y } = toPreviewDesignPoint(event);
       const hit = cardHitTest(x, y);
-      if (!hit) return;
-      cardDragRef.current = { field: hit.field, anchor: hit.index, focus: hit.index };
-      setCardSelection(null);
-      event.currentTarget.setPointerCapture(event.pointerId);
-      event.preventDefault();
+      if (hit) {
+        cardDragRef.current = { field: hit.field, anchor: hit.index, focus: hit.index };
+        setCardSelection(null);
+        event.currentTarget.setPointerCapture(event.pointerId);
+        event.preventDefault();
+        return;
+      }
+      // 神器：文字之外按下即拖动整幅插画（行动卡同样先看文字命中，再看插画）。
+      if (kind === 'artifact') {
+        const art = (draft as ArtifactRecord).art;
+        if (art) {
+          cardArtDragRef.current = { sx: x, sy: y, ox: art.offsetX ?? 0, oy: art.offsetY ?? 0 };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
+      }
       return;
     }
     if (kind !== 'unit' || event.button !== 0) return;
     const unit = draft as UnitRecord;
     if (unit.art && !event.shiftKey) {
       const { x, y } = toPreviewDesignPoint(event);
-      unitArtDragRef.current = { sx: x, sy: y, ox: unit.art.offsetX ?? 0, oy: unit.art.offsetY ?? 0 };
+      cardArtDragRef.current = { sx: x, sy: y, ox: unit.art.offsetX ?? 0, oy: unit.art.offsetY ?? 0 };
       event.currentTarget.setPointerCapture(event.pointerId);
       return;
     }
@@ -262,14 +274,14 @@ export function useCardPreview({
     event.preventDefault();
   };
   const onPreviewPointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
-    const artDrag = unitArtDragRef.current;
+    const artDrag = cardArtDragRef.current;
     if (artDrag) {
       const { x, y } = toPreviewDesignPoint(event);
       update((record) => {
-        const unit = record as UnitRecord;
-        if (!unit.art) return;
-        unit.art.offsetX = Math.round(artDrag.ox + x - artDrag.sx);
-        unit.art.offsetY = Math.round(artDrag.oy + y - artDrag.sy);
+        const target = record as UnitRecord | ArtifactRecord;
+        if (!target.art) return;
+        target.art.offsetX = Math.round(artDrag.ox + x - artDrag.sx);
+        target.art.offsetY = Math.round(artDrag.oy + y - artDrag.sy);
       });
       return;
     }
@@ -312,8 +324,8 @@ export function useCardPreview({
       }
       return;
     }
-    if (unitArtDragRef.current) {
-      unitArtDragRef.current = null;
+    if (cardArtDragRef.current) {
+      cardArtDragRef.current = null;
       if (event.currentTarget.hasPointerCapture(event.pointerId)) {
         event.currentTarget.releasePointerCapture(event.pointerId);
       }
@@ -338,15 +350,25 @@ export function useCardPreview({
     }
   };
   const onPreviewWheel = (event: ReactWheelEvent<HTMLCanvasElement>) => {
-    if (kind !== 'unit') return;
-    const unit = draft as UnitRecord;
-    if (!unit.art) return;
+    if (kind !== 'unit' && kind !== 'artifact') return;
+    const target = draft as UnitRecord | ArtifactRecord;
+    if (!target.art) return;
     event.preventDefault();
+    if (kind === 'artifact') {
+      // 与行动卡一致：滚轮缩放的步进与范围保持一致。
+      const factor = event.deltaY > 0 ? 0.94 : 1.06;
+      update((record) => {
+        const art = (record as ArtifactRecord).art;
+        if (!art) return;
+        art.scale = Math.min(4, Math.max(0.2, Math.round((art.scale ?? 1) * factor * 100) / 100));
+      });
+      return;
+    }
     const factor = event.deltaY < 0 ? 1.05 : 1 / 1.05;
     update((record) => {
-      const target = record as UnitRecord;
-      if (!target.art) return;
-      target.art.scale = Math.min(5, Math.max(0.2, (target.art.scale ?? 1) * factor));
+      const unit = record as UnitRecord;
+      if (!unit.art) return;
+      unit.art.scale = Math.min(5, Math.max(0.2, (unit.art.scale ?? 1) * factor));
     });
   };
 

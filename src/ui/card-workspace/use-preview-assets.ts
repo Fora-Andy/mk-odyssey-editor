@@ -4,6 +4,7 @@ import { getAllArt } from '../../core/art-db';
 import type { ImageAssetStore } from '../../core/assets';
 import { loadWebFonts } from '../../core/fonts';
 import type { CardKind } from '../../core/cards/types';
+import { cardArtPrefix } from './art-keys';
 import { previewAssetPaths } from './config';
 
 /** 进入某类卡牌页时预加载预览素材与网页字体。 */
@@ -33,26 +34,27 @@ export function usePreviewAssets(kind: CardKind, assetStore: ImageAssetStore): b
   return assetsReady;
 }
 
-/** 部队插画存在 IndexedDB（unit-art:*），进部队页时载入到 assetStore。 */
-export function useUnitArtAssets(
+/** 部队 / 神器插画存在 IndexedDB（unit-art:* / artifact-art:*），进入页签时载入到 assetStore。 */
+export function useCardArtAssets(
   kind: CardKind,
   assetStore: ImageAssetStore,
-  setUnitArtNonce: Dispatch<SetStateAction<number>>,
+  setArtNonce: Dispatch<SetStateAction<number>>,
 ): void {
   useEffect(() => {
-    if (kind !== 'unit') return undefined;
+    const prefix = cardArtPrefix(kind);
+    if (!prefix) return undefined;
     let alive = true;
     void getAllArt().then(async (entries) => {
       const loads: Promise<boolean>[] = [];
       for (const [id, dataUrl] of Object.entries(entries)) {
-        if (id.startsWith('unit-art:')) loads.push(assetStore.loadDataUrl(id, dataUrl));
+        if (id.startsWith(prefix)) loads.push(assetStore.loadDataUrl(id, dataUrl));
       }
       if (!alive || !loads.length) return;
       await Promise.all(loads);
-      if (alive) setUnitArtNonce((n) => n + 1);
+      if (alive) setArtNonce((n) => n + 1);
     });
     return () => {
       alive = false;
     };
-  }, [kind, assetStore, setUnitArtNonce]);
+  }, [kind, assetStore, setArtNonce]);
 }

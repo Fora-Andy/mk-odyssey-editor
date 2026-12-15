@@ -35,7 +35,7 @@ describe('卡牌预览参考线（2026-12-15）', () => {
     expect(counts.yellow).toBeGreaterThan(100);
   });
 
-  it('没有渐隐带时只画裁切线 / 出血线（神器暂不画插画线）', () => {
+  it('指定没有渐隐带时只画裁切线 / 出血线', () => {
     const counts = colorCounts(guideCanvas());
     expect(counts.red).toBeGreaterThan(100);
     expect(counts.magenta).toBeGreaterThan(100);

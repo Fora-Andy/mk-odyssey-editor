@@ -98,6 +98,20 @@ export const artifactRecordSchema = z
     powerText: z.string(),
     /** 2026-12-13：神器双效果（默认）/ 单效果模板。 */
     effectMode: z.enum(['dual', 'single']).optional(),
+    /** 2026-12-15：神器插画。 */
+    art: z
+      .object({
+        assetId: z.string().min(1),
+        dataUrl: z.string().optional(),
+        offsetX: z.number().optional(),
+        offsetY: z.number().optional(),
+        scale: z.number().positive().optional(),
+        x: z.number().optional(),
+        y: z.number().optional(),
+        width: z.number().positive().optional(),
+        height: z.number().positive().optional(),
+      })
+      .optional(),
     /** 2026-12-13 瘴气符文：文本高亮区间。 */
     highlights: z.array(textHighlightSchema).optional(),
     notes: z.string().optional(),
