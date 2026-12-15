@@ -46,7 +46,7 @@ describe('2026-11-27 顶部防御三角簇', () => {
   it('右侧三项复用三抗的上→左下→右下三角关系', () => {
     const placements = buildDefenceLayout({
       resistances: [],
-      abilities: ['def.perseverance', 'def.sense', 'def.scarcity'],
+      abilities: ['def.perseverance', 'def.sense', 'def.arcaneImmunity'],
     }).placements;
     const centers = placements.map((placement) =>
       visibleBoundsOf(placement.iconId, placement.box)!.center);
@@ -58,8 +58,6 @@ describe('2026-11-27 顶部防御三角簇', () => {
       expect(placement).toMatchObject({ side: 'right', slot: i });
       expect(isInsideSafeCircle(visibleBoundsOf(placement.iconId, placement.box)!)).toBe(true);
     });
-    const scarcity = visibleBoundsOf('def.scarcity', placements[2].box)!;
-    expect(scarcity.rect.width).toBeCloseTo(72, 1);
   });
 
   it('左侧白名单不会漏到右侧，右侧白名单不会漏到左侧', () => {
@@ -87,7 +85,7 @@ describe('2026-11-27 顶部防御三角簇', () => {
       resistances: [],
       abilities: [
         'def.greed', 'def.selfDestruct', 'def.nightChild',
-        'def.perseverance', 'def.sense', 'def.scarcity',
+        'def.perseverance', 'def.sense', 'def.arcaneImmunity',
       ],
     });
     expect(result.issues).toEqual([]);
@@ -107,7 +105,7 @@ describe('2026-11-27 顶部防御三角簇', () => {
     const overflow = buildDefenceLayout({
       resistances: [],
       guard: 1,
-      abilities: ['def.perseverance', 'def.sense', 'def.scarcity'],
+      abilities: ['def.perseverance', 'def.sense', 'def.arcaneImmunity'],
     });
     expect(overflow.issues.some((issue) => issue.key === 'defence.right')).toBe(true);
   });

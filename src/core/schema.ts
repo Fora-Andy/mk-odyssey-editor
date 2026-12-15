@@ -51,10 +51,10 @@ const armourSchema = z
   })
   .superRefine((value, ctx) => {
     if (value.variant !== 'none' && value.second == null) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: '遁逸/弱点必须提供第二个护甲值', path: ['second'] });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: '遁逸（以及旧数据的弱点）必须提供第二个护甲值', path: ['second'] });
     }
     if (value.variant === 'none' && value.second != null) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: '单甲不应提供第二个护甲值', path: ['second'] });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: '普通护甲不应提供第二个护甲值', path: ['second'] });
     }
   });
 

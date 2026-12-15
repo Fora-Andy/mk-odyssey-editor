@@ -79,7 +79,6 @@ export const LEFT_DEFENCE_ABILITIES = [
 export const RIGHT_DEFENCE_ABILITIES = [
   'def.perseverance',
   'def.sense',
-  'def.scarcity',
   'def.arcaneImmunity',
   'def.resistant',
   'def.sharedFate',
@@ -171,8 +170,7 @@ function regularBox(iconId: string, slot: Box): Box {
   const visible = visibleBoundsOf(iconId, initial);
   if (!visible) return centeredBox(slot, 70, 70);
   const currentMax = Math.max(visible.rect.width, visible.rect.height);
-  // 稀缺是横扁双沙漏，若也限制为 62px 宽会只剩约 26px 高，需保留更大的宽度。
-  const targetMax = iconId === 'def.scarcity' ? 72 : 62;
+  const targetMax = 62;
   const scale = targetMax / currentMax;
   const size = { width: 70 * scale, height: 70 * scale };
   return boxForVisibleCenter(iconId, size, center)

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 统一记录模型（敌人）——施工单 §5.1。
  * 所有字段区分“空值”与显式 0；缺省用 undefined，不用 0 代替。
  */
@@ -19,7 +19,7 @@ type SummonAttackColor = Exclude<SummonAttackType, 'contraption'>;
 /** @deprecated 旧的“颜色 + 类型”两字段模型。 */
 type SummonAttackKind = 'contraption';
 
-/** 单甲 / 遁逸（高低两值） / 弱点（高低两值） */
+/** 普通（旧称单甲，none） / 遁逸（高低两值） / 弱点（仅旧数据兼容，编辑器不再提供）。 */
 type ArmourVariant = 'none' | 'escape' | 'weakness';
 
 export interface AttackEntry {

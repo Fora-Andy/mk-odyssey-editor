@@ -2,6 +2,11 @@ import type { AttackElement, SummonAttackType } from '../../core/types';
 import { ATTACK_ABILITY_LIMIT, attackAbilityLimitReached } from '../attack-ability-limit';
 import { ELEMENT_LABEL, SUMMON_ATTACK_TYPE_LABEL } from '../i18n';
 import {
+  ARMOUR_VARIANT_LABEL,
+  EDITABLE_ARMOUR_VARIANTS,
+  LEGACY_ARMOUR_VARIANT,
+} from './armour-variants';
+import {
   ATTACK_ABILITIES,
   Chips,
   ELEMENTS,
@@ -15,6 +20,7 @@ import {
 export default function CombatFields({ record, lang, t, update }: EnemySectionProps) {
   const isWreckage = record.color === 'wreckage';
   const attackLimitReached = attackAbilityLimitReached(record);
+  const legacyWeakness = record.armour.variant === LEGACY_ARMOUR_VARIANT;
   return (
     <fieldset>
       <legend>{t('form.combat')}</legend>
@@ -40,9 +46,16 @@ export default function CombatFields({ record, lang, t, update }: EnemySectionPr
                 });
               }}
             >
-              <option value="none">{lang === 'en' ? 'Single' : '单甲'}</option>
-              <option value="escape">{lang === 'en' ? 'Escape' : '遁逸'}</option>
-              <option value="weakness">{lang === 'en' ? 'Weakness' : '弱点'}</option>
+              {EDITABLE_ARMOUR_VARIANTS.map((variant) => (
+                <option key={variant} value={variant}>
+                  {ARMOUR_VARIANT_LABEL[variant][lang]}
+                </option>
+              ))}
+              {legacyWeakness && (
+                <option value={LEGACY_ARMOUR_VARIANT} disabled>
+                  {lang === 'en' ? 'Weakness (legacy)' : '弱点（旧数据）'}
+                </option>
+              )}
             </select>
           </label>
           {record.armour.variant !== 'none' && (
@@ -54,6 +67,13 @@ export default function CombatFields({ record, lang, t, update }: EnemySectionPr
             />
           )}
         </div>
+      )}
+      {legacyWeakness && (
+        <p className="hint">
+          {lang === 'en'
+            ? 'Weakness is a legacy value and is no longer offered for editing. Choose Normal or Escape.'
+            : '“弱点”是旧数据值，编辑器已不再提供；请改为普通或遁逸。'}
+        </p>
       )}
 
       <div className="subhead">{t('form.attacks')}</div>

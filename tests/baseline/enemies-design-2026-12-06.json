@@ -520,19 +520,19 @@
         "design": {
           "width": 461,
           "height": 461,
-          "sha256": "8b71e113d8ec6afdc83d05b43a42a573adccd473effd5e77641408def096f505",
+          "sha256": "db1d750c4ba94e1cc31dd436638511a7cf5967b0daf3a042d50a21a41baad66c",
           "warnings": []
         },
         "bleed": {
           "width": 1791,
           "height": 1199,
-          "sha256": "09fcab98157c466fced1d75a2f932769f48255ee32e2438655024699df7b1331",
+          "sha256": "b7b3b855b1559c7067d27f337f04f5dcb35be1670e7aa06271713120f67230b9",
           "warnings": []
         },
         "punch": {
           "width": 378,
           "height": 378,
-          "sha256": "8c2abdac108805ea3796385326c2d0863399f3d2a95a6ca5eefe939309590822",
+          "sha256": "0360945adb7668188d679871a11ffa36435eb5cc98de51a5f09d857bbcb43d54",
           "warnings": []
         }
       }

@@ -342,7 +342,6 @@ export const ICON_LABEL_EN: Record<string, string> = {
   'def.perseverance': 'Perseverance',
   'def.sense': 'Sense',
   'def.greed': 'Greed',
-  'def.scarcity': 'Scarcity',
   'def.resistant': 'Potion Resistance',
   'def.cross': 'Crossed Fortification',
   // —— 派系 ——

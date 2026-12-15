@@ -431,13 +431,6 @@ export const ICONS: Record<string, IconDef> = {
     height: 105,
     content: { x: 0, y: 0, width: 92, height: 94 },
   },
-  'def.scarcity': {
-    id: 'def.scarcity',
-    label: '稀缺',
-    asset: 'enemy/icons/def_scarcity.png',
-    width: 107,
-    height: 50,
-  },
   'resist.ice': {
     id: 'resist.ice',
     label: '冰抗',
@@ -530,6 +523,8 @@ export const ICONS: Record<string, IconDef> = {
     asset: 'enemy/icons/def_resistant.png',
     width: 512,
     height: 512,
+    // 2026-12-15 作者反馈：耐药性图标在特殊布局/边缘时过大挡视线，整体缩小 30%。
+    renderScale: 0.7,
   },
   'sect.element': {
     id: 'sect.element',

@@ -223,7 +223,7 @@ export function buildEnemyViewModel(
     });
   };
 
-  // 护甲（单甲 / 遁逸 / 弱点）
+  // 护甲（普通 / 遁逸；弱点仅用于旧数据读取）
   const isEscape = record.armour.variant === 'escape';
   add(
     'armour',
@@ -234,7 +234,7 @@ export function buildEnemyViewModel(
   );
   if (record.armour.variant !== 'none') {
     if (record.armour.second == null) {
-      warnings.push('遁逸/弱点缺少第二个护甲值');
+      warnings.push('遁逸/旧弱点数据缺少第二个护甲值');
     } else if (isEscape) {
       add(
         'armour.second',
