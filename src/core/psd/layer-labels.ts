@@ -11,6 +11,8 @@ import { getFontLang } from '../fonts';
 const EN: Record<string, string> = {
   // 组名
   背景: 'Background',
+  '背景（模板）': 'Background (template)',
+  '背景（底色）': 'Background (base colour)',
   编号: 'Number',
   标题: 'Title',
   插画: 'Artwork',
@@ -37,6 +39,9 @@ const EN: Record<string, string> = {
   '部队背景（PSD）': 'Unit background (PSD)',
   '部队牌框（PSD）': 'Unit frame (PSD)',
   插画占位: 'Artwork placeholder',
+  '普通部队插画占位': 'Regular Unit artwork placeholder',
+  '精英部队插画占位': 'Elite Unit artwork placeholder',
+  法术: 'Spell',
   等级: 'Level',
   防御: 'Defence',
   防御盾: 'Defence shield',

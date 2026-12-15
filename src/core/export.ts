@@ -1,6 +1,7 @@
 /** 导出命名、路径与 manifest（施工单 §7.4）。 */
 
-import { COLOR_LABEL } from './design';
+import { getFontLang } from './fonts';
+import { COLOR_LABEL, COLOR_LABEL_EN } from './design';
 import { CUT_MM, BLEED_MM, punchSizePx, DEFAULT_DPI, type PunchMode } from './punch';
 import { CIRCLE_TEMPLATE } from './template-bleed';
 import type { EnemyRecord } from './types';
@@ -34,7 +35,10 @@ export function exportRelPath(record: EnemyRecord, naming: ExportNaming): string
   const { width, height } = exportPixelSize(naming.mode, naming.dpi);
   const suffix = naming.mode === 'bleed' ? `${width}x${height}` : String(width);
   const file = sanitizeFileName(`${record.number}_${record.name}_${naming.mode}_${suffix}`);
-  return `敌人/${COLOR_LABEL[record.color]}/${file}.png`;
+  const english = getFontLang() === 'en';
+  const folder = english ? 'Enemies' : '敌人';
+  const color = english ? (COLOR_LABEL_EN[record.color] ?? record.color) : (COLOR_LABEL[record.color] ?? record.color);
+  return `${folder}/${color}/${file}.png`;
 }
 
 export interface ExportItem {

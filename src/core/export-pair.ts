@@ -9,6 +9,7 @@
  */
 
 import JSZip from 'jszip';
+import { getFontLang } from './fonts';
 import type { CardKind, CardTier } from './cards/types';
 import { dataUrlBase64, EXPORT_DPI, withJpegDpiDataUrl } from './export-jpeg';
 
@@ -90,13 +91,21 @@ function sanitizeFileName(name: string): string {
     .trim();
 }
 
+/** 正反面导出文件夹名（随界面语言） */
+export function frontBackFolders(): { front: string; back: string } {
+  return getFontLang() === 'en'
+    ? { front: 'Front', back: 'Back' }
+    : { front: '正面', back: '背面' };
+}
+
 /** 编号统一三位，连续无空缺；标题跟在后面方便肉眼对 */
 export function pairFileNames(index: number, title: string): { front: string; back: string } {
   const prefix = String(index).padStart(3, '0');
   const safe = sanitizeFileName(title);
+  const folders = frontBackFolders();
   return {
-    front: `正面/${prefix}_${safe}.jpg`,
-    back: `背面/${prefix}_${safe}.jpg`,
+    front: `${folders.front}/${prefix}_${safe}.jpg`,
+    back: `${folders.back}/${prefix}_${safe}.jpg`,
   };
 }
 
@@ -137,7 +146,7 @@ export async function buildFrontBackZip(
     version: 2,
     format: 'jpg',
     dpi: EXPORT_DPI,
-    folders: { front: '正面', back: '背面' },
+    folders: frontBackFolders(),
     total: files.length,
     files,
     ...extraManifest,

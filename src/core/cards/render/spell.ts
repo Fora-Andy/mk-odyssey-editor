@@ -266,7 +266,7 @@ export function spellCardOps(
   const bodyTextOptions = { glow, clip: true, lineHeight: 1.43 };
   const basicText = record.basicText ?? record.bodyText ?? '';
   const powerText = record.powerText ?? '';
-  const basicTitle = record.title.trim() || '法术';
+  const basicTitle = record.title.trim() || localizePlaceholder('法术');
   const powerTitle = (record.powerTitle ?? '').trim() || basicTitle;
   // 字体按文字内容取：中文用 STSong/SimHei，英文界面下纯英文用 Bangle/MoolBoran。
   const titleFamily = titleFont();

@@ -523,7 +523,7 @@ export function actionCardOps(
     }
     ops.push({
       key: `icon.${index}`,
-      name: `卡面图标 ${index + 1}`,
+      name: getFontLang() === 'en' ? `Card icon ${index + 1}` : `卡面图标 ${index + 1}`,
       group: '卡面图标',
       box: { x: icon.x - 8, y: icon.y - 8, width: icon.width + 16, height: icon.height + 16 },
       draw: (ctx) => {

@@ -42,6 +42,7 @@ import {
   locationAsset,
 } from '../src/core/summon/elements';
 import { locationPlacementAsset } from '../src/core/summon/location-layout';
+import { setFontLang } from '../src/core/fonts';
 import type { SummonTileRecord } from '../src/core/summon/types';
 
 initializeCanvas(
@@ -515,6 +516,40 @@ describe('召唤板块 PSD：元素选择与特殊记录', () => {
         const design = pagePointToDesign((legacy.left as number) + x + 0.5, (legacy.top as number) + y + 0.5);
         expect(bleedClearance(design.x, design.y)).toBeGreaterThan(-1);
       }
+    }
+  });
+});
+
+describe('召唤板块 PSD：英文界面层名', () => {
+  it('英文：根组、图层与模板层名走英文（地点名保留作者数据）', () => {
+    setFontLang('en');
+    try {
+      const build = buildSummonPsd(FULL_RECORD, store, create);
+      expect(build.psd.children?.map((node) => node.name)).toEqual([
+        '01 Terrain',
+        '02 Summon markers',
+        '03 Site & side walls',
+        '04 Bottom walls',
+        '05 Site trait',
+        '00 Template original',
+      ]);
+      expect(build.groups).toEqual([
+        '05 Site trait',
+        '04 Bottom walls',
+        '03 Site & side walls',
+        '02 Summon markers',
+        '01 Terrain',
+      ]);
+      const childNames = (groupName: string) =>
+        (build.psd.children ?? []).find((node) => node.name === groupName)?.children?.map((node) => node.name) ?? [];
+      expect(childNames('01 Terrain')).toContain('Terrain · Forest');
+      expect(childNames('02 Summon markers')).toEqual(
+        expect.arrayContaining(['Upper left · Blue 1', 'Upper right · Brown 1']),
+      );
+      expect(childNames('03 Site & side walls')).toContain('Location · 法术要塞');
+      expect(childNames('05 Site trait')).toEqual(['Pursuit']);
+    } finally {
+      setFontLang('zh');
     }
   });
 });

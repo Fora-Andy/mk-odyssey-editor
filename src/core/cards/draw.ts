@@ -1,6 +1,6 @@
 /** 卡牌原型共用的 Canvas 绘制工具（无外部素材，全部程序绘制）。 */
 
-import { titleFont } from '../fonts';
+import { getFontLang, titleFont } from '../fonts';
 import { drawHighlightRect, highlightRectsCentered, HIGHLIGHT_STYLE } from './highlight';
 import { inlineIconMinHeight, layoutRichText, richTextLineBoxes } from './inline-icons';
 
@@ -91,7 +91,7 @@ export function drawPlaceholderArt(
   h: number,
   radius: number,
   tint = '#5b4b6e',
-  label = '插画占位',
+  label = getFontLang() === 'en' ? 'Artwork placeholder' : '插画占位',
 ): void {
   ctx.save();
   roundRectPath(ctx, x, y, w, h, radius);
@@ -618,7 +618,7 @@ export function drawHolyMedallion(ctx: CanvasRenderingContext2D, cx: number, cy:
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = `700 ${Math.round(radius * 0.7)}px ${titleFont()}`;
-  ctx.fillText('圣', cx, cy + 2);
+  ctx.fillText(getFontLang() === 'en' ? 'Holy' : '圣', cx, cy + 2);
   ctx.restore();
 }
 

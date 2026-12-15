@@ -203,6 +203,7 @@ function drawUnitPrice(
 function unitResistanceOps(record: UnitRecord, assets?: CardAssetStore): { ops: DrawOp[]; warnings: string[] } {
   const ops: DrawOp[] = [];
   const warnings: string[] = [];
+  const useEnglish = getFontLang() === 'en';
   for (const rect of [...unitResistanceRects(record.resistances ?? [])].reverse()) {
     const image = assets?.get(rect.asset) as { width: number; height: number } | undefined;
     if (!image) {
@@ -212,7 +213,7 @@ function unitResistanceOps(record: UnitRecord, assets?: CardAssetStore): { ops: 
     const label = UNIT_RESISTANCE_LABEL[rect.id];
     ops.push({
       key: `resistance.${rect.id}`,
-      name: `抗性·${label.zh}`,
+      name: useEnglish ? label.en : `抗性·${label.zh}`,
       group: '抗性',
       box: paddedBox(rect, 4),
       draw: (ctx) => ctx.drawImage(image as never, rect.x, rect.y, rect.width, rect.height),
@@ -234,6 +235,7 @@ function unitPsdCardOps(
 ): { ops: DrawOp[]; warnings: string[] } {
   const warnings: string[] = [];
   const ops: DrawOp[] = [];
+  const useEnglish = getFontLang() === 'en';
   const get = (path: string) => assets?.get(path) as { width: number; height: number } | undefined;
   const measureCanvas = createCanvas(8, 8);
   const measureCtx = measureCanvas.getContext('2d') as CanvasRenderingContext2D;
@@ -336,7 +338,9 @@ function unitPsdCardOps(
     const bandHeight = Math.max(1, Math.ceil(band.drawBottom - band.drawTop));
     ops.push({
       key: `magic-bg.${index}`,
-      name: `魔力底色 ${UNIT_MAGIC_LABEL[entry.magic].zh}（效果 ${index + 1}）`,
+      name: useEnglish
+        ? `Magic background ${UNIT_MAGIC_LABEL[entry.magic].en} (effect ${index + 1})`
+        : `魔力底色 ${UNIT_MAGIC_LABEL[entry.magic].zh}（效果 ${index + 1}）`,
       group: '魔力底色',
       box: { x: 0, y: drawTop, width: PAGE_FULL_BOX.width, height: bandHeight },
       draw: (ctx) => {
@@ -517,7 +521,7 @@ function unitPsdCardOps(
       }
       ops.push({
         key: index === 0 ? 'status-marker' : `status-marker.${index}`,
-        name: UNIT_STATUS_LABEL[marker].zh,
+        name: useEnglish ? UNIT_STATUS_LABEL[marker].en : UNIT_STATUS_LABEL[marker].zh,
         group: '费用与等级',
         box: { x: layer.x - 4, y: layer.y - 4, width: layer.width + 8, height: layer.height + 8 },
         draw: (ctx) => {
@@ -643,7 +647,7 @@ function unitPsdCardOps(
       bodyLayout.dividers.forEach((position, index) => {
         ops.push({
           key: `effect-divider.${index}`,
-          name: `效果分割线 ${index + 1}`,
+          name: useEnglish ? `Effect divider ${index + 1}` : `效果分割线 ${index + 1}`,
           group: '正文',
           box: {
             x: UNIT_EFFECT_DIVIDER.x - 4,
@@ -678,7 +682,9 @@ function unitPsdCardOps(
     const y = effect.regionTop + effect.regionHeight / 2 - UNIT_MAGIC_LAYOUT.height / 2;
     ops.push({
       key: `magic.${index}`,
-      name: `魔力 ${UNIT_MAGIC_LABEL[entry.magic].zh}（效果 ${index + 1}）`,
+      name: useEnglish
+        ? `Magic ${UNIT_MAGIC_LABEL[entry.magic].en} (effect ${index + 1})`
+        : `魔力 ${UNIT_MAGIC_LABEL[entry.magic].zh}（效果 ${index + 1}）`,
       group: '正文',
       box: {
         x: UNIT_MAGIC_LAYOUT.x - 4,
@@ -713,7 +719,9 @@ function unitPsdCardOps(
     const y = effect.regionTop + effect.regionHeight / 2 - layer.height / 2;
     ops.push({
       key: `action.${index}`,
-      name: `行动 ${UNIT_ACTION_LABEL[entry.action].zh}（效果 ${index + 1}）`,
+      name: useEnglish
+        ? `Action ${UNIT_ACTION_LABEL[entry.action].en} (effect ${index + 1})`
+        : `行动 ${UNIT_ACTION_LABEL[entry.action].zh}（效果 ${index + 1}）`,
       group: '正文',
       box: {
         x: layer.x - 4,
@@ -802,7 +810,7 @@ export function unitCardOps(
         UNIT_LAYOUT.art.height,
         UNIT_LAYOUT.art.radius,
         record.tier === 'advanced' ? '#6d5626' : '#445064',
-        record.tier === 'advanced' ? '精英部队插画占位' : '普通部队插画占位',
+        localizePlaceholder(record.tier === 'advanced' ? '精英部队插画占位' : '普通部队插画占位'),
       ),
   });
 

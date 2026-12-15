@@ -1,4 +1,4 @@
-/** 批量导出：逐条渲染 → 正面 + 背面 → ZIP + manifest。 */
+/** 批量导出：逐条渲染 → 正面 + 背面（文件夹随界面语言）→ ZIP + manifest。 */
 
 import { buildManifest, type ExportItem, type ExportManifest } from './export';
 import { backDataUrl, buildFrontBackZip, type FrontBackItem } from './export-pair';

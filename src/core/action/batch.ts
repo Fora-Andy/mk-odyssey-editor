@@ -3,7 +3,7 @@
 import { renderActionExport } from './renderer';
 import type { ActionAssetStore } from './renderer';
 import type { ActionRecord } from './types';
-import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas, type FrontBackItem } from '../export-pair';
+import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas, frontBackFolders, type FrontBackItem } from '../export-pair';
 
 interface ActionBatchManifest {
   version: 2;
@@ -28,7 +28,7 @@ export async function buildActionBatch(
     size: 0,
     format: 'jpg',
     dpi: 300,
-    folders: { front: '正面', back: '背面' },
+    folders: frontBackFolders(),
     records: [],
     skipped: [],
   };

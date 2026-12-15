@@ -163,9 +163,10 @@ function placementBox(placement: Placement, size: number): { x: number; y: numbe
 }
 
 function placementLayerName(placement: Placement, icon: IconDef | undefined): string {
-  const label = icon ? (getFontLang() === 'en' ? (ICON_LABEL_EN[icon.id] ?? icon.label) : icon.label) : placement.iconId;
+  const english = getFontLang() === 'en';
+  const label = icon ? (english ? (ICON_LABEL_EN[icon.id] ?? icon.label) : icon.label) : placement.iconId;
   const value = placement.value ? ` ${placement.value}` : '';
-  return `${label}${value}（${placement.key}）`;
+  return english ? `${label}${value} (${placement.key})` : `${label}${value}（${placement.key}）`;
 }
 
 /**

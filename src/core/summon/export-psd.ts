@@ -195,9 +195,10 @@ function toPagePsdLayer(
   createCanvas: CreateCanvas,
 ): { layer: Layer; entry: SummonPsdEntry } {
   const { canvas, bounds } = rasterizePageLayer(layer, createCanvas);
+  const localizedName = localizeLayerLabel(layer.name);
   return {
     layer: {
-      name: layer.name,
+      name: localizedName,
       left: bounds.left,
       top: bounds.top,
       right: bounds.right + 1,
@@ -208,7 +209,7 @@ function toPagePsdLayer(
       canvas: canvas as unknown as HTMLCanvasElement,
     },
     entry: {
-      name: layer.name,
+      name: localizedName,
       key: layer.key,
       left: bounds.left,
       top: bounds.top,
@@ -230,9 +231,10 @@ function rasterizeTemplateLayer(
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
   ctx.clearRect(0, 0, PAGE.width, PAGE.height);
   ctx.drawImage(image as never, 0, 0, PAGE.width, PAGE.height);
+  const localizedName = localizeLayerLabel(SUMMON_TEMPLATE_LAYER_NAME);
   return {
     layer: {
-      name: SUMMON_TEMPLATE_LAYER_NAME,
+      name: localizedName,
       left: 0,
       top: 0,
       right: PAGE.width,
@@ -243,7 +245,7 @@ function rasterizeTemplateLayer(
       canvas: canvas as unknown as HTMLCanvasElement,
     },
     entry: {
-      name: SUMMON_TEMPLATE_LAYER_NAME,
+      name: localizedName,
       key: 'template',
       left: 0,
       top: 0,
@@ -324,7 +326,7 @@ export function buildSummonPsd(
         return raster.layer;
       });
       children.push({
-        name: group.name,
+        name: localizeLayerLabel(group.name),
         children: groupLayers,
         opened: true,
         blendMode: 'pass through',
@@ -337,7 +339,7 @@ export function buildSummonPsd(
       children.push(raster.layer);
     }
     // 报告按 Photoshop 面板从上到下（存储顺序反向），与作者看到的顺序一致
-    groups.push(...[...tree.groups].reverse().map((group) => group.name));
+    groups.push(...[...tree.groups].reverse().map((group) => localizeLayerLabel(group.name)));
     for (const spec of tree.panelOrder) {
       const raster = rasterized.get(spec.key);
       if (!raster) throw new Error(`PSD 导出中止：图层「${spec.name}」未光栅化`);

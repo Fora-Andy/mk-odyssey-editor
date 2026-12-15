@@ -242,7 +242,7 @@ export default function SummonWorkspace({ lang }: Props) {
         const result = renderSummonExport(record, store, createCanvas);
         const dataUrl = canvasToJpegDataUrl(result.canvas);
         zip.file(
-          `板块/${String(index).padStart(3, '0')}_${record.title || record.number}.jpg`,
+          `${lang === 'en' ? 'Tiles' : '板块'}/${String(index).padStart(3, '0')}_${record.title || record.number}.jpg`,
           dataUrl.slice(dataUrl.indexOf(',') + 1),
           { base64: true },
         );

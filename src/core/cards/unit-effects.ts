@@ -9,6 +9,7 @@
  * 每条效果在自己的等分区域内垂直居中；字号按区域高度自适应缩小。
  */
 import { inlineIconMinHeight, layoutRichText, richTextHeight, type RichTextLayout } from './inline-icons';
+import { localizePlaceholder } from '../psd/layer-labels';
 import type { UnitActionIcon, UnitMagicColor } from './types';
 
 interface UnitEffectEntry {
@@ -71,7 +72,7 @@ export function unitEffectEntries(record: {
       action: record.effectActions?.[index] ?? undefined,
     }))
     .filter((entry) => entry.text.length > 0);
-  return entries.length > 0 ? entries : [{ text: '部队能力文字（占位）' }];
+  return entries.length > 0 ? entries : [{ text: localizePlaceholder('部队能力文字（占位）') }];
 }
 
 export function unitEffectTexts(record: {
@@ -109,7 +110,7 @@ export function layoutUnitEffects(
   sourceEffects: readonly string[],
   options: LayoutUnitEffectsOptions,
 ): UnitEffectsLayout {
-  const effects = sourceEffects.length > 0 ? sourceEffects : ['部队能力文字（占位）'];
+  const effects = sourceEffects.length > 0 ? sourceEffects : [localizePlaceholder('部队能力文字（占位）')];
   const ratio = options.startLineHeight / options.startSize;
   const minSize = options.minSize ?? 16;
   const count = effects.length;

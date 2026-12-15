@@ -11,6 +11,7 @@
  */
 
 import type { SummonTileRecord } from './types';
+import { getFontLang } from '../fonts';
 import { fallbackLocationScale, locationPlacement, locationPlacementAsset } from './location-layout';
 import {
   MARKER_ASSET,
@@ -62,8 +63,15 @@ const SUMMON_LAYER_GROUPS: readonly SummonLayerGroupDef[] = [
   { id: 'terrain', name: '01 地形', psdIndex: 4 },
 ];
 
-/** 设计画布上的边的中文名（与界面一致：0=右，顺时针） */
-const EDGE_LAYER_PREFIX = ['右', '右下', '左下', '左', '左上', '右上'] as const;
+/** 设计画布上的边的图层名前缀（与界面一致：0=右，顺时针） */
+const EDGE_LAYER_PREFIX = {
+  zh: ['右', '右下', '左下', '左', '左上', '右上'] as const,
+  en: ['Right', 'Lower right', 'Lower left', 'Left', 'Upper left', 'Upper right'] as const,
+};
+function edgeLayerPrefix(edgeIndex: number): string {
+  const names = getFontLang() === 'en' ? EDGE_LAYER_PREFIX.en : EDGE_LAYER_PREFIX.zh;
+  return names[edgeIndex] ?? names[0];
+}
 
 /** 一个可独立光栅化的图层。`group` 为空 = 直接放 PSD 根（旧版整图）。 */
 export interface SummonLayerSpec {
@@ -107,7 +115,9 @@ function resolveImage(asset: string, assets: SummonAssetStore): ImageLike | unde
 }
 
 function terrainLabel(id: string): string {
-  return TERRAIN_LABEL[id as TerrainId]?.zh ?? id;
+  const label = TERRAIN_LABEL[id as TerrainId];
+  if (!label) return id;
+  return getFontLang() === 'en' ? label.en : label.zh;
 }
 
 /**
@@ -119,6 +129,7 @@ function terrainLabel(id: string): string {
 export function summonLayerSpecs(record: SummonTileRecord, assets: SummonAssetStore): SummonLayerList {
   const warnings: string[] = [];
   const layers: SummonLayerSpec[] = [];
+  const useEnglish = getFontLang() === 'en';
 
   const pushWall = (edgeIndex: number) => {
     const edge = record.edges?.[edgeIndex];
@@ -140,7 +151,7 @@ export function summonLayerSpecs(record: SummonTileRecord, assets: SummonAssetSt
     }
     layers.push({
       key: `edge-${edgeIndex}-wall`,
-      name: `${EDGE_LAYER_PREFIX[edgeIndex]} · ${WALL_LABEL[wallId].zh}`,
+      name: `${edgeLayerPrefix(edgeIndex)} · ${useEnglish ? WALL_LABEL[wallId].en : WALL_LABEL[wallId].zh}`,
       group: edgeIndex === 1 || edgeIndex === 2 ? 'lower' : 'middle',
       asset: placement.asset,
       image: wall,
@@ -172,7 +183,7 @@ export function summonLayerSpecs(record: SummonTileRecord, assets: SummonAssetSt
     const rect = markerDrawRect(edgeIndex, marker.width, marker.height);
     layers.push({
       key: `edge-${edgeIndex}-marker`,
-      name: `${EDGE_LAYER_PREFIX[edgeIndex]} · ${MARKER_LABEL[edge.marker as MarkerId].zh}`,
+      name: `${edgeLayerPrefix(edgeIndex)} · ${useEnglish ? MARKER_LABEL[edge.marker as MarkerId].en : MARKER_LABEL[edge.marker as MarkerId].zh}`,
       group: 'marker',
       asset,
       image: marker,
@@ -201,7 +212,7 @@ export function summonLayerSpecs(record: SummonTileRecord, assets: SummonAssetSt
     warnings.push('缺少地形素材');
     layers.push({
       key: 'terrain',
-      name: `地形 · ${terrainLabel(terrainId)}`,
+      name: useEnglish ? `Terrain · ${terrainLabel(terrainId)}` : `地形 · ${terrainLabel(terrainId)}`,
       group: 'terrain',
       asset: terrainAsset,
       imageWidth: 0,
@@ -217,7 +228,7 @@ export function summonLayerSpecs(record: SummonTileRecord, assets: SummonAssetSt
   } else if (placementInfo) {
     layers.push({
       key: 'terrain',
-      name: `地形 · ${terrainLabel(terrainId)}`,
+      name: useEnglish ? `Terrain · ${terrainLabel(terrainId)}` : `地形 · ${terrainLabel(terrainId)}`,
       group: 'terrain',
       asset: terrainAsset,
       image: terrain,
@@ -236,7 +247,7 @@ export function summonLayerSpecs(record: SummonTileRecord, assets: SummonAssetSt
     const scale = Math.max(HEX_SIZE.width / terrain.width, HEX_SIZE.height / terrain.height);
     layers.push({
       key: 'terrain',
-      name: `地形 · ${terrainLabel(terrainId)}`,
+      name: useEnglish ? `Terrain · ${terrainLabel(terrainId)}` : `地形 · ${terrainLabel(terrainId)}`,
       group: 'terrain',
       asset: terrainAsset,
       image: terrain,
@@ -270,7 +281,7 @@ export function summonLayerSpecs(record: SummonTileRecord, assets: SummonAssetSt
       const scale = (placement?.scale ?? fallbackLocationScale(loc, HEX_SIZE)) * (offset.scale ?? 1);
       layers.push({
         key: 'location',
-        name: `地点 · ${record.location}`,
+        name: useEnglish ? `Location · ${record.location}` : `地点 · ${record.location}`,
         group: 'middle',
         asset: assetPath,
         image: loc,
@@ -303,7 +314,7 @@ export function summonLayerSpecs(record: SummonTileRecord, assets: SummonAssetSt
     } else {
       layers.push({
         key: 'trait',
-        name: traitId === 'ambush' ? '伏击' : '追击',
+        name: useEnglish ? (traitId === 'ambush' ? 'Ambush' : 'Pursuit') : traitId === 'ambush' ? '伏击' : '追击',
         group: 'trait',
         asset,
         image: trait,

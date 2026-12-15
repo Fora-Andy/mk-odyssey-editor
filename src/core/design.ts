@@ -1,4 +1,4 @@
-﻿/** 设计画布与颜色口径（施工单 §2.4 / §5.1） */
+/** 设计画布与颜色口径（施工单 §2.4 / §5.1） */
 
 import type { EnemyColor } from './types';
 
@@ -22,4 +22,14 @@ export const COLOR_LABEL: Record<EnemyColor, string> = {
   gray: '灰',
   red: '红',
   wreckage: '残骸',
+};
+
+/** 英文界面导出路径用的颜色名（与界面 COLOR_LABEL 的英文一致）。 */
+export const COLOR_LABEL_EN: Record<EnemyColor, string> = {
+  green: 'Green',
+  brown: 'Brown',
+  purple: 'Purple',
+  gray: 'Gray',
+  red: 'Red',
+  wreckage: 'Wreckage',
 };
