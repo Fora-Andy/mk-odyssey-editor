@@ -24,6 +24,8 @@
 - 桌面版在“设置 → 界面缩放（桌面版）”提供 90%–200% 缩放，也可以用 Ctrl + 加号 / 减号 / 0 调整；
   大屏首次启动默认 125%，缩放设置会记住。
 - 该 ZIP 只包含公开示例与素材，不含作者个人数据；窗口显示版本 1.0（内部版本 1.0.0）。
+- Gitee 发行版（4 个分卷 + `SHA256.txt`）：
+  <https://gitee.com/fora/mk-odyssey-editor/releases/tag/desktop-1.0>
 - 旧群测包已归档为 `release/archive/OdysseyEditor-1.0-win64_8d1bb4e.zip`，不用于本次发布。
 - 重新打包：`npm run desktop:build`（先构建网页，再用 Electron 打包到
   `release/desktop-package/win-unpacked`）；配置在 `electron-builder.yml`，
