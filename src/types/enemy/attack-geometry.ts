@@ -56,6 +56,21 @@ export const ATTACK_ICON: Partial<Record<AttackElement, string>> = {
   vokar: 'attack.vokar',
 };
 
+/**
+ * 2026-12-15 作者按对比图选定的攻击图标放大倍率（相对当前视觉大小）。
+ * 物理攻击保持 100%；瘴气 / 精神 / 沃卡里 +15%；其余非物理攻击 +25%。
+ * 这是视觉倍率，布局求解器仍使用原有的参考框。
+ */
+export const ATTACK_ICON_SCALE_FACTOR: Partial<Record<AttackElement, number>> = {
+  fire: 1.25,
+  ice: 1.25,
+  coldfire: 1.25,
+  summon: 1.25,
+  poison: 1.15,
+  mental: 1.15,
+  vokar: 1.15,
+};
+
 export interface AttackReferenceSize {
   width: number;
   height: number;

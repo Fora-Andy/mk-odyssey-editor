@@ -225,19 +225,19 @@
         "design": {
           "width": 461,
           "height": 461,
-          "sha256": "ec938e1e0b851f35936e61d51ce5ac6c8262ea7e373ea213dcc4f4443fb71f0a",
+          "sha256": "3d4ac092ed102b54c7fd86ca143c5725046b65ca189127e73e93ae1b9b413da9",
           "warnings": []
         },
         "bleed": {
           "width": 1791,
           "height": 1199,
-          "sha256": "7b6f03a56e90881f6423af242a30a8da36c1d116455fa7a02500904e18e214f9",
+          "sha256": "da0ec80a7b1b0fd2ce403b710be2ea86cf0a41de714f13d497a5ac1fc3f59ceb",
           "warnings": []
         },
         "punch": {
           "width": 378,
           "height": 378,
-          "sha256": "25e780121fe6a8a86f51f37471ff6209b9c9d7c1b62dafc3226b354972703765",
+          "sha256": "47ecbc7bce4c543daa33eaae44a05704ff9e69f34594363c105f03283c282005",
           "warnings": []
         }
       }
@@ -520,19 +520,19 @@
         "design": {
           "width": 461,
           "height": 461,
-          "sha256": "db1d750c4ba94e1cc31dd436638511a7cf5967b0daf3a042d50a21a41baad66c",
+          "sha256": "b7326511469fbafbdfb29791d925fcb6333fa771bc8790ec5399ad75e52d5194",
           "warnings": []
         },
         "bleed": {
           "width": 1791,
           "height": 1199,
-          "sha256": "b7b3b855b1559c7067d27f337f04f5dcb35be1670e7aa06271713120f67230b9",
+          "sha256": "2314023a288b67c2c3c80ecf310050179278ed07fd9e29798e8e3af1c65c1b45",
           "warnings": []
         },
         "punch": {
           "width": 378,
           "height": 378,
-          "sha256": "0360945adb7668188d679871a11ffa36435eb5cc98de51a5f09d857bbcb43d54",
+          "sha256": "1be6e7349833bfcc5c0a99649e493fa09068a355b9d2603131ef265ae3e955f0",
           "warnings": []
         }
       }

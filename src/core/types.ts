@@ -156,6 +156,8 @@ export interface Placement {
   height: number;
   /** 图标上的数字文本（无则 undefined） */
   value?: string;
+  /** 仅本次放置的视觉缩放覆盖；缺省回退到 IconDef.renderScale（缺省 1） */
+  renderScale?: number;
   /** 逐卡覆盖后的数字样式（缺省用图标定义里的） */
   numberStyle?: NumberStyle;
   opacity?: number;

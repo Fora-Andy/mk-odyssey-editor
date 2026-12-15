@@ -130,9 +130,9 @@ function drawBaseArt(
   ctx.drawImage(base, x, y, w, h);
 }
 
-/** 个别图标按图标定义里的 renderScale 以中心缩放（视觉大小校准；缺省 1 = 不缩放） */
+/** 以中心缩放：放置级 renderScale 优先，否则用图标定义里的 renderScale（缺省 1 = 不缩放） */
 function scaledPlacement(p: Placement, icon: IconDef | undefined): Placement {
-  const scale = icon?.renderScale ?? 1;
+  const scale = p.renderScale ?? icon?.renderScale ?? 1;
   if (scale === 1) return p;
   return {
     ...p,

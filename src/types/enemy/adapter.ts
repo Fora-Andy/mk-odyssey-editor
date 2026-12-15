@@ -11,7 +11,7 @@ import {
 } from '../../core/geometry';
 import { renownDigitRect } from '../../core/renown';
 import { normalizeReputation } from '../../core/reputation';
-import type { Placement, EnemyRecord, EnemyViewModel } from '../../core/types';
+import type { AttackElement, Placement, EnemyRecord, EnemyViewModel } from '../../core/types';
 import { ENEMY_TEMPLATE, columnLayout, type SlotBox } from './template';
 import {
   ESCAPE_MAIN_ANCHOR,
@@ -22,6 +22,7 @@ import {
 import { buildDefenceLayout, visibleTargetBox } from './defence-layout';
 import {
   attackIconId,
+  ATTACK_ICON_SCALE_FACTOR,
   fitAttackLayoutToCircle,
   genericAttackLayout,
   type AttackLayoutInput,
@@ -57,6 +58,14 @@ function slot(key: string): SlotBox {
   if (found) return found;
   // 未知槽位给一个居中兜底，渲染时会报 warning
   return { x: 180, y: 180, width: 100, height: 100 };
+}
+
+/** 攻击图标的整体视觉倍率：在图标当前 renderScale 基础上再乘作者选定的倍率。 */
+function attackPlacementRenderScale(element: AttackElement, iconId: string): number | undefined {
+  const factor = ATTACK_ICON_SCALE_FACTOR[element];
+  if (factor == null || factor === 1) return undefined;
+  // summon 沿用图标的 0.8 原生缩放：0.8 × 1.25 = 1.0；其余图标从 1.0 起算。
+  return (getIcon(iconId)?.renderScale ?? 1) * factor;
 }
 
 export interface AdapterResult {
@@ -129,10 +138,12 @@ function buildWreckageViewModel(
       ]
     : [
         { x: 189, y: 48, width: 83, height: 88 },
-      ];  topAttacks.forEach((attack, index) => {
+      ];
+  topAttacks.forEach((attack, index) => {
     const iconId = attackIconId(attack);
     const box = topAttackBoxes[index];
     if (!iconId || !box) return;
+    const renderScale = attackPlacementRenderScale(attack.element, iconId);
     placements.push({
       key: `topAttack.${index}`,
       iconId,
@@ -141,6 +152,7 @@ function buildWreckageViewModel(
       width: box.width,
       height: box.height,
       value: attack.element === 'summon' ? undefined : String(attack.value ?? 0),
+      ...(renderScale === undefined ? {} : { renderScale }),
       z: 11,
     });
   });
@@ -220,7 +232,7 @@ export function buildEnemyViewModel(
       );
     }
     // 布局只输出参考框；最终保比例尺寸统一由渲染器按素材实际宽高计算
-    placements.push({
+    const placement: Placement = {
       key,
       iconId,
       x: box.x,
@@ -230,7 +242,9 @@ export function buildEnemyViewModel(
       value,
       opacity,
       z: z ?? 0,
-    });
+    };
+    placements.push(placement);
+    return placement;
   };
 
   // 护甲（普通 / 遁逸；弱点仅用于旧数据读取）
@@ -550,7 +564,11 @@ export function buildEnemyViewModel(
     }
     const box = attackBoxes[i];
     if (!box) return;
-    add(`attack.${i}`, iconId, box, atk.value == null ? undefined : String(atk.value), 20);
+    const placed = add(`attack.${i}`, iconId, box, atk.value == null ? undefined : String(atk.value), 20);
+    if (placed) {
+      const renderScale = attackPlacementRenderScale(atk.element, placed.iconId);
+      if (renderScale !== undefined) placed.renderScale = renderScale;
+    }
     atk.abilities.forEach((ability, j) => {
       add(`attack.${i}.ability.${j}`, ability, slot(`attackAbility.${j}`), undefined, 50);
     });
