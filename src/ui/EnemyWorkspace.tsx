@@ -30,6 +30,8 @@ import { loadWebFonts } from '../core/fonts';
 import type { EnemyRecord } from '../core/types';
 import { buildEnemyViewModel } from '../types/enemy/adapter';
 import EnemyForm from './EnemyForm';
+import { useDraftHistory } from './editor-history';
+import { useEditorShortcuts } from './editor-shortcuts';
 import { COLOR_LABEL as COLOR_LABEL_I18N, type Lang } from './i18n';
 import { localizeEnemyDiagnostic } from './enemy-i18n';
 
@@ -101,7 +103,10 @@ function newRecord(existing: EnemyRecord[]): EnemyRecord {
 export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
   const [records, setRecords] = useState<EnemyRecord[]>(loadInitialRecords);
   const [selectedId, setSelectedId] = useState(() => records[0]?.id ?? '');
-  const [draft, setDraft] = useState<EnemyRecord>(() => clone(records[0]));
+  const { draft, update, replaceDraft, refreshDraft, undo, redo } = useDraftHistory<EnemyRecord>(
+    () => records[0],
+    clone,
+  );
   const [ready, setReady] = useState(false);
   const [missing, setMissing] = useState<string[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -220,13 +225,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
     return () => window.clearTimeout(handle);
   }, [draft, ready, showGuides, store, active, renderNonce, assetNonce, lang]);
 
-  const update = (mutate: (record: EnemyRecord) => void) => {
-    setDraft((prev) => {
-      const next = clone(prev);
-      mutate(next);
-      return next;
-    });
-  };
+  // 草稿编辑（含预览拖动、表单与 JSON 应用）统一进撤销栈；切换/新建记录会重置历史。
 
   // 上传插画：解码后放进资产库，记录里存 dataURL 以便项目重载
   const importArt = (file: File) => {
@@ -303,11 +302,22 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
     setMessage(t('msg.saved'));
   };
 
+  useEditorShortcuts({
+    undo: () => {
+      if (undo()) setMessage('');
+    },
+    redo: () => {
+      if (redo()) setMessage('');
+    },
+    save: saveDraft,
+    active,
+  });
+
   const select = (id: string) => {
     const found = records.find((r) => r.id === id);
     if (!found) return;
     setSelectedId(id);
-    setDraft(clone(found));
+    replaceDraft(found);
     setJsonText(JSON.stringify(found, null, 2));
     setMessage('');
   };
@@ -316,7 +326,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
     const r = newRecord(records);
     setRecords((prev) => [...prev, r]);
     setSelectedId(r.id);
-    setDraft(clone(r));
+    replaceDraft(r);
     setJsonText(JSON.stringify(r, null, 2));
   };
 
@@ -328,7 +338,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
     r.name = `${draft.name}*`;
     setRecords((prev) => [...prev, r]);
     setSelectedId(r.id);
-    setDraft(clone(r));
+    replaceDraft(r);
     setJsonText(JSON.stringify(r, null, 2));
   };
 
@@ -338,7 +348,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
     const first = next[0];
     if (first) {
       setSelectedId(first.id);
-      setDraft(clone(first));
+      replaceDraft(first);
       setJsonText(JSON.stringify(first, null, 2));
     }
   };
@@ -356,7 +366,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
       setMessage(`${t('msg.schemaError')}: ${result.issues.map((i) => `${i.path} ${i.message}`).join('; ')}`);
       return;
     }
-    setDraft(result.value);
+    replaceDraft(result.value);
     setJsonText(JSON.stringify(result.value, null, 2));
     setMessage(t('msg.jsonApplied'));
   };
@@ -526,7 +536,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
     const first = next.find((r) => r.id === imported[0]?.id) ?? next[0];
     if (first) {
       setSelectedId(first.id);
-      setDraft(clone(first));
+      replaceDraft(first);
       setJsonText(JSON.stringify(first, null, 2));
     }
     setImportPreview(null);
@@ -544,7 +554,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
     const first = parsed.project.records[0];
     if (first) {
       setSelectedId(first.id);
-      setDraft(clone(first));
+      replaceDraft(first);
       setJsonText(JSON.stringify(first, null, 2));
     }
     setMessage(`${t('msg.loaded')} ${parsed.project.records.length}`);
@@ -554,7 +564,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
     const samples = ENEMIES.map(clone);
     setRecords(samples);
     setSelectedId(samples[0].id);
-    setDraft(clone(samples[0]));
+    replaceDraft(samples[0]);
     setJsonText(JSON.stringify(samples[0], null, 2));
   };
 
@@ -580,6 +590,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
         </div>
         <input
           className="search"
+          data-editor-native-undo
           placeholder={t('list.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -670,7 +681,7 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
             <input type="checkbox" checked={showGuides} onChange={(e) => setShowGuides(e.target.checked)} />
             {t('preview.guides')}
           </label>
-          <button className="mini" onClick={() => { renderNonce.current += 1; setDraft((d) => clone(d)); }}>
+          <button className="mini" onClick={() => { renderNonce.current += 1; refreshDraft(); }}>
             {t('preview.generate')}
           </button>
           <span className="spacer" />
@@ -735,12 +746,18 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
       <section className="panel">
         <div className="panel-head">
           <h2>{t('form.title')}</h2>
-          <button onClick={saveDraft}>{t('form.save')}</button>
+          <button
+            onClick={saveDraft}
+            title={lang === 'en' ? 'Save (Ctrl+S)' : '保存到列表（Ctrl+S）'}
+            aria-keyshortcuts="Control+S"
+          >
+            {t('form.save')}
+          </button>
         </div>
         <EnemyForm record={draft} lang={lang} t={t} update={update} onArtFile={importArt} />
         <details className="advanced">
           <summary>{t('form.advanced')}</summary>
-          <textarea value={jsonText} onChange={(e) => setJsonText(e.target.value)} rows={14} />
+          <textarea data-editor-native-undo value={jsonText} onChange={(e) => setJsonText(e.target.value)} rows={14} />
           <button onClick={applyJson}>{t('form.applyJson')}</button>
         </details>
       </section>

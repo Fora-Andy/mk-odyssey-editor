@@ -26,6 +26,8 @@ import type { Lang } from './i18n';
 import ActionSidebar from './action/ActionSidebar';
 import ActionPreviewCanvas from './action/ActionPreviewCanvas';
 import ActionPropertiesPanel from './action/ActionPropertiesPanel';
+import { useDraftHistory } from './editor-history';
+import { useEditorShortcuts } from './editor-shortcuts';
 import {
   ART_PREFIX,
   STORAGE_KEY,
@@ -50,7 +52,10 @@ interface Props {
 export default function ActionWorkspace({ lang, t }: Props) {
   const [records, setRecords] = useState<ActionRecord[]>(loadRecords);
   const [selectedId, setSelectedId] = useState(() => preferredRecord(records).id);
-  const [draft, setDraft] = useState<ActionRecord>(() => initialDraft(records));
+  const { draft, update, replaceDraft, undo, redo } = useDraftHistory<ActionRecord>(
+    () => initialDraft(records),
+    clone,
+  );
   const [ready, setReady] = useState(false);
   const [assetNonce, setAssetNonce] = useState(0);
   const [showGuides, setShowGuides] = useState(true);
@@ -113,19 +118,11 @@ export default function ActionWorkspace({ lang, t }: Props) {
     }
   }, [records]);
 
-  const update = (mutate: (r: ActionRecord) => void) => {
-    setDraft((prev) => {
-      const next = clone(prev);
-      mutate(next);
-      return next;
-    });
-  };
-
   const select = (id: string) => {
     const found = records.find((r) => r.id === id);
     if (!found) return;
     setSelectedId(id);
-    setDraft(clone(found));
+    replaceDraft(found);
     setMessage('');
   };
 
@@ -133,6 +130,16 @@ export default function ActionWorkspace({ lang, t }: Props) {
     setRecords((prev) => prev.map((r) => (r.id === draft.id ? clone(draft) : r)));
     setMessage(lang === 'en' ? 'Saved' : '已保存到列表');
   };
+
+  useEditorShortcuts({
+    undo: () => {
+      if (undo()) setMessage('');
+    },
+    redo: () => {
+      if (redo()) setMessage('');
+    },
+    save,
+  });
 
   const create = () => {
     const r: ActionRecord = {
@@ -150,7 +157,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
     };
     setRecords((prev) => [...prev, r]);
     setSelectedId(r.id);
-    setDraft(clone(r));
+    replaceDraft(r);
   };
 
   const exportCard = async (mode: 'trim' | 'bleed') => {
@@ -285,7 +292,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       const normalized = parseActionProject(await file.text());
       setRecords(normalized);
       setSelectedId(normalized[0].id);
-      setDraft(clone(normalized[0]));
+      replaceDraft(normalized[0]);
       setMessage(lang === 'en' ? 'Project loaded' : '项目已载入');
     } catch (e) {
       setMessage(`${lang === 'en' ? 'Invalid project: ' : '项目文件无效：'}${(e as Error).message}`);
@@ -301,7 +308,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       setRecords(applied.records);
       if (applied.firstTouched) {
         setSelectedId(applied.firstTouched.id);
-        setDraft(clone(applied.firstTouched));
+        replaceDraft(applied.firstTouched);
       }
       setMessage(
         lang === 'en'

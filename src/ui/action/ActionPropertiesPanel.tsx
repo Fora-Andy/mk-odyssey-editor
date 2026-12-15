@@ -31,7 +31,13 @@ export default function ActionPropertiesPanel({ lang, t, draft, update, save, st
     <section className="panel">
       <div className="panel-head">
         <h2>{lang === 'en' ? 'Properties' : '属性'}</h2>
-        <button onClick={save}>{lang === 'en' ? 'Save' : '保存到列表'}</button>
+        <button
+          onClick={save}
+          title={lang === 'en' ? 'Save (Ctrl+S)' : '保存到列表（Ctrl+S）'}
+          aria-keyshortcuts="Control+S"
+        >
+          {lang === 'en' ? 'Save' : '保存到列表'}
+        </button>
       </div>
       <div className="form">
         <fieldset>

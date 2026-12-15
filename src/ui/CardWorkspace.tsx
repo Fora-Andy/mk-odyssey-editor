@@ -29,6 +29,8 @@ import { useCardTextTools } from './card-workspace/text-tools';
 import UnitFields from './card-workspace/UnitFields';
 import { useCardPreview } from './card-workspace/use-card-preview';
 import { usePreviewAssets, useCardArtAssets } from './card-workspace/use-preview-assets';
+import { useDraftHistory } from './editor-history';
+import { useEditorShortcuts } from './editor-shortcuts';
 import type { Lang } from './i18n';
 
 interface Props {
@@ -40,7 +42,10 @@ interface Props {
 export default function CardWorkspace({ kind, lang, t }: Props) {
   const [records, setRecords] = useState<AnyCard[]>(() => loadRecords(kind));
   const [selectedId, setSelectedId] = useState(() => preferredRecord(records).id);
-  const [draft, setDraft] = useState<AnyCard>(() => clone(preferredRecord(records)));
+  const { draft, update: updateDraft, replaceDraft, undo, redo } = useDraftHistory<AnyCard>(
+    () => preferredRecord(records),
+    clone,
+  );
   const [message, setMessage] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -51,11 +56,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const tableRef = useRef<HTMLInputElement>(null);
 
   const update = (mutate: (record: AnyCard) => void) => {
-    setDraft((previous) => {
-      const next = clone(previous);
-      mutate(next);
-      return next;
-    });
+    updateDraft(mutate);
     setMessage('');
   };
 
@@ -98,7 +99,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     const found = records.find((record) => record.id === id);
     if (!found) return;
     setSelectedId(id);
-    setDraft(clone(found));
+    replaceDraft(found);
     setMessage('');
   };
 
@@ -107,11 +108,21 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     setMessage(lang === 'en' ? 'Saved' : '已保存到列表');
   };
 
+  useEditorShortcuts({
+    undo: () => {
+      if (undo()) setMessage('');
+    },
+    redo: () => {
+      if (redo()) setMessage('');
+    },
+    save,
+  });
+
   const create = () => {
     const next = newRecord(kind, records.length + 1, lang);
     setRecords((previous) => [...previous, next]);
     setSelectedId(next.id);
-    setDraft(clone(next));
+    replaceDraft(next);
     setMessage('');
   };
 
@@ -165,7 +176,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       const firstTouched = result.firstTouched;
       if (firstTouched) {
         setSelectedId(firstTouched.id);
-        setDraft(clone(firstTouched));
+        replaceDraft(firstTouched);
       }
       setMessage(result.message);
       if (result.issues.length) console.warn('表格导入问题', result.issues);
@@ -179,7 +190,7 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       const result = await loadProjectFile(kind, file, lang);
       setRecords(result.records);
       setSelectedId(result.records[0].id);
-      setDraft(clone(result.records[0]));
+      replaceDraft(result.records[0]);
       setMessage(result.message);
     } catch (error) {
       setMessage(`${lang === 'en' ? 'Invalid project: ' : '项目文件无效：'}${(error as Error).message}`);
@@ -311,7 +322,13 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       <section className="panel">
         <div className="panel-head">
           <h2>{lang === 'en' ? 'Properties' : '属性'}</h2>
-          <button onClick={save}>{lang === 'en' ? 'Save' : '保存到列表'}</button>
+          <button
+            onClick={save}
+            title={lang === 'en' ? 'Save (Ctrl+S)' : '保存到列表（Ctrl+S）'}
+            aria-keyshortcuts="Control+S"
+          >
+            {lang === 'en' ? 'Save' : '保存到列表'}
+          </button>
         </div>
         <div className="form">
           <fieldset>

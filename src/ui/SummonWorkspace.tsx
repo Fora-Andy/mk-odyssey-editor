@@ -35,6 +35,8 @@ import type { Lang } from './i18n';
 import SummonPreview from './summon-workspace/SummonPreview';
 import SummonProperties from './summon-workspace/SummonProperties';
 import SummonSidebar from './summon-workspace/SummonSidebar';
+import { useDraftHistory } from './editor-history';
+import { useEditorShortcuts } from './editor-shortcuts';
 import { STORAGE_KEY, clone, loadRecords, newRecord } from './summon-workspace/shared';
 
 interface Props {
@@ -44,7 +46,10 @@ interface Props {
 
 export default function SummonWorkspace({ lang }: Props) {
   const [records, setRecords] = useState<SummonTileRecord[]>(loadRecords);
-  const [draft, setDraft] = useState<SummonTileRecord>(() => clone(loadRecords()[0]));
+  const { draft, update, replaceDraft, undo, redo } = useDraftHistory<SummonTileRecord>(
+    () => records[0],
+    clone,
+  );
   const [ready, setReady] = useState(false);
   const [assetNonce, setAssetNonce] = useState(0);
   const [showGuides, setShowGuides] = useState(true);
@@ -115,30 +120,33 @@ export default function SummonWorkspace({ lang }: Props) {
     void assetNonce;
   }, [draft, ready, showGuides, store, assetNonce]);
 
-  const update = (fn: (record: SummonTileRecord) => void) => {
-    setDraft((current) => {
-      const next = clone(current);
-      fn(next);
-      return next;
-    });
-  };
-
   const save = () => {
     setRecords((previous) => previous.map((record) => (record.id === draft.id ? clone(draft) : record)));
     setMessage(lang === 'en' ? 'Saved' : '已保存到列表');
   };
 
+  useEditorShortcuts({
+    undo: () => {
+      if (undo()) setMessage('');
+    },
+    redo: () => {
+      if (redo()) setMessage('');
+    },
+    save,
+    canSave: Boolean(draft.number),
+  });
+
   const create = () => {
     const next = newRecord(records.length + 1);
     setRecords((previous) => [...previous, next]);
-    setDraft(clone(next));
+    replaceDraft(next);
     setMessage('');
   };
 
   const selectRecord = (id: string) => {
     const found = records.find((record) => record.id === id);
     if (!found) return;
-    setDraft(clone(found));
+    replaceDraft(found);
     setMessage('');
   };
 
@@ -166,7 +174,7 @@ export default function SummonWorkspace({ lang }: Props) {
       clone({ ...record, color: normalizeSummonColor(record.color), edges: migrateEdges(record.edges) }),
     );
     setRecords(samples);
-    setDraft(clone(samples[0]));
+    replaceDraft(samples[0]);
     setMessage(lang === 'en' ? 'Samples restored' : '已恢复示例');
   };
 

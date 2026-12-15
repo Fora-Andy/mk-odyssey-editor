@@ -55,7 +55,12 @@ export default function SummonProperties({
     <section className="panel">
       <div className="panel-head">
         <h2>{lang === 'en' ? 'Tile' : '板块属性'}</h2>
-        <button disabled={!draft.number} onClick={onSave}>
+        <button
+          disabled={!draft.number}
+          onClick={onSave}
+          title={lang === 'en' ? 'Save (Ctrl+S)' : '保存到列表（Ctrl+S）'}
+          aria-keyshortcuts="Control+S"
+        >
           {lang === 'en' ? 'Save' : '保存到列表'}
         </button>
       </div>
