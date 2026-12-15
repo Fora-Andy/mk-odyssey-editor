@@ -90,9 +90,10 @@ node scripts/ui-enemy-card-psd-2026-12-06.mjs
   `scripts/archive/2026-11/`（37）与 `scripts/archive/2026-12/`（31）；307 个相对 import 与
   docs/README 等 257 处路径引用已更新；未删除脚本；第二批 13 个未动。
   索引：`scripts/archive/README.md`；方案与执行记录：`docs/方案_归档历史脚本_2026-12-15.md`。
-- 非敌人 PNG 无损压缩（2026-12-15 已按作者要求安装 Oxipng 复评，**待确认推广**）：本机已安装
-  Oxipng 10.2.1；保守参数 `-o 6 --nx -i keep` 下 293 个 eligible 文件预计节省 6,514,794 字节
-  （5.961%），291 个有收益；3 个 IEND 后带尾随数据文件跳过。**尚未修改任何素材。**
+- 非敌人 PNG 无损压缩（2026-12-15 已执行 Oxipng 方案）：作者批准后，293 个 eligible 文件中
+  291 个写回、2 个无收益保持原样、3 个 IEND 后带尾随数据文件跳过；共节省 **6,514,794 字节
+  （5.961%）**。参数 `-o 6 --nx -i keep`；逐文件 IHDR / 非 IDAT chunk / 尾随字节 / RGBA 哈希核对通过；
+  `public/assets/enemy/**` 未改。提交 `7898c5a`。
   见 `docs/施工单_无损压缩非敌人素材试点_2026-12-15.md`。
 - 敌人布局 JSON / chunk（2026-12-15 已获放行并执行 RLE 方案）：attack-digits.json 441,885 →
   51,777 字节，icon-alpha.json 299,042 → 120,982；`EnemyWorkspace` chunk 929,725 → **362,256 B**
