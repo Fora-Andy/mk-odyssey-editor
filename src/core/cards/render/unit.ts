@@ -594,6 +594,7 @@ function unitPsdCardOps(
         const lineHeight = bodyLayout.lineHeight;
         ctx.font = `400 ${size}px ${bodyFont()}`;
         ctx.fillStyle = '#2a2119';
+        ctx.imageSmoothingQuality = 'high';
         for (const highlight of highlights) {
           if (highlight.paragraph !== paragraphIndex) continue;
           const rects = richTextRects(effect.layout, highlight.start, highlight.end, {

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 卡面正文里的行内小图标（作者卡上用来强调特殊效果的图片，例如「剧毒」「吸血」「笨重」）。
  *
  * 做法：文字里用 `{iconId}` 标记（如 `血剧毒攻击5{poison}{vampire}。`），
@@ -13,26 +13,37 @@ interface InlineIcon {
   zh: string;
   en: string;
   asset: string;
-  /** 宽/高（用于按字号算宽度） */
+  /** 素材原始宽/高（按此等比缩放；改素材后运行 tests/unit-inline-icons 校验） */
   ratio: number;
 }
+
+/**
+ * 图标至少保留到这一比例（相对卡片基准正文字号），避免多效果/长文本缩字时
+ * 图标一起被缩到看不清。行高会随这个最小高度按需撑开。
+ */
+export const INLINE_ICON_MIN_SCALE = 0.8;
 
 export const INLINE_ICONS: InlineIcon[] = [
   { id: 'poison', zh: '剧毒', en: 'Poison', asset: 'enemy/icons/ability_poison_raw.png', ratio: 0.638 },
   { id: 'vampire', zh: '吸血', en: 'Vampire', asset: 'enemy/icons/ability_vampire.png', ratio: 0.608 },
-  { id: 'heavy', zh: '笨重', en: 'Heavy', asset: 'enemy/icons/ability_heavy.png', ratio: 0.62 },
-  { id: 'fast', zh: '迅捷', en: 'Fast', asset: 'enemy/icons/ability_fast.png', ratio: 0.62 },
-  { id: 'assassinate', zh: '暗杀', en: 'Assassinate', asset: 'enemy/icons/ability_assassinate.png', ratio: 0.62 },
-  { id: 'brutal', zh: '凶蛮', en: 'Brutal', asset: 'enemy/icons/ability_brutal.png', ratio: 0.62 },
-  { id: 'paralyse', zh: '麻痹', en: 'Paralyse', asset: 'enemy/icons/ability_paralyse.png', ratio: 0.62 },
-  { id: 'timid', zh: '胆小', en: 'Timid', asset: 'enemy/icons/ability_timid.png', ratio: 0.62 },
-  { id: 'steal', zh: '偷窃', en: 'Steal', asset: 'enemy/icons/ability_steal.png', ratio: 0.62 },
-  { id: 'incite', zh: '煽动', en: 'Incite', asset: 'enemy/icons/ability_incite.png', ratio: 0.62 },
-  { id: 'evolve', zh: '进化', en: 'Evolve', asset: 'enemy/icons/ability_evolve.png', ratio: 0.62 },
-  { id: 'nightchild', zh: '黑夜之子', en: 'Night child', asset: 'enemy/icons/ability_nightchild.png', ratio: 0.62 },
-  { id: 'fire', zh: '火焰', en: 'Fire', asset: 'enemy/icons/resist_fire.png', ratio: 0.62 },
-  { id: 'ice', zh: '寒冰', en: 'Ice', asset: 'enemy/icons/resist_ice.png', ratio: 0.62 },
+  { id: 'heavy', zh: '笨重', en: 'Heavy', asset: 'enemy/icons/ability_heavy.png', ratio: 0.9931 },
+  { id: 'fast', zh: '迅捷', en: 'Fast', asset: 'enemy/icons/ability_fast.png', ratio: 0.9724 },
+  { id: 'assassinate', zh: '暗杀', en: 'Assassinate', asset: 'enemy/icons/ability_assassinate.png', ratio: 0.9432 },
+  { id: 'brutal', zh: '凶蛮', en: 'Brutal', asset: 'enemy/icons/ability_brutal.png', ratio: 1 },
+  { id: 'paralyse', zh: '麻痹', en: 'Paralyse', asset: 'enemy/icons/ability_paralyse.png', ratio: 0.8203 },
+  { id: 'timid', zh: '胆小', en: 'Timid', asset: 'enemy/icons/ability_timid.png', ratio: 1.1579 },
+  { id: 'steal', zh: '偷窃', en: 'Steal', asset: 'enemy/icons/ability_steal.png', ratio: 0.7874 },
+  { id: 'incite', zh: '煽动', en: 'Incite', asset: 'enemy/icons/ability_incite.png', ratio: 1.1455 },
+  { id: 'evolve', zh: '进化', en: 'Evolve', asset: 'enemy/icons/ability_evolve.png', ratio: 0.9423 },
+  { id: 'nightchild', zh: '黑夜之子', en: 'Night child', asset: 'enemy/icons/ability_nightchild.png', ratio: 1 },
+  { id: 'fire', zh: '火焰', en: 'Fire', asset: 'enemy/icons/resist_fire.png', ratio: 1.0409 },
+  { id: 'ice', zh: '寒冰', en: 'Ice', asset: 'enemy/icons/resist_ice.png', ratio: 1.0894 },
 ];
+
+/** 某个基准字号下，行内图标允许的最小高度（像素）。 */
+export function inlineIconMinHeight(baseFontSize: number): number {
+  return Math.max(1, Math.round(baseFontSize * INLINE_ICON_MIN_SCALE));
+}
 
 function inlineIcon(id: string): InlineIcon | undefined {
   return INLINE_ICONS.find((icon) => icon.id === id);
@@ -90,14 +101,17 @@ interface RichTextLine {
 
 export interface RichTextLayout {
   lines: RichTextLine[];
-  /** 图标高度（= 字号 × iconScale） */
+  /** 图标高度（= 字号 × iconScale，但不低于调用方给出的最小高度） */
   iconHeight: number;
+  /** 正文里是否真的出现了已知图标 token */
+  hasIcons: boolean;
 }
 
 /**
  * 行内图标 + 文字的统一断行。
  * - 文字按字符量宽；
- * - 图标宽 = 字号 × ratio（高度 = 字号），换行时整体不拆。
+ * - 图标宽 = 图标高度 × 素材原始宽高比（等比缩放），换行时整体不拆；
+ * - `minIconHeight` 用于多效果/长文本缩字时保住图标的最小可见高度。
  */
 export function layoutRichText(
   text: string,
@@ -106,13 +120,20 @@ export function layoutRichText(
     fontSize: number;
     measure: (text: string) => number;
     iconScale?: number;
+    /** 图标高度下限（像素）；未传则只按字号缩放 */
+    minIconHeight?: number;
   },
 ): RichTextLayout {
   const { maxWidth, fontSize, measure } = options;
-  const iconHeight = Math.round(fontSize * (options.iconScale ?? 1));
+  const iconHeight = Math.max(
+    1,
+    Math.round(fontSize * (options.iconScale ?? 1)),
+    Math.round(options.minIconHeight ?? 0),
+  );
   const lines: RichTextLine[] = [];
   let line: RichTextItem[] = [];
   let lineWidth = 0;
+  let hasIcons = false;
 
   const flush = () => {
     if (line.length) {
@@ -124,6 +145,7 @@ export function layoutRichText(
 
   for (const segment of parseRichText(text)) {
     if (segment.kind === 'icon' && segment.icon) {
+      hasIcons = true;
       const width = iconHeight * segment.icon.ratio;
       if (line.length && lineWidth + width > maxWidth) flush();
       line.push({ kind: 'icon', start: segment.start, end: segment.end, text: segment.text, x: lineWidth, width, icon: segment.icon });
@@ -144,7 +166,7 @@ export function layoutRichText(
     }
   }
   flush();
-  return { lines, iconHeight };
+  return { lines, iconHeight, hasIcons };
 }
 
 interface RichRect {

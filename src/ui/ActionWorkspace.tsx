@@ -9,13 +9,13 @@ import {
   ACTION_FRAME_BACK_ASSET,
   ACTION_FRAME_PANEL_ASSET,
   ADVANCED_ACTION_PANEL_ASSET,
-  ACTION_ICON_ASSETS,
   DEFAULT_ACTION_BADGE,
   actionBadgeAsset,
 } from '../core/action/template';
 import { buildActionBatch } from '../core/action/batch';
 import { renderActionExport } from '../core/action/renderer';
 import { buildActionPsd, CARD_PSD_PAGE, CARD_TEMPLATE_PAGE_ASSET, cardPsdFileName, writeCardPsd } from '../core/cards/export-psd';
+import { INLINE_ICONS } from '../core/cards/inline-icons';
 import { TIMING_ASSET } from '../core/cards/template';
 import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from '../core/export-pair';
 import { PSD_MIME } from '../core/psd/layers';
@@ -40,6 +40,7 @@ import {
   importActionTable,
   parseActionProject,
 } from './action/action-io';
+import { actionPreviewAssetPaths } from './action/action-assets';
 
 interface Props {
   lang: Lang;
@@ -64,17 +65,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
   const badgeAssetKey = actionBadgeAsset(draft.badge ?? DEFAULT_ACTION_BADGE) ?? '';
   useEffect(() => {
     let alive = true;
-    const need = [
-      ACTION_FRAME_BACK_ASSET[draft.colorSet],
-      (draft.tier ?? 'basic') === 'advanced'
-        ? ADVANCED_ACTION_PANEL_ASSET[draft.colorSet]
-        : ACTION_FRAME_PANEL_ASSET[draft.colorSet],
-      ...Object.values(TIMING_ASSET),
-      ...ACTION_ICON_ASSETS,
-      CARD_TEMPLATE_PAGE_ASSET,
-    ];
-    if (badgeAssetKey) need.push(badgeAssetKey);
-    need.push(CARD_BACK_ASSET);
+    const need = actionPreviewAssetPaths(draft, badgeAssetKey);
     Promise.all([store.load(need), loadWebFonts()]).then(() => {
       if (!alive) return;
       setReady(true);
@@ -194,6 +185,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
     setBusy(true);
     setMessage(lang === 'en' ? 'Exporting…' : '批量导出中…');
     try {
+      await store.load(INLINE_ICONS.map((icon) => icon.asset));
       const result = await buildActionBatch(records, store, mode, (w, h) => {
         const c = document.createElement('canvas');
         c.width = w;
@@ -249,6 +241,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
         ...Object.values(ADVANCED_ACTION_PANEL_ASSET),
         ...Object.values(TIMING_ASSET),
         ...Object.values(ACTION_BADGE_ASSET).flatMap((group) => Object.values(group)),
+        ...INLINE_ICONS.map((icon) => icon.asset),
         CARD_TEMPLATE_PAGE_ASSET,
       ]);
       const agPsd = await import('ag-psd');

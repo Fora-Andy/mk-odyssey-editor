@@ -8,8 +8,11 @@ import { describe, expect, it } from 'vitest';
 import { createCanvas } from '@napi-rs/canvas';
 import { drawCenteredText, drawRichCenteredText } from '../src/core/cards/draw';
 import { INLINE_ICONS, layoutRichText, parseRichText } from '../src/core/cards/inline-icons';
+import { renderActionCard } from '../src/core/action/renderer';
+import { ACTION_SAMPLES } from '../src/data/actions';
 import { renderArtifactCard, renderSpellCard } from '../src/core/cards/renderer';
 import { ARTIFACT_SAMPLES, SPELL_SAMPLES } from '../src/core/cards/samples';
+import { actionPreviewAssetPaths } from '../src/ui/action/action-assets';
 import { hashCanvas, loadCardStore } from './enemy-card-fixtures';
 
 const create = (w: number, h: number) => createCanvas(w, h);
@@ -96,12 +99,23 @@ describe('行内图标 / 瘴气符文（功能牌，2026-12-13）', () => {
   });
 
   it('法术卡：正文带 {iconId} 时渲染结果变化，且不产生 warning', async () => {
-    const store = await loadCardStore();
+    const store = await loadCardStore(INLINE_ICONS.map((icon) => icon.asset));
     const base = SPELL_SAMPLES[0];
     const plain = renderSpellCard({ ...base, basicText: '火焰箭攻击4。' }, create, store);
     const withIcon = renderSpellCard({ ...base, basicText: '火焰{fire}箭攻击4。' }, create, store);
     expect(withIcon.warnings).toEqual([]);
     expect(hashCanvas(plain.canvas)).not.toBe(hashCanvas(withIcon.canvas));
+  });
+
+  it('行动卡：行内图标预载后画成图片，而不是空白；工作区预载清单包含全部图标', async () => {
+    const store = await loadCardStore(INLINE_ICONS.map((icon) => icon.asset));
+    const base = ACTION_SAMPLES[0];
+    const plain = renderActionCard({ ...base, basicText: '移动力2' }, store, create);
+    const withIcon = renderActionCard({ ...base, basicText: '移动力2{fast}' }, store, create);
+    expect(withIcon.warnings).toEqual([]);
+    expect(hashCanvas(plain.canvas)).not.toBe(hashCanvas(withIcon.canvas));
+    const paths = actionPreviewAssetPaths(ACTION_SAMPLES[0], '');
+    for (const icon of INLINE_ICONS) expect(paths).toContain(icon.asset);
   });
 
   it('神器卡：带 highlights 时渲染结果变化，且不产生 warning', async () => {

@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createCanvas } from '@napi-rs/canvas';
+import { inlineIconMinHeight } from '../src/core/cards/inline-icons';
 import { unitRecordSchema } from '../src/core/cards/schema';
 import { UNIT_SAMPLES } from '../src/core/cards/samples';
 import {
@@ -123,6 +124,26 @@ describe('部队效果块 / 效果分割线', () => {
     );
     expect(long.fontSize).toBeLessThan(short.fontSize);
     expect(long.totalHeight).toBeLessThanOrEqual(380);
+  });
+
+  it('行内图标：缩字后图标仍保留最小高度，行高不少于图标高度', () => {
+    const layout = layoutUnitEffects(
+      ['一二三四五六七八九十{heavy}一二三四五六七八九十'],
+      {
+        width: 160,
+        top: 660,
+        maxHeight: 40,
+        startSize: 26,
+        startLineHeight: 35,
+        dividerHeight: UNIT_EFFECT_DIVIDER.height,
+        measure: (text, size) => text.length * size,
+      },
+    );
+    const effect = layout.effects[0];
+    expect(effect.layout.hasIcons).toBe(true);
+    expect(effect.layout.iconHeight).toBeGreaterThanOrEqual(inlineIconMinHeight(26));
+    expect(effect.layout.iconHeight).toBeGreaterThan(layout.fontSize);
+    expect(layout.lineHeight).toBeGreaterThanOrEqual(effect.layout.iconHeight);
   });
 
   it('分割线素材固定 389×19、x=264', () => {

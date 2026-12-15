@@ -6,9 +6,16 @@
  * - 渲染器会把图标真正画进正文（字体行高内居中）。
  */
 import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
 import path from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { INLINE_ICONS, layoutRichText, parseRichText, richTextRects } from '../src/core/cards/inline-icons';
+import {
+  INLINE_ICONS,
+  inlineIconMinHeight,
+  layoutRichText,
+  parseRichText,
+  richTextRects,
+} from '../src/core/cards/inline-icons';
 import { unitCardOps } from '../src/core/cards/renderer';
 import { UNIT_PSD_ASSET, unitPriceAssets } from '../src/core/cards/template';
 import type { UnitRecord } from '../src/core/cards/types';
@@ -16,6 +23,29 @@ import type { UnitRecord } from '../src/core/cards/types';
 const POISON = INLINE_ICONS.find((icon) => icon.id === 'poison')!;
 
 describe('行内图标（2026-12-07）', () => {
+  it('所有行内图标的 ratio 都等于素材原始宽高比（等比缩放）', () => {
+    for (const icon of INLINE_ICONS) {
+      const buffer = fs.readFileSync(path.join('public/assets', icon.asset));
+      const width = buffer.readUInt32BE(16);
+      const height = buffer.readUInt32BE(20);
+      expect(icon.ratio, icon.id).toBeCloseTo(width / height, 3);
+    }
+  });
+
+  it('字号缩小时图标仍不低于基准字号的 80%，宽度按实际比例', () => {
+    const layout = layoutRichText('{heavy}', {
+      maxWidth: 500,
+      fontSize: 16,
+      measure: (text) => text.length * 10,
+      minIconHeight: inlineIconMinHeight(26),
+    });
+    expect(layout.hasIcons).toBe(true);
+    expect(layout.iconHeight).toBe(21);
+    const icon = layout.lines[0].items[0];
+    const heavy = INLINE_ICONS.find((item) => item.id === 'heavy')!;
+    expect(icon.width).toBeCloseTo(layout.iconHeight * heavy.ratio, 3);
+  });
+
   it('parseRichText：已知 token 变图标，未知 token 原样保留', () => {
     const segments = parseRichText('血{poison}攻击{nope}');
     expect(segments.map((segment) => segment.kind)).toEqual(['text', 'icon', 'text']);

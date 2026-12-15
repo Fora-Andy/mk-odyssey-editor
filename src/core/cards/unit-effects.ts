@@ -8,7 +8,7 @@
  *  - 4 条：各 1/4，分割线在 1/4、1/2、3/4。
  * 每条效果在自己的等分区域内垂直居中；字号按区域高度自适应缩小。
  */
-import { layoutRichText, type RichTextLayout } from './inline-icons';
+import { inlineIconMinHeight, layoutRichText, type RichTextLayout } from './inline-icons';
 import type { UnitActionIcon, UnitMagicColor } from './types';
 
 interface UnitEffectEntry {
@@ -128,16 +128,23 @@ export function layoutUnitEffects(
   let lineHeight = options.startLineHeight;
   let layouts: RichTextLayout[] = [];
   let heights: number[] = [];
+  const minIconHeight = inlineIconMinHeight(options.startSize);
 
   for (; fontSize >= minSize; fontSize -= 1) {
-    lineHeight = Math.max(1, Math.round(fontSize * ratio));
     layouts = effects.map((text, index) =>
       layoutRichText(text, {
         maxWidth: widthAt(index),
         fontSize,
         measure: (value) => options.measure(value, fontSize),
+        minIconHeight,
       }),
     );
+    // 图标有最小高度；缩字阶段若图标高于正文行高，等分区域里的行高跟着图片走。
+    const iconHeight = layouts.reduce(
+      (max, layout) => (layout.hasIcons ? Math.max(max, layout.iconHeight) : max),
+      0,
+    );
+    lineHeight = Math.max(Math.max(1, Math.round(fontSize * ratio)), iconHeight);
     heights = layouts.map((layout) => layout.lines.length * lineHeight);
     if (heights.every((height) => height <= availableHeight)) break;
   }

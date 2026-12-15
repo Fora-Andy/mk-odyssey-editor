@@ -2,7 +2,7 @@
 
 import { titleFont } from '../fonts';
 import { drawHighlightRect, highlightRectsCentered, HIGHLIGHT_STYLE } from './highlight';
-import { layoutRichText } from './inline-icons';
+import { inlineIconMinHeight, layoutRichText } from './inline-icons';
 
 function roundRectPath(
   ctx: CanvasRenderingContext2D,
@@ -401,17 +401,36 @@ export function drawRichCenteredText(
   weight = '400',
   options: RichCenteredOptions = {},
 ): number {
-  const measure = (value: string) => ctx.measureText(value).width;
+  const minIconHeight = inlineIconMinHeight(startSize);
   let size = startSize;
-  let layout = layoutRichText(text, { maxWidth, fontSize: size, measure });
-  let lineHeight = Math.round(size * (options.lineHeight ?? 1.38));
-  for (; size >= minSize; size -= 1) {
+  let layout = layoutRichText(text, {
+    maxWidth,
+    fontSize: size,
+    measure: (v) => ctx.measureText(v).width,
+    minIconHeight,
+  });
+  let lineHeight = Math.max(
+    Math.round(size * (options.lineHeight ?? 1.38)),
+    layout.hasIcons ? layout.iconHeight : 0,
+  );
+  // 图标有最小高度；缩字到放不下时行高会被图标撑开（字段适应图片，而不是压扁图片）。
+  for (let candidate = startSize; candidate >= minSize; candidate -= 1) {
+    size = candidate;
     ctx.font = `${weight} ${size}px ${fontFamily}`;
-    layout = layoutRichText(text, { maxWidth, fontSize: size, measure: (v) => ctx.measureText(v).width });
-    lineHeight = Math.round(size * (options.lineHeight ?? 1.38));
+    layout = layoutRichText(text, {
+      maxWidth,
+      fontSize: size,
+      measure: (v) => ctx.measureText(v).width,
+      minIconHeight,
+    });
+    lineHeight = Math.max(
+      Math.round(size * (options.lineHeight ?? 1.38)),
+      layout.hasIcons ? layout.iconHeight : 0,
+    );
     if (layout.lines.length * lineHeight <= maxHeight) break;
   }
   ctx.save();
+  ctx.imageSmoothingQuality = 'high';
   if (options.clip) {
     ctx.beginPath();
     ctx.rect(cx - maxWidth / 2, top, maxWidth, maxHeight);
