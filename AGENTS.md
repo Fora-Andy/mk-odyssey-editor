@@ -1,7 +1,7 @@
 # AGENTS：接手本项目先读这里
 
 **当前稳定标记：`v1.1.0`（2026-12-22，发布说明 `docs/发布说明_v1.1_2026-12-22.md`）；上一稳定 `v1.0.1`；更早 `v1.0.0`；敌人冻结继续用 `v2026-12-13-enemy-freeze`。**
-**Windows 桌面版 1.1 已发布（2026-12-22）：ZIP `release/OdysseyEditor-1.1-win64.zip` 318,503,420 字节，SHA-256 `8C071F57…AB04`；源码标签 `v1.1.0`，桌面标签 `desktop-1.1`；Gitee 发行版 4 个分卷 + SHA256.txt：<https://gitee.com/fora/mk-odyssey-editor/releases/tag/desktop-1.1>。**
+**Windows 桌面版 1.1 已发布（2026-12-22）：ZIP `release/OdysseyEditor-1.1-win64.zip` 318,503,420 字节，SHA-256 `8C071F57…AB04`；源码标签 `v1.1.0`，桌面标签 `desktop-1.1`；Gitee 发行版（release id 1496519，4 个分卷 + SHA256.txt）：<https://gitee.com/fora/mk-odyssey-editor/releases/tag/desktop-1.1>；操作记录 `docs/Gitee发布操作_2026-12-22.md`。**
 **Windows 桌面版 1.0（上一版，2026-12-15）：ZIP 300,773,185 字节，SHA-256 `74C7B2B3…1575D0`，标签 `desktop-1.0`；旧群测包（`8d1bb4e`，`E9505F2D…4B09317`）已归档。**
 **2026-12-15 另设定时任务：2027-01-01 09:00（Asia/Shanghai）重试 Netlify 生产部署（一次）；届时以最新进度为准，若仍 403 则保持在线预览链接撤下。Netlify PAT 已放在 `F:\dsh\MK\token netlify.txt`（2026-12-15 验证可用；勿与 `token gitee.txt` 混用）。**
 **浏览器在线预览已暂停（2026-12-15）：Netlify API 显示 credits 300/0，但生产部署仍返回 HTTP 403；公开链接已从 README 与文档撤下，详见 `docs/在线预览_静态部署.md`。**
