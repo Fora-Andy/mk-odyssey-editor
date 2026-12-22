@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import JSZip from 'jszip';
 import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import { PROLIFERATION_SAMPLES } from '../src/data/proliferation';
 import { PROLIFERATION_FONT, proliferationTitleFont } from '../src/core/fonts';
@@ -24,6 +25,8 @@ import {
 import { PROLIFERATION_COLOR_SETS } from '../src/core/proliferation/types';
 import type { ProliferationRecord } from '../src/core/proliferation/types';
 import { validateProliferationRecord } from '../src/core/proliferation/schema';
+import { buildProliferationBatch } from '../src/core/proliferation/batch';
+import { parseProliferationProject } from '../src/ui/proliferation/proliferation-io';
 
 const root = path.resolve('public/assets');
 GlobalFonts.registerFromPath(path.join(root, PROLIFERATION_FONT.file), 'onryou');
@@ -192,5 +195,53 @@ describe('增生卡（2026-12-16）', () => {
       if (data[i] > 245 && data[i + 1] < 8 && data[i + 2] < 8) red += 1;
     }
     expect(red).toBeGreaterThan(20);
+  });
+
+  it('批量 JPG：成品 / 出血都含正反面，份数展开后文件名纯编号', async () => {
+    const assets = await loadAssets();
+    const record: ProliferationRecord = {
+      ...PROLIFERATION_SAMPLES[0],
+      quantity: 2,
+      reward: 'reputation+3',
+      punishment: 'reputation-3',
+    };
+    for (const mode of ['trim', 'bleed'] as const) {
+      const result = await buildProliferationBatch([record], assets, mode, create);
+      expect(result.manifest.kind).toBe('proliferation');
+      expect(result.manifest.records).toHaveLength(2);
+      expect(result.manifest.records.map((entry) => entry.frontPath)).toEqual(['正面/001.jpg', '正面/002.jpg']);
+      const zip = await JSZip.loadAsync(result.data);
+      for (const name of ['正面/001.jpg', '背面/001.jpg', '正面/002.jpg', '背面/002.jpg']) {
+        expect(zip.file(name), name).toBeTruthy();
+      }
+      const front = await loadImage(await zip.file('正面/001.jpg')!.async('nodebuffer'));
+      const back = await loadImage(await zip.file('背面/001.jpg')!.async('nodebuffer'));
+      expect(front.width).toBe(mode === 'trim' ? 750 : 822);
+      expect(front.height).toBe(mode === 'trim' ? 1050 : 1122);
+      expect(back.width).toBe(front.width);
+      expect(back.height).toBe(front.height);
+    }
+  });
+
+  it('项目 JSON：可解析并逐条校验增生记录', () => {
+    const record: ProliferationRecord = {
+      ...PROLIFERATION_SAMPLES[0],
+      quantity: 2,
+      reward: 'reputation+3',
+      punishment: 'reputation-3',
+    };
+    const parsed = parseProliferationProject(JSON.stringify([record]));
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]).toMatchObject({
+      id: record.id,
+      number: record.number,
+      title: record.title,
+      colorSet: record.colorSet,
+      quantity: 2,
+      reward: 'reputation+3',
+      punishment: 'reputation-3',
+    });
+    expect(() => parseProliferationProject('[]')).toThrow('empty');
+    expect(() => parseProliferationProject('[{"schemaVersion":1}]')).toThrow();
   });
 });

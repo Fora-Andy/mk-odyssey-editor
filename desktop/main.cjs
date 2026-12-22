@@ -15,7 +15,7 @@ const fsSync = require('node:fs');
 const path = require('node:path');
 
 const APP_NAME = 'OdysseyEditor';
-const APP_TITLE = '奥德赛卡牌生成器 1.0';
+const APP_TITLE = '奥德赛卡牌生成器 1.1';
 const APP_PROTOCOL = 'odyssey';
 const APP_HOST = 'app';
 const APP_URL = `${APP_PROTOCOL}://${APP_HOST}/`;

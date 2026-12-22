@@ -40,8 +40,8 @@ describe('批量导出', () => {
     const zip = await JSZip.loadAsync(result.data);
     const names = Object.keys(zip.files);
     expect(names).toContain('manifest.json');
-    expect(names).toContain('正面/001_鬼魂.jpg');
-    expect(names).toContain('背面/001_鬼魂.jpg');
+    expect(names).toContain('正面/001.jpg');
+    expect(names).toContain('背面/001.jpg');
     // GHOST 数量 2 → 两组；NEWBIE 数量 1 → 一组
     expect(names.filter((n) => n.startsWith('正面/') && n.endsWith('.jpg')).length).toBe(3);
     expect(names.filter((n) => n.startsWith('背面/') && n.endsWith('.jpg')).length).toBe(3);
@@ -56,11 +56,11 @@ describe('批量导出', () => {
   it('出血批量产出 1791×1199 纯敌人页面', async () => {
     const result = await buildBatch([GHOST], makeStore(), { mode: 'bleed', dpi: 300 }, createCanvasNode);
     expect(result.items).toHaveLength(1);
-    expect(result.items[0].path).toBe('正面/001_鬼魂.jpg');
+    expect(result.items[0].path).toBe('正面/001.jpg');
     expect(result.manifest.punch).toMatchObject({ mode: 'bleed', width: 1791, height: 1199, size: 1791 });
 
     const zip = await JSZip.loadAsync(result.data);
-    const jpg = await zip.file('正面/001_鬼魂.jpg')!.async('nodebuffer');
+    const jpg = await zip.file('正面/001.jpg')!.async('nodebuffer');
     expect(readJpegDpiBytes(jpg)).toBe(300);
     const image = await loadImage(jpg);
     expect(image.width).toBe(1791);
@@ -80,9 +80,9 @@ describe('批量导出', () => {
     const result = await buildBatch([GHOST, duplicate], makeStore(), { mode: 'cut', dpi: 300 }, createCanvasNode);
     const zip = await JSZip.loadAsync(result.data);
     const names = Object.keys(zip.files);
-    expect(names).toContain('正面/001_鬼魂.jpg');
-    expect(names).toContain('正面/002_鬼魂.jpg');
-    expect(names).toContain('背面/002_鬼魂.jpg');
+    expect(names).toContain('正面/001.jpg');
+    expect(names).toContain('正面/002.jpg');
+    expect(names).toContain('背面/002.jpg');
   });
 
   it('600 dpi 输出 756 圆', async () => {

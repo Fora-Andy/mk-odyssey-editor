@@ -1,8 +1,8 @@
 {
   "name": "mk-odyssey-card-generator",
   "private": true,
-  "version": "1.0.1",
-  "description": "奥德赛卡牌图片生成器（网页 + Windows 桌面测试版）",
+  "version": "1.1.0",
+  "description": "奥德赛卡牌图片生成器（网页 + Windows 桌面版）",
   "author": "Fora",
   "main": "desktop/main.cjs",
   "license": "MIT",

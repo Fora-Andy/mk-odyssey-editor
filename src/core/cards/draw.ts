@@ -11,6 +11,9 @@ import {
 } from './inline-icons';
 import type { RichTextLayout, RichTextLineBox } from './inline-icons';
 
+/** 居中文本水平裁剪多留的像素，容纳字形抗锯齿/末字收笔略超出 advance 的情况。 */
+const CENTERED_CLIP_HORIZONTAL_PAD = 2;
+
 function roundRectPath(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -385,12 +388,15 @@ export function drawCenteredText(
   lines = lineInfos.map((line) => line.text);
   lineHeight = layout.lineHeight;
   ctx.save();
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
   if (options.clip) {
+    // 标点收尾行允许轻微超出 wrap 宽度；裁剪框至少覆盖实际最宽行，避免行首/行尾字被切。
+    const widestLine = lines.reduce((widest, line) => Math.max(widest, ctx.measureText(line).width), 0);
+    const clipWidth = Math.max(maxWidth, widestLine) + CENTERED_CLIP_HORIZONTAL_PAD;
     ctx.beginPath();
-    ctx.rect(cx - maxWidth / 2, top, maxWidth, maxHeight);
+    ctx.rect(cx - clipWidth / 2, top, clipWidth, maxHeight);
     ctx.clip();
   }
-  ctx.font = `${weight} ${size}px ${fontFamily}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const total = lines.length * lineHeight;
@@ -484,11 +490,13 @@ export function drawRichCenteredText(
     lineHeightFactor,
   );
   const { size, layout, lineBoxes, blockTop } = computed;
+  const widestLine = layout.lines.reduce((widest, line) => Math.max(widest, line.width), 0);
+  const clipWidth = Math.max(maxWidth, widestLine) + CENTERED_CLIP_HORIZONTAL_PAD;
   ctx.save();
   ctx.imageSmoothingQuality = 'high';
   if (options.clip) {
     ctx.beginPath();
-    ctx.rect(cx - maxWidth / 2, top, maxWidth, maxHeight);
+    ctx.rect(cx - clipWidth / 2, top, clipWidth, maxHeight);
     ctx.clip();
   }
   ctx.font = `${weight} ${size}px ${fontFamily}`;

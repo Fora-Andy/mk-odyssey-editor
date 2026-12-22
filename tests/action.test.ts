@@ -5,8 +5,20 @@ import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import { ACTION_SAMPLES } from '../src/data/actions';
 import { renderActionCard, renderActionExport } from '../src/core/action/renderer';
 import { buildActionBatch } from '../src/core/action/batch';
-import { ACTION_FRAME_ASSET, ACTION_ICON_ASSETS, ACTION_SIZE, ACTION_TRIM, ACTION_BADGE_ASSET } from '../src/core/action/template';
+import {
+  ACTION_FRAME_ASSET,
+  ACTION_FRAME_BACK_ASSET,
+  ACTION_FRAME_PANEL_ASSET,
+  ADVANCED_ACTION_PANEL_ASSET,
+  ACTION_ICON_ASSETS,
+  ACTION_SIZE,
+  ACTION_TRIM,
+  ACTION_BADGE_ASSET,
+} from '../src/core/action/template';
 import { TIMING_ASSET } from '../src/core/cards/template';
+import { INLINE_ICONS } from '../src/core/cards/inline-icons';
+import { CARD_BACK_ASSET } from '../src/core/export-pair';
+import { actionBatchAssetPaths } from '../src/ui/action/action-assets';
 import { validateActionRecord } from '../src/core/action/schema';
 import { readJpegDpiDataUrl } from '../src/core/export-jpeg';
 
@@ -39,6 +51,21 @@ async function store() {
 }
 
 describe('行动卡', () => {
+  it('批量 JPG 预载全部颜色/等级牌框、时机、角标、行内图标和卡背', () => {
+    const paths = new Set(actionBatchAssetPaths(ACTION_SAMPLES));
+    for (const asset of Object.values(ACTION_FRAME_ASSET)) expect(paths.has(asset), asset).toBe(true);
+    for (const asset of Object.values(ACTION_FRAME_BACK_ASSET)) expect(paths.has(asset), asset).toBe(true);
+    for (const asset of Object.values(ACTION_FRAME_PANEL_ASSET)) expect(paths.has(asset), asset).toBe(true);
+    for (const asset of Object.values(ADVANCED_ACTION_PANEL_ASSET)) expect(paths.has(asset), asset).toBe(true);
+    for (const asset of Object.values(TIMING_ASSET)) expect(paths.has(asset), asset).toBe(true);
+    for (const asset of ACTION_ICON_ASSETS) expect(paths.has(asset), asset).toBe(true);
+    for (const icon of INLINE_ICONS) expect(paths.has(icon.asset), icon.asset).toBe(true);
+    for (const group of Object.values(ACTION_BADGE_ASSET)) {
+      for (const asset of Object.values(group)) expect(paths.has(asset), asset).toBe(true);
+    }
+    expect(paths.has(CARD_BACK_ASSET)).toBe(true);
+  });
+
   it('示例记录通过 schema', () => {
     for (const record of ACTION_SAMPLES) {
       expect(validateActionRecord(record).ok, record.title).toBe(true);
@@ -80,8 +107,10 @@ describe('行动卡', () => {
     const jpgs = Object.keys(zip.files).filter((n) => n.endsWith('.jpg'));
     // 两点记录 × （正面 + 背面）
     expect(jpgs).toHaveLength(4);
-    expect(jpgs.some((n) => n.startsWith('正面/'))).toBe(true);
-    expect(jpgs.some((n) => n.startsWith('背面/'))).toBe(true);
+    expect(jpgs).toEqual(
+      expect.arrayContaining(['正面/001.jpg', '背面/001.jpg', '正面/002.jpg', '背面/002.jpg']),
+    );
+    expect(jpgs.every((n) => /^(正面|背面)\/\d{3}\.jpg$/.test(n))).toBe(true);
     expect(zip.file('manifest.json')).toBeTruthy();
   });
 });

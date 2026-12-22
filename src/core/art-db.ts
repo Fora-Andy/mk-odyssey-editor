@@ -42,6 +42,18 @@ export async function putArts(entries: Record<string, string>): Promise<number> 
   return ids.length;
 }
 
+export async function getArt(id: string): Promise<string | undefined> {
+  const db = await openDb();
+  const result = await new Promise<string | undefined>((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const request = tx.objectStore(STORE).get(id);
+    request.onsuccess = () => resolve(request.result ? String(request.result) : undefined);
+    request.onerror = () => reject(request.error);
+  });
+  db.close();
+  return result;
+}
+
 export async function getAllArt(): Promise<Record<string, string>> {
   const db = await openDb();
   const result = await new Promise<Record<string, string>>((resolve, reject) => {

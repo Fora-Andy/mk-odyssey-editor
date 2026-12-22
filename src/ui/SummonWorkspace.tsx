@@ -21,6 +21,7 @@ import {
 } from '../core/summon/elements';
 import { migrateEdges } from '../core/summon/edge-rules';
 import { canvasToJpegDataUrl } from '../core/export-jpeg';
+import { numberedJpgName } from '../core/export-pair';
 import { locationPlacementAsset } from '../core/summon/location-layout';
 import {
   SUMMON_PSD_MIME,
@@ -269,7 +270,7 @@ export default function SummonWorkspace({ lang, t }: Props) {
         const result = renderSummonExport(record, store, createCanvas);
         const dataUrl = canvasToJpegDataUrl(result.canvas);
         zip.file(
-          `${lang === 'en' ? 'Tiles' : '板块'}/${String(index).padStart(3, '0')}_${record.title || record.number}.jpg`,
+          `${lang === 'en' ? 'Tiles' : '板块'}/${numberedJpgName(index)}`,
           dataUrl.slice(dataUrl.indexOf(',') + 1),
           { base64: true },
         );

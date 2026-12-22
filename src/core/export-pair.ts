@@ -1,6 +1,6 @@
 /**
  * 正反面导出：每张卡 / 每个 token 导出两张图（正面 + 背面），
- * 打包成 ZIP 时分成「正面 / 背面」两个文件夹，编号连续。
+ * 打包成 ZIP 时分成「正面 / 背面」两个文件夹，图片名只用三位连续纯编号。
  *
  * 背面图来源：
  *  - 部队卡：2026-12-15 起按 tier 使用普通部队（Regular，银色）与精英部队（Elite，金色）专属卡背；
@@ -87,12 +87,9 @@ export function backDataUrl(
   return withJpegDpiDataUrl(canvas.toDataURL('image/jpeg', 0.95), dpi);
 }
 
-function sanitizeFileName(name: string): string {
-  return name
-    .replace(/[\\/:*?"<>|]/g, '_')
-    .replace(/[\u0000-\u001f]/g, '')
-    .replace(/[. ]+$/g, '')
-    .trim();
+/** 导出图片的纯编号文件名：001.jpg、002.jpg…（不带标题、编号前缀或英文） */
+export function numberedJpgName(index: number): string {
+  return `${String(index).padStart(3, '0')}.jpg`;
 }
 
 /** 正反面导出文件夹名（随界面语言） */
@@ -102,14 +99,13 @@ export function frontBackFolders(): { front: string; back: string } {
     : { front: '正面', back: '背面' };
 }
 
-/** 编号统一三位，连续无空缺；标题跟在后面方便肉眼对 */
-export function pairFileNames(index: number, title: string): { front: string; back: string } {
-  const prefix = String(index).padStart(3, '0');
-  const safe = sanitizeFileName(title);
+/** 正反面图片按「文件夹 + 三位纯编号」命名；标题仅保留在 manifest 里 */
+export function pairFileNames(index: number): { front: string; back: string } {
+  const file = numberedJpgName(index);
   const folders = frontBackFolders();
   return {
-    front: `${folders.front}/${prefix}_${safe}.jpg`,
-    back: `${folders.back}/${prefix}_${safe}.jpg`,
+    front: `${folders.front}/${file}`,
+    back: `${folders.back}/${file}`,
   };
 }
 
@@ -133,7 +129,7 @@ interface FrontBackZipResult {
   total: number;
 }
 
-/** 生成 ZIP：正面/001_xxx.jpg + 背面/001_xxx.jpg，份数展开后编号连续 */
+/** 生成 ZIP：正面/001.jpg + 背面/001.jpg，份数展开后编号连续 */
 export async function buildFrontBackZip(
   items: FrontBackItem[],
   extraManifest: Record<string, unknown> = {},
@@ -141,7 +137,7 @@ export async function buildFrontBackZip(
   const zip = new JSZip();
   const files: FrontBackFile[] = [];
   for (const { item, index } of expandItems(items)) {
-    const names = pairFileNames(index, item.title);
+    const names = pairFileNames(index);
     zip.file(names.front, dataUrlBase64(item.frontDataUrl), { base64: true });
     zip.file(names.back, dataUrlBase64(item.backDataUrl), { base64: true });
     files.push({ index, key: item.key, number: item.number, title: item.title, frontPath: names.front, backPath: names.back });

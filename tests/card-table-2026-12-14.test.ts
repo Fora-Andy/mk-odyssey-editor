@@ -10,6 +10,7 @@ import {
 } from '../src/core/import/card-table';
 import { ACTION_SAMPLES } from '../src/data/actions';
 import { ARTIFACT_SAMPLES, SPELL_SAMPLES, UNIT_SAMPLES } from '../src/core/cards/samples';
+import { PROLIFERATION_SAMPLES } from '../src/data/proliferation';
 
 const csvHeader = (text: string) => text.replace(/^\uFEFF/, '').split(/\r?\n/)[0];
 
@@ -145,8 +146,43 @@ describe('卡牌表格导入 / 导出（2026-12-14）', () => {
     expect(applied.issues.some((i) => i.column === 'timings')).toBe(true);
   });
 
-  it('四种卡的表头都齐全（按当前语言取）', () => {
-    for (const kind of ['action', 'spell', 'artifact', 'unit'] as const) {
+  it('增生：颜色 / 奖励 / 惩罚中英文都能导出并导回，插画不进入表格', () => {
+    const record = {
+      ...PROLIFERATION_SAMPLES[0],
+      quantity: 2,
+      reward: 'reputation+3' as const,
+      punishment: 'reputation-3' as const,
+    };
+    const zh = exportCardTableCsv('proliferation', [record], 'zh');
+    expect(zh).toContain('颜色组');
+    expect(zh).toContain('奖励');
+    expect(zh).toContain('惩罚');
+    expect(zh).toContain('声誉+3');
+    expect(zh).toContain('声誉-3');
+    const zhApplied = applyCardTable('proliferation', parseCardTableText('proliferation', zh).rows, []);
+    expect(zhApplied.records[0].colorSet).toBe('green');
+    expect(zhApplied.records[0].quantity).toBe(2);
+    expect(zhApplied.records[0].reward).toBe('reputation+3');
+    expect(zhApplied.records[0].punishment).toBe('reputation-3');
+    expect(zhApplied.records[0].art).toBeUndefined();
+
+    const en = 'Number,Title,Colour set,Quantity,Reward,Punishment\r\nP-NEW,Test,Blue,3,Reputation +3,Reputation -3\r\n';
+    const enApplied = applyCardTable('proliferation', parseCardTableText('proliferation', en).rows, []);
+    expect(enApplied.created).toBe(1);
+    expect(enApplied.records[0].colorSet).toBe('blue');
+    expect(enApplied.records[0].quantity).toBe(3);
+    expect(enApplied.records[0].reward).toBe('reputation+3');
+    expect(enApplied.records[0].punishment).toBe('reputation-3');
+
+    const bad = '\uFEFF编号,标题,颜色组,份数,奖励,惩罚\r\nP-BAD,Bad,紫,1,乱写,乱写\r\n';
+    const badApplied = applyCardTable('proliferation', parseCardTableText('proliferation', bad).rows, []);
+    expect(badApplied.issues.some((issue) => issue.column === 'colorSet')).toBe(true);
+    expect(badApplied.issues.some((issue) => issue.column === 'reward')).toBe(true);
+    expect(badApplied.issues.some((issue) => issue.column === 'punishment')).toBe(true);
+  });
+
+  it('五种卡的表头都齐全（按当前语言取）', () => {
+    for (const kind of ['action', 'spell', 'artifact', 'unit', 'proliferation'] as const) {
       expect(cardTableHeaders(kind, 'zh').length).toBeGreaterThan(5);
       expect(cardTableHeaders(kind, 'en').length).toBe(cardTableHeaders(kind, 'zh').length);
       for (const header of cardTableHeaders(kind, 'zh')) expect(header.length).toBeGreaterThan(0);

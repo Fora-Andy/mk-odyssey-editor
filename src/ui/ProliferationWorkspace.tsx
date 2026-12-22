@@ -14,6 +14,13 @@ import type { Lang } from './i18n';
 import ProliferationSidebar from './proliferation/ProliferationSidebar';
 import ProliferationPreviewCanvas from './proliferation/ProliferationPreviewCanvas';
 import ProliferationPropertiesPanel from './proliferation/ProliferationPropertiesPanel';
+import {
+  exportProliferationBatchFile,
+  exportProliferationProject,
+  exportProliferationTable,
+  importProliferationTable,
+  parseProliferationProject,
+} from './proliferation/proliferation-io';
 import { useDraftHistory } from './editor-history';
 import { useEditorShortcuts } from './editor-shortcuts';
 import { deleteRecordAndRenumber, insertCopyBelow } from './record-list';
@@ -33,6 +40,7 @@ export default function ProliferationWorkspace({ lang, t }: Props) {
     clone,
   );
   const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [assetNonce, setAssetNonce] = useState(0);
   const [message, setMessage] = useState('');
   const store = useMemo(() => new ImageAssetStore(), []);
@@ -150,6 +158,53 @@ export default function ProliferationWorkspace({ lang, t }: Props) {
     setMessage(lang === 'en' ? 'Deleted' : '已删除');
   };
 
+  const exportProject = () => {
+    exportProliferationProject(records);
+  };
+
+  const exportTable = () => {
+    exportProliferationTable(records, lang);
+  };
+
+  const loadProject = async (file: File) => {
+    try {
+      const imported = parseProliferationProject(await file.text());
+      setRecords(imported);
+      setSelectedId(imported[0].id);
+      replaceDraft(imported[0]);
+      setMessage(lang === 'en' ? 'Project loaded' : '项目已载入');
+    } catch (error) {
+      setMessage(`${lang === 'en' ? 'Invalid project: ' : '项目文件无效：'}${(error as Error).message}`);
+    }
+  };
+
+  const importTable = async (file: File) => {
+    try {
+      const result = await importProliferationTable(file, records, lang);
+      setRecords(result.records);
+      if (result.firstTouched) {
+        setSelectedId(result.firstTouched.id);
+        replaceDraft(result.firstTouched);
+      }
+      setMessage(result.message);
+      if (result.issues.length) console.warn('表格导入问题', result.issues);
+    } catch (error) {
+      setMessage(`${lang === 'en' ? 'Table import failed: ' : '表格导入失败：'}${(error as Error).message}`);
+    }
+  };
+
+  const exportBatch = async (mode: 'trim' | 'bleed') => {
+    setBusy(true);
+    setMessage(lang === 'en' ? 'Exporting…' : '批量导出中…');
+    try {
+      setMessage(await exportProliferationBatchFile({ records, mode, assetStore: store, lang }));
+    } catch (error) {
+      setMessage(`Batch export failed: ${(error as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="workspace">
       <ProliferationSidebar
@@ -157,8 +212,14 @@ export default function ProliferationWorkspace({ lang, t }: Props) {
         t={t}
         records={records}
         selectedId={selectedId}
+        busy={busy}
         onCreate={create}
         onSelect={select}
+        onExportProject={exportProject}
+        onLoadProject={loadProject}
+        onExportTable={exportTable}
+        onImportTable={importTable}
+        onExportBatch={exportBatch}
       />
 
       <main className="stage">

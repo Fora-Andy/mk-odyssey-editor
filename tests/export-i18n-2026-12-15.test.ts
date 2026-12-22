@@ -11,6 +11,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import JSZip from 'jszip';
 import { createCanvas } from '@napi-rs/canvas';
 import { ACTION_SAMPLES } from '../src/data/actions';
+import { PROLIFERATION_SAMPLES } from '../src/data/proliferation';
 import { ARTIFACT_SAMPLES, SPELL_SAMPLES, UNIT_SAMPLES } from '../src/core/cards/samples';
 import { ENEMIES, GHOST } from '../src/data/enemies';
 import { setFontLang } from '../src/core/fonts';
@@ -189,7 +190,7 @@ describe('导出内容中英文（2026-12-15 全量检查）', () => {
     expect(localizeLayerLabel('标题（栅格备份）')).toBe('Title (raster backup)');
     // 导出目录 / manifest 文件夹名也必须区分语言
     expect(frontBackFolders()).toEqual({ front: 'Front', back: 'Back' });
-    expect(pairFileNames(1, 'Test')).toEqual({ front: 'Front/001_Test.jpg', back: 'Back/001_Test.jpg' });
+    expect(pairFileNames(1)).toEqual({ front: 'Front/001.jpg', back: 'Back/001.jpg' });
     expect(exportRelPath({ ...GHOST, name: 'Ghost' }, { mode: 'cut', dpi: 300 })).toBe(
       'Enemies/Green/01_Ghost_cut_378.png',
     );
@@ -261,8 +262,8 @@ describe('导出内容中英文（2026-12-15 全量检查）', () => {
     setFontLang('en');
     const dataUrl = 'data:image/jpeg;base64,aGk=';
     const zip = await buildFrontBackZip([{ number: '01', title: 'Test', frontDataUrl: dataUrl, backDataUrl: dataUrl }]);
-    expect(zip.files.map((file) => file.frontPath)).toEqual(['Front/001_Test.jpg']);
-    expect(zip.files.map((file) => file.backPath)).toEqual(['Back/001_Test.jpg']);
+    expect(zip.files.map((file) => file.frontPath)).toEqual(['Front/001.jpg']);
+    expect(zip.files.map((file) => file.backPath)).toEqual(['Back/001.jpg']);
     const archive = await JSZip.loadAsync(zip.data);
     const manifest = JSON.parse(await archive.file('manifest.json')!.async('string')) as {
       folders: { front: string; back: string };
@@ -272,9 +273,25 @@ describe('导出内容中英文（2026-12-15 全量检查）', () => {
   });
 
   it('英文：卡牌表格 CSV 的表头与枚举值全英文', () => {
-    for (const kind of ['action', 'spell', 'artifact', 'unit'] as const) {
+    for (const kind of ['action', 'spell', 'artifact', 'unit', 'proliferation'] as const) {
       expect(withoutCjk(cardTableHeaders(kind, 'en')), kind).toEqual([]);
     }
+    const proliferationCsv = exportCardTableCsv(
+      'proliferation',
+      [
+        {
+          ...PROLIFERATION_SAMPLES[0],
+          title: 'Test',
+          quantity: 1,
+          reward: 'reputation+3',
+          punishment: 'reputation-3',
+        },
+      ],
+      'en',
+    );
+    expect(withoutCjk([proliferationCsv])).toEqual([]);
+    expect(proliferationCsv).toContain('Reputation +3');
+    expect(proliferationCsv).toContain('Reputation -3');
     const actionCsv = exportCardTableCsv(
       'action',
       [{ ...ACTION_SAMPLES[0], title: 'Move', basicText: 'Move 2', powerText: '', notes: '' }],

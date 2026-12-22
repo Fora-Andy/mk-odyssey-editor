@@ -1,5 +1,6 @@
 import { PROLIFERATION_COLOR_LABEL } from '../../core/proliferation/template';
 import type { ProliferationRecord } from '../../core/proliferation/types';
+import CardExportToolbar from '../CardExportToolbar';
 import type { Lang } from '../i18n';
 
 interface Props {
@@ -7,12 +8,31 @@ interface Props {
   t: (key: string) => string;
   records: ProliferationRecord[];
   selectedId: string;
+  busy: boolean;
   onCreate: () => void;
   onSelect: (id: string) => void;
+  onExportProject: () => void;
+  onLoadProject: (file: File) => void;
+  onExportTable: () => void;
+  onImportTable: (file: File) => void;
+  onExportBatch: (mode: 'trim' | 'bleed') => void;
 }
 
-/** 增生卡侧栏：记录列表与新建。 */
-export default function ProliferationSidebar({ lang, t, records, selectedId, onCreate, onSelect }: Props) {
+/** 增生卡侧栏：记录列表、统一导出入口与新建。 */
+export default function ProliferationSidebar({
+  lang,
+  t,
+  records,
+  selectedId,
+  busy,
+  onCreate,
+  onSelect,
+  onExportProject,
+  onLoadProject,
+  onExportTable,
+  onImportTable,
+  onExportBatch,
+}: Props) {
   return (
     <aside className="sidebar">
       <div className="sidebar-head">
@@ -36,6 +56,15 @@ export default function ProliferationSidebar({ lang, t, records, selectedId, onC
           </li>
         ))}
       </ul>
+      <CardExportToolbar
+        lang={lang}
+        busy={busy}
+        onExportProject={onExportProject}
+        onLoadProject={onLoadProject}
+        onExportTable={onExportTable}
+        onImportTable={onImportTable}
+        onExportBatch={onExportBatch}
+      />
       <p className="hint">
         {lang === 'en'
           ? 'Four color frames and backgrounds from the author; all records share one universal proliferation back. The title uses the Onryou font in pure red.'

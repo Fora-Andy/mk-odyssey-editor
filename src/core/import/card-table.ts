@@ -1,5 +1,5 @@
 /**
- * 2026-12-14 卡牌表格导入 / 导出（行动 / 法术 / 神器 / 部队）。
+ * 2026-12-14 卡牌表格导入 / 导出（行动 / 法术 / 神器 / 部队 / 增生）。
  *
  * - **表头双语**：导出时按当前界面语言出中文或英文表头；导入时两种表头都认。
  * - **取值双语**：枚举值（颜色、时机、类型…）导出成当前语言的文字，导入时中英文都认，
@@ -10,8 +10,13 @@
  */
 import { parseCsv, parseCsvTable } from './csv';
 import { UNIT_ACTION_LABEL, UNIT_RECRUIT_LABEL } from '../cards/template';
+import {
+  PROLIFERATION_COLOR_LABEL,
+  PROLIFERATION_PUNISHMENT_LABEL,
+  PROLIFERATION_REWARD_LABEL,
+} from '../proliferation/template';
 
-type CardTableKind = 'action' | 'spell' | 'artifact' | 'unit';
+export type CardTableKind = 'action' | 'spell' | 'artifact' | 'unit' | 'proliferation';
 type TableLang = 'zh' | 'en';
 type TableRow = Record<string, string>;
 
@@ -124,6 +129,9 @@ const ACTION_DICT: Dict = Object.fromEntries(
 const RECRUIT_DICT: Dict = Object.fromEntries(
   Object.entries(UNIT_RECRUIT_LABEL).map(([id, label]) => [id, { zh: label.zh, en: label.en }]),
 );
+const PROLIFERATION_COLOR_DICT: Dict = PROLIFERATION_COLOR_LABEL;
+const PROLIFERATION_REWARD_DICT: Dict = PROLIFERATION_REWARD_LABEL;
+const PROLIFERATION_PUNISHMENT_DICT: Dict = PROLIFERATION_PUNISHMENT_LABEL;
 
 /** 列表型字段的分隔符：中英文逗号、顿号、斜杠都认 */
 function splitList(value: string): string[] {
@@ -199,11 +207,21 @@ const UNIT_COLUMNS: TableColumn[] = [
   { key: 'odysseyUnit', zh: '奥德赛部队', en: 'Odyssey unit' },
 ];
 
+/** 增生表的表格编辑范围：图片（插画）仍通过项目 JSON / 编辑器管理。 */
+const PROLIFERATION_COLUMNS: TableColumn[] = [
+  ...COMMON_COLUMNS,
+  { key: 'colorSet', zh: '颜色组', en: 'Colour set' },
+  { key: 'quantity', zh: '份数', en: 'Quantity' },
+  { key: 'reward', zh: '奖励', en: 'Reward' },
+  { key: 'punishment', zh: '惩罚', en: 'Punishment' },
+];
+
 const CARD_TABLE_COLUMNS: Record<CardTableKind, TableColumn[]> = {
   action: ACTION_COLUMNS,
   spell: SPELL_COLUMNS,
   artifact: ARTIFACT_COLUMNS,
   unit: UNIT_COLUMNS,
+  proliferation: PROLIFERATION_COLUMNS,
 };
 
 function labelOf(dict: Dict, id: string | undefined, lang: TableLang): string {
@@ -260,6 +278,10 @@ function cardRecordToRow(kind: CardTableKind, record: any, lang: TableLang): Tab
     }
     row.recruits = labelsOfList(RECRUIT_DICT, record.recruits, lang);
     row.statusMarkers = labelsOfList(STATUS_DICT, record.statusMarkers, lang);
+  } else if (kind === 'proliferation') {
+    row.colorSet = labelOf(PROLIFERATION_COLOR_DICT, record.colorSet, lang);
+    row.reward = record.reward ? labelOf(PROLIFERATION_REWARD_DICT, record.reward, lang) : '';
+    row.punishment = record.punishment ? labelOf(PROLIFERATION_PUNISHMENT_DICT, record.punishment, lang) : '';
   }
   return row;
 }
@@ -581,6 +603,32 @@ export function applyCardTable(
         r.armour = r.armour ?? 0;
         r.effects = r.effects ?? [''];
         r.bodyText = r.bodyText ?? '';
+      }
+    } else if (kind === 'proliferation') {
+      if (row.colorSet) {
+        const colorSet = pick(row.colorSet, PROLIFERATION_COLOR_DICT);
+        if (colorSet) r.colorSet = colorSet;
+        else issues.push({ row: rowNo, column: 'colorSet', message: `无法识别的颜色组「${row.colorSet}」` });
+      }
+      if (row.reward !== undefined) {
+        if (!row.reward.trim()) delete r.reward;
+        else {
+          const reward = pick(row.reward, PROLIFERATION_REWARD_DICT);
+          if (reward) r.reward = reward;
+          else issues.push({ row: rowNo, column: 'reward', message: `无法识别的奖励「${row.reward}」` });
+        }
+      }
+      if (row.punishment !== undefined) {
+        if (!row.punishment.trim()) delete r.punishment;
+        else {
+          const punishment = pick(row.punishment, PROLIFERATION_PUNISHMENT_DICT);
+          if (punishment) r.punishment = punishment;
+          else issues.push({ row: rowNo, column: 'punishment', message: `无法识别的惩罚「${row.punishment}」` });
+        }
+      }
+      if (isNew) {
+        r.colorSet = r.colorSet ?? 'green';
+        r.quantity = r.quantity ?? 1;
       }
     }
 

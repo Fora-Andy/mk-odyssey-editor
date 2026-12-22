@@ -1,4 +1,4 @@
-# Desktop test build (display version 1.0). Run:
+# Desktop build (display version 1.1). Run:
 #   npm run desktop:build
 # Then zip release/desktop-package/win-unpacked plus the usage guide.
 appId: com.mkodyssey.editor
@@ -36,7 +36,7 @@ electronDownload:
 
 extraMetadata:
   name: odyssey-editor-desktop
-  version: 1.0.0
+  version: 1.1.0
   main: desktop/main.cjs
 
 win:

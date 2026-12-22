@@ -1,15 +1,14 @@
 import type { ImageAssetStore } from '../../core/assets';
-import { buildCardPsd, CARD_PSD_PAGE, CARD_TEMPLATE_PAGE_ASSET, cardPsdFileName, writeCardPsd } from '../../core/cards/export-psd';
+import { getAllArt } from '../../core/art-db';
+import { buildCardBatch } from '../../core/cards/batch';
+import { buildCardPsd, CARD_PSD_PAGE, cardPsdFileName, writeCardPsd } from '../../core/cards/export-psd';
 import { renderCardTrim } from '../../core/cards/renderer';
-import {
-  LEVEL_BADGE_ASSET,
-  SPELL_BACKGROUND_ASSET,
-  TIMING_ASSET,
-} from '../../core/cards/template';
 import type { CardKind, UnitRecord } from '../../core/cards/types';
+import { cardBatchZipFileName } from '../../core/card-jpg-batch';
 import { downloadBlob, downloadText } from '../../core/download';
 import { canvasToJpegDataUrl } from '../../core/export-jpeg';
 import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, cardBackAssetFor, drawBackCanvas } from '../../core/export-pair';
+import { loadWebFonts } from '../../core/fonts';
 import {
   applyCardTable,
   exportCardTableCsv,
@@ -20,7 +19,8 @@ import type { CardTableIssue } from '../../core/import/card-table';
 import { buildPsdZip } from '../../core/psd/batch';
 import { PSD_MIME } from '../../core/psd/layers';
 import type { Lang } from '../i18n';
-import type { CardWorkspaceConfig } from './config';
+import { cardArtPrefix } from './art-keys';
+import { previewAssetPaths, type CardWorkspaceConfig } from './config';
 import { createCanvas, normalizeRecord, type AnyCard } from './model';
 
 export async function exportCardImage({
@@ -67,6 +67,48 @@ export async function exportCardImage({
     : `已导出${mode === 'trim' ? '成品' : '出血'}（${size.width}px，JPG 正反面）`;
 }
 
+/**
+ * 批量前把该卡种的全部静态素材和 IndexedDB 插画读进 store。
+ * 预览只保证当前那张的素材；批量可能跨插画/颜色，必须等全量就绪再渲染。
+ */
+async function ensureCardBatchAssets(kind: CardKind, assetStore: ImageAssetStore): Promise<void> {
+  const prefix = cardArtPrefix(kind);
+  await Promise.all([
+    assetStore.load(previewAssetPaths(kind)),
+    loadWebFonts(),
+    prefix
+      ? getAllArt().then(async (entries) => {
+          await Promise.all(
+            Object.entries(entries)
+              .filter(([id]) => id.startsWith(prefix))
+              .map(([id, dataUrl]) => assetStore.loadDataUrl(id, dataUrl)),
+          );
+        })
+      : Promise.resolve(),
+  ]);
+}
+
+export async function exportCardBatchFile({
+  kind,
+  records,
+  mode,
+  assetStore,
+  lang,
+}: {
+  kind: CardKind;
+  records: AnyCard[];
+  mode: 'trim' | 'bleed';
+  assetStore: ImageAssetStore;
+  lang: Lang;
+}): Promise<string> {
+  await ensureCardBatchAssets(kind, assetStore);
+  const result = await buildCardBatch(kind, records, assetStore, mode, createCanvas);
+  downloadBlob(result.data, cardBatchZipFileName(kind, mode, result.manifest.size));
+  return lang === 'en'
+    ? `Exported ${result.manifest.records.length} cards`
+    : `已导出 ${result.manifest.records.length} 张`;
+}
+
 export async function exportLayeredPsdFile({
   kind,
   draft,
@@ -99,12 +141,7 @@ export async function exportPsdBatchFile({
   lang: Lang;
   onProgress: (message: string) => void;
 }): Promise<string> {
-  await assetStore.load([
-    ...Object.values(TIMING_ASSET),
-    ...Object.values(SPELL_BACKGROUND_ASSET),
-    ...Object.values(LEVEL_BADGE_ASSET),
-    CARD_TEMPLATE_PAGE_ASSET,
-  ]);
+  await ensureCardBatchAssets(kind, assetStore);
   const agPsd = await import('ag-psd');
   const result = await buildPsdZip({
     kind,

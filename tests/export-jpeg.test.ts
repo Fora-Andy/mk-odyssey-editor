@@ -8,7 +8,7 @@ import {
   readJpegDpiDataUrl,
   canvasToJpegDataUrl,
 } from '../src/core/export-jpeg';
-import { buildFrontBackZip, expandItems, pairFileNames } from '../src/core/export-pair';
+import { buildFrontBackZip, expandItems, numberedJpgName, pairFileNames } from '../src/core/export-pair';
 
 function jpegBytes(): Uint8Array {
   const canvas = createCanvas(40, 30);
@@ -58,18 +58,23 @@ describe('正反面导出：编号与展开', () => {
     expect(expanded.map((entry) => entry.item.number)).toEqual(['01', '01', '02']);
   });
 
-  it('文件名按「正面/背面 + 三位连续编号」', () => {
-    expect(pairFileNames(1, '鬼魂')).toEqual({ front: '正面/001_鬼魂.jpg', back: '背面/001_鬼魂.jpg' });
-    expect(pairFileNames(12, 'a/b:c')).toEqual({ front: '正面/012_a_b_c.jpg', back: '背面/012_a_b_c.jpg' });
+  it('图片文件名只用「正面/背面 + 三位连续纯编号」，不带标题或字母', () => {
+    expect(numberedJpgName(1)).toBe('001.jpg');
+    expect(numberedJpgName(12)).toBe('012.jpg');
+    expect(numberedJpgName(1000)).toBe('1000.jpg');
+    expect(pairFileNames(1)).toEqual({ front: '正面/001.jpg', back: '背面/001.jpg' });
+    expect(pairFileNames(12)).toEqual({ front: '正面/012.jpg', back: '背面/012.jpg' });
   });
 
-  it('ZIP 里正反面成对出现且带 manifest', async () => {
+  it('ZIP 里正反面成对出现且带 manifest；标题/列表编号只留在 manifest', async () => {
     const dataUrl = 'data:image/jpeg;base64,aGk=';
     const zip = await buildFrontBackZip([
-      { number: '01', title: '鬼魂', frontDataUrl: dataUrl, backDataUrl: dataUrl, copies: 2 },
+      { number: 'A64', title: 'A64 鬼魂', frontDataUrl: dataUrl, backDataUrl: dataUrl, copies: 2 },
     ]);
     expect(zip.total).toBe(2);
-    expect(zip.files.map((f) => f.frontPath)).toEqual(['正面/001_鬼魂.jpg', '正面/002_鬼魂.jpg']);
-    expect(zip.files.map((f) => f.backPath)).toEqual(['背面/001_鬼魂.jpg', '背面/002_鬼魂.jpg']);
+    expect(zip.files.map((f) => f.frontPath)).toEqual(['正面/001.jpg', '正面/002.jpg']);
+    expect(zip.files.map((f) => f.backPath)).toEqual(['背面/001.jpg', '背面/002.jpg']);
+    expect(zip.files.map((f) => f.number)).toEqual(['A64', 'A64']);
+    expect(zip.files.map((f) => f.title)).toEqual(['A64 鬼魂', 'A64 鬼魂']);
   });
 });

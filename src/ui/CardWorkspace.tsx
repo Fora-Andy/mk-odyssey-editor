@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ImageAssetStore } from '../core/assets';
 import type { ArtifactRecord, CardKind, SpellRecord, UnitRecord } from '../core/cards/types';
 import { setFontLang } from '../core/fonts';
+import CardExportToolbar from './CardExportToolbar';
 import ArtifactFields from './card-workspace/ArtifactFields';
 import RecordActions from './RecordActions';
 import { buildCardConfig } from './card-workspace/config';
 import { layoutPlatesNote, layoutZonesNote, workspaceHint } from './card-workspace/copy';
 import {
+  exportCardBatchFile,
   exportCardImage,
   exportLayeredPsdFile,
   exportPsdBatchFile,
@@ -55,8 +57,6 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const [showGuides, setShowGuides] = useState(true);
   const assetStore = useMemo(() => new ImageAssetStore(), []);
   const [cardArtNonce, setCardArtNonce] = useState(0);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const tableRef = useRef<HTMLInputElement>(null);
 
   const update = (mutate: (record: AnyCard) => void) => {
     updateDraft(mutate);
@@ -152,6 +152,18 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
 
   const exportCard = async (mode: 'trim' | 'bleed') => {
     setMessage(await exportCardImage({ kind, draft, mode, assetStore, lang, renderBleed: config.render }));
+  };
+
+  const exportBatch = async (mode: 'trim' | 'bleed') => {
+    setBusy(true);
+    setMessage(lang === 'en' ? 'Exporting…' : '批量导出中…');
+    try {
+      setMessage(await exportCardBatchFile({ kind, records, mode, assetStore, lang }));
+    } catch (error) {
+      setMessage(`Batch export failed: ${(error as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const exportLayeredPsd = async () => {
@@ -264,28 +276,14 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             </li>
           ))}
         </ul>
-        <div className="toolbar">
-          <button onClick={exportProject}>{lang === 'en' ? 'Export project' : '导出项目'}</button>
-          <button onClick={() => fileRef.current?.click()}>{lang === 'en' ? 'Load project' : '载入项目'}</button>
-        </div>
-        <div className="toolbar">
-          <button onClick={exportTable} title={lang === 'en' ? 'Export CSV (current language)' : '导出 CSV（按当前语言）'}>
-            {lang === 'en' ? 'Export table' : '导出表格'}
-          </button>
-          <button onClick={() => tableRef.current?.click()} title={lang === 'en' ? 'Import CSV / XLSX' : '导入 CSV / XLSX'}>
-            {lang === 'en' ? 'Import table' : '导入表格'}
-          </button>
-        </div>
-        <input
-          ref={tableRef}
-          type="file"
-          accept=".csv,.xlsx,.xls"
-          hidden
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void importTable(file);
-            e.target.value = '';
-          }}
+        <CardExportToolbar
+          lang={lang}
+          busy={busy}
+          onExportProject={exportProject}
+          onLoadProject={loadProject}
+          onExportTable={exportTable}
+          onImportTable={importTable}
+          onExportBatch={exportBatch}
         />
         <p className="hint">{workspaceHint(kind, lang)}</p>
         <p className="hint">
@@ -293,17 +291,6 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             ? 'Text boxes follow the author card: title at y=62 / y=586; body at y=164 / y=680; body uses SimHei 29 with 41.67 leading (1.43).'
             : '正文按作者卡牌排版：标题中心 y≈91 / 615，正文中心 y≈319 / 843；正文使用 SimHei 29、行高 41.67（1.43）。'}
         </p>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void loadProject(file);
-            e.target.value = '';
-          }}
-        />
       </aside>
 
       <main className="stage">

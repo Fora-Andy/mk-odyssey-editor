@@ -162,13 +162,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "f64e75e592970f9730729f95d741736beeb03b59fe32ac9f40ab3fd191dbec8a",
+            "sha256": "22eb372c709ce8f2e157cbb0c3046633b4f1a3f881ae9458eeddd838148e9e66",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "23b9c01891f237aa39cce9413db7ccf959f126947a7b432b12b15b82b1862836",
+            "sha256": "1f53fe2a6048a5bd62288e9d21c7aa4b404ca1b65dd7982e6c50557f2d305c35",
             "warnings": []
           }
         }
@@ -415,13 +415,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "ba924fcd5dcb84f2d12f8acb3f5eb4247ab894c716fabde332074915daa2b246",
+            "sha256": "0bfb484fc63f4f9c6106a902bac6df48d6b8fc8cc309c235c26b46337e6fe66a",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "499b74f8aeb9441e08955e2b07e2afe38bacad182bc1df35c652462bd25a9aff",
+            "sha256": "8efbcad6d208c924e8fa1d7a348cb6e4836d9da626c654d92ed7be880b4d2526",
             "warnings": []
           }
         }

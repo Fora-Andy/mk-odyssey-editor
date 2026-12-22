@@ -10,32 +10,35 @@
 > —— 功能、目录、命令、约定、已知缺口、文档索引的早期版本；最新状态以下方交接为准。
 > 数据边界（公开/个人）见 [docs/数据分类_公开与私用_2026-12-02.md](docs/数据分类_公开与私用_2026-12-02.md)。
 
-> 🚀 **v1.0.1（2026-12-15）**：[发布说明](docs/发布说明_v1.0.1.md) · Git tag `v1.0.1` · 76 个测试文件 / 670 项通过。
+> 🚀 **v1.1.0（2026-12-22）**：[发布说明](docs/发布说明_v1.1_2026-12-22.md) · 源码 tag `v1.1.0` ·
+> Windows 桌面 tag `desktop-1.1` · 88 个测试文件 / 750 项通过。
 > 后续开发交接（2026-12-16，新对话先读）：[交接_2026-12-16_奥德赛DIY后续开发.md](docs/交接_2026-12-16_奥德赛DIY后续开发.md)。
 > 上一版整体交接：[交接_2026-12-15_英文补全与任务看板推进.md](docs/交接_2026-12-15_英文补全与任务看板推进.md)。
-> 当前覆盖：敌人 Token、行动 / 法术 / 神器 / 部队卡、召唤板块、分层 PSD、个人数据本地注入。
+> 当前覆盖：敌人 Token、行动 / 法术 / 神器 / 部队卡、增生卡、召唤板块、分层 PSD、个人数据本地注入。
 
-## Windows 桌面测试版（1.0）
+## Windows 桌面版（1.1）
 
-- 1.0 最终发布包：`release/OdysseyEditor-1.0-win64.zip`（300,773,185 字节；SHA-256
-  `74C7B2B3F81A0AB01518FBF11DF9CEB469417C4C1EC868A5E4300A36DF1575D0`）。
-  2026-12-15 最终重建，包含后续全部修复；Gitee 标签 `desktop-1.0`。
+- 1.1 发布包：`release/OdysseyEditor-1.1-win64.zip`（318,503,420 字节；SHA-256
+  `8C071F5702366C4D44783B14EABA5364D7E32CB80E18DF57015D01EA3060AB04`）。
+  2026-12-22 发布；Gitee 标签 `desktop-1.1`。
 - 解压后双击 `OdysseyEditor.exe`，打开独立程序窗口，不需要浏览器；测试者数据保存在
   `%APPDATA%\OdysseyEditor`。
 - 桌面版在“设置 → 界面缩放（桌面版）”提供 90%–200% 缩放，也可以用 Ctrl + 加号 / 减号 / 0 调整；
   大屏首次启动默认 125%，缩放设置会记住。
-- 该 ZIP 只包含公开示例与素材，不含作者个人数据；窗口显示版本 1.0（内部版本 1.0.0）。
+- 该 ZIP 只包含公开示例与素材，不含作者个人数据；窗口显示版本 1.1（内部版本 1.1.0）。
 - Gitee 发行版（4 个分卷 + `SHA256.txt`）：
-  <https://gitee.com/fora/mk-odyssey-editor/releases/tag/desktop-1.0>
-- 旧群测包已归档为 `release/archive/OdysseyEditor-1.0-win64_8d1bb4e.zip`，不用于本次发布。
+  <https://gitee.com/fora/mk-odyssey-editor/releases/tag/desktop-1.1>
+- 上一版 1.0：`release/OdysseyEditor-1.0-win64.zip`（300,773,185 字节；SHA-256
+  `74C7B2B3F81A0AB01518FBF11DF9CEB469417C4C1EC868A5E4300A36DF1575D0`；Gitee 标签 `desktop-1.0`）。
+- 旧群测包已归档为 `release/archive/OdysseyEditor-1.0-win64_8d1bb4e.zip`。
 - 重新打包：`npm run desktop:build`（先构建网页，再用 Electron 打包到
   `release/desktop-package/win-unpacked`）；配置在 `electron-builder.yml`，
-  详细验收和未签名提示见 [桌面测试版 1.0 发布说明](docs/发布说明_桌面测试版1.0_2026-12-15.md)。
+  详细验收、分卷合并和未签名提示见 [1.1 发布说明](docs/发布说明_v1.1_2026-12-22.md)。
 
 ## ▶ 在线预览（暂时撤下）
 
 在线预览链接已撤下：2026-12-15 检查时 Netlify 账户额度显示未用尽（300 credits / 0 used），
-但生产部署接口仍返回 HTTP 403，当前 1.0 无法上线。请使用 Windows 桌面版，或按下方说明在本机构建。
+但生产部署接口仍返回 HTTP 403，当前版本无法上线。请使用 Windows 桌面版 1.1，或按下方说明在本机构建。
 
 自己构建 / 本地预览：
 
@@ -50,7 +53,7 @@ node scripts/serve-dist.mjs      # 本地自检：http://127.0.0.1:8080/
 
 📖 **[奥德赛规则书 1.1](public/docs/odyssey-rulebook-1.1.pdf)**（仓库内 PDF；编辑器主页也可直接打开） · [raw PDF](https://gitee.com/fora/mk-odyssey-editor/raw/main/public/docs/odyssey-rulebook-1.1.pdf)
 
-按《施工单_卡牌图片生成工具_第一阶段_2026-11-25.md》起步，现已扩展为敌人 / 行动 / 法术 / 神器 / 部队 / 召唤板块的完整工作台；当前状态以 `docs/交接_2026-12-16_奥德赛DIY后续开发.md` 与 `docs/发布说明_v1.0.1.md` 为准。
+按《施工单_卡牌图片生成工具_第一阶段_2026-11-25.md》起步，现已扩展为敌人 / 行动 / 法术 / 神器 / 部队 / 增生卡 / 召唤板块的完整工作台；当前状态以 `AGENTS.md` 与 `docs/发布说明_v1.1_2026-12-22.md` 为准。
 
 ### 卡面字体（2026-12-01）
 

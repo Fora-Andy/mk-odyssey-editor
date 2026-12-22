@@ -1,22 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ImageAssetStore } from '../core/assets';
-import { getAllArt } from '../core/art-db';
+import { getAllArt, getArt } from '../core/art-db';
 import { PRIVATE_SEED_EVENT } from '../core/private-seed';
 import { loadWebFonts, setFontLang } from '../core/fonts';
 import {
-  ACTION_BADGE_ASSET,
-  ACTION_FRAME_ASSET,
-  ACTION_FRAME_BACK_ASSET,
-  ACTION_FRAME_PANEL_ASSET,
-  ADVANCED_ACTION_PANEL_ASSET,
   DEFAULT_ACTION_BADGE,
   actionBadgeAsset,
 } from '../core/action/template';
 import { buildActionBatch } from '../core/action/batch';
+import { cardBatchZipFileName } from '../core/card-jpg-batch';
 import { renderActionExport } from '../core/action/renderer';
 import { buildActionPsd, CARD_PSD_PAGE, CARD_TEMPLATE_PAGE_ASSET, cardPsdFileName, writeCardPsd } from '../core/cards/export-psd';
-import { INLINE_ICONS } from '../core/cards/inline-icons';
-import { TIMING_ASSET } from '../core/cards/template';
 import { CARD_BACK_ASSET, backDataUrl, buildFrontBackZip, drawBackCanvas } from '../core/export-pair';
 import { PSD_MIME } from '../core/psd/layers';
 import { buildPsdZip } from '../core/psd/batch';
@@ -43,11 +37,56 @@ import {
   importActionTable,
   parseActionProject,
 } from './action/action-io';
-import { actionPreviewAssetPaths } from './action/action-assets';
+import { actionBatchAssetPaths, actionPreviewAssetPaths } from './action/action-assets';
 
 interface Props {
   lang: Lang;
   t: (key: string) => string;
+}
+
+/** 批量/预览前把 IndexedDB 里的全部行动卡插画读进 store，避免切卡或批量时丢插画。 */
+async function loadAllActionArt(store: ImageAssetStore): Promise<void> {
+  const entries = await getAllArt();
+  await Promise.all(
+    Object.entries(entries)
+      .filter(([id]) => id.startsWith(ART_PREFIX))
+      .map(([id, dataUrl]) => store.loadDataUrl(id, dataUrl)),
+  );
+}
+
+/** 单独导出当前卡时，按需把这张卡的插画读进 store。 */
+async function ensureActionArt(store: ImageAssetStore, assetId?: string): Promise<void> {
+  if (!assetId || store.get(assetId)) return;
+  try {
+    const dataUrl = await getArt(assetId);
+    if (dataUrl) await store.loadDataUrl(assetId, dataUrl);
+  } catch {
+    /* IndexedDB 不可用时仍让渲染器继续，缺插画会在导出警告里体现 */
+  }
+}
+
+/** 当前卡预览 / 单张导出前，确保牌框、文本框、角标、字体和当前插画都已加载。 */
+async function ensureCurrentActionAssets(
+  store: ImageAssetStore,
+  record: ActionRecord,
+  badgeAssetKey: string,
+): Promise<void> {
+  await Promise.all([
+    store.load(actionPreviewAssetPaths(record, badgeAssetKey)),
+    loadWebFonts(),
+    ensureActionArt(store, record.art?.assetId),
+  ]);
+}
+
+/** 批量导出前把所有颜色/等级牌框、时机、角标、卡背、插画和字体都备齐。 */
+async function ensureBatchActionAssets(
+  store: ImageAssetStore,
+  records: ActionRecord[],
+  includeTemplatePage = false,
+): Promise<void> {
+  const paths = actionBatchAssetPaths(records);
+  if (includeTemplatePage) paths.push(CARD_TEMPLATE_PAGE_ASSET);
+  await Promise.all([store.load(paths), loadAllActionArt(store), loadWebFonts()]);
 }
 
 export default function ActionWorkspace({ lang, t }: Props) {
@@ -71,8 +110,8 @@ export default function ActionWorkspace({ lang, t }: Props) {
   const badgeAssetKey = actionBadgeAsset(draft.badge ?? DEFAULT_ACTION_BADGE) ?? '';
   useEffect(() => {
     let alive = true;
-    const need = actionPreviewAssetPaths(draft, badgeAssetKey);
-    Promise.all([store.load(need), loadWebFonts()]).then(() => {
+    setReady(false);
+    void ensureCurrentActionAssets(store, draft, badgeAssetKey).then(() => {
       if (!alive) return;
       setReady(true);
       setAssetNonce((n) => n + 1);
@@ -80,7 +119,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
     return () => {
       alive = false;
     };
-  }, [store, draft.colorSet, draft.tier, draft.rank, badgeAssetKey]);
+  }, [store, draft.colorSet, draft.tier, draft.rank, badgeAssetKey, draft.art?.assetId]);
 
   // 卡面字体跟编辑器语言走
   useEffect(() => {
@@ -91,16 +130,13 @@ export default function ActionWorkspace({ lang, t }: Props) {
   useEffect(() => {
     let alive = true;
     const loadArt = () => {
-      void getAllArt().then(async (entries) => {
-        if (!alive) return;
-        const loads: Promise<boolean>[] = [];
-        for (const [id, dataUrl] of Object.entries(entries)) {
-          if (id.startsWith(ART_PREFIX)) loads.push(store.loadDataUrl(id, dataUrl));
-        }
-        if (!loads.length) return;
-        await Promise.all(loads);
-        if (alive) setAssetNonce((n) => n + 1);
-      });
+      void loadAllActionArt(store)
+        .then(() => {
+          if (alive) setAssetNonce((n) => n + 1);
+        })
+        .catch(() => {
+          /* IndexedDB 不可用时不影响预览 */
+        });
     };
     loadArt();
     // 个人数据插画在页面渲染后才写入 IndexedDB，写完派发事件 → 这里补一次重绘
@@ -188,6 +224,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
       c.height = h;
       return c;
     };
+    await ensureCurrentActionAssets(store, draft, badgeAssetKey);
     const result = renderActionExport(draft, store, mode, createCanvas);
     const size = mode === 'trim' ? { width: 750, height: 1050 } : { width: 822, height: 1122 };
     const back = store.get(CARD_BACK_ASSET) as unknown as { width: number; height: number } | undefined;
@@ -213,19 +250,14 @@ export default function ActionWorkspace({ lang, t }: Props) {
     setBusy(true);
     setMessage(lang === 'en' ? 'Exporting…' : '批量导出中…');
     try {
-      await store.load([
-        ...INLINE_ICONS.map((icon) => icon.asset),
-        // 批量导出可能包含多种颜色/等级；一次补齐所有行动角标与 1–5 级素材，
-        // 避免高级行动 rank I/II 的等级徽标因未预览过而缺失。
-        ...Object.values(ACTION_BADGE_ASSET).flatMap((group) => Object.values(group)),
-      ]);
+      await ensureBatchActionAssets(store, records);
       const result = await buildActionBatch(records, store, mode, (w, h) => {
         const c = document.createElement('canvas');
         c.width = w;
         c.height = h;
         return c;
       });
-      downloadBlob(result.data, `odyssey-actions_${mode}_${result.manifest.size}px.zip`);
+      downloadBlob(result.data, cardBatchZipFileName('action', mode, result.manifest.size));
       setMessage(
         lang === 'en'
           ? `Exported ${result.manifest.records.length} cards`
@@ -248,6 +280,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
   const exportLayeredPsd = async () => {
     setBusy(true);
     try {
+      await ensureCurrentActionAssets(store, draft, badgeAssetKey);
       const agPsd = await import('ag-psd');
       const build = buildActionPsd(draft, store, createDomCanvas);
       downloadBlob(writeCardPsd(build, agPsd), cardPsdFileName(draft.number, draft.title), PSD_MIME);
@@ -267,16 +300,7 @@ export default function ActionWorkspace({ lang, t }: Props) {
     setBusy(true);
     setMessage(lang === 'en' ? 'Exporting layered PSDs…' : '批量导出分层 PSD 中…');
     try {
-      await store.load([
-        ...Object.values(ACTION_FRAME_ASSET),
-        ...Object.values(ACTION_FRAME_BACK_ASSET),
-        ...Object.values(ACTION_FRAME_PANEL_ASSET),
-        ...Object.values(ADVANCED_ACTION_PANEL_ASSET),
-        ...Object.values(TIMING_ASSET),
-        ...Object.values(ACTION_BADGE_ASSET).flatMap((group) => Object.values(group)),
-        ...INLINE_ICONS.map((icon) => icon.asset),
-        CARD_TEMPLATE_PAGE_ASSET,
-      ]);
+      await ensureBatchActionAssets(store, records, true);
       const agPsd = await import('ag-psd');
       const result = await buildPsdZip({
         kind: 'action',

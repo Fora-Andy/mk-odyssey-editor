@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import path from 'node:path';
+import JSZip from 'jszip';
 import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import {
   ARTIFACT_SAMPLES,
@@ -12,6 +13,11 @@ import {
   renderSpellCard,
   renderUnitCard,
 } from '../src/core/cards/renderer';
+import { buildCardBatch } from '../src/core/cards/batch';
+import { CARD_BACK_ASSET, UNIT_BACK_ASSETS } from '../src/core/export-pair';
+import { INLINE_ICONS } from '../src/core/cards/inline-icons';
+import { ODYSSEY_UNIT_BACK_ASSETS } from '../src/core/cards/template';
+import { loadCardStore } from './enemy-card-fixtures';
 import {
   CARD_LEVELS,
   LEVEL_BADGE_ASSET,
@@ -189,6 +195,40 @@ describe('卡牌工作室：四类卡牌', () => {
     expect(unit.canvas.width).toBe(750);
     expect(unit.canvas.height).toBe(1050);
     expect(readJpegDpiDataUrl(unit.dataUrl)).toBe(300);
+  });
+
+  it('批量 JPG：法术/神器/部队都含正反面，成品出血尺寸与份数统一', async () => {
+    const assets = await loadCardStore([
+      CARD_BACK_ASSET,
+      ...Object.values(UNIT_BACK_ASSETS),
+      ...Object.values(ODYSSEY_UNIT_BACK_ASSETS),
+      ...INLINE_ICONS.map((icon) => icon.asset),
+    ]);
+    const cases = [
+      ['spell', SPELL_SAMPLES[0]],
+      ['artifact', ARTIFACT_SAMPLES[0]],
+      ['unit', UNIT_SAMPLES[0]],
+    ] as const;
+    for (const [kind, sample] of cases) {
+      const record = { ...sample, quantity: 2 };
+      for (const mode of ['trim', 'bleed'] as const) {
+        const result = await buildCardBatch(kind, [record], assets, mode, create);
+        expect(result.manifest.kind).toBe(kind);
+        expect(result.manifest.records).toHaveLength(2);
+        expect(result.manifest.records[0].frontPath).toBe('正面/001.jpg');
+        expect(result.manifest.records[1].backPath).toBe('背面/002.jpg');
+        const zip = await JSZip.loadAsync(result.data);
+        const front = await zip.file('正面/001.jpg')!.async('nodebuffer');
+        const back = await zip.file('背面/001.jpg')!.async('nodebuffer');
+        const frontImage = await loadImage(front);
+        const backImage = await loadImage(back);
+        expect(frontImage.width).toBe(mode === 'trim' ? 750 : 822);
+        expect(frontImage.height).toBe(mode === 'trim' ? 1050 : 1122);
+        expect(backImage.width).toBe(frontImage.width);
+        expect(backImage.height).toBe(frontImage.height);
+        expect(Buffer.compare(front, back)).not.toBe(0);
+      }
+    }
   });
 
   it('行动卡高级版：与基础行动共用牌框版式（缺素材时仍满版）', () => {
