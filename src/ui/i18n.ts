@@ -6,11 +6,12 @@ type Dict = Record<string, string>;
 
 const ZH: Dict = {
   'app.title': '《魔法骑士》生成器',
-  'app.subtitle': '敌人 · 行动 · 法术 · 神器 · 部队',
+  'app.subtitle': '敌人 · 行动 · 法术 · 神器 · 部队 · 增生',
   'tab.home': '主页',
   'tab.enemy': '敌人',
   'tab.cards': '功能牌',
   'tab.action': '行动卡',
+  'tab.proliferation': '增生',
   'tab.spell': '法术卡',
   'tab.artifact': '神器卡',
   'tab.unit': '部队卡',
@@ -121,11 +122,12 @@ const ZH: Dict = {
 
 const EN: Dict = {
   'app.title': 'Mage Knight Generator',
-  'app.subtitle': 'Enemies · Actions · Spells · Artifacts · Units',
+  'app.subtitle': 'Enemies · Actions · Spells · Artifacts · Units · Proliferation',
   'tab.home': 'Home',
   'tab.enemy': 'Enemies',
   'tab.cards': 'Cards',
   'tab.action': 'Action Cards',
+  'tab.proliferation': 'Proliferation',
   'tab.spell': 'Spell Cards',
   'tab.artifact': 'Artifact Cards',
   'tab.unit': 'Unit Cards',

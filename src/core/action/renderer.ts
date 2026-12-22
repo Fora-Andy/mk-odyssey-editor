@@ -2,8 +2,9 @@
 
 import { canvasToJpegDataUrl } from '../export-jpeg';
 import { drawHighlightRect, highlightRectsCentered } from '../cards/highlight';
-import { drawRichCenteredText } from '../cards/draw';
-import { INLINE_ICONS } from '../cards/inline-icons';
+import { computeRichCenteredLayout, drawRichCenteredText } from '../cards/draw';
+import { INLINE_ICONS, hasInlineIconToken } from '../cards/inline-icons';
+import type { RichTextLayout, RichTextLineBox } from '../cards/inline-icons';
 import { bodyFont, bodyScale, getFontLang, titleBoldStroke, titleFont, titleScale } from '../fonts';
 import { psBodyFont, psTitleFont } from '../psd/text';
 import type { DrawOp, PsdTextSpec } from '../psd/layers';
@@ -209,16 +210,57 @@ const PAGE_FULL_BOX = { x: 0, y: 0, width: ACTION_SIZE.width, height: ACTION_SIZ
  * 数组顺序 = Canvas 从底到顶；普通渲染与分层 PSD 导出共用。
  */
 /** 行动卡正文的排版参数 + 实际断行（供界面「卡面拖选」命中测试复用，必须与绘制同源）。 */
+export type ActionBodyTextInfo =
+  | {
+      hasInlineIcons: false;
+      cx: number;
+      blockTop: number;
+      lineHeight: number;
+      size: number;
+      lines: Array<{ text: string; start: number; end: number }>;
+    }
+  | {
+      hasInlineIcons: true;
+      cx: number;
+      blockTop: number;
+      lineHeight: number;
+      size: number;
+      rich: { layout: RichTextLayout; lineBoxes: RichTextLineBox[] };
+    };
+
 export function measureActionBodyText(
   field: 'basicText' | 'powerText',
   text: string,
   measureCtx: CanvasRenderingContext2D,
-): { cx: number; blockTop: number; lineHeight: number; size: number; lines: Array<{ text: string; start: number; end: number }> } | null {
+): ActionBodyTextInfo | null {
   if (!text.trim()) return null;
   const center = field === 'basicText' ? ACTION_BASIC : ACTION_POWER;
   const family = bodyFont();
   const lineFactor = ACTION_TEXT.body.lineHeight / ACTION_TEXT.body.size;
-  let size = Math.round(ACTION_TEXT.body.size * bodyScale());
+  const startSize = Math.round(ACTION_TEXT.body.size * bodyScale());
+  if (hasInlineIconToken(text)) {
+    const layout = computeRichCenteredLayout(
+      measureCtx,
+      text,
+      center.y - ACTION_TEXT.bodyMaxHeight / 2,
+      ACTION_TEXT.maxWidth,
+      ACTION_TEXT.bodyMaxHeight,
+      family,
+      startSize,
+      16,
+      '400',
+      lineFactor,
+    );
+    return {
+      hasInlineIcons: true,
+      cx: center.x,
+      blockTop: layout.blockTop,
+      lineHeight: layout.lineHeight,
+      size: layout.size,
+      rich: { layout: layout.layout, lineBoxes: layout.lineBoxes },
+    };
+  }
+  let size = startSize;
   let lineHeight = Math.round(size * lineFactor);
   let lines: Array<{ text: string; start: number; end: number }> = [];
   for (; size >= 16; size -= 1) {
@@ -228,7 +270,7 @@ export function measureActionBodyText(
     if (lines.length * lineHeight <= ACTION_TEXT.bodyMaxHeight) break;
   }
   const total = lines.length * lineHeight;
-  return { cx: center.x, blockTop: center.y - total / 2, lineHeight, size, lines };
+  return { hasInlineIcons: false, cx: center.x, blockTop: center.y - total / 2, lineHeight, size, lines };
 }
 
 export function actionCardOps(
@@ -379,8 +421,8 @@ export function actionCardOps(
     }
   }
 
-  // 高级行动等级：无 / I / II。I/II 沿用部队 1/2 级同一张官方等级徽标，
-  // 位置、高度也用部队的同一套坐标（ACTION_RANK_LAYOUT 直接引用 UNIT_LAYOUT.level）。
+  // 高级行动等级：无 / I / II。I/II 沿用部队 1/2 级同一张官方等级徽标；
+  // 位置统一使用基础行动右上角标坐标（ACTION_BADGE_BOX 的中心，高度 93）。
   if (advanced) {
     const rank = record.rank ?? 'none';
     const rankAsset = actionRankAsset(rank);
@@ -480,6 +522,7 @@ export function actionCardOps(
       if (lines.length * lineHeight <= ACTION_TEXT.bodyMaxHeight) break;
     }
     const total = lines.length * lineHeight;
+    const hasInlineIcons = hasInlineIconToken(text);
     const textSpec: PsdTextSpec = {
       content: lines.join('\n'),
       fontName: psBodyFont(),
@@ -506,7 +549,8 @@ export function actionCardOps(
         const highlights = (record.highlights ?? []).filter(
           (highlight) => highlight.field === field && highlight.paragraph === 0,
         );
-        if (highlights.length > 0) {
+        // 富文本分支由 drawRichCenteredText 按自己的行布局画高亮，这里不能再用旧断行重画一遍。
+        if (highlights.length > 0 && !hasInlineIcons) {
           const blockTop = center.y - total / 2;
           for (const highlight of highlights) {
             const rects = highlightRectsCentered(lineInfos, highlight.start, highlight.end, {
@@ -521,7 +565,7 @@ export function actionCardOps(
         }
         ctx.fillStyle = ACTION_TEXT.body.color;
         // 正文里带 {iconId} 时走富文本排版（图标参与断行），否则保持原路径
-        if (/\{[a-z0-9_-]+\}/.test(text)) {
+        if (hasInlineIcons) {
           drawRichCenteredText(
             ctx,
             text,

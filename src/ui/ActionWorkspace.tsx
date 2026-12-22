@@ -26,6 +26,7 @@ import type { Lang } from './i18n';
 import ActionSidebar from './action/ActionSidebar';
 import ActionPreviewCanvas from './action/ActionPreviewCanvas';
 import ActionPropertiesPanel from './action/ActionPropertiesPanel';
+import { deleteRecordAndRenumber, insertCopyBelow } from './record-list';
 import { useDraftHistory } from './editor-history';
 import { useEditorShortcuts } from './editor-shortcuts';
 import {
@@ -158,6 +159,26 @@ export default function ActionWorkspace({ lang, t }: Props) {
     setRecords((prev) => [...prev, r]);
     setSelectedId(r.id);
     replaceDraft(r);
+  };
+
+  const duplicateRecord = () => {
+    const copy = clone(draft);
+    copy.id = `action-${Date.now()}`;
+    const result = insertCopyBelow(records, selectedId, copy);
+    setRecords(result.records);
+    setSelectedId(result.copy.id);
+    replaceDraft(result.copy);
+    setMessage(lang === 'en' ? 'Duplicated' : '已复制');
+  };
+
+  const deleteRecord = () => {
+    if (records.length <= 1) return;
+    const result = deleteRecordAndRenumber(records, selectedId);
+    if (!result.next) return;
+    setRecords(result.records);
+    setSelectedId(result.next.id);
+    replaceDraft(result.next);
+    setMessage(lang === 'en' ? 'Deleted' : '已删除');
   };
 
   const exportCard = async (mode: 'trim' | 'bleed') => {
@@ -384,6 +405,9 @@ export default function ActionWorkspace({ lang, t }: Props) {
         draft={draft}
         update={update}
         save={save}
+        onDuplicate={duplicateRecord}
+        onDelete={deleteRecord}
+        deleteDisabled={records.length <= 1}
         store={store}
         setMessage={setMessage}
       />

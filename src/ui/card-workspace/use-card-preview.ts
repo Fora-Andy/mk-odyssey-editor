@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { WheelEvent as ReactWheelEvent } from 'react';
 import type { ImageAssetStore } from '../../core/assets';
-import { computeCenteredLayout } from '../../core/cards/draw';
+import { computeCenteredLayout, computeRichCenteredLayout } from '../../core/cards/draw';
 import {
   HIGHLIGHT_STYLE,
   highlightRectsCentered,
@@ -10,7 +10,13 @@ import {
   selectionRange,
 } from '../../core/cards/highlight';
 import type { TextHighlight } from '../../core/cards/highlight';
-import { richTextLineBoxes, richTextRects } from '../../core/cards/inline-icons';
+import {
+  hasInlineIconToken,
+  hitTestRichTextCentered,
+  richTextLineBoxes,
+  richTextRects,
+  richTextRectsCentered,
+} from '../../core/cards/inline-icons';
 import { drawPreviewGuides } from '../../core/preview-guides';
 import { artifactTextBlock, spellTextBlock } from '../../core/cards/renderer';
 import {
@@ -149,6 +155,21 @@ export function useCardPreview({
     if (!block || !measureCtx) return null;
     const text = cardTextFieldValue(draft, field).trim();
     if (!text) return null;
+    if (hasInlineIconToken(text)) {
+      const rich = computeRichCenteredLayout(
+        measureCtx,
+        text,
+        block.top,
+        block.maxWidth,
+        block.maxHeight,
+        block.fontFamily,
+        block.startSize,
+        block.minSize,
+        block.weight,
+        block.lineHeightFactor,
+      );
+      return { block, text, hasInlineIcons: true as const, rich };
+    }
     const layout = computeCenteredLayout(
       measureCtx,
       text,
@@ -161,7 +182,7 @@ export function useCardPreview({
       block.weight,
       block.lineHeightFactor,
     );
-    return { block, layout, text };
+    return { block, text, hasInlineIcons: false as const, layout };
   };
   const cardHitTest = (x: number, y: number) => {
     if (kind !== 'spell' && kind !== 'artifact') return null;
@@ -171,14 +192,22 @@ export function useCardPreview({
     for (const field of fields) {
       const info = cardTextLayout(field);
       if (!info) continue;
-      const { block, layout } = info;
+      const { block } = info;
       if (y < block.top || y > block.top + block.maxHeight) continue;
       if (x < block.cx - block.maxWidth / 2 || x > block.cx + block.maxWidth / 2) continue;
-      measureCtx.font = `${block.weight} ${layout.size}px ${block.fontFamily}`;
-      const index = hitTestCentered(layout.lines, x, y, {
+      if (info.hasInlineIcons) {
+        const index = hitTestRichTextCentered(info.rich.layout, info.rich.lineBoxes, x, y, {
+          centerX: block.cx,
+          top: info.rich.blockTop,
+        });
+        if (index !== null) return { field, index };
+        continue;
+      }
+      measureCtx.font = `${block.weight} ${info.layout.size}px ${block.fontFamily}`;
+      const index = hitTestCentered(info.layout.lines, x, y, {
         centerX: block.cx,
-        blockTop: layout.blockTop,
-        lineHeight: layout.lineHeight,
+        blockTop: info.layout.blockTop,
+        lineHeight: info.layout.lineHeight,
         measure: (value) => measureCtx.measureText(value).width,
       });
       if (index !== null) return { field, index };
@@ -207,14 +236,25 @@ export function useCardPreview({
     if ((kind === 'spell' || kind === 'artifact') && cardSelection) {
       const info = cardTextLayout(cardSelection.field);
       if (info && measureCtx) {
-        measureCtx.font = `${info.block.weight} ${info.layout.size}px ${info.block.fontFamily}`;
-        const rects = highlightRectsCentered(info.layout.lines, cardSelection.start, cardSelection.end, {
-          centerX: info.block.cx,
-          blockTop: info.layout.blockTop,
-          lineHeight: info.layout.lineHeight,
-          fontSize: info.layout.size,
-          measure: (value) => measureCtx.measureText(value).width,
-        });
+        const rects = info.hasInlineIcons
+          ? richTextRectsCentered(info.rich.layout, cardSelection.start, cardSelection.end, {
+              centerX: info.block.cx,
+              top: info.rich.blockTop,
+              lineHeight: info.rich.lineHeight,
+              lineBoxes: info.rich.lineBoxes,
+              fontSize: info.rich.size,
+              padX: HIGHLIGHT_STYLE.padX,
+            })
+          : (() => {
+              measureCtx.font = `${info.block.weight} ${info.layout.size}px ${info.block.fontFamily}`;
+              return highlightRectsCentered(info.layout.lines, cardSelection.start, cardSelection.end, {
+                centerX: info.block.cx,
+                blockTop: info.layout.blockTop,
+                lineHeight: info.layout.lineHeight,
+                fontSize: info.layout.size,
+                measure: (value) => measureCtx.measureText(value).width,
+              });
+            })();
         ctx.save();
         ctx.fillStyle = 'rgba(72, 128, 216, 0.30)';
         for (const rect of rects) ctx.fillRect(rect.x, rect.y, rect.width, rect.height);

@@ -93,6 +93,11 @@ const EFFECT_MODE_DICT: Dict = {
   dual: { zh: '双效果', en: 'Dual' },
   single: { zh: '单效果', en: 'Single' },
 };
+/** 布尔列：中英文「是/否」、Yes/No 和 true/false 都认。 */
+const YES_NO_DICT: Dict = {
+  true: { zh: '是', en: 'Yes' },
+  false: { zh: '否', en: 'No' },
+};
 const MAGIC_DICT: Dict = {
   red: { zh: '红', en: 'Red' },
   white: { zh: '白', en: 'White' },
@@ -190,6 +195,8 @@ const UNIT_COLUMNS: TableColumn[] = [
   { key: 'statusMarkers', zh: '特殊标记', en: 'Special markers' },
   { key: 'quantity', zh: '份数', en: 'Quantity' },
   { key: 'notes', zh: '备注', en: 'Notes' },
+  /** 新列追加在最后，避免改变已有部队表的列顺序。 */
+  { key: 'odysseyUnit', zh: '奥德赛部队', en: 'Odyssey unit' },
 ];
 
 const CARD_TABLE_COLUMNS: Record<CardTableKind, TableColumn[]> = {
@@ -239,6 +246,7 @@ function cardRecordToRow(kind: CardTableKind, record: any, lang: TableLang): Tab
     row.powerText = String(record.powerText ?? '');
   } else if (kind === 'unit') {
     row.tier = labelOf(UNIT_TIER_DICT, record.tier ?? 'basic', lang);
+    row.odysseyUnit = labelOf(YES_NO_DICT, record.odysseyUnit ? 'true' : 'false', lang);
     row.cost = record.cost != null ? String(record.cost) : '';
     row.level = record.level != null ? String(record.level) : '';
     row.armour = record.armour != null ? String(record.armour) : record.defence != null ? String(record.defence) : '';
@@ -516,6 +524,18 @@ export function applyCardTable(
         const tier = pickUnitTier(row.tier);
         if (tier) r.tier = tier;
         else issues.push({ row: rowNo, column: 'tier', message: `无法识别的类型「${row.tier}」` });
+      }
+      if (row.odysseyUnit != null && row.odysseyUnit.trim() !== '') {
+        const flag = pick(row.odysseyUnit, YES_NO_DICT);
+        if (flag === 'true') r.odysseyUnit = true;
+        else if (flag === 'false') delete r.odysseyUnit;
+        else {
+          issues.push({
+            row: rowNo,
+            column: 'odysseyUnit',
+            message: `无法识别的奥德赛部队取值「${row.odysseyUnit}」`,
+          });
+        }
       }
       const cost = numValue(row.cost, 'cost', issues, rowNo);
       if (cost != null) r.cost = cost;

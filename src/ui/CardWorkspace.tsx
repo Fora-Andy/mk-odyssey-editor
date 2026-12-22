@@ -3,6 +3,7 @@ import { ImageAssetStore } from '../core/assets';
 import type { ArtifactRecord, CardKind, SpellRecord, UnitRecord } from '../core/cards/types';
 import { setFontLang } from '../core/fonts';
 import ArtifactFields from './card-workspace/ArtifactFields';
+import RecordActions from './RecordActions';
 import { buildCardConfig } from './card-workspace/config';
 import { layoutPlatesNote, layoutZonesNote, workspaceHint } from './card-workspace/copy';
 import {
@@ -14,6 +15,7 @@ import {
   importTableFile,
   loadProjectFile,
 } from './card-workspace/io';
+import OdysseyUnitBackPreview from './card-workspace/OdysseyUnitBackPreview';
 import {
   clone,
   loadRecords,
@@ -31,6 +33,7 @@ import { useCardPreview } from './card-workspace/use-card-preview';
 import { usePreviewAssets, useCardArtAssets } from './card-workspace/use-preview-assets';
 import { useDraftHistory } from './editor-history';
 import { useEditorShortcuts } from './editor-shortcuts';
+import { deleteRecordAndRenumber, insertCopyBelow } from './record-list';
 import type { Lang } from './i18n';
 
 interface Props {
@@ -126,6 +129,27 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
     setMessage('');
   };
 
+  const duplicateRecord = () => {
+    const copy = clone(draft);
+    copy.id = `${kind}-${Date.now()}`;
+    const result = insertCopyBelow(records, selectedId, copy);
+    setRecords(result.records);
+    setSelectedId(result.copy.id);
+    replaceDraft(result.copy);
+    setMessage(lang === 'en' ? 'Duplicated' : '已复制');
+  };
+
+  const deleteRecord = () => {
+    if (records.length <= 1) return;
+    const result = deleteRecordAndRenumber(records, selectedId);
+    if (!result.next) return;
+    setRecords(result.records);
+    setSelectedId(result.next.id);
+    replaceDraft(result.next);
+    setWarnings([]);
+    setMessage(lang === 'en' ? 'Deleted' : '已删除');
+  };
+
   const exportCard = async (mode: 'trim' | 'bleed') => {
     setMessage(await exportCardImage({ kind, draft, mode, assetStore, lang, renderBleed: config.render }));
   };
@@ -201,6 +225,20 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
   const artifactDraft = draft as ArtifactRecord;
   const unitDraft = draft as UnitRecord;
   const artDraggable = (kind === 'unit' || kind === 'artifact') && Boolean((draft as UnitRecord | ArtifactRecord).art);
+  const odysseyUnit = kind === 'unit' && unitDraft.odysseyUnit === true;
+  const frontCanvas = (
+    <canvas
+      ref={previewRef}
+      width={config.size.width}
+      height={config.size.height}
+      className={`preview${artDraggable ? ' art-drag' : ''}`}
+      onPointerDown={onPreviewPointerDown}
+      onPointerMove={onPreviewPointerMove}
+      onPointerUp={onPreviewPointerUp}
+      onPointerCancel={onPreviewPointerUp}
+      onWheel={onPreviewWheel}
+    />
+  );
 
   return (
     <div className="workspace">
@@ -275,18 +313,28 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
             {config.size.width} × {config.size.height} · {lang === 'en' ? 'trim' : '成品'} {config.trim.width} × {config.trim.height} · 300 DPI
           </span>
         </div>
-        <div className="canvas-wrap">
-          <canvas
-            ref={previewRef}
-            width={config.size.width}
-            height={config.size.height}
-            className={`preview${artDraggable ? ' art-drag' : ''}`}
-            onPointerDown={onPreviewPointerDown}
-            onPointerMove={onPreviewPointerMove}
-            onPointerUp={onPreviewPointerUp}
-            onPointerCancel={onPreviewPointerUp}
-            onWheel={onPreviewWheel}
-          />
+        <div className={odysseyUnit ? 'canvas-wrap card-pair-wrap' : 'canvas-wrap'}>
+          {odysseyUnit ? (
+            <div className="card-pair">
+              <div className="card-side">
+                <span className="card-side-label">{lang === 'en' ? 'Front' : '正面'}</span>
+                {frontCanvas}
+              </div>
+              <div className="card-side">
+                <span className="card-side-label">{lang === 'en' ? 'Back' : '背面'}</span>
+                <OdysseyUnitBackPreview
+                  unit={unitDraft}
+                  assetStore={assetStore}
+                  assetsReady={assetsReady}
+                  width={config.size.width}
+                  height={config.size.height}
+                  lang={lang}
+                />
+              </div>
+            </div>
+          ) : (
+            frontCanvas
+          )}
         </div>
         <div className="stage-controls">
           <button onClick={() => exportCard('trim')}>
@@ -322,13 +370,15 @@ export default function CardWorkspace({ kind, lang, t }: Props) {
       <section className="panel">
         <div className="panel-head">
           <h2>{lang === 'en' ? 'Properties' : '属性'}</h2>
-          <button
-            onClick={save}
-            title={lang === 'en' ? 'Save (Ctrl+S)' : '保存到列表（Ctrl+S）'}
-            aria-keyshortcuts="Control+S"
-          >
-            {lang === 'en' ? 'Save' : '保存到列表'}
-          </button>
+          <RecordActions
+            lang={lang}
+            t={t}
+            recordLabel={`${draft.number} ${draft.title}`}
+            deleteDisabled={records.length <= 1}
+            onSave={save}
+            onDuplicate={duplicateRecord}
+            onDelete={deleteRecord}
+          />
         </div>
         <div className="form">
           <fieldset>

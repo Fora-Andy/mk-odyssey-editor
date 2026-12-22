@@ -187,4 +187,9 @@ export interface UnitRecord {
    * 2026-12-13 招募地点：最多 3 个、互不重复；图标画在左侧竖幅上（位置见 UNIT_RECRUIT_LAYOUT）。
    */
   recruits?: import('./template').UnitRecruitLocation[];
+  /**
+   * 2026-12-16 奥德赛部队：勾选后卡牌带背面，编辑器正背面同屏显示。
+   * 背面内容与专用图片后续开发；当前预览/导出先用通用部队卡背景占位。
+   */
+  odysseyUnit?: boolean;
 }

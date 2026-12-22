@@ -8,4 +8,5 @@ export type { CanvasFactory, CardAssetStore, CardRenderResult, CardTextBlock } f
 export { spellTextBlock, spellCardOps, renderSpellCard } from './render/spell';
 export { artifactTextBlock, artifactCardOps, renderArtifactCard } from './render/artifact';
 export { unitCardOps, renderUnitCard } from './render/unit';
+export { renderOdysseyUnitBack } from './render/unit-back';
 export { renderCardTrim } from './render/trim';

@@ -30,6 +30,8 @@ import { loadWebFonts } from '../core/fonts';
 import type { EnemyRecord } from '../core/types';
 import { buildEnemyViewModel } from '../types/enemy/adapter';
 import EnemyForm from './EnemyForm';
+import RecordActions from './RecordActions';
+import { deleteRecordAndRenumber, insertCopyBelow } from './record-list';
 import { useDraftHistory } from './editor-history';
 import { useEditorShortcuts } from './editor-shortcuts';
 import { COLOR_LABEL as COLOR_LABEL_I18N, type Lang } from './i18n';
@@ -332,25 +334,25 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
 
   const duplicateRecord = () => {
     if (!draft) return;
-    const r = clone(draft);
-    r.id = `enemy-${Date.now()}`;
-    r.number = `${draft.number}-copy`;
-    r.name = `${draft.name}*`;
-    setRecords((prev) => [...prev, r]);
-    setSelectedId(r.id);
-    replaceDraft(r);
-    setJsonText(JSON.stringify(r, null, 2));
+    const copy = clone(draft);
+    copy.id = `enemy-${Date.now()}`;
+    const result = insertCopyBelow(records, selectedId, copy);
+    setRecords(result.records);
+    setSelectedId(result.copy.id);
+    replaceDraft(result.copy);
+    setJsonText(JSON.stringify(result.copy, null, 2));
+    setMessage(lang === 'en' ? 'Duplicated' : '已复制');
   };
 
   const deleteRecord = () => {
-    const next = records.filter((r) => r.id !== selectedId);
-    setRecords(next);
-    const first = next[0];
-    if (first) {
-      setSelectedId(first.id);
-      replaceDraft(first);
-      setJsonText(JSON.stringify(first, null, 2));
-    }
+    if (records.length <= 1) return;
+    const result = deleteRecordAndRenumber(records, selectedId);
+    if (!result.next) return;
+    setRecords(result.records);
+    setSelectedId(result.next.id);
+    replaceDraft(result.next);
+    setJsonText(JSON.stringify(result.next, null, 2));
+    setMessage(lang === 'en' ? 'Deleted' : '已删除');
   };
 
   const applyJson = () => {
@@ -582,10 +584,6 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
           <h2>{t('list.title')}</h2>
           <div className="row">
             <button className="mini" onClick={createRecord}>+ {t('list.new')}</button>
-            <button className="mini" onClick={duplicateRecord}>{t('list.duplicate')}</button>
-            <button className="mini danger" onClick={deleteRecord} disabled={records.length <= 1}>
-              {t('list.delete')}
-            </button>
           </div>
         </div>
         <input
@@ -746,13 +744,15 @@ export default function EnemyWorkspace({ lang, t, active, onStatus }: Props) {
       <section className="panel">
         <div className="panel-head">
           <h2>{t('form.title')}</h2>
-          <button
-            onClick={saveDraft}
-            title={lang === 'en' ? 'Save (Ctrl+S)' : '保存到列表（Ctrl+S）'}
-            aria-keyshortcuts="Control+S"
-          >
-            {t('form.save')}
-          </button>
+          <RecordActions
+            lang={lang}
+            t={t}
+            recordLabel={`${draft.number} ${draft.name}`}
+            deleteDisabled={records.length <= 1}
+            onSave={saveDraft}
+            onDuplicate={duplicateRecord}
+            onDelete={deleteRecord}
+          />
         </div>
         <EnemyForm record={draft} lang={lang} t={t} update={update} onArtFile={importArt} />
         <details className="advanced">

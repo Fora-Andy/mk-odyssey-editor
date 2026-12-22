@@ -88,13 +88,13 @@
           "design": {
             "width": 822,
             "height": 1122,
-            "sha256": "6645b9f5de17caf4bce83b2f44a77812077e48ee487b92042a5b7cd7264f8151",
+            "sha256": "85f07d12b406646d0b3d2461e74ba41675df7c10cd9bf1a36789d7fd4e2b14c6",
             "warnings": []
           },
           "trim": {
             "width": 750,
             "height": 1050,
-            "sha256": "4beeaf88bfee69ab8217b0d6aedd61cd7d5ec6bbb27b4e4d3d7e7aeb72739295",
+            "sha256": "c9bce6bd103901aff36cc67386307f273063ceb9db8b446a2c7365e1dd4817a6",
             "warnings": []
           }
         }
@@ -507,7 +507,7 @@
           "level": 1,
           "defence": 4,
           "bodyText": "移动力2。\n本回合中森林、丘陵和沼泽的移动费用降低1点，最低至0。\n\n格挡3。",
-          "notes": "基本部队示例（文字为占位）"
+          "notes": "普通部队示例（文字为占位）"
         },
         "renders": {
           "design": {
@@ -538,7 +538,7 @@
           "level": 2,
           "defence": 6,
           "bodyText": "格挡5。\n相邻的友方部队获得格挡+1。\n\n重整：弃置一张创伤卡牌。",
-          "notes": "高级部队示例（文字为占位）"
+          "notes": "精英部队示例（文字为占位）"
         },
         "renders": {
           "design": {

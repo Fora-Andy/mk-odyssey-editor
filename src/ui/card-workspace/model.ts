@@ -121,6 +121,7 @@ export function normalizeRecord(kind: CardKind, record: AnyCard): AnyCard {
   if (unit.statusMarker && !UNIT_STATUS_MARKERS.includes(unit.statusMarker)) {
     delete unit.statusMarker;
   }
+  if (unit.odysseyUnit !== true) delete unit.odysseyUnit;
   // 旧草稿可能含非法或重复项；只保留五个已知抗性，按固定顺序最多三项。
   if (Array.isArray(unit.resistances)) {
     const source = unit.resistances;

@@ -4,7 +4,7 @@
  */
 import path from 'node:path';
 import { GlobalFonts } from '@napi-rs/canvas';
-import { BUNDLED_FONTS } from './fonts';
+import { ALL_BUNDLED_FONTS } from './fonts';
 
 let registered = false;
 
@@ -14,7 +14,7 @@ let registered = false;
 export function registerNodeFonts(assetsRoot = path.resolve('public/assets')): void {
   if (registered) return;
   registered = true;
-  for (const { family, file } of BUNDLED_FONTS) {
+  for (const { family, file } of ALL_BUNDLED_FONTS) {
     try {
       GlobalFonts.registerFromPath(path.join(assetsRoot, file), family);
     } catch {

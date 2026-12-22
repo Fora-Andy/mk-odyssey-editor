@@ -45,7 +45,8 @@ export async function exportCardImage({
   const canvas = (face as { canvas: any }).canvas;
   const size = { width: canvas.width, height: canvas.height };
   const frontData = canvasToJpegDataUrl(canvas);
-  const backPath = cardBackAssetFor(kind, kind === 'unit' ? (draft as UnitRecord).tier : undefined);
+  const unitDraft = kind === 'unit' ? (draft as UnitRecord) : undefined;
+  const backPath = cardBackAssetFor(kind, unitDraft?.tier, unitDraft?.odysseyUnit === true);
   const back = (
     assetStore.get(backPath) ??
     (backPath !== CARD_BACK_ASSET ? assetStore.get(CARD_BACK_ASSET) : undefined)

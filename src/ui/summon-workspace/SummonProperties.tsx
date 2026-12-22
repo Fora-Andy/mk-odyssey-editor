@@ -19,13 +19,18 @@ import {
 } from '../../core/summon/elements';
 import { locationPlacementAsset } from '../../core/summon/location-layout';
 import type { Lang } from '../i18n';
+import RecordActions from '../RecordActions';
 import { EdgeOptions, EdgeThumb, TERRAINS, edgeLabelOf, edgeTitle } from './shared';
 
 interface Props {
   draft: SummonTileRecord;
   lang: Lang;
+  t: (key: string) => string;
   update: (mutate: (record: SummonTileRecord) => void) => void;
   onSave: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+  deleteDisabled: boolean;
   activeEdge: number;
   onSelectEdge: (edge: number) => void;
   edgeSectionRef: RefObject<HTMLFieldSetElement>;
@@ -37,8 +42,12 @@ interface Props {
 export default function SummonProperties({
   draft,
   lang,
+  t,
   update,
   onSave,
+  onDuplicate,
+  onDelete,
+  deleteDisabled,
   activeEdge,
   onSelectEdge,
   edgeSectionRef,
@@ -55,14 +64,16 @@ export default function SummonProperties({
     <section className="panel">
       <div className="panel-head">
         <h2>{lang === 'en' ? 'Tile' : '板块属性'}</h2>
-        <button
-          disabled={!draft.number}
-          onClick={onSave}
-          title={lang === 'en' ? 'Save (Ctrl+S)' : '保存到列表（Ctrl+S）'}
-          aria-keyshortcuts="Control+S"
-        >
-          {lang === 'en' ? 'Save' : '保存到列表'}
-        </button>
+        <RecordActions
+          lang={lang}
+          t={t}
+          recordLabel={`${draft.number} ${draft.title}`}
+          saveDisabled={!draft.number}
+          deleteDisabled={deleteDisabled}
+          onSave={onSave}
+          onDuplicate={onDuplicate}
+          onDelete={onDelete}
+        />
       </div>
 
       <div className="form">

@@ -190,6 +190,8 @@ export const unitRecordSchema = z.object({
     .optional(),
   notes: z.string().optional(),
   quantity: z.number().int().min(1).max(99).optional(),
+  /** 2026-12-16 奥德赛部队：勾选后正背面同屏显示。 */
+  odysseyUnit: z.boolean().optional(),
   /** 2026-12-06 瘴气符文：文本高亮区间 */
   highlights: z.array(textHighlightSchema).optional(),
   /** 2026-12-13 招募地点：最多 3 个、互不重复。 */

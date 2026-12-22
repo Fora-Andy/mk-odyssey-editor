@@ -80,17 +80,24 @@ describe('行内图标（2026-12-07）', () => {
     expect(layout.lines[1].items.map((item) => item.text).join('')).toBe('{poison}ef');
   });
 
-  it('richTextRects：图标单独成框、文字连续成框', () => {
+  it('richTextRects：文字与图标连续成框，含图标的连续段按行框高度包住图标', () => {
     const measure = (text: string) => text.length * 10;
     const layout = layoutRichText('ab{poison}cd', { maxWidth: 200, fontSize: 20, measure });
     const rects = richTextRects(layout, 0, 2, { left: 100, top: 50, lineHeight: 30, fontSize: 20 });
     expect(rects).toHaveLength(1);
     expect(rects[0].x).toBe(100);
     expect(rects[0].width).toBe(20);
+    expect(rects[0].height).toBe(Math.round(20 * 1.15));
     const iconRects = richTextRects(layout, 2, 10, { left: 100, top: 50, lineHeight: 30, fontSize: 20 });
     expect(iconRects).toHaveLength(1);
     expect(iconRects[0].x).toBeCloseTo(100 + 20, 3);
     expect(iconRects[0].width).toBeCloseTo(40 * POISON.ratio, 3);
+    expect(iconRects[0].height).toBe(40);
+    const combined = richTextRects(layout, 0, 10, { left: 100, top: 50, lineHeight: 30, fontSize: 20 });
+    expect(combined).toHaveLength(1);
+    expect(combined[0].x).toBe(100);
+    expect(combined[0].width).toBeCloseTo(20 + 40 * POISON.ratio, 3);
+    expect(combined[0].height).toBe(40);
   });
 
   it('渲染器把图标画进正文（与无图标版本有差异）', async () => {

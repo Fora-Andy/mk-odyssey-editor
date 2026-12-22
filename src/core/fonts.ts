@@ -27,6 +27,8 @@ export const FONT_FAMILIES = {
   moolboran: 'MoolBoran',
   /** 英文强调/小字：FaberSansPro-Halbfett 的精简子集 */
   faber: 'Faber Sans Pro 85',
+  /** 增生卡标题：作者指定「怨霊」字体（PSD 内部名 onryou） */
+  onryou: 'onryou',
 } as const;
 
 interface BundledFont {
@@ -41,6 +43,15 @@ export const BUNDLED_FONTS: BundledFont[] = [
   { family: FONT_FAMILIES.moolboran, file: 'fonts/MoolBoran-Regular.ttf' },
   { family: FONT_FAMILIES.faber, file: 'fonts/FaberSansPro-85.otf' },
 ];
+
+/** 增生卡按需加载的字体；不跟着通用卡面字体一起预载，避免 14MB 字体拖慢其它工作区。 */
+export const PROLIFERATION_FONT: BundledFont = {
+  family: FONT_FAMILIES.onryou,
+  file: 'fonts/onryou.ttf',
+};
+
+/** Node 端注册用：所有随包字体（含增生标题字体）。 */
+export const ALL_BUNDLED_FONTS: BundledFont[] = [...BUNDLED_FONTS, PROLIFERATION_FONT];
 
 let currentLang: FontLang = 'zh';
 
@@ -70,6 +81,16 @@ const BODY_EN = `"${FONT_FAMILIES.moolboran}", "${FONT_FAMILIES.faber}", "SimHei
  */
 export function titleFont(lang: FontLang = currentLang): string {
   return lang === 'en' ? TITLE_EN : TITLE_ZH;
+}
+
+/** 增生卡标题固定使用「怨霊」；缺字时回退到宋体。 */
+export function proliferationTitleFont(): string {
+  return `"${FONT_FAMILIES.onryou}", "STSong", "SimSun", serif`;
+}
+
+/** 怨霊字体没有（或映射为空字形）的个别汉字，逐字回退到宋体。 */
+export function proliferationTitleFallbackFont(): string {
+  return `"STSong", "SimSun", serif`;
 }
 
 /** 卡面正文/效果文字：中文 SimHei，英文 MoolBoran。 */
@@ -110,27 +131,34 @@ export function titleBoldStroke(size: number, lang: FontLang = currentLang): num
   if (lang === 'en') return 0;
   return Math.max(0.8, size * 0.05);
 }
-let webFontsPromise: Promise<void> | null = null;
+const webFontPromises = new Map<string, Promise<void>>();
+
+function loadWebFont({ family, file }: BundledFont): Promise<void> {
+  const cached = webFontPromises.get(family);
+  if (cached) return cached;
+  const promise = (async () => {
+    if (typeof document === 'undefined' || typeof FontFace === 'undefined' || !document.fonts) return;
+    try {
+      const face = new FontFace(family, `url(${assetUrl(file)})`);
+      await face.load();
+      document.fonts.add(face);
+    } catch {
+      /* 单个字体失败不阻塞渲染，回退字体继续用 */
+    }
+  })();
+  webFontPromises.set(family, promise);
+  return promise;
+}
 
 /**
  * 浏览器端注册随包字体。必须在画第一帧之前 await（否则 canvas 会先用回退字体画）。
  * Node 端调用时直接 resolve（测试用 fonts-node.ts）。
  */
 export function loadWebFonts(): Promise<void> {
-  if (webFontsPromise) return webFontsPromise;
-  webFontsPromise = (async () => {
-    if (typeof document === 'undefined' || typeof FontFace === 'undefined' || !document.fonts) return;
-    await Promise.all(
-      BUNDLED_FONTS.map(async ({ family, file }) => {
-        try {
-          const face = new FontFace(family, `url(${assetUrl(file)})`);
-          await face.load();
-          document.fonts.add(face);
-        } catch {
-          /* 单个字体失败不阻塞渲染，回退字体继续用 */
-        }
-      }),
-    );
-  })();
-  return webFontsPromise;
+  return Promise.all(BUNDLED_FONTS.map(loadWebFont)).then(() => undefined);
+}
+
+/** 增生卡专用标题字体按需加载。 */
+export function loadProliferationFont(): Promise<void> {
+  return loadWebFont(PROLIFERATION_FONT);
 }

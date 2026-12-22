@@ -253,6 +253,28 @@ export default function UnitFields({
           </span>
         </div>
       </div>
+      <div className="field" style={{ marginTop: 8 }}>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={unit.odysseyUnit === true}
+            onChange={(event) => {
+              const checked = event.target.checked;
+              update((record) => {
+                const target = record as UnitRecord;
+                if (checked) target.odysseyUnit = true;
+                else delete target.odysseyUnit;
+              });
+            }}
+          />
+          <span>{lang === 'en' ? 'Odyssey unit' : '奥德赛部队'}</span>
+        </label>
+        <span className="hint">
+          {lang === 'en'
+            ? 'When checked, the editor shows the back beside the front. The back currently uses the generic unit card background as a placeholder; detailed content and the dedicated image will follow.'
+            : '勾选后，编辑器会把背面和正面并排显示。背面目前先用通用部队卡背景占位；具体内容与专用背面图后续再补。'}
+        </span>
+      </div>
       <div className="field">
         <span>{lang === 'en' ? 'Resistances (max 3)' : '抗性（最多 3 个）'}</span>
         <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>

@@ -4,12 +4,15 @@
  *
  * 背面图来源：
  *  - 部队卡：2026-12-15 起按 tier 使用普通部队（Regular，银色）与精英部队（Elite，金色）专属卡背；
+ *  - 奥德赛部队（odysseyUnit）：2026-12-16 起额外带背面，当前先用通用部队卡背景占位
+ *    （`ODYSSEY_UNIT_BACK_ASSETS`，普通/精英分别对应），专用背面图后续替换；
  *  - 行动 / 法术 / 神器：作者固定的通用背面 `assets/back/card-back.png`；
  *  - 敌人 token：按颜色 / 蜘蛛网选择背面，见 `enemy-back.ts`。
  */
 
 import JSZip from 'jszip';
 import { getFontLang } from './fonts';
+import { odysseyUnitBackAsset } from './cards/template';
 import type { CardKind, CardTier } from './cards/types';
 import { dataUrlBase64, EXPORT_DPI, withJpegDpiDataUrl } from './export-jpeg';
 
@@ -24,9 +27,10 @@ export function unitBackAsset(tier: CardTier): string {
   return UNIT_BACK_ASSETS[tier];
 }
 
-/** 卡牌工作室单张正反面导出用：部队按 tier 选专属卡背，其余用通用卡背。 */
-export function cardBackAssetFor(kind: CardKind, tier?: CardTier): string {
-  return kind === 'unit' && tier ? unitBackAsset(tier) : CARD_BACK_ASSET;
+/** 卡牌工作室单张正反面导出用：部队按 tier 选专属卡背；奥德赛部队用独立背面子集；其余用通用卡背。 */
+export function cardBackAssetFor(kind: CardKind, tier?: CardTier, odysseyUnit = false): string {
+  if (kind !== 'unit' || !tier) return CARD_BACK_ASSET;
+  return odysseyUnit ? odysseyUnitBackAsset(tier) : unitBackAsset(tier);
 }
 
 interface ExportCanvasSize {

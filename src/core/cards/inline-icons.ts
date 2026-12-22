@@ -8,6 +8,8 @@
  * 图标素材直接复用敌人图标的现成渲染图（public/assets/enemy/icons/），不另做一套。
  */
 
+import { HIGHLIGHT_STYLE } from './highlight';
+
 interface InlineIcon {
   id: string;
   zh: string;
@@ -65,6 +67,11 @@ interface RichTextSegment {
 }
 
 const TOKEN = /\{([a-z0-9_-]+)\}/g;
+
+/** 与 drawRichCenteredText 共用的富文本分支判定：只要有 token 就走富文本布局。 */
+export function hasInlineIconToken(text: string): boolean {
+  return /\{[a-z0-9_-]+\}/.test(text);
+}
 
 /** 把正文拆成「文字 / 图标」段；未知 token 原样当文字。 */
 export function parseRichText(text: string): RichTextSegment[] {
@@ -209,52 +216,132 @@ interface RichRect {
   height: number;
 }
 
-/** 由行布局算出某段文字的矩形（每行连续文字一个框、图标单独一个框）。 */
-export function richTextRects(
+interface RichRectBaseOptions {
+  top: number;
+  lineHeight: number;
+  /** 可选：与 layout.lines 一一对应的逐行行框；不传则按统一行高计算。 */
+  lineBoxes?: readonly RichTextLineBox[];
+  fontSize: number;
+  padX?: number;
+}
+
+/**
+ * 把某段字符区间换算成每行一个矩形；文字与图标连续成框。
+ * 若选中的连续段里有图标，该框高度取「文字框高 / 行框高」中的较大者，
+ * 让图标也被框住，并随逐行行高上下居中。
+ */
+function richTextRectsWithLineLeft(
   layout: RichTextLayout,
   start: number,
   end: number,
-  options: {
-    left: number;
-    top: number;
-    lineHeight: number;
-    /** 可选：与 layout.lines 一一对应的逐行行框；传入后忽略统一 lineHeight 的等距排法 */
-    lineBoxes?: readonly RichTextLineBox[];
-    fontSize: number;
-    padX?: number;
+  options: RichRectBaseOptions & {
+    lineLeft: (lineIndex: number, line: RichTextLine) => number;
   },
 ): RichRect[] {
-  const { left, top, lineHeight, fontSize, lineBoxes } = options;
+  const { top, lineHeight, fontSize, lineLeft } = options;
   const padX = options.padX ?? 0;
+  const boxes = options.lineBoxes ?? richTextLineBoxes(layout, lineHeight);
+  const baseBoxHeight = Math.round(fontSize * HIGHLIGHT_STYLE.heightRatio);
   const rects: RichRect[] = [];
-  const boxHeight = Math.round(fontSize * 1.15);
-  const yOf = (lineIndex: number) => {
-    const lineTop = lineBoxes?.[lineIndex]?.top ?? lineIndex * lineHeight;
-    const lineBoxHeight = lineBoxes?.[lineIndex]?.height ?? lineHeight;
-    return top + lineTop + (lineBoxHeight - boxHeight) / 2;
-  };
   layout.lines.forEach((line, lineIndex) => {
-    let runStartX: number | null = null;
-    let runEndX = 0;
+    const box = boxes[lineIndex];
+    if (!box) return;
+    let runStart: number | null = null;
+    let runEnd = 0;
+    let runHasIcon = false;
     const flushRun = () => {
-      if (runStartX !== null && runEndX > runStartX) {
-        rects.push({ x: left + runStartX - padX, y: yOf(lineIndex), width: runEndX - runStartX + padX * 2, height: boxHeight });
+      if (runStart === null || runEnd <= runStart) {
+        runStart = null;
+        runEnd = 0;
+        runHasIcon = false;
+        return;
       }
-      runStartX = null;
-      runEndX = 0;
+      const runHeight = runHasIcon ? Math.max(baseBoxHeight, box.height) : baseBoxHeight;
+      rects.push({
+        x: lineLeft(lineIndex, line) + runStart - padX,
+        y: top + box.top + (box.height - runHeight) / 2,
+        width: runEnd - runStart + padX * 2,
+        height: runHeight,
+      });
+      runStart = null;
+      runEnd = 0;
+      runHasIcon = false;
     };
     for (const item of line.items) {
-      if (item.kind === 'text' && item.start >= start && item.end <= end) {
-        if (runStartX === null) runStartX = item.x;
-        runEndX = item.x + item.width;
-        continue;
-      }
-      flushRun();
-      if (item.kind === 'icon' && item.end > start && item.start < end) {
-        rects.push({ x: left + item.x - padX, y: yOf(lineIndex), width: item.width + padX * 2, height: boxHeight });
+      const selected =
+        item.kind === 'icon'
+          ? item.end > start && item.start < end
+          : item.start >= start && item.end <= end;
+      if (selected) {
+        if (runStart === null) runStart = item.x;
+        runEnd = item.x + item.width;
+        if (item.kind === 'icon') runHasIcon = true;
+      } else {
+        flushRun();
       }
     }
     flushRun();
   });
   return rects;
+}
+
+/** 由行布局算出某段文字的矩形（左对齐；每行连续文字和图标合成一个框）。 */
+export function richTextRects(
+  layout: RichTextLayout,
+  start: number,
+  end: number,
+  options: RichRectBaseOptions & { left: number },
+): RichRect[] {
+  return richTextRectsWithLineLeft(layout, start, end, {
+    top: options.top,
+    lineHeight: options.lineHeight,
+    lineBoxes: options.lineBoxes,
+    fontSize: options.fontSize,
+    padX: options.padX,
+    lineLeft: () => options.left,
+  });
+}
+
+/** 居中文本的同行矩形：每行的左右边界随该行实际宽度变化。 */
+export function richTextRectsCentered(
+  layout: RichTextLayout,
+  start: number,
+  end: number,
+  options: RichRectBaseOptions & { centerX: number },
+): RichRect[] {
+  return richTextRectsWithLineLeft(layout, start, end, {
+    top: options.top,
+    lineHeight: options.lineHeight,
+    lineBoxes: options.lineBoxes,
+    fontSize: options.fontSize,
+    padX: options.padX,
+    lineLeft: (_lineIndex, line) => options.centerX - line.width / 2,
+  });
+}
+
+/**
+ * 居中富文本的指针命中测试（含行内图标）：
+ * 返回原文里的字符下标；落在图标中心左侧返回 token 起点，右侧返回 token 终点。
+ */
+export function hitTestRichTextCentered(
+  layout: RichTextLayout,
+  lineBoxes: readonly RichTextLineBox[],
+  x: number,
+  y: number,
+  options: { centerX: number; top: number },
+): number | null {
+  const total = lineBoxes.length
+    ? lineBoxes[lineBoxes.length - 1].top + lineBoxes[lineBoxes.length - 1].height
+    : 0;
+  const relY = y - options.top;
+  if (relY < 0 || relY >= total) return null;
+  const lineIndex = lineBoxes.findIndex((box) => relY >= box.top && relY < box.top + box.height);
+  if (lineIndex < 0) return null;
+  const line = layout.lines[lineIndex];
+  if (!line) return null;
+  const lineLeft = options.centerX - line.width / 2;
+  for (const item of line.items) {
+    if (x < lineLeft + item.x + item.width / 2) return item.start;
+  }
+  return line.end;
 }

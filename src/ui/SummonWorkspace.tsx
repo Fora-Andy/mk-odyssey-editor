@@ -37,6 +37,7 @@ import SummonProperties from './summon-workspace/SummonProperties';
 import SummonSidebar from './summon-workspace/SummonSidebar';
 import { useDraftHistory } from './editor-history';
 import { useEditorShortcuts } from './editor-shortcuts';
+import { deleteRecordAndRenumber, insertCopyBelow } from './record-list';
 import { STORAGE_KEY, clone, loadRecords, newRecord } from './summon-workspace/shared';
 
 interface Props {
@@ -44,7 +45,7 @@ interface Props {
   t: (key: string) => string;
 }
 
-export default function SummonWorkspace({ lang }: Props) {
+export default function SummonWorkspace({ lang, t }: Props) {
   const [records, setRecords] = useState<SummonTileRecord[]>(loadRecords);
   const { draft, update, replaceDraft, undo, redo } = useDraftHistory<SummonTileRecord>(
     () => records[0],
@@ -141,6 +142,24 @@ export default function SummonWorkspace({ lang }: Props) {
     setRecords((previous) => [...previous, next]);
     replaceDraft(next);
     setMessage('');
+  };
+
+  const duplicateRecord = () => {
+    const copy = clone(draft);
+    copy.id = `summon-${Date.now()}-copy`;
+    const result = insertCopyBelow(records, draft.id, copy);
+    setRecords(result.records);
+    replaceDraft(result.copy);
+    setMessage(lang === 'en' ? 'Duplicated' : '已复制');
+  };
+
+  const deleteRecord = () => {
+    if (records.length <= 1) return;
+    const result = deleteRecordAndRenumber(records, draft.id);
+    if (!result.next) return;
+    setRecords(result.records);
+    replaceDraft(result.next);
+    setMessage(lang === 'en' ? 'Deleted' : '已删除');
   };
 
   const selectRecord = (id: string) => {
@@ -306,8 +325,12 @@ export default function SummonWorkspace({ lang }: Props) {
       <SummonProperties
         draft={draft}
         lang={lang}
+        t={t}
         update={update}
         onSave={save}
+        onDuplicate={duplicateRecord}
+        onDelete={deleteRecord}
+        deleteDisabled={records.length <= 1}
         activeEdge={activeEdge}
         onSelectEdge={setActiveEdge}
         edgeSectionRef={edgeSectionRef}

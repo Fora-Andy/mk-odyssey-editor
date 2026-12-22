@@ -3,7 +3,8 @@ import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent }
 import type { ImageAssetStore } from '../../core/assets';
 import { bodyFont } from '../../core/fonts';
 import { measureActionBodyText, renderActionCard } from '../../core/action/renderer';
-import { highlightRectsCentered, hitTestCentered } from '../../core/cards/highlight';
+import { HIGHLIGHT_STYLE, highlightRectsCentered, hitTestCentered } from '../../core/cards/highlight';
+import { hitTestRichTextCentered, richTextRectsCentered } from '../../core/cards/inline-icons';
 import { drawPreviewGuides } from '../../core/preview-guides';
 import {
   ACTION_ART_FADE,
@@ -61,14 +62,25 @@ export default function ActionPreviewCanvas({
         ctx as unknown as CanvasRenderingContext2D,
       );
       if (info) {
-        (ctx as unknown as CanvasRenderingContext2D).font = `${info.size}px ${bodyFont()}`;
-        const rects = highlightRectsCentered(info.lines, dragSel.start, dragSel.end, {
-          centerX: info.cx,
-          blockTop: info.blockTop,
-          lineHeight: info.lineHeight,
-          fontSize: info.size,
-          measure: (value) => ctx.measureText(value).width,
-        });
+        const rects = info.hasInlineIcons
+          ? richTextRectsCentered(info.rich.layout, dragSel.start, dragSel.end, {
+              centerX: info.cx,
+              top: info.blockTop,
+              lineHeight: info.lineHeight,
+              lineBoxes: info.rich.lineBoxes,
+              fontSize: info.size,
+              padX: HIGHLIGHT_STYLE.padX,
+            })
+          : (() => {
+              (ctx as unknown as CanvasRenderingContext2D).font = `${info.size}px ${bodyFont()}`;
+              return highlightRectsCentered(info.lines, dragSel.start, dragSel.end, {
+                centerX: info.cx,
+                blockTop: info.blockTop,
+                lineHeight: info.lineHeight,
+                fontSize: info.size,
+                measure: (value) => ctx.measureText(value).width,
+              });
+            })();
         ctx.save();
         ctx.fillStyle = 'rgba(72, 128, 216, 0.30)';
         for (const rect of rects) ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
@@ -82,7 +94,7 @@ export default function ActionPreviewCanvas({
         fade: { ...ACTION_ART_FADE, center: ACTION_ART_FADE_CENTER },
       });
     }
-  }, [draft, ready, showGuides, store, assetNonce, lang]);
+  }, [dragSel, draft, ready, showGuides, store, assetNonce, lang]);
 
   const actionHitTest = (x: number, y: number) => {
     const ctx = previewRef.current?.getContext('2d');
@@ -91,6 +103,14 @@ export default function ActionPreviewCanvas({
       const text = (field === 'basicText' ? draft.basicText : draft.powerText) ?? '';
       const info = measureActionBodyText(field, text, ctx as unknown as CanvasRenderingContext2D);
       if (!info) continue;
+      if (info.hasInlineIcons) {
+        const index = hitTestRichTextCentered(info.rich.layout, info.rich.lineBoxes, x, y, {
+          centerX: info.cx,
+          top: info.blockTop,
+        });
+        if (index !== null) return { field, index };
+        continue;
+      }
       (ctx as unknown as CanvasRenderingContext2D).font = `${info.size}px ${bodyFont()}`;
       const index = hitTestCentered(info.lines, x, y, {
         centerX: info.cx,

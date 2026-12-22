@@ -9,6 +9,7 @@ import {
 import type { ActionColorSet, ActionRank, ActionRecord } from '../../core/action/types';
 import { TIMING_LIMIT } from '../../core/cards/template';
 import TimingPicker from '../TimingPicker';
+import RecordActions from '../RecordActions';
 import type { Lang } from '../i18n';
 import ActionBadgeFieldset from './ActionBadgeFieldset';
 import ActionEffectsFieldset from './ActionEffectsFieldset';
@@ -19,25 +20,41 @@ interface Props {
   draft: ActionRecord;
   update: (mutate: (r: ActionRecord) => void) => void;
   save: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+  deleteDisabled: boolean;
   store: ImageAssetStore;
   setMessage: (message: string) => void;
 }
 
 /** 行动卡属性面板：身份、时机、角标、效果。 */
-export default function ActionPropertiesPanel({ lang, t, draft, update, save, store, setMessage }: Props) {
+export default function ActionPropertiesPanel({
+  lang,
+  t,
+  draft,
+  update,
+  save,
+  onDuplicate,
+  onDelete,
+  deleteDisabled,
+  store,
+  setMessage,
+}: Props) {
   const badge = draft.badge ?? DEFAULT_ACTION_BADGE;
 
   return (
     <section className="panel">
       <div className="panel-head">
         <h2>{lang === 'en' ? 'Properties' : '属性'}</h2>
-        <button
-          onClick={save}
-          title={lang === 'en' ? 'Save (Ctrl+S)' : '保存到列表（Ctrl+S）'}
-          aria-keyshortcuts="Control+S"
-        >
-          {lang === 'en' ? 'Save' : '保存到列表'}
-        </button>
+        <RecordActions
+          lang={lang}
+          t={t}
+          recordLabel={`${draft.number} ${draft.title}`}
+          deleteDisabled={deleteDisabled}
+          onSave={save}
+          onDuplicate={onDuplicate}
+          onDelete={onDelete}
+        />
       </div>
       <div className="form">
         <fieldset>

@@ -1,10 +1,12 @@
 /**
  * 2026-12-15 作者反馈：高级行动“等级”改为 无 / I / II；
- * I、II 要与部队等级一致（同一套官方等级徽标、同一位置/高度）。
+ * I、II 与部队等级共用官方等级徽标。
+ * 2026-12-21 作者补充：高级行动数字角标统一使用基础行动右上角坐标。
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createCanvas } from '@napi-rs/canvas';
 import {
+  ACTION_BADGE_BOX,
   ACTION_RANK_ASSET,
   ACTION_RANK_LABEL,
   ACTION_RANK_LAYOUT,
@@ -16,7 +18,7 @@ import { actionCardOps, renderActionCard } from '../src/core/action/renderer';
 import { validateActionRecord } from '../src/core/action/schema';
 import type { ActionRecord } from '../src/core/action/types';
 import { ACTION_SAMPLES } from '../src/data/actions';
-import { LEVEL_BADGE_ASSET, UNIT_LAYOUT } from '../src/core/cards/template';
+import { LEVEL_BADGE_ASSET } from '../src/core/cards/template';
 import { actionPreviewAssetPaths } from '../src/ui/action/action-assets';
 import { hashCanvas, loadCardStore } from './enemy-card-fixtures';
 
@@ -37,8 +39,11 @@ describe('高级行动等级（2026-12-15 反馈）', () => {
     expect(actionRankAsset('none')).toBeUndefined();
     expect(ACTION_RANK_ASSET.I).toBe(LEVEL_BADGE_ASSET[1]);
     expect(ACTION_RANK_ASSET.II).toBe(LEVEL_BADGE_ASSET[2]);
-    // 位置/高度直接复用部队等级槽位，避免以后出现两套坐标。
-    expect(ACTION_RANK_LAYOUT).toEqual(UNIT_LAYOUT.level);
+    // 位置/高度统一跟基础行动右上角标：中心和 ACTION_BADGE_BOX 相同，高度 93。
+    expect(ACTION_RANK_LAYOUT.x).toBe(ACTION_BADGE_BOX.x + ACTION_BADGE_BOX.width / 2);
+    expect(ACTION_RANK_LAYOUT.y).toBe(ACTION_BADGE_BOX.y + ACTION_BADGE_BOX.height / 2);
+    expect(ACTION_RANK_LAYOUT.height).toBe(93);
+    expect(ACTION_RANK_LAYOUT.maxWidth).toBe(ACTION_BADGE_BOX.width);
   });
 
   it('schema 接受 无/I/II，拒绝罗马数字 III 等非法值', () => {
@@ -67,10 +72,10 @@ describe('高级行动等级（2026-12-15 反馈）', () => {
     const rankIIOp = rankII.ops.find((op) => op.key === 'rank');
     expect(rankIOp?.name).toBe('等级');
     expect(rankIOp?.box).toEqual({
-      x: UNIT_LAYOUT.level.x - UNIT_LAYOUT.level.maxWidth / 2 - 10,
-      y: UNIT_LAYOUT.level.y - UNIT_LAYOUT.level.height / 2 - 10,
-      width: UNIT_LAYOUT.level.maxWidth + 20,
-      height: UNIT_LAYOUT.level.height + 20,
+      x: ACTION_RANK_LAYOUT.x - ACTION_RANK_LAYOUT.maxWidth / 2 - 10,
+      y: ACTION_RANK_LAYOUT.y - ACTION_RANK_LAYOUT.height / 2 - 10,
+      width: ACTION_RANK_LAYOUT.maxWidth + 20,
+      height: ACTION_RANK_LAYOUT.height + 20,
     });
     expect(rankIIOp).toBeDefined();
   });

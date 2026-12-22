@@ -2,7 +2,14 @@
 
 import { getFontLang, titleFont } from '../fonts';
 import { drawHighlightRect, highlightRectsCentered, HIGHLIGHT_STYLE } from './highlight';
-import { inlineIconMinHeight, layoutRichText, richTextLineBoxes } from './inline-icons';
+import {
+  hasInlineIconToken,
+  inlineIconMinHeight,
+  layoutRichText,
+  richTextLineBoxes,
+  richTextRectsCentered,
+} from './inline-icons';
+import type { RichTextLayout, RichTextLineBox } from './inline-icons';
 
 function roundRectPath(
   ctx: CanvasRenderingContext2D,
@@ -288,6 +295,68 @@ export function computeCenteredLayout(
   return { size, lineHeight, lines, blockTop: top + Math.max(0, (maxHeight - total) / 2) };
 }
 
+export interface RichCenteredLayout {
+  size: number;
+  lineHeight: number;
+  layout: RichTextLayout;
+  lineBoxes: RichTextLineBox[];
+  total: number;
+  blockTop: number;
+}
+
+/**
+ * 算出 `drawRichCenteredText` 会用的字号 / 断行 / 逐行行框 / 文本块顶部。
+ * 预览的拖选命中、高亮框与正式渲染共用这一份结果，行内图标导致某行变高时也一致。
+ */
+export function computeRichCenteredLayout(
+  measureCtx: CanvasRenderingContext2D,
+  text: string,
+  top: number,
+  maxWidth: number,
+  maxHeight: number,
+  fontFamily: string,
+  startSize: number,
+  minSize: number,
+  weight: string,
+  lineHeightFactor = 1.38,
+): RichCenteredLayout {
+  const minIconHeight = inlineIconMinHeight(startSize);
+  let size = startSize;
+  let layout = layoutRichText(text, {
+    maxWidth,
+    fontSize: size,
+    measure: (value) => measureCtx.measureText(value).width,
+    minIconHeight,
+  });
+  let lineBoxes = richTextLineBoxes(layout, Math.round(size * lineHeightFactor));
+  for (let candidate = startSize; candidate >= minSize; candidate -= 1) {
+    size = candidate;
+    measureCtx.font = `${weight} ${size}px ${fontFamily}`;
+    layout = layoutRichText(text, {
+      maxWidth,
+      fontSize: size,
+      measure: (value) => measureCtx.measureText(value).width,
+      minIconHeight,
+    });
+    lineBoxes = richTextLineBoxes(layout, Math.round(size * lineHeightFactor));
+    const totalHeight = lineBoxes.length
+      ? lineBoxes[lineBoxes.length - 1].top + lineBoxes[lineBoxes.length - 1].height
+      : 0;
+    if (totalHeight <= maxHeight) break;
+  }
+  const total = lineBoxes.length
+    ? lineBoxes[lineBoxes.length - 1].top + lineBoxes[lineBoxes.length - 1].height
+    : 0;
+  return {
+    size,
+    lineHeight: Math.round(size * lineHeightFactor),
+    layout,
+    lineBoxes,
+    total,
+    blockTop: top + Math.max(0, (maxHeight - total) / 2),
+  };
+}
+
 export function drawCenteredText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -303,7 +372,7 @@ export function drawCenteredText(
   options: CenteredTextOptions = {},
 ): number {
   // 正文里带 {iconId} 时改用富文本排版（图标参与断行）；否则完全走原路径
-  if (options.icon && /\{[a-z0-9_-]+\}/.test(text)) {
+  if (options.icon && hasInlineIconToken(text)) {
     return drawRichCenteredText(ctx, text, cx, top, maxWidth, maxHeight, fontFamily, color, startSize, minSize, weight, options);
   }
   let size = startSize;
@@ -401,32 +470,20 @@ export function drawRichCenteredText(
   weight = '400',
   options: RichCenteredOptions = {},
 ): number {
-  const minIconHeight = inlineIconMinHeight(startSize);
   const lineHeightFactor = options.lineHeight ?? 1.38;
-  let size = startSize;
-  let layout = layoutRichText(text, {
+  const computed = computeRichCenteredLayout(
+    ctx,
+    text,
+    top,
     maxWidth,
-    fontSize: size,
-    measure: (v) => ctx.measureText(v).width,
-    minIconHeight,
-  });
-  let lineBoxes = richTextLineBoxes(layout, Math.round(size * lineHeightFactor));
-  // 只有含图标的行才加高；其余行保持默认行高，避免整段都按图标高度留空。
-  for (let candidate = startSize; candidate >= minSize; candidate -= 1) {
-    size = candidate;
-    ctx.font = `${weight} ${size}px ${fontFamily}`;
-    layout = layoutRichText(text, {
-      maxWidth,
-      fontSize: size,
-      measure: (v) => ctx.measureText(v).width,
-      minIconHeight,
-    });
-    lineBoxes = richTextLineBoxes(layout, Math.round(size * lineHeightFactor));
-    const totalHeight = lineBoxes.length
-      ? lineBoxes[lineBoxes.length - 1].top + lineBoxes[lineBoxes.length - 1].height
-      : 0;
-    if (totalHeight <= maxHeight) break;
-  }
+    maxHeight,
+    fontFamily,
+    startSize,
+    minSize,
+    weight,
+    lineHeightFactor,
+  );
+  const { size, layout, lineBoxes, blockTop } = computed;
   ctx.save();
   ctx.imageSmoothingQuality = 'high';
   if (options.clip) {
@@ -437,50 +494,18 @@ export function drawRichCenteredText(
   ctx.font = `${weight} ${size}px ${fontFamily}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const total = lineBoxes.length ? lineBoxes[lineBoxes.length - 1].top + lineBoxes[lineBoxes.length - 1].height : 0;
-  const blockTop = top + Math.max(0, (maxHeight - total) / 2);
 
-  // 高亮先画（文字压在上面）：每行要补上该行的居中偏移
-  const highlights = options.highlights ?? [];
-  if (highlights.length > 0) {
-    const boxHeight = Math.round(size * HIGHLIGHT_STYLE.heightRatio);
-    layout.lines.forEach((line, lineIndex) => {
-      const lineLeft = cx - line.width / 2;
-      const box = lineBoxes[lineIndex];
-      const y = blockTop + box.top + (box.height - boxHeight) / 2;
-      let runStart: number | null = null;
-      let runEnd = 0;
-      const flush = () => {
-        if (runStart !== null && runEnd > runStart) {
-          drawHighlightRect(ctx, {
-            x: lineLeft + runStart - HIGHLIGHT_STYLE.padX,
-            y,
-            width: runEnd - runStart + HIGHLIGHT_STYLE.padX * 2,
-            height: boxHeight,
-          });
-        }
-        runStart = null;
-        runEnd = 0;
-      };
-      for (const item of line.items) {
-        const inRange = highlights.some((h) => item.end > h.start && item.start < h.end);
-        if (item.kind === 'text' && highlights.some((h) => item.start >= h.start && item.end <= h.end)) {
-          if (runStart === null) runStart = item.x;
-          runEnd = item.x + item.width;
-          continue;
-        }
-        flush();
-        if (inRange) {
-          drawHighlightRect(ctx, {
-            x: lineLeft + item.x - HIGHLIGHT_STYLE.padX,
-            y,
-            width: item.width + HIGHLIGHT_STYLE.padX * 2,
-            height: boxHeight,
-          });
-        }
-      }
-      flush();
+  // 高亮先画（文字压在上面）：每行按实际行框居中；一段文字和图标合成一个框。
+  for (const highlight of options.highlights ?? []) {
+    const rects = richTextRectsCentered(layout, highlight.start, highlight.end, {
+      centerX: cx,
+      top: blockTop,
+      lineHeight: computed.lineHeight,
+      lineBoxes,
+      fontSize: size,
+      padX: HIGHLIGHT_STYLE.padX,
     });
+    for (const rect of rects) drawHighlightRect(ctx, rect);
   }
 
   layout.lines.forEach((line, lineIndex) => {

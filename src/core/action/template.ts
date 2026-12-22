@@ -2,7 +2,7 @@
 
 import type { ActionBadge, ActionCharacter, ActionColorSet, ActionHero, ActionLevel, ActionRank } from './types';
 import { ACTION_CHARACTER_IDS, ACTION_CHARACTERS, ACTION_HEROES, ACTION_LEVELS, DEFAULT_ACTION_BADGE } from './types';
-import { LEVEL_BADGE_ASSET, UNIT_LAYOUT } from '../cards/template';
+import { LEVEL_BADGE_ASSET } from '../cards/template';
 
 export const ACTION_TIER_LABEL = {
   basic: { zh: '基础行动', en: 'Basic Action' },
@@ -139,10 +139,16 @@ export const ACTION_RANK_ASSET: Record<'I' | 'II', string> = {
   II: LEVEL_BADGE_ASSET[2],
 };
 /**
- * 2026-12-15 作者反馈：高级行动等级的 I/II 要跟部队一致。
- * 直接引用部队等级角标的中心/高度/最大宽度，避免两套坐标以后漂移。
+ * 高级行动等级角标统一使用基础行动右上角标的坐标：
+ * 中心与基础行动 ACTION_BADGE_BOX 相同，高度 93 与等级徽标素材一致；
+ * 不能再用部队 UNIT_LAYOUT.level 的 (738, 92)，否则和基础行动对不上。
  */
-export const ACTION_RANK_LAYOUT = UNIT_LAYOUT.level;
+export const ACTION_RANK_LAYOUT = {
+  x: ACTION_BADGE_BOX.x + ACTION_BADGE_BOX.width / 2,
+  y: ACTION_BADGE_BOX.y + ACTION_BADGE_BOX.height / 2,
+  height: 93,
+  maxWidth: ACTION_BADGE_BOX.width,
+};
 export function actionRankAsset(rank: ActionRank): string | undefined {
   return rank === 'none' ? undefined : ACTION_RANK_ASSET[rank];
 }

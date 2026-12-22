@@ -6,15 +6,16 @@ import HomePage from './ui/HomePage';
 import { makeT, type Lang } from './ui/i18n';
 import type { EnemyWorkspaceStatus } from './ui/EnemyWorkspace';
 
-// 各工作区按页签按需加载：首屏（主页）不再解析敌人布局数据（约 900KB JSON）与四类卡牌渲染器。
+// 各工作区按页签按需加载：首屏（主页）不再解析敌人布局数据（约 900KB JSON）与各类卡牌渲染器。
 const EnemyWorkspace = lazy(() => import('./ui/EnemyWorkspace'));
 const ActionWorkspace = lazy(() => import('./ui/ActionWorkspace'));
+const ProliferationWorkspace = lazy(() => import('./ui/ProliferationWorkspace'));
 const CardWorkspace = lazy(() => import('./ui/CardWorkspace'));
 const SummonWorkspace = lazy(() => import('./ui/SummonWorkspace'));
 const SettingsPage = lazy(() => import('./ui/SettingsPage'));
 
-type Tab = 'home' | 'enemy' | 'action' | 'spell' | 'artifact' | 'unit' | 'summon' | 'settings';
-const TABS: Tab[] = ['home', 'enemy', 'action', 'spell', 'artifact', 'unit', 'summon', 'settings'];
+type Tab = 'home' | 'enemy' | 'action' | 'spell' | 'artifact' | 'proliferation' | 'unit' | 'summon' | 'settings';
+const TABS: Tab[] = ['home', 'enemy', 'action', 'spell', 'artifact', 'proliferation', 'unit', 'summon', 'settings'];
 
 const LANG_KEY = 'mk-odyssey-card-generator/lang';
 
@@ -140,7 +141,7 @@ export default function App() {
             onMouseLeave={scheduleCardsClose}
           >
             <button
-              className={['action', 'spell', 'artifact'].includes(tab) ? 'on' : ''}
+              className={['action', 'proliferation', 'spell', 'artifact'].includes(tab) ? 'on' : ''}
               aria-haspopup="menu"
               aria-expanded={cardsOpen || cardsPinned}
               onClick={() => {
@@ -164,6 +165,7 @@ export default function App() {
                   ['action', 'tab.action'],
                   ['spell', 'tab.spell'],
                   ['artifact', 'tab.artifact'],
+                  ['proliferation', 'tab.proliferation'],
                 ] as [Tab, string][]).map(([id, label]) => (
                   <button
                     key={id}
@@ -207,6 +209,7 @@ export default function App() {
         {tab === 'home' && <HomePage lang={lang} onStart={() => setTab('enemy')} />}
 
         {tab === 'action' && <ActionWorkspace lang={lang} t={t} />}
+        {tab === 'proliferation' && <ProliferationWorkspace lang={lang} t={t} />}
         {tab === 'spell' && <CardWorkspace kind="spell" lang={lang} t={t} />}
         {tab === 'artifact' && <CardWorkspace kind="artifact" lang={lang} t={t} />}
         {tab === 'unit' && <CardWorkspace kind="unit" lang={lang} t={t} />}

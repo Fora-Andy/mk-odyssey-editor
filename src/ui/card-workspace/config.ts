@@ -5,6 +5,7 @@ import { renderArtifactCard, renderSpellCard, renderUnitCard } from '../../core/
 import type { CanvasFactory, CardRenderResult } from '../../core/cards/renderer';
 import {
   LEVEL_BADGE_ASSET,
+  ODYSSEY_UNIT_BACK_ASSETS,
   PORTRAIT_SIZE,
   PORTRAIT_TRIM,
   SPELL_BACKGROUND_ASSET,
@@ -45,6 +46,7 @@ export function previewAssetPaths(kind: CardKind): string[] {
         CARD_BACK_ASSET,
         UNIT_BACK_ASSETS.basic,
         UNIT_BACK_ASSETS.advanced,
+        ...Object.values(ODYSSEY_UNIT_BACK_ASSETS),
         CARD_TEMPLATE_PAGE_ASSET,
       ]
     : kind === 'spell'

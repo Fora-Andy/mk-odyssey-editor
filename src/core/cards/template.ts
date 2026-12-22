@@ -742,6 +742,19 @@ export const UNIT_PSD_ASSET = {
   } as Record<CardLevel, string>,
 } as const;
 
+/**
+ * 奥德赛部队的背面占位：先用普通/精英的通用部队卡背景，不额外加框或信息。
+ * 作者后续提供专用背面图片后，只需替换这里的路径（预览与导出共用）。
+ */
+export const ODYSSEY_UNIT_BACK_ASSETS: Record<CardTier, string> = {
+  basic: UNIT_PSD_ASSET.background.basic,
+  advanced: UNIT_PSD_ASSET.background.advanced,
+};
+
+export function odysseyUnitBackAsset(tier: CardTier): string {
+  return ODYSSEY_UNIT_BACK_ASSETS[tier];
+}
+
 /** 部队卡 PSD 模式需要预加载的全部图层。 */
 export function unitPsdLayerAssets(): string[] {
   return [
