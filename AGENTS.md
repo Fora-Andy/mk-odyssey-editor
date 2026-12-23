@@ -25,7 +25,7 @@
 0. 读 `docs/交接_2026-12-16_奥德赛DIY后续开发.md`（当前主交接；新对话先读）；上一版完整现状见 `docs/交接_2026-12-15_英文补全与任务看板推进.md`；
 1. 读 `docs/交接_2026-12-13_卡牌等页面阶段.md`（若做卡牌/召唤）与 `docs/项目说明与交接_2026-12-11.md`；
 2. `git status --short`、`git log --oneline -5`；
-3. `npm test`（当前 88 文件 / 750 项）；
+3. `npm test`（当前 89 文件 / 758 项）；
 4. `npm run check:enemy-freeze`（确认敌人素材/布局/基线未被改动）；
 5. 只改用户明确要的工作区；先找对应最近 `docs/施工单_*` / `docs/00_冲压预览/.../说明.md`。
 
@@ -70,6 +70,30 @@ node scripts/ui-enemy-card-psd-2026-12-06.mjs
 
 ## 最近关键结论
 
+- 召唤上侧标记正立（2026-12-22，1.1 之后 main，未发版）：`markerDrawRect()` 原来按
+  `边角度 + 90°` 旋转（左上 330°、右上 30°），素材本身是正立平顶六边形，预览里两个「1」都歪。
+  现在标记层预转 `-30°`（整页整体 +30° 后抵消），预览由
+  `renderSummonPreview` 的 `uprightMarkers` 覆盖为 0°，所以预览、整页、裁切、PSD 里「1」都正立。
+  中心安全位置改为「裁切边心距 − 半宽 − 8px」以保持裁切线内 8px 余量，标记约内收 4.2px。
+  两枚标记的测试、PSD 测试名和 `two-markers` / `full-combo` 两个设计基线更新；全量
+  **89 文件 / 758 项通过**；`tsc -b` / `npm run build` / `npm run check:enemy-freeze` 通过。
+  详见 `docs/施工单_召唤标记正立_2026-12-22.md`。
+- 召唤点位按钮按下跳位（2026-12-22，1.1 之后 main，未发版）：右侧六边形小地图的 `.edge-node`
+  和预览画布的 `.edge-hotspot` 用 `left/top + transform: translate(-50%, -50%)` 居中；全局
+  `button:active { transform: translateY(1px) }` 把居中变换覆盖，按下瞬间按钮跳到左上角，
+  mouseup 落到按钮外导致 click 丢失。现在为两类点位补了
+  `transform: translate(-50%, calc(-50% + 1px))`，保留 1px 按下反馈和点击；其它按钮不变。
+  浏览器用真实 mousePressed/mouseReleased 验证小地图和预览点位都能选中；全量
+  **89 文件 / 758 项通过**；`tsc -b` / `npm run build` / `npm run check:enemy-freeze` 通过。
+  详见 `docs/施工单_召唤点位按钮按下跳位_2026-12-22.md`。
+- 瘴气符文跟随文字编辑（2026-12-22，1.1 之后 main，未发版）：瘴气符文下标原来不随正文编辑更新，
+  在框前/框内加字或插行内图标后，框会落到别的字上。现在正文输入、删除、粘贴、行内图标、
+  法术/神器字段和部队效果（含空段插入/清空/移除）都用同一个文字差值映射维护高亮区间；
+  框前插入平移、框内插入并入新字、框后插入不动、删空移除。新增
+  `tests/highlight-edit-tracking-2026-12-22.test.ts`（8 项）；全量 **89 文件 / 758 项通过**；
+  `tsc -b` / `npm run build` / `npm run check:enemy-freeze` 通过；临时浏览器实测行动 124 和部队效果。
+  注意：卡面正文居中，加字后整行重排/换行的屏幕位移属于正常排版，框仍跟随同一段文字。
+  详见 `docs/施工单_瘴气符文跟随文字编辑_2026-12-22.md`。
 - 卡牌六项导出统一（2026-12-22，1.1）：行动 / 法术 / 神器 / 部队 / 增生五类卡牌页统一提供
   「导出项目 / 载入项目 / 导出表格 / 导入表格 / 批量成品 ZIP / 批量出血 ZIP」六个入口。新增共享
   `CardExportToolbar` 和 `core/card-jpg-batch`；行动、卡牌、增生只提供各自正反面 render 回调，份数、

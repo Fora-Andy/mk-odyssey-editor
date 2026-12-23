@@ -8,6 +8,12 @@
  *  - 4 条：各 1/4，分割线在 1/4、1/2、3/4。
  * 每条效果在自己的等分区域内垂直居中；字号按区域高度自适应缩小。
  */
+import {
+  adjustHighlightsForTextEdit,
+  removeHighlightParagraph,
+  shiftHighlightParagraphs,
+  type TextHighlight,
+} from './highlight';
 import { inlineIconMinHeight, layoutRichText, richTextHeight, type RichTextLayout } from './inline-icons';
 import { localizePlaceholder } from '../psd/layer-labels';
 import type { UnitActionIcon, UnitMagicColor } from './types';
@@ -88,6 +94,31 @@ export function unitEffectTexts(record: {
 export function splitUnitEffectsForUi(bodyText: string | undefined): string[] {
   if (!bodyText) return [''];
   return bodyText.split(/\n\s*\n/);
+}
+
+/**
+ * 部队效果文字编辑后，让 bodyText 的瘴气符文区间继续贴住原来的文字：
+ * - 效果仍有文字：按 trim 后的文字差值平移/扩展；
+ * - 效果被清空：删掉该段所有高亮，后面的段落号前移；
+ * - 空效果被写入文字：该段插入到渲染列表，后面的段落号后移。
+ */
+export function updateUnitEffectHighlights(
+  highlights: readonly TextHighlight[] | undefined,
+  oldEffects: readonly string[],
+  effectIndex: number,
+  newText: string,
+): TextHighlight[] | undefined {
+  const before = (oldEffects[effectIndex] ?? '').trim();
+  const after = newText.trim();
+  if (before === after) return highlights as TextHighlight[] | undefined;
+  const paragraph = oldEffects.slice(0, effectIndex).filter((effect) => effect.trim()).length;
+  if (before && after) {
+    return adjustHighlightsForTextEdit(highlights, 'bodyText', paragraph, before, after);
+  }
+  if (before && !after) {
+    return removeHighlightParagraph(highlights, 'bodyText', paragraph);
+  }
+  return shiftHighlightParagraphs(highlights, 'bodyText', paragraph, 1);
 }
 
 interface LayoutUnitEffectsOptions {

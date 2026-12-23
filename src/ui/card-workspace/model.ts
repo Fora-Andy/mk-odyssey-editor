@@ -1,3 +1,5 @@
+import { adjustHighlightsForTextEdit } from '../../core/cards/highlight';
+import type { TextHighlight } from '../../core/cards/highlight';
 import { ARTIFACT_SAMPLES, SPELL_SAMPLES, UNIT_SAMPLES } from '../../core/cards/samples';
 import {
   MAX_UNIT_EFFECTS,
@@ -229,4 +231,17 @@ export function cardTextFieldValue(
 ): string {
   const fields = record as { basicText?: string; powerText?: string };
   return (field === 'basicText' ? fields.basicText : fields.powerText) ?? '';
+}
+
+/**
+ * 写入法术/神器的 basicText / powerText，同时把瘴气符文区间跟着文字编辑一起平移/收缩。
+ * 没有这一步时，在已有高亮前插入文字，旧的字符下标仍不变，框会跑到其它字上。
+ */
+export function setCardTextField(record: AnyCard, field: CardTextField, value: string): void {
+  const before = cardTextFieldValue(record, field);
+  (record as unknown as Record<string, string>)[field] = value;
+  const target = record as { highlights?: TextHighlight[] };
+  const adjusted = adjustHighlightsForTextEdit(target.highlights, field, 0, before, value);
+  if (adjusted && adjusted.length > 0) target.highlights = adjusted;
+  else delete target.highlights;
 }

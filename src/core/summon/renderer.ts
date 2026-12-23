@@ -39,11 +39,17 @@ export {
 
 type CreateCanvas = (w: number, h: number) => any;
 
-/** 画设计画布：按共享图层清单从底到顶绘制，全部裁在出血六边形内 */
+/**
+ * 画设计画布：按共享图层清单从底到顶绘制，全部裁在出血六边形内。
+ *
+ * 标记层为了抵消导出整页的 +30°，在图层清单里预转了 -30°；编辑器预览（尖顶、未做整页旋转）
+ * 需要把标记再改回正立，所以传入 `uprightMarkers: true`。整页 / PSD 导出不传，保留预转角。
+ */
 export function renderSummonDesign(
   record: SummonTileRecord,
   assets: SummonAssetStore,
   createCanvas: CreateCanvas,
+  options: { uprightMarkers?: boolean } = {},
 ): { canvas: any; warnings: string[] } {
   const { layers, warnings } = summonLayerSpecs(record, assets);
   const canvas = createCanvas(DESIGN.width, DESIGN.height);
@@ -64,7 +70,7 @@ export function renderSummonDesign(
         layer.y,
         layer.width,
         layer.height,
-        layer.rotationDeg,
+        options.uprightMarkers && layer.group === 'marker' ? 0 : layer.rotationDeg,
         layer.mirror,
       );
     }
@@ -131,7 +137,9 @@ export function renderSummonPreview(
     ctx.drawImage(legacy as never, CX - (legacy.width * scale) / 2, CY - (legacy.height * scale) / 2, legacy.width * scale, legacy.height * scale);
     return { canvas, warnings: [] };
   }
-  const { canvas, warnings } = renderSummonDesign(record, assets, createCanvas);
+  const { canvas, warnings } = renderSummonDesign(record, assets, createCanvas, {
+    uprightMarkers: true,
+  });
   if (options.drawGuides) {
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
     ctx.save();

@@ -20,11 +20,18 @@ import {
   UNIT_TIER_LABEL,
 } from '../../core/cards/template';
 import type { UnitActionIcon, UnitMagicColor, UnitRecord } from '../../core/cards/types';
-import { splitUnitEffectsForUi, unitEffectEntries } from '../../core/cards/unit-effects';
+import type { TextHighlight } from '../../core/cards/highlight';
+import { splitUnitEffectsForUi, unitEffectEntries, updateUnitEffectHighlights } from '../../core/cards/unit-effects';
 import type { Lang } from '../i18n';
 import { cardArtPrefix } from './art-keys';
 import type { UpdateCard } from './model';
 import { UnitInlineIconRow } from './text-tools';
+
+/** 只替换 highlights；全部删空时移掉字段，和录入时的可选字段保持一致。 */
+function assignUnitHighlights(target: UnitRecord, highlights: TextHighlight[] | undefined): void {
+  if (highlights && highlights.length > 0) target.highlights = highlights;
+  else delete target.highlights;
+}
 
 export default function UnitFields({
   lang,
@@ -60,6 +67,7 @@ export default function UnitFields({
     effects: string[],
     magic: Array<UnitMagicColor | null> = currentUnitMagic(),
     actions: Array<UnitActionIcon | null> = currentUnitActions(),
+    adjustHighlights?: (target: UnitRecord) => void,
   ) => {
     const next = effects.slice(0, MAX_UNIT_EFFECTS);
     const nextMagic = next.map((_, index) => magic[index] ?? null);
@@ -70,6 +78,7 @@ export default function UnitFields({
       target.effectMagic = nextMagic;
       target.effectActions = nextActions;
       target.bodyText = next.filter((effect) => effect.trim()).join('\n\n');
+      adjustHighlights?.(target);
     });
   };
 
@@ -86,15 +95,22 @@ export default function UnitFields({
   };
 
   const insertInlineIcon = (id: string) => {
-    const effects = currentUnitEffects();
+    const oldEffects = currentUnitEffects();
+    const effects = [...oldEffects];
     const effectIndex = Math.min(activeEffect, effects.length - 1);
     const textarea = unitEffectRefs.current[effectIndex] ?? null;
     const current = effects[effectIndex] ?? '';
     const token = `{${id}}`;
     const start = textarea?.selectionStart ?? current.length;
     const end = textarea?.selectionEnd ?? start;
-    effects[effectIndex] = current.slice(0, start) + token + current.slice(end);
-    setUnitEffects(effects);
+    const nextText = current.slice(0, start) + token + current.slice(end);
+    effects[effectIndex] = nextText;
+    setUnitEffects(effects, currentUnitMagic(), currentUnitActions(), (target) => {
+      assignUnitHighlights(
+        target,
+        updateUnitEffectHighlights(target.highlights, oldEffects, effectIndex, nextText),
+      );
+    });
     requestAnimationFrame(() => {
       if (!textarea) return;
       textarea.focus();
@@ -128,9 +144,15 @@ export default function UnitFields({
   };
 
   const updateUnitEffect = (index: number, value: string) => {
-    const effects = currentUnitEffects();
+    const oldEffects = currentUnitEffects();
+    const effects = [...oldEffects];
     effects[index] = value;
-    setUnitEffects(effects);
+    setUnitEffects(effects, currentUnitMagic(), currentUnitActions(), (target) => {
+      assignUnitHighlights(
+        target,
+        updateUnitEffectHighlights(target.highlights, oldEffects, index, value),
+      );
+    });
   };
 
   const addUnitEffect = () => {
@@ -148,14 +170,20 @@ export default function UnitFields({
   };
 
   const removeUnitEffect = (index: number) => {
-    const effects = currentUnitEffects();
+    const oldEffects = currentUnitEffects();
+    const effects = [...oldEffects];
     if (effects.length <= 1) return;
     const magic = currentUnitMagic();
     const actions = currentUnitActions();
     effects.splice(index, 1);
     magic.splice(index, 1);
     actions.splice(index, 1);
-    setUnitEffects(effects, magic, actions);
+    setUnitEffects(effects, magic, actions, (target) => {
+      assignUnitHighlights(
+        target,
+        updateUnitEffectHighlights(target.highlights, oldEffects, index, ''),
+      );
+    });
     setActiveEffect((current) => Math.max(0, Math.min(current, effects.length - 1)));
   };
 

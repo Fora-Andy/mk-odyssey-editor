@@ -141,7 +141,7 @@
         "height": 690
       },
       "warnings": [],
-      "sha256": "884604b4e8141cd13074846425327f229a3424552874d34cda4d6bc34b1b0db1",
+      "sha256": "138bf54a81109ac2039e1d22668fed0b5573e7fd22f79fd4fdd7f18b221ec719",
       "png": "tests/output/summon-psd-2026-12-05/baseline/two-markers.png",
       "record": {
         "schemaVersion": 1,
@@ -241,7 +241,7 @@
         "height": 690
       },
       "warnings": [],
-      "sha256": "a04933547f2008e2e1ea8bee09f335c0ab1e51be1f4b32429eda7c39fbd664ec",
+      "sha256": "a2dfb444240b0c6c1aa23a2c2bb4a382983fc592d48fc5893d06d35cbeacd5c3",
       "png": "tests/output/summon-psd-2026-12-05/baseline/full-combo.png",
       "record": {
         "schemaVersion": 1,

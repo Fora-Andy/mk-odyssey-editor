@@ -147,6 +147,146 @@ export function selectionRange(anchor: number, focus: number): { start: number; 
   return anchor <= focus ? { start: anchor, end: focus } : { start: focus, end: anchor };
 }
 
+/** 部队效果段落消失时：移除该段高亮，并让后续段落下标前移一格。 */
+export function removeHighlightParagraph(
+  highlights: readonly TextHighlight[] | undefined,
+  field: TextHighlight['field'],
+  paragraph: number,
+): TextHighlight[] | undefined {
+  if (!highlights || highlights.length === 0) return highlights as TextHighlight[] | undefined;
+  let changed = false;
+  const next: TextHighlight[] = [];
+  for (const highlight of highlights) {
+    if (highlight.field === field && highlight.paragraph === paragraph) {
+      changed = true;
+      continue;
+    }
+    if (highlight.field === field && highlight.paragraph > paragraph) {
+      changed = true;
+      next.push({ ...highlight, paragraph: highlight.paragraph - 1 });
+    } else {
+      next.push(highlight);
+    }
+  }
+  if (!changed) return highlights as TextHighlight[];
+  return next.length > 0 ? next : undefined;
+}
+
+/** 部队效果段落新增时：让指定段落下标及其后的高亮一起后移。 */
+export function shiftHighlightParagraphs(
+  highlights: readonly TextHighlight[] | undefined,
+  field: TextHighlight['field'],
+  fromParagraph: number,
+  delta: number,
+): TextHighlight[] | undefined {
+  if (!highlights || highlights.length === 0 || delta === 0) {
+    return highlights as TextHighlight[] | undefined;
+  }
+  let changed = false;
+  const next: TextHighlight[] = [];
+  for (const highlight of highlights) {
+    if (highlight.field !== field || highlight.paragraph < fromParagraph) {
+      next.push(highlight);
+      continue;
+    }
+    const paragraph = highlight.paragraph + delta;
+    if (paragraph < 0) {
+      changed = true;
+      continue;
+    }
+    if (paragraph !== highlight.paragraph) {
+      changed = true;
+      next.push({ ...highlight, paragraph });
+    } else {
+      next.push(highlight);
+    }
+  }
+  if (!changed) return highlights as TextHighlight[];
+  return next.length > 0 ? next : undefined;
+}
+
+/**
+ * 文本被编辑（输入、删除、粘贴、插入行内图标）后，把瘴气符文区间映射到新文本。
+ *
+ * 之前只保存原字符下标，编辑文字后下标不变，框就会跑到别的字上（作者反馈：在后面加字，
+ * 框选的文本会移动）。这里按「一次连续替换」处理 oldText -> newText：
+ * - 高亮完全在编辑点之前：不动；
+ * - 高亮完全在编辑点之后：整体平移；
+ * - 高亮覆盖编辑点或在编辑区间内：起点留在替换起点，终点落在替换终点（新插入文字会并入框）；
+ * - 区间被删空：移除该高亮。
+ *
+ * 同一字段/段落的其他高亮原样保留；字段/段落由调用方传入，避免编辑 basicText 时误改 powerText。
+ */
+export function adjustHighlightsForTextEdit(
+  highlights: readonly TextHighlight[] | undefined,
+  field: TextHighlight['field'],
+  paragraph: number,
+  oldText: string,
+  newText: string,
+): TextHighlight[] | undefined {
+  if (!highlights || highlights.length === 0 || oldText === newText) {
+    return highlights as TextHighlight[] | undefined;
+  }
+
+  let prefix = 0;
+  const shortest = Math.min(oldText.length, newText.length);
+  while (prefix < shortest && oldText[prefix] === newText[prefix]) prefix += 1;
+
+  let suffix = 0;
+  while (
+    suffix < shortest - prefix &&
+    oldText[oldText.length - 1 - suffix] === newText[newText.length - 1 - suffix]
+  ) {
+    suffix += 1;
+  }
+
+  const editStart = prefix;
+  const editEnd = oldText.length - suffix;
+  const insertedLength = newText.length - prefix - suffix;
+  const delta = insertedLength - (editEnd - editStart);
+
+  let changed = false;
+  const next: TextHighlight[] = [];
+
+  for (const highlight of highlights) {
+    if (highlight.field !== field || highlight.paragraph !== paragraph) {
+      next.push(highlight);
+      continue;
+    }
+
+    let start = highlight.start;
+    let end = highlight.end;
+
+    if (end <= editStart) {
+      // 高亮完全在编辑点之前；包括紧贴编辑点结束的情况。
+    } else if (start >= editEnd) {
+      // 高亮完全在编辑点之后；包括紧贴编辑点开始的情况（插在框前会把框整体后推）。
+      start += delta;
+      end += delta;
+    } else {
+      // 高亮跨过或在编辑区间内部：覆盖新插入的文字，删除部分则收缩。
+      if (start < editStart) start = highlight.start;
+      else start = editStart;
+      if (end > editEnd) end = highlight.end + delta;
+      else end = editStart + insertedLength;
+    }
+
+    if (end <= start) {
+      changed = true;
+      continue;
+    }
+    if (start !== highlight.start || end !== highlight.end) {
+      changed = true;
+      next.push({ ...highlight, start, end });
+    } else {
+      next.push(highlight);
+    }
+  }
+
+  if (!changed) return highlights as TextHighlight[];
+  return next.length > 0 ? next : undefined;
+}
+
 /**
  * 居中文本块的高亮矩形（行动 / 法术 / 神器用）。
  *

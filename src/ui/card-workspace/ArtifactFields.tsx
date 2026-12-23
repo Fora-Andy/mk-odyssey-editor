@@ -6,7 +6,7 @@ import type { ArtifactRecord } from '../../core/cards/types';
 import type { Lang } from '../i18n';
 import TimingPicker from '../TimingPicker';
 import { cardArtPrefix } from './art-keys';
-import type { UpdateCard } from './model';
+import { setCardTextField, type UpdateCard } from './model';
 import { CardTextEditorFields, type CardTextToolsApi } from './text-tools';
 
 export default function ArtifactFields({
@@ -127,8 +127,8 @@ export default function ArtifactFields({
         powerText={artifact.powerText}
         highlights={artifact.highlights}
         textTools={textTools}
-        onChangeBasic={(value) => update((r) => ((r as ArtifactRecord).basicText = value))}
-        onChangePower={(value) => update((r) => ((r as ArtifactRecord).powerText = value))}
+        onChangeBasic={(value) => update((r) => setCardTextField(r, 'basicText', value))}
+        onChangePower={(value) => update((r) => setCardTextField(r, 'powerText', value))}
       />
     </>
   );

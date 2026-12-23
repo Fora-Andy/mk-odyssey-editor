@@ -4,7 +4,7 @@ import { assetUrl } from '../../core/assets';
 import type { TextHighlight } from '../../core/cards/highlight';
 import { INLINE_ICONS } from '../../core/cards/inline-icons';
 import type { Lang } from '../i18n';
-import { cardTextFieldValue, type AnyCard, type CardTextField } from './model';
+import { cardTextFieldValue, setCardTextField, type AnyCard, type CardTextField } from './model';
 
 export interface CardTextToolsApi {
   cardTextRefs: MutableRefObject<Record<string, HTMLTextAreaElement | null>>;
@@ -37,7 +37,8 @@ export function useCardTextTools({
     const start = textarea?.selectionStart ?? current.length;
     const end = textarea?.selectionEnd ?? start;
     update((record) => {
-      (record as unknown as Record<string, string>)[activeText] = current.slice(0, start) + token + current.slice(end);
+      const before = cardTextFieldValue(record, activeText);
+      setCardTextField(record, activeText, before.slice(0, start) + token + before.slice(end));
     });
     requestAnimationFrame(() => {
       if (!textarea) return;

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { assetUrl } from '../../core/assets';
 import type { ImageAssetStore } from '../../core/assets';
 import { putArt } from '../../core/art-db';
+import { adjustHighlightsForTextEdit } from '../../core/cards/highlight';
 import { INLINE_ICONS } from '../../core/cards/inline-icons';
 import type { ActionRecord } from '../../core/action/types';
 import type { Lang } from '../i18n';
@@ -14,6 +15,15 @@ interface Props {
   update: (mutate: (r: ActionRecord) => void) => void;
   store: ImageAssetStore;
   setMessage: (message: string) => void;
+}
+
+/** 写入行动卡正文，同时让已有瘴气符文框跟随本次文字/图标编辑。 */
+function applyActionTextEdit(record: ActionRecord, field: 'basicText' | 'powerText', value: string): void {
+  const before = record[field] ?? '';
+  record[field] = value;
+  const adjusted = adjustHighlightsForTextEdit(record.highlights, field, 0, before, value);
+  if (adjusted && adjusted.length > 0) record.highlights = adjusted;
+  else delete record.highlights;
 }
 
 /** 行动卡效果区：正文、行内图标/瘴气符文、插画字段与导入、备注。 */
@@ -30,7 +40,8 @@ export default function ActionEffectsFieldset({ lang, t, draft, update, store, s
     const start = textarea?.selectionStart ?? current.length;
     const end = textarea?.selectionEnd ?? start;
     update((r) => {
-      (r as unknown as Record<string, string>)[activeText] = current.slice(0, start) + token + current.slice(end);
+      const before = r[activeText] ?? '';
+      applyActionTextEdit(r, activeText, before.slice(0, start) + token + before.slice(end));
     });
     requestAnimationFrame(() => {
       if (!textarea) return;
@@ -101,7 +112,10 @@ export default function ActionEffectsFieldset({ lang, t, draft, update, store, s
             actionTextRefs.current.basicText = el;
           }}
           onFocus={() => setActiveText('basicText')}
-          onChange={(e) => update((r) => (r.basicText = e.target.value))}
+          onChange={(e) => {
+            const value = e.target.value;
+            update((r) => applyActionTextEdit(r, 'basicText', value));
+          }}
         />
       </label>
       <label className="field">
@@ -113,7 +127,10 @@ export default function ActionEffectsFieldset({ lang, t, draft, update, store, s
             actionTextRefs.current.powerText = el;
           }}
           onFocus={() => setActiveText('powerText')}
-          onChange={(e) => update((r) => (r.powerText = e.target.value))}
+          onChange={(e) => {
+            const value = e.target.value;
+            update((r) => applyActionTextEdit(r, 'powerText', value));
+          }}
         />
       </label>
       <div className="field">

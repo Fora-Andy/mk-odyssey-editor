@@ -445,7 +445,7 @@ describe('召唤板块 PSD：元素选择与特殊记录', () => {
     expect(scaledLayer.height / baseLayer.height).toBeLessThan(1.12);
   });
 
-  it('上方两枚标记：面板顺序左上在上、尺寸对称、旋转方向正确、都在冲压线内', async () => {
+  it('上方两枚标记：面板顺序左上在上、尺寸对称、中心都在冲压线内', async () => {
     const record: SummonTileRecord = {
       ...BASE_RECORD,
       edges: [null, null, null, null, { marker: 'green1' }, { marker: 'green1' }],

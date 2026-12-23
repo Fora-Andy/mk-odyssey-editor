@@ -7,7 +7,7 @@ import {
 import type { SpellCategory, SpellColorChoice, SpellRecord } from '../../core/cards/types';
 import type { Lang } from '../i18n';
 import TimingPicker from '../TimingPicker';
-import type { UpdateCard } from './model';
+import { setCardTextField, type UpdateCard } from './model';
 import { CardTextEditorFields, type CardTextToolsApi } from './text-tools';
 
 export default function SpellFields({
@@ -112,8 +112,8 @@ export default function SpellFields({
         powerText={spell.powerText}
         highlights={spell.highlights}
         textTools={textTools}
-        onChangeBasic={(value) => update((r) => ((r as SpellRecord).basicText = value))}
-        onChangePower={(value) => update((r) => ((r as SpellRecord).powerText = value))}
+        onChangeBasic={(value) => update((r) => setCardTextField(r, 'basicText', value))}
+        onChangePower={(value) => update((r) => setCardTextField(r, 'powerText', value))}
       />
     </>
   );

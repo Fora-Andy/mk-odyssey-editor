@@ -18,6 +18,7 @@ import {
   wallChoicesFor,
 } from '../src/core/summon/elements';
 import { migrateEdges, sanitizeEdge, sanitizeEdges } from '../src/core/summon/edge-rules';
+import { SUMMON_PAGE_ROTATION_DEG } from '../src/core/summon/page';
 import {
   CUT_APOTHEM,
   DESIGN,
@@ -135,7 +136,7 @@ describe('召唤板块：边的分组规则', () => {
 describe('召唤板块：上方两条边的召唤标记渲染', () => {
   const markerPath = MARKER_ASSET.green1;
 
-  it('标记宽度取六边形 10%，中心在裁切线内收半高 + 安全边处', async () => {
+  it('标记宽度取六边形 10%，中心在裁切线内收半宽 + 安全边；预览正立、整页里也正立', async () => {
     const image = await loadImage(`public/assets/${markerPath}`);
     for (const edge of [4, 5]) {
       const rect = markerDrawRect(edge, image.width, image.height);
@@ -143,13 +144,15 @@ describe('召唤板块：上方两条边的召唤标记渲染', () => {
       expect(rect.x).toBeGreaterThan(0);
       expect(rect.y).toBeGreaterThan(0);
       expect(rect.y).toBeLessThan(DESIGN.height / 2); // 上方两条边
-      expect(rect.rotate).toBe(edge === 4 ? 330 : 30);
+      // 图层清单里的 -30° 预转抵消整页 +30°；预览在 renderSummonPreview 里另行覆盖为 0°。
+      expect((rect.rotate + SUMMON_PAGE_ROTATION_DEG) % 360).toBe(0);
 
-      // 中心到六边形中心距离 = 裁切边心距 − 半高 − 安全边
+      // 正立的平顶六边形标记，两条上边法线方向正对左右顶点：沿法线伸出半宽。
+      // 中心到六边形中心距离 = 裁切边心距 − 半宽 − 安全边
       const distance = Math.hypot(rect.x - DESIGN.width / 2, rect.y - DESIGN.height / 2);
-      expect(distance).toBeCloseTo(CUT_APOTHEM - rect.height / 2 - MARKER_TRIM_MARGIN, 3);
+      expect(distance).toBeCloseTo(CUT_APOTHEM - rect.width / 2 - MARKER_TRIM_MARGIN, 3);
       // 整枚标记（含抗锯齿半像素）都在裁切线以内
-      expect(distance + rect.height / 2 + 0.5).toBeLessThanOrEqual(CUT_APOTHEM);
+      expect(distance + rect.width / 2 + 0.5).toBeLessThanOrEqual(CUT_APOTHEM);
     }
   });
 
@@ -209,7 +212,8 @@ describe('召唤板块：上方两条边的召唤标记渲染', () => {
     const ectx = expected.getContext('2d');
     ectx.save();
     ectx.translate(rect.x, rect.y);
-    ectx.rotate((rect.rotate * Math.PI) / 180);
+    // 编辑器预览把标记改回正立（图层预转只用于整页导出）。
+    ectx.rotate(0);
     ectx.imageSmoothingEnabled = true;
     ectx.imageSmoothingQuality = 'high';
     ectx.drawImage(image, -rect.width / 2, -rect.height / 2, rect.width, rect.height);

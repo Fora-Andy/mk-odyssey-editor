@@ -1114,6 +1114,12 @@ details[open] > summary::before { transform: rotate(0deg); }
 }
 .edge-hotspot.filled { color: var(--gold-2); }
 .edge-hotspot.summon.filled { border-color: rgba(143, 191, 122, 0.85); }
+/* 点位按钮本身靠 translate(-50%, -50%) 落在边中点上；按下时必须保留这份居中位移，
+   否则全局 button:active 的 translateY(1px) 会覆盖它，按钮会跳到左上角并导致点击丢失。 */
+.edge-hotspot:active:not(:disabled),
+.edge-node:active:not(:disabled) {
+  transform: translate(-50%, calc(-50% + 1px));
+}
 
 /* 右侧面板：颜色 / 地形 / 地点 / 特性 */
 .summon-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
