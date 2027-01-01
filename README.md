@@ -35,10 +35,11 @@
   `release/desktop-package/win-unpacked`）；配置在 `electron-builder.yml`，
   详细验收、分卷合并和未签名提示见 [1.1 发布说明](docs/发布说明_v1.1_2026-12-22.md)。
 
-## ▶ 在线预览（暂时撤下）
+## ▶ 在线预览（不用克隆、不用编译）
 
-在线预览链接已撤下：2026-12-15 检查时 Netlify 账户额度显示未用尽（300 credits / 0 used），
-但生产部署接口仍返回 HTTP 403，当前版本无法上线。请使用 Windows 桌面版 1.1，或按下方说明在本机构建。
+[点击直接打开在线预览](https://neon-entremet-cbf9e4.netlify.app/)（2027-01-01 重新部署成功，对应 `main` 提交 `4a7815e`：v1.1.0 + 2026-12-22 之后的已验收修复；仅含公开示例与素材）。
+
+2026-12-15 曾因 Netlify 生产部署返回 HTTP 403 暂时撤下，2027-01-01 重试成功并恢复公开链接；本次部署与验证记录见 [docs/在线预览_静态部署.md](docs/在线预览_静态部署.md) 与 [docs/Netlify部署记录_2027-01-01.md](docs/Netlify部署记录_2027-01-01.md)。国内访问 Netlify 速度可能较慢，急需可先用 Windows 桌面版 1.1，或按下方说明在本机构建。
 
 自己构建 / 本地预览：
 
@@ -49,7 +50,7 @@ node scripts/serve-dist.mjs      # 本地自检：http://127.0.0.1:8080/
 ```
 
 `vite.config.ts` 已设 `base: './'`，构建产物放根目录或任意子路径都能跑。
-其他托管方式和 Netlify 历史部署记录见 [docs/在线预览_静态部署.md](docs/在线预览_静态部署.md)（Netlify 当前不可用）。
+其他托管方式和 Netlify 历史部署记录见 [docs/在线预览_静态部署.md](docs/在线预览_静态部署.md)。
 
 📖 **[奥德赛规则书 1.1](public/docs/odyssey-rulebook-1.1.pdf)**（仓库内 PDF；编辑器主页也可直接打开） · [raw PDF](https://gitee.com/fora/mk-odyssey-editor/raw/main/public/docs/odyssey-rulebook-1.1.pdf)
 
